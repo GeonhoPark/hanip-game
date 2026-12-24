@@ -41,6 +41,8 @@ npx playwright install chromium
 
 `:multi` 명령에는 [Java](https://adoptium.net) 17 이상이 필요합니다. 화면 사진은 `tests/out`에 저장됩니다.
 
+그래픽 전후 비교 사진은 `node compare.js pancake`로 만듭니다. 컴퓨터에 그래픽 칩이 없으면 고화질 시험이 느려서 시간 초과가 날 수 있습니다.
+
 ## 4. 올리기
 
 `main`에 푸시하면 몇 분 뒤 https://geonhopark.github.io/hanip-game/ 에 반영됩니다.

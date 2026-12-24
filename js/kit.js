@@ -4,7 +4,7 @@ import {tutorial,firstTime} from './tutorial.js';
 import {createRivals} from './rival.js';
 import {cheer} from './cheer.js';
 import {rules,bestKey} from './rules.js';
-import {createLook} from './look.js';
+import {createLook,createQuality,wants} from './look.js';
 import {createBadges} from './badge.js';
 import {createItems} from './items.js';
 import {itemUI,attachGuide} from './guide.js';
@@ -35,7 +35,7 @@ const R=new T.WebGLRenderer({canvas:$('cv'),antialias:true});R.shadowMap.enabled
 const S=new T.Scene();S.background=new T.Color(def.bg);
 const cam=new T.PerspectiveCamera(45,1,.1,140);const hemi=new T.HemisphereLight('#fff6e8',def.ground||'#a8705a',1.8);S.add(hemi);
 const sun=new T.DirectionalLight('#fff1d6',2.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-12,right:12,top:14,bottom:-14,far:44});sun.shadow.normalBias=.04;S.add(sun,sun.target);
-const L=def.rich&&store.get('look')!='basic'?createLook(R,S,sun,hemi):null;
+const L=def.rich&&wants(store)?createLook(R,S,sun,hemi,def.id):null;let sharp=2;
 const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.7,...o}),glow=(c,o)=>new T.MeshBasicMaterial({color:c,...o});
 const add=(geo,m,x=0,y=0,z=0,p=S,cast=true)=>{const o=new T.Mesh(geo,typeof m=='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o};
 const group=(x=0,y=0,z=0,p=S)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
@@ -116,8 +116,9 @@ function camera(dt){const c=g.camera(G.mode),f=G.snap?1:1-Math.exp(-dt*(def.camS
  // 결과 카드가 가리지 않게 요리를 옆이나 위로 옮긴다
  const w=innerWidth,h=innerHeight;if(G.mode=='over')w>=800?cam.setViewOffset(w,h,w*.23,0,w,h):cam.setViewOffset(w,h,0,h*.28,w,h);else if(G.mode=='menu'&&w<800)cam.setViewOffset(w,h,0,h*.13,w,h);else cam.clearViewOffset();
  const z=g.focus?.()||0;L?sun.position.set(-8,G.lift+13,z+5.5):sun.position.set(-6,15,z+8);sun.target.position.set(0,L?G.lift:0,z)}
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;G.wide=cl(1.15/cam.aspect,1,1.8);G.tall=cam.aspect<.8;cam.updateProjectionMatrix();G.snap=true}
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;G.wide=cl(1.15/cam.aspect,1,1.8);G.tall=cam.aspect<.8;cam.updateProjectionMatrix();G.snap=true}
 on('resize',size);size();
+const Q=L&&createQuality(store,q=>{sharp=[2,1.6,1.25][q];L.level(q);const s=G.snap;size();G.snap=s});
 // 함께 하기: 모두 같은 시각에 같은 1/60초를 진행한다
 function together(dt){const T=MP.time();
  if(G.mode=='play'){MP.hud(root,def.how);if(T<0){G.clock=T;G.mx=0;g.pose?.()}else{let n=MP.steps();if(n&&!G.t){G.clock=0;G.say('시작!')}while(n-->0)step(1/60);
@@ -125,8 +126,8 @@ function together(dt){const T=MP.time();
    if(!G.out)MP.send(G.score,def.lives?G.lives:-1,g.net());else if(MP.over()){G.items.out(true);show('end');endT=0;g.endStart?.()}}hud()}
  else step(dt);
  G.rivals?.frame(dt,G.mode=='play')}
-function frame(n){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);R.render(S,cam)}
+function frame(n){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);Q?.frame(n-last);last=n;if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);R.render(S,cam)}
 if(MP){dk=MP.mode;G.D={k:dk,...MODES[dk]};clear();show('play');hud()}else{pick(dk);menu()}requestAnimationFrame(frame);
-window.mini={G,g,step,pick,play,learn,def,MP,get endT(){return endT},get tutI(){return tut?.i}};
+window.mini={G,g,Q,step,pick,play,learn,def,MP,get endT(){return endT},get tutI(){return tut?.i}};
 return{snapshot:()=>null,destroy(){dead=true;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});L?.dispose();R.dispose();R.forceContextLoss();delete window.mini}};
 }

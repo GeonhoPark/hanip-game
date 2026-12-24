@@ -1,7 +1,8 @@
 // 시험을 두 개씩 나란히 돌리고 실패를 모아 보여준다. node run.js solo|multi
+// 앞에 LOOK=rich나 LOOK=basic을 붙이면 그래픽을 고정한다
 const {spawn}=require('child_process');const G='tofu egg kimbap pancake tteok shrimp'.split(' ');
 const SETS={
- solo:[['items.mjs'],['effects.js'],['fit.js',...G.slice(0,3)],['fit.js',...G.slice(3)],['ranking.js'],['sync.js',...G.slice(0,3)],['sync.js',...G.slice(3)],['solo.js','nav','hub','nick','online','logic'],['solo.js','tut_']],
+ solo:[['items.mjs'],['look.mjs'],['effects.js'],['fit.js',...G.slice(0,3)],['fit.js',...G.slice(3)],['ranking.js'],['sync.js',...G.slice(0,3)],['sync.js',...G.slice(3)],['solo.js','nav','hub','nick','online','logic'],['solo.js','tut_']],
  multi:[['room-rules.mjs'],['rank-rules.mjs'],['rank-list.mjs'],['lobby.js','lobby'],['lobby.js','drop'],['yard.js'],...G.map(g=>['crowd.js',g])]};
 const NEW={'crowd.js':{N:'3',LIM:'12'},'yard.js':{LIM:'12'}},BAD=/\bFAIL\b|\bBAD\b|\bDIFF\b|same result:? false|^bad [1-9]/m;
 const one=a=>new Promise(done=>{let o='';const p=spawn(process.execPath,a,{cwd:__dirname,env:{...process.env,...NEW[a[0]]}}),t=setTimeout(()=>{o+='\nFAIL 시간 초과';p.kill()},180000);p.stdout.on('data',d=>o+=d);p.stderr.on('data',d=>o+=d);p.on('close',c=>{clearTimeout(t);const ok=c===0&&o.trim()&&!BAD.test(o);console.log((ok?'통과  ':'실패  ')+a.join(' '));if(!ok)console.log(o.slice(0,2500));done(ok)})});
