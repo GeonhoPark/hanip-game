@@ -18,7 +18,7 @@ f=F('pancake','syrup',true,true);f.I.take('syrup');let u=0;while(f.I.use('syrup'
 f=F('tofu','ice',null);f.I.take('ice');go(9.8,f);const a=f.I.active('ice');go(.3,f);ok('ice ends after 10 s',a&&!f.I.active('ice'));
 f=F('tofu','ice',null);f.I.take('ice');f.I.take('ice');f.I.take('ice');ok('ice does not stack: one hit',f.I.use('ice')&&!f.I.use('ice'));
 f=F('tofu','ice',null);f.I.take('ice');go(6,f);f.I.take('ice');ok('eating again: back to 10 s, not more',Math.abs(f.I.left('ice')-10)<.01);go(10.1,f);ok('and then ends',!f.I.active('ice'));
-f=F('tofu','ice',true,true);f.I.take('ice');ok('behind: still 10 s',f.I.left('ice')==10);
+f=F('tofu','ice',true,true);f.I.take('ice');ok('behind: still 10 s and one hit',f.I.left('ice')==10&&f.I.use('ice')&&!f.I.use('ice'));
 f=F('pancake','syrup',null);f.I.take('syrup');go(60,f);ok('syrup has no time limit',f.I.active('syrup'))}
 f=F('egg','grease',true,false);f.I.take('grease');ok('prank is sent, not applied to me',f.mp.sent==1&&!f.I.active('grease'));f.mp.onPrank(1,0,1);for(let i=0;i<50;i++)f.I.step(1/60);const early=f.I.active('grease');for(let i=0;i<20;i++)f.I.step(1/60);ok('victim: starts at the agreed second',!early&&f.I.active('grease'));for(let i=0;i<310;i++)f.I.step(1/60);ok('victim: ends after 5 s',!f.I.active('grease'));f.mp.onPrank(0,1,9);for(let i=0;i<400;i++)f.I.step(1/60);ok('others untouched',!f.I.active('grease'));
 const s0=F('egg','grease',null);ok('no prank when alone',!ITEMS.egg.filter(i=>i.multi).some(i=>{try{s0.I.life(i.id);return true}catch{return false}}));

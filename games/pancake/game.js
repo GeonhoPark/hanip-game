@@ -9,6 +9,14 @@ wall=add(new T.PlaneGeometry(200,260),mat('#fff',{map:G.tiles('#ffb3c4','#f7a3b6
 tbl=add(cyl(9,9,.5,60),'#fff3e2',0,-.75,0);G.plate(3.3).position.y=-.46;
 mug=group(-5,-.5,-2.5);add(cyl(.9,.8,1.7),'#1f4fd8',0,.85,0,mug);add(cyl(.78,.78,.05),'#5a2f1a',0,1.66,0,mug);const ear=add(new T.TorusGeometry(.5,.14,10,20),'#1f4fd8',-.95,.9,0,mug);
 const berry=[[4.6,-1.5],[5.3,-.6],[4.3,-.3]].map(([x,z])=>{const b=add(new T.ConeGeometry(.42,.8,16),'#e0232e',x,-.15,z);b.rotation.x=Math.PI;add(cyl(.3,.1,.12,6),'#4f9438',x,.27,z);return b})}
+// 식탁 다리와 바닥. 높은 탑을 멀리서 볼 때 보인다
+{const Y=-9.5,wood=c=>L?L.food({color:c,roughness:.6}):mat(c),still=m=>{m.receiveShadow=false;return m},pts=q=>q.map(p=>new T.Vector2(...p));
+ const planks=G.tex(512,512,g=>{for(let i=0;i<8;i++){g.fillStyle=['#e3b684','#dba974','#e8bf90','#d6a26c'][i%4];g.fillRect(0,i*64,512,64);g.fillStyle='#8a552e55';g.fillRect(0,i*64,512,3);g.fillRect((i*197)%512,i*64,3,64);for(let k=0;k<5;k++){g.fillStyle='#a8683a22';g.fillRect(0,i*64+8+k*11,512,2)}}},12,8);
+ const fl=still(add(new T.PlaneGeometry(240,160),L?L.food({map:planks,roughness:.7}):mat('#fff',{map:planks}),0,Y,64,S,false));fl.rotation.x=-Math.PI/2;
+ still(add(box(240,1.6,.5),wood('#fff3ea'),0,Y+.8,-15.8,S,false));
+ // 바깥으로 살짝 벌어진 다리 네 개
+ const leg=new T.LatheGeometry(pts([[0,0],[.42,0],[.5,.12],[.46,.5],[.62,3.6],[.74,6.6],[.8,8.4]]),24),lw=wood('#a9673c');for(let i=0;i<4;i++){const a=i*Math.PI/2+.55,x=Math.cos(a),z=Math.sin(a),m=still(add(leg,lw,x*8.5,Y,z*8.5,S,false));m.rotation.set(-z*.17,0,x*.17);if(L)L.shade(x*8.5,Y+.03,z*8.5,1.5,.75)}
+ still(add(cyl(8.3,8.1,.8,60),wood('#955a34'),0,-1.35,0,S,false));if(L)L.shade(0,Y+.02,0,13,.75)}
 syM??=mat('#a34a0c',{roughness:.12});const leaves=[...Array(12)].map((_,i)=>{const m=add(sph(.16,8),['#7fc65a','#fff','#ffd1dc'][i%3],0,-50,0,S,false);m.scale.set(1.6,.3,.8);return m});
 side??=mat('#ffe0a0');tops??=['#c9772b','#d58535','#bf6c24'].map(c=>mat(c));
 // 고화질: 구운 자국, 천의 짜임, 윤기 나는 그릇
@@ -79,7 +87,7 @@ const seat=()=>{const l=G.out&&G.rivals.of(G.mp.leader());return l?[l.g.position
 return{
  items:Object.fromEntries([...['syrup','choco','berry','powder'].map(k=>[k,{spawn(){jobs.push(k)}}]),['wind',{start(){leaves.forEach((m,i)=>m.userData.x=-9-i*1.6)},end(){leaves.forEach(m=>m.position.y=-50)}}]]),
  reset(){jobs=[];st.forEach(free);st=[];bits.forEach(b=>S.remove(b.m));bits=[];if(cur)free(cur.g);if(lost)free(lost.g);cur=lost=null;r=R0;cx=cz=0;n=combo=perf=0;setMiss=0;sq=dropLock=0;[butter,pool,...drips].forEach(m=>m.visible=false);for(let i=0;i<2;i++){const g=cake(R0,i);g.position.y=H0();st.push(g)}next();fc.g.visible=true;this.move(0)},
- move(dt){G.lift=H0()*(G.mode=='end'||G.mode=='over'?.5:1);if(cur){const v=(G.tut?2.2:Math.min(8.5,(3+n*.11)*G.D.sp))*(G.items?.active('wind')?1+.6*Math.sin(G.clock*4.2):1)*(G.items?.active('powder')?1.7:1);if(cur.b)cur.b.position.y=1.75+Math.sin(G.clock*5)*.1;cur.s+=cur.d*v*dt;if(cur.s>3.7){cur.s=3.7;cur.d=-1}if(cur.s<-3.7){cur.s=-3.7;cur.d=1}cur.g.position.set(cx+(axis?0:cur.s),H0()+.12,cz+(axis?cur.s:0))}
+ move(dt){{const e=G.mode=='end'||G.mode=='over',y=H0();G.lift=y*(e?.5:1);L?.reach(e?Math.max(1.25,y*.075+.5):1)}if(cur){const v=(G.tut?2.2:Math.min(8.5,(3+n*.11)*G.D.sp))*(G.items?.active('wind')?1+.6*Math.sin(G.clock*4.2):1)*(G.items?.active('powder')?1.7:1);if(cur.b)cur.b.position.y=1.75+Math.sin(G.clock*5)*.1;cur.s+=cur.d*v*dt;if(cur.s>3.7){cur.s=3.7;cur.d=-1}if(cur.s<-3.7){cur.s=-3.7;cur.d=1}cur.g.position.set(cx+(axis?0:cur.s),H0()+.12,cz+(axis?cur.s:0))}
   if(G.items?.active('wind')){const y=H0();leaves.forEach((m,i)=>{m.userData.x+=dt*(9+Math.sin(G.clock*4.2)*6);if(m.userData.x>9)m.userData.x-=19;m.position.set(m.userData.x,y+.6+i%5*.7+Math.sin(G.clock*3+i)*.3,(i%4-1)*1.6);m.rotation.set(G.clock*4+i,G.clock*3,i)})}
   sq*=Math.exp(-dt*9);dropLock-=dt;st.slice(-4).forEach((g,i,a)=>g.scale.y=1-sq*.5*(i+1)/a.length*Math.cos(sq*20));
   const f=st.length-1,g=st[f];fc.g.position.set(cx,g.position.y+H*.5+.02,cz+r+.0);fc.g.scale.setScalar(cl(r*.55,.25,1));fc.mood(cur&&Math.abs(cur.s)<1.3?1:0);
@@ -91,9 +99,9 @@ return{
  endStart(){if(cur){free(cur.g);cur=null}topR=r;topY=H0();G.say('버터 올리고...')},
  ending(t,dt){this.move(dt);fc.mood(t>1.6?2:1);const u=seg(t,.7,1.15),b=ease(seg(t,1.3,2));butter.visible=t>.7;butter.scale.setScalar(cl(topR*.75,.3,1));butter.position.set(cx,topY+.24+(1-u*u)*5,cz);butter.rotation.y=.5;
   pool.visible=b>0;pool.scale.set(topR*.92*b+.01,1,topR*.92*b+.01);pool.position.set(cx,topY+.05,cz);
-  drips.forEach((g,i)=>{const a=i/9*6.283+.25,l=ease(seg(t,1.8+i%3*.12,3.1))*Math.min(topY*.75+.3,(.7+(i*7%5)*.42)*(1+topY*.12));g.visible=l>.02;g.position.set(cx+Math.cos(a)*(topR+.02),topY+.06,cz+Math.sin(a)*(topR+.02));g.children[0].scale.y=l;g.children[0].position.y=-l/2;g.userData.b.position.y=-l});
+  drips.forEach((g,i)=>{const a=i/9*6.283+.25,s=cl(topR/1.5,.3,1),l=ease(seg(t,1.8+i%3*.12,3.1))*Math.min(topY*.75+.3,(.7+(i*7%5)*.42)*(1+Math.min(topY,7)*.12)*(.35+s*.65));g.visible=l>.02&&(topR>.8||i%2==0);g.scale.set((L?.62:1)*s,1,s);g.position.set(cx+Math.cos(a)*(topR+.02),topY+.06,cz+Math.sin(a)*(topR+.02));g.children[0].scale.y=l;g.children[0].position.y=-l/2;g.userData.b.position.y=-l;g.userData.b.scale.y=(L?1.35:1)*s});
   if(t>1.15&&this.b!=G.t){this.b=G.t;sfx.plop();sq=.25}if(t>2.9&&this.w!=G.t){this.w=G.t;sfx.win();G.say(`팬케이크 ${n}층 완성!`)}},
- camera(m){const w=G.wide,y=H0();if(m=='end'||m=='over'){const d=Math.max(5.6,topY*1.15+3.6)*Math.min(w,1.7);return[d*.45,topY*.55+d*.42,d*.95,0,topY*.5,0]}const q=seat();if(q)return[q[0]+3.2*w,q[1]+3.4*w,q[2]+5*w,q[0],q[1]-.8,q[2]];return[4.2*w,y+4.3*w,6.6*w,0,y-.9,0]},
+ camera(m){const w=G.wide,y=H0();if(m=='end'||m=='over'){const d=Math.max(5.6,topY*1.15+3.6)*Math.min(w,1.7);return[d*.45,topY*.55+d*.42,d*.95,0,topY*.5+(m=='over'&&innerWidth<800?Math.max(0,topY-6)*.3:0),0]}const q=seat();if(q)return[q[0]+3.2*w,q[1]+3.4*w,q[2]+5*w,q[0],q[1]-.8,q[2]];return[4.2*w,y+4.3*w,6.6*w,0,y-.9,0]},
  status:()=>n+'층',stat:()=>`${n}층, 퍼펙트 ${perf}번`,get cur(){return cur},
  bot(){return{tap:cur&&dropLock<=0&&Math.abs(cur.s+cur.d*rnd(-.42,.42))<.1}},
  tut:[{text:'움직이는 팬케이크가 탑 위에 왔을 때 화면을 톡(또는 스페이스) 눌러 보세요.',hand:'tap',begin(){this.n=n},done(){return G.failed?'retry':n>this.n}},

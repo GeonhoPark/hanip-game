@@ -115,7 +115,7 @@ const cp=new T.Vector3(),look=new T.Vector3(),v=new T.Vector3();
 function camera(dt){const c=g.camera(G.mode),f=G.snap?1:1-Math.exp(-dt*(def.camSpeed||6));G.snap=false;cp.lerp(v.set(c[0],c[1],c[2]),f);look.lerp(v.set(c[3],c[4],c[5]),f);cam.position.copy(cp);if(G.shake>0&&!calm){cam.position.x+=rnd(-1,1)*G.shake*.3;cam.position.y+=rnd(-1,1)*G.shake*.3}G.shake=Math.max(0,G.shake-dt*1.6);cam.lookAt(look);
  // 결과 카드가 가리지 않게 요리를 옆이나 위로 옮긴다
  const w=innerWidth,h=innerHeight;if(G.mode=='over')w>=800?cam.setViewOffset(w,h,w*.23,0,w,h):cam.setViewOffset(w,h,0,h*.28,w,h);else if(G.mode=='menu'&&w<800)cam.setViewOffset(w,h,0,h*.13,w,h);else cam.clearViewOffset();
- const z=g.focus?.()||0;L?sun.position.set(-8,G.lift+13,z+5.5):sun.position.set(-6,15,z+8);sun.target.position.set(0,L?G.lift:0,z)}
+ const z=g.focus?.()||0;L?sun.position.set(-8*L.k,G.lift+13*L.k,z+5.5*L.k):sun.position.set(-6,15,z+8);sun.target.position.set(0,L?G.lift:0,z)}
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;G.wide=cl(1.15/cam.aspect,1,1.8);G.tall=cam.aspect<.8;cam.updateProjectionMatrix();G.snap=true}
 on('resize',size);size();
 const Q=L&&createQuality(store,q=>{sharp=[2,1.6,1.25][q];L.level(q);const s=G.snap;size();G.snap=s});

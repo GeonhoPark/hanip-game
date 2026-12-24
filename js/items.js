@@ -65,7 +65,7 @@ export function createItems({id,mp,hooks,ui}){
   const draw=s=>s.n.every+(rand()*2-1)*s.n.spread;
   // 함께 하기에서 뒤처진 사람은 필살 아이템이 더 오래 간다
   // 이미 효과 중일 때 또 먹으면 쌓이지 않고 처음부터 다시 센다
-  const begin=s=>{const more=s.x.kind=='power'&&mp?.behind();s.full=s.uses=s.n.uses+(s.n.uses&&more?1:0);s.left=s.uses?s.n.cap||1e9:s.n.last*(more?MORE:1);if(!s.uses||s.n.cap)s.full=s.left;s.h.start?.(s.left);ui?.start(s.x)};
+  const begin=s=>{const more=s.x.kind=='power'&&!s.n.even&&mp?.behind();s.full=s.uses=s.n.uses+(s.n.uses&&more?1:0);s.left=s.uses?s.n.cap||1e9:s.n.last*(more?MORE:1);if(!s.uses||s.n.cap)s.full=s.left;s.h.start?.(s.left);ui?.start(s.x)};
   const stop=s=>{if(!(s.left>0))return;s.left=0;s.h.end?.();ui?.stop(s.x)};
   if(mp)mp.onPrank=(from,to,at)=>{if(!prank)return;const nm=s=>mp.roster.find(p=>p.slot==s)?.nick||'';ui?.feed(prank.x,nm(from),nm(to),to==mp.slot);prank.h.aim?.(to,at);if(to==mp.slot&&on)due.push(at)};
   return{

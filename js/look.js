@@ -38,5 +38,8 @@ export function createLook(R,S,sun,hemi,id){let count=0;
   const soft=paint(128,128,(u,v)=>{const d=Math.hypot(u-.5,v-.5)*2;return[70,25,20,255*Math.pow(1-st(.25,1,d),1.4)]}),shade=(x,y,z,r,o=.5,p=S)=>{const m=new T.Mesh(new T.PlaneGeometry(r*2,r*2),new T.MeshBasicMaterial({map:soft,transparent:true,opacity:o,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.renderOrder=1;p.add(m);return m};
   const level=q=>{const s=[2048,1024,512][q];if(sun.shadow.mapSize.x!=s){sun.shadow.mapSize.set(s,s);sun.shadow.map?.dispose();sun.shadow.map=null}
     if(q>1)for(const m of mats){m.clearcoat=0;m.bumpMap=null;m.needsUpdate=true}};
-  return{level,paint,food,gloss,shade,noise,mix,st,rgb,blend,dispose(){env.dispose();soft.dispose()}};
+  // 높은 탑처럼 넓은 장면에서는 그림자가 닿는 범위를 넓힌다. k배
+  const reach=k=>{k=Math.round(k*4)/4;if(k==api.k)return;api.k=k;Object.assign(sun.shadow.camera,{left:-8*k,right:8*k,top:9*k,bottom:-9*k,far:44*k});sun.shadow.camera.updateProjectionMatrix()};
+  const api={k:1,reach,level,paint,food,gloss,shade,noise,mix,st,rgb,blend,dispose(){env.dispose();soft.dispose()}};
+  return api;
 }
