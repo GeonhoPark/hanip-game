@@ -6,7 +6,7 @@ const svg=s=>`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" vie
 export const KINDS={power:'필살 아이템',event:'깜짝 이벤트',bonus:'보너스',prank:'방해 아이템'};
 export const ITEMS={
   tofu:[
-    {id:'ice',kind:'power',name:'얼음',shout:'꽁꽁 언두부!',text:'언두부가 돼서 칼을 한 번 튕겨내요. 깡!',
+    {id:'ice',kind:'power',name:'얼음',shout:'꽁꽁 언두부!',text:'10초 동안 언두부가 돼서 칼을 한 번 튕겨내요. 깡!',
       icon:svg(`<path d="M8 17L24 8l16 9v15l-16 9-16-9z" fill="#8fdcff" ${K}/><path d="M8 17l16 9 16-9M24 26v15" fill="none" ${K}/><path d="M14 25v5M33 13l-6-3" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)},
     {id:'bean',kind:'bonus',name:'콩',text:'도마 위에 나온 콩을 먹으면 50점을 더 받아요.',
       icon:svg(`<ellipse cx="24" cy="25" rx="17" ry="13" fill="#f2c53d" ${K} transform="rotate(-18 24 25)"/><path d="M19 28q5 3 10-2" fill="none" stroke="#7a4a12" stroke-width="3.5" stroke-linecap="round"/><path d="M14 21q4-6 10-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)},
@@ -64,7 +64,8 @@ export function createItems({id,mp,hooks,ui}){
   let on=true,rand=Math.random,t=0,due=[];
   const draw=s=>s.n.every+(rand()*2-1)*s.n.spread;
   // 함께 하기에서 뒤처진 사람은 필살 아이템이 더 오래 간다
-  const begin=s=>{const more=s.x.kind=='power'&&mp?.behind();s.full=s.uses=s.n.uses+(s.n.uses&&more?1:0);s.left=s.uses?1e9:s.n.last*(more?MORE:1);if(!s.uses)s.full=s.left;s.h.start?.(s.left);ui?.start(s.x)};
+  // 이미 효과 중일 때 또 먹으면 쌓이지 않고 처음부터 다시 센다
+  const begin=s=>{const more=s.x.kind=='power'&&mp?.behind();s.full=s.uses=s.n.uses+(s.n.uses&&more?1:0);s.left=s.uses?s.n.cap||1e9:s.n.last*(more?MORE:1);if(!s.uses||s.n.cap)s.full=s.left;s.h.start?.(s.left);ui?.start(s.x)};
   const stop=s=>{if(!(s.left>0))return;s.left=0;s.h.end?.();ui?.stop(s.x)};
   if(mp)mp.onPrank=(from,to,at)=>{if(!prank)return;const nm=s=>mp.roster.find(p=>p.slot==s)?.nick||'';ui?.feed(prank.x,nm(from),nm(to),to==mp.slot);prank.h.aim?.(to,at);if(to==mp.slot&&on)due.push(at)};
   return{
@@ -73,13 +74,13 @@ export function createItems({id,mp,hooks,ui}){
     reset(D){for(const s of list)stop(s);on=true;t=0;due=[];rand=mp?mp.fork(7):Math.random;ui?.clear();for(const s of list){s.n=numbers(D,s.x);s.next=s.n.first;s.warn=0}},
     step(dt){t+=dt;for(let i=due.length;i--;)if(t>=due[i]){due.splice(i,1);begin(prank)}
       for(const s of list){
-      if(s.left>0&&!s.uses){s.left-=dt;if(s.left<=0){s.left=1e-9;stop(s)}else ui?.gauge(s.x,s.left/s.full,s.left)}
+      if(s.left>0&&(!s.uses||s.n.cap)){s.left-=dt;if(s.left<=0){s.left=1e-9;stop(s)}else ui?.gauge(s.x,s.left/s.full,s.left)}
       if(s.warn>0&&(s.warn-=dt)<=0)begin(s);
       if((s.next-=dt)<=0){s.next=s.n.life+draw(s);if(s.h.spawn){s.h.spawn();if(on)ui?.spawn(s.x)}else{s.warn=WARN;if(on)ui?.warn(s.x)}}}},
     // 게임이 먹었다고 알린다. 혼자 할 때 사라질 시간이 정해진 아이템은 먹은 때부터 다시 센다
     take(k){const s=find(k);if(!on)return;ui?.take(s.x);if(!mp&&s.n.life)s.next=draw(s);if(s.x.kind=='prank')mp.prank();else if(s.x.kind=='power')begin(s)},
     // 횟수로 쓰는 아이템을 한 번 쓴다. 쓸 수 있었으면 true
-    use(k){const s=find(k);if(!(s?.left>0))return false;if(--s.uses<=0)stop(s);else ui?.gauge(s.x,s.uses/s.full,9);return true},
+    use(k){const s=find(k);if(!(s?.left>0))return false;if(--s.uses<=0)stop(s);else if(!s.n.cap)ui?.gauge(s.x,s.uses/s.full,9);return true},
     life:k=>find(k).n.life,left:k=>Math.max(0,find(k)?.left||0),active:k=>(find(k)?.left||0)>0,
     // 내 판이 끝났다. 나오는 순서와 이벤트는 모두와 똑같이 이어 가고 내 효과만 멈춘다
     out(all=!mp){on=false;due=[];for(const s of list)if(all||s.x.kind!='event')stop(s);ui?.clear()},

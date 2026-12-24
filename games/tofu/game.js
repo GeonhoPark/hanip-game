@@ -4,7 +4,7 @@ import {createRivals} from '../../js/rival.js';
 import {multiUI} from '../../js/kit.js';
 import {cheer} from '../../js/cheer.js';
 import {rules,bestKey} from '../../js/rules.js';
-import {createBadges} from '../../js/badge.js';
+import {createBadges,createCount} from '../../js/badge.js';
 import {createItems} from '../../js/items.js';
 import {itemUI,attachGuide} from '../../js/guide.js';
 const $=i=>document.getElementById(i);
@@ -197,7 +197,7 @@ const C={t:0,x:0,px:0,py:0,pz:0,land:false,done:false},END=5.6;
 function hideStew(){stew.visible=false;[...dice,...herbs].forEach(o=>o.g.visible=false)}
 hideStew();
 function cook(){show('cook');C.t=0;C.land=C.done=false;C.px=P.x;C.py=P.y;C.pz=cl(P.z,-1.8,1.8);C.x=cl(P.x>0?P.x-3.7:P.x+3.7,-3.2,3.2);[...dice,...herbs].forEach(o=>o.in=false);
- tofu.visible=false;feet.forEach(f=>f.visible=false);bean.visible=halo.visible=false;drops.splice(0).forEach(d=>S.remove(d.b));hideMarks();spray(P.x,P.y+.4,P.z,30,'#fffdf6',5);slow=.5;sfx.cut();say('으악!')}
+ tofu.visible=false;feet.forEach(f=>f.visible=false);bean.visible=halo.visible=false;clearDrops();hideMarks();spray(P.x,P.y+.4,P.z,30,'#fffdf6',5);slow=.5;sfx.cut();say('으악!')}
 function plop(o,big){o.in=true;tone(big?300:520,big?120:300,.13,.28);spray(C.x+o.a,BY,.2+o.b,big?4:2,'#d9a04a',2.4)}
 function cooking(dt){C.t+=dt;const q=C.t,Z=.2;
  stew.visible=q>.55;const f=cl((q-.55)/.42,0,1);stew.position.set(C.x,q<.97?10*(1-f*f):Math.abs(Math.sin((q-.97)*9))*.35*Math.exp(-(q-.97)*6),Z);
@@ -230,10 +230,11 @@ let msgT=0;
 function say(s){const m=$('msg');m.textContent=s;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')}
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
 // 도마 위에 놓이는 아이템 방울. 콩과 달리 items.js의 그림을 쓴다
-const badge=createBadges('tofu'),drops=[];let stun=0,ult=0,hunt=null,dim=0;
-function putDrop(k){const b=badge(k,1.5);const[x,z]=place2();b.position.set(x,.95,z);S.add(b);drops.push({k,b,l:items.life(k)})}
-function dropsStep(dt){for(let i=drops.length;i--;){const d=drops[i],p=d.b.position;d.l-=dt;p.y=.95+Math.sin(clock*4)*.1;d.b.visible=d.l>2||Math.sin(clock*20)>-.3;const hit=!out&&Math.abs(p.x-P.x)<P.w/2+.4&&Math.abs(p.z-P.z)<P.d/2+.4&&P.y<1.2;
-  if(hit){P.sv+=5;spray(p.x,.8,p.z,14,d.k=='ice'?'#8fdcff':'#ff5a3d');items.take(d.k)}if(hit||d.l<=0){S.remove(d.b);drops.splice(i,1)}}}
+const badge=createBadges('tofu'),counter=createCount(),beanN=counter(),drops=[];S.add(beanN);let stun=0,ult=0,hunt=null,dim=0;
+function putDrop(k){const b=badge(k,1.5);const[x,z]=place2();b.position.set(x,.95,z);const n=counter();S.add(b,n);drops.push({k,b,n,l:items.life(k)})}
+const clearDrops=()=>{drops.splice(0).forEach(d=>S.remove(d.b,d.n));beanN.visible=false};
+function dropsStep(dt){for(let i=drops.length;i--;){const d=drops[i],p=d.b.position;d.l-=dt;p.y=.95+Math.sin(clock*4)*.1;d.b.material.opacity=cl(.35+d.l*.45,.35,1);d.n.show(d.l);d.n.position.set(p.x,p.y+1.05,p.z);const hit=!out&&Math.abs(p.x-P.x)<P.w/2+.4&&Math.abs(p.z-P.z)<P.d/2+.4&&P.y<1.2;
+  if(hit){P.sv+=5;spray(p.x,.8,p.z,14,d.k=='ice'?'#8fdcff':'#ff5a3d');items.take(d.k)}if(hit||d.l<=0){S.remove(d.b,d.n);drops.splice(i,1)}}}
 // 고추: at부터 8초 동안 셰프의 지목이 그 사람에게 간다. 공격의 종류와 순서는 그대로라서 기기끼리 어긋나지 않는다
 const hunted=a=>hunt&&t>=hunt.at&&t<hunt.at+hunt.len&&MP.alive().includes(hunt.to)?hunt.to:a;
 const items=createItems({id:'tofu',mp:MP,hooks:{bean:{spawn:putBean},
@@ -242,7 +243,7 @@ const items=createItems({id:'tofu',mp:MP,hooks:{bean:{spawn:putBean},
   chili:{spawn:()=>putDrop('chili'),start(){rage=1;sfx.rage()},aim(to,at){hunt={to,at,len:D.chili.last}}}},
   ui:itemUI(root,store,'tofu',{say:s=>say(s),sound:k=>({power(){[660,990,1320].forEach((n,i)=>tone(n,n,.16,.3,'triangle',i*.06))},warn(){sfx.rage()},hit(){sfx.rage()},prank(){tone(520,240,.22,.3,'square')}})[k]?.()})});
 const home0=s=>[(s%4-1.5)*2.2,s<4?.8:-1.5];
-function reset(){items.reset(D);drops.splice(0).forEach(d=>S.remove(d.b));stun=ult=0;hunt=null;Object.assign(P,{x:MP?home0(MP.slot)[0]:0,y:0,z:MP?home0(MP.slot)[1]:.8,vx:0,vy:0,vz:0,w:1.5,h:1.3,d:1.5,sq:0,sv:0,lx:0,lz:0,lvx:0,lvz:0,ground:true,buf:0});reshape();
+function reset(){items.reset(D);clearDrops();stun=ult=0;hunt=null;Object.assign(P,{x:MP?home0(MP.slot)[0]:0,y:0,z:MP?home0(MP.slot)[1]:.8,vx:0,vy:0,vz:0,w:1.5,h:1.3,d:1.5,sq:0,sv:0,lx:0,lz:0,lvx:0,lvz:0,ground:true,buf:0});reshape();
  t=score=combo=nears=0;level=D.from;anger=rage=0;lives=5;P.inv=0;G.on=false;hideStew();slow=shake=0;bean.visible=halo.visible=false;Object.assign(K,{ph:'rest',tm:1.3,q:[],s:null,sweeps:0});hideMarks();
  bits.splice(0).forEach(b=>{S.remove(b.m);b.m.geometry.dispose()});scars.forEach(s=>s.visible=false);tofu.visible=true;feet.forEach(f=>f.visible=true)}
 function hideMarks(){marks.forEach(m=>m.visible=false);sheet.visible=false;arrows.forEach(a=>a.visible=false)}
@@ -315,7 +316,7 @@ const place=(s,y)=>{const kt=knives[s.h].kt;s.ax=='z'?kt.set(s.c,y,s.o):kt.set(s
 const lock=s=>{const k=knives[s.h];k.snap=true;k.kp.copy(k.kt);k.kq.copy(k.kqt)};
 let mk=0;
 function putMark(s,a,locked){const m=marks[mk++];if(!m)return;m.visible=true;m.position.set(s.ax=='z'?s.c:s.o,0,s.ax=='z'?s.o:s.c);m.rotation.y=s.ax=='z'?Math.PI/2:0;m.userData.a.material.opacity=.14+a*.3;m.userData.b.material.opacity=locked?1:.3+a*.3;m.userData.b.scale.z=locked?1.5:1}
-const queued=()=>K.q.forEach(n=>{if(!n.track&&n.ty=='chop')putMark(n,.3,true)});
+const queued=()=>K.q.forEach(n=>{if(!n.track&&n.ty=='chop')both(n).forEach(x=>putMark(x,.3,true))});
 function next(){K.s=K.q.shift();if(!K.s){K.ph='rest';K.tm=Math.max(.22,.85-level*.07)*D.aim;return}K.tm=K.s.aim;K.ph=K.s.ty=='sweep'?'saim':'aim';if(K.s.ty=='sweep'){K.dir=K.s.dir;if(K.sweeps<4)say('점프!')}}
 function impact(){let hit=false,close=false;const safe=P.inv>0;
  for(const s of both(K.s)){const z=s.ax=='z',p=z?'x':'z',o=z?'z':'x',half=(z?P.w:P.d)/2,oh=(z?P.d:P.w)/2,gap=Math.abs(P[p]-s.c)-half,along=Math.abs(P[o]-s.o)<KL/2+oh;
@@ -385,9 +386,9 @@ function drawTofu(){const mv=Math.hypot(P.vx,P.vz),walk=P.ground?Math.abs(Math.s
  tofu.matrix.set(k,P.lx*.5,0,P.x, 0,sy,0,P.y+fy+walk, 0,P.lz*.5,k,P.z, 0,0,0,1);tofu.matrixWorldNeedsUpdate=true;
  feet.forEach((f,i)=>{const s=i?1:-1,c=clock*13+i*Math.PI,m=P.ground?Math.min(1,mv/4):0;f.position.set(P.x+s*P.w*.25+Math.cos(c)*m*P.vx*.03,P.y+.1+Math.max(0,Math.sin(c))*m*.16,P.z+P.d*.28+Math.cos(c)*m*P.vz*.03);f.scale.set(1,.7,1).multiplyScalar(Math.min(1,P.w/.9))});
  const fear=K.ph!='rest'&&mode=='play',bl=clock%3.1<.11;eyes.forEach(e=>e.scale.set(fear?1.25:1,bl?.1:fear?1.35:1,.4));lips.scale.set(fear?1.2:1,fear?1.3:.5,.4)}
-function beans(dt){if(bean.visible){beanLife-=dt;bean.position.y=.65+Math.sin(clock*4)*.12;bean.rotation.y+=dt*2;halo.position.set(bean.position.x,.03,bean.position.z);halo.rotation.y+=dt;bean.scale.setScalar(bean.got?0:beanLife<2&&Math.sin(clock*20)<0?.75:1);
+function beans(dt){if(bean.visible){beanLife-=dt;bean.position.y=.65+Math.sin(clock*4)*.12;bean.rotation.y+=dt*2;halo.position.set(bean.position.x,.03,bean.position.z);halo.rotation.y+=dt;bean.scale.setScalar(bean.got?0:cl(.5+beanLife*.5,.5,1));
   if(!out&&!bean.got&&Math.abs(bean.position.x-P.x)<P.w/2+.35&&Math.abs(bean.position.z-P.z)<P.d/2+.35&&P.y<1){score+=50;P.sv+=5;spray(bean.position.x,.6,bean.position.z,10,'#f2c53d');sfx.bean();say('+50점');items.take('bean');if(MP){bean.got=true;bean.scale.setScalar(0)}else beanLife=0}
-  if(beanLife<=0){bean.visible=halo.visible=false}halo.visible=bean.visible&&!bean.got}}
+  if(beanLife<=0){bean.visible=halo.visible=false}halo.visible=bean.visible&&!bean.got;beanN.show(halo.visible?beanLife:0);beanN.position.set(bean.position.x,bean.position.y+.8,bean.position.z)}}
 function place2(){let x,z,n=0;const r=items.rand;do{x=r()*8.4-4.2;z=r()*5-2.4}while(!MP&&Math.hypot(x-P.x,z-P.z)<2.5&&n++<20);return[x,z]}
 function putBean(){const[x,z]=place2();bean.got=false;bean.position.set(x,.65,z);bean.visible=halo.visible=true;beanLife=items.life('bean')}
 function fx(dt){for(let i=bits.length;i--;){const b=bits[i],p=b.m.position;b.life-=dt;b.vy-=22*dt;p.x+=b.vx*dt;p.y+=b.vy*dt;p.z+=b.vz*dt;b.m.rotation.x+=b.rx*dt;b.m.rotation.z+=b.rz*dt;
@@ -429,7 +430,7 @@ function step(dt){clock+=dt;if(mode=='play'&&tut){P.inv-=dt;grow(dt);flesh.visib
 let last=0;
 function frame(n){if(dead)return;requestAnimationFrame(frame);let dt=Math.min(.05,(n-last)/1000||0);last=n;if(MP)multi(dt);else if(mode!='pause'){if(slow>0){slow-=dt;if(!calm)dt*=.3}const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(mode=='play')hud()}camera(dt);R.render(S,cam)}
 reset();P.z=1;
-window.tofuGame={MP,items,drops,get ult(){return ult},get hunt(){return hunt},get out(){return out},P,K,C,bean:bean.position,step,play,learn,get tutI(){return tut?.i},pick,get state(){return{mode,t,score,level,lives,vol:vol(),nears,bean:bean.visible}},set time(v){t=v;level=D.from+Math.floor(v/12);items.set('bean',99)},set lives(v){lives=v;shown='';hud()},strike(q){K.q=q;next()},keys};
+window.tofuGame={MP,items,drops,marks,beanN,get ult(){return ult},get hunt(){return hunt},get out(){return out},P,K,C,bean:bean.position,step,play,learn,get tutI(){return tut?.i},pick,get state(){return{mode,t,score,level,lives,vol:vol(),nears,bean:bean.visible}},set time(v){t=v;level=D.from+Math.floor(v/12);items.set('bean',99)},set lives(v){lives=v;shown='';hud()},strike(q){K.q=q;next()},keys};
 if(MP){dk=MP.mode;D=MODES[dk];reset();show('play');hud()}else pick(dk);if(data?.run&&MODES[data.run.dk]){const r=data.run;pick(r.dk);play();t=r.t;score=r.score;lives=r.lives;level=D.from+Math.floor(t/12);regrow();hud();show('pause')}
 camera(0,true);requestAnimationFrame(frame);
 return{snapshot:()=>!MP&&(mode=='play'||mode=='pause')&&!tut?{run:{dk,t,score,lives}}:null,
