@@ -1,0 +1,71 @@
+:root{color-scheme:light;--sun:#ffc62e;--red:#d93a26;--ink:#2b1512;--blue:#1f4fd8;--milk:#fffaf0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:17px/1.45 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+p,h1,h2{margin:0;font-weight:400}
+#hub{height:100%;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(8px,2.2vh,22px);padding:18px 0}
+#hub header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;padding:0 max(20px,calc(50vw - 420px))}#hub header p{grid-column:1/-1;grid-row:2}
+#hub h1{font-size:clamp(34px,min(11.5vw,8vh),72px);line-height:1.05}
+#hub header p{font-size:19px}
+/* 옆으로 한 장씩 넘기는 목록. 양옆 카드가 살짝 보인다 */
+#list{--w:min(78vw,430px);flex:none;display:flex;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px calc(50% - var(--w)/2) 12px}
+#list::-webkit-scrollbar{display:none}
+.game{flex:none;width:var(--w);scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;padding:0;text-align:left;background:var(--milk);border-radius:26px;overflow:hidden;box-shadow:0 8px 0 var(--ink)}
+.game:focus-visible{outline-offset:-5px}
+.game .pic{display:block;width:100%;height:clamp(120px,100dvh - 430px,var(--w)*.92);object-fit:cover;background:var(--red)}
+.game .play{display:block;margin:12px 18px 18px;padding:11px;border-radius:16px;background:var(--red);color:#fff;font-size:23px;text-align:center}
+#pager{display:flex;align-items:center;justify-content:center;gap:14px}
+#pager button{flex:none;width:52px;height:52px;border-radius:16px;background:var(--milk);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center}
+#pager button:disabled{opacity:.35;cursor:default}
+#pager svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#pages{display:flex;gap:8px}#pages i{width:12px;height:12px;border-radius:6px;background:#2b151244;transition:width .2s}#pages i.on{width:30px;background:var(--ink)}
+@media(max-height:660px){#hub header p{display:none}}
+@media(max-height:480px) and (min-width:560px){#hub{padding:10px 0;gap:6px}#list{--w:min(80vw,560px)}.game{display:grid;grid-template:1fr auto/45% 1fr}.game .pic{grid-row:1/3;height:clamp(130px,100dvh - 170px,240px)}.game .play{margin:8px 16px 14px;padding:7px}#pager button{height:44px}#hub h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){#pages i{transition:none}}
+.game .txt{display:block;flex:1;padding:14px 18px 0}
+.game b{display:block;font-weight:400;font-size:29px;line-height:1.15}
+.game small{display:block;font-size:16px;word-break:keep-all}
+.game .best{margin-top:8px;color:#a92816}
+/* 공통 게임 화면 */
+#lives i{background:linear-gradient(var(--a,#fff) 32%,var(--b,#f1e2c6) 32%)!important;border-radius:var(--r,7px)!important}
+#lives i.off{background:#2b151244!important}
+#extra:not(:empty){margin-top:10px}
+.slots{display:flex;flex-wrap:wrap;gap:5px}.slots b{font-weight:400;font-size:14px;line-height:1;padding:6px 8px;border-radius:10px;border:2px solid var(--ink);background:#2b151266;color:#fff}.slots b.on{background:var(--c);color:var(--ink)}
+.air{width:min(190px,48vw);height:18px;border-radius:9px;background:var(--ink);padding:3px}.air i{display:block;height:100%;border-radius:6px;background:#7fd6ff}.air i.low{background:#ff8a70}
+.how p{text-wrap:pretty}
+/* 튜토리얼 */
+.tutoring #score,.tutoring #clock,.tutoring #lives{visibility:hidden}
+#tut{position:absolute;inset:0;pointer-events:none}
+#tcard{position:absolute;left:50%;top:76px;transform:translateX(-50%);width:min(420px,calc(100% - 32px));background:var(--milk);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:14px 18px}
+#ttext{font-size:21px;line-height:1.3;min-height:54px}
+#tfoot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+#dots{display:flex;gap:7px}#dots i{width:13px;height:13px;border-radius:50%;background:#e3cfa9}#dots i.on{background:var(--red)}#dots i.ok{background:var(--ink)}
+#tskip{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:13px;background:#f0dfc0;font-size:17px}
+#hand{position:absolute;left:50%;bottom:17%;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:#fffaf0dd;border:5px solid var(--ink);display:none}
+#hand.drag,#hand.side,#hand.tap,#hand.hold{display:block}
+#hand.drag{animation:hd 2s ease-in-out infinite}#hand.side{animation:hs 1.8s ease-in-out infinite}#hand.tap{animation:ht .8s ease-in-out infinite}#hand.hold{animation:hh 2s ease-in-out infinite}
+@keyframes hd{0%,100%{transform:translate(0,30px)}30%{transform:translate(0,-50px)}60%{transform:translate(60px,-20px)}}
+@keyframes hs{0%,100%{transform:translateX(-75px)}50%{transform:translateX(75px)}}
+@keyframes ht{0%,60%,100%{transform:scale(1)}30%{transform:scale(.7);background:#ffd76a}}
+@keyframes hh{0%,100%{transform:scale(1)}20%,75%{transform:scale(.7);background:#ffd76a}}
+@media(prefers-reduced-motion:reduce){#hand{animation:none!important}}
+#start h1{word-break:keep-all}
+/* 닉네임, 순위 */
+#who{min-height:44px;padding:0 16px;border-radius:14px;background:var(--milk);font-size:17px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gate{position:fixed;inset:0;z-index:5;overflow-y:auto;background:var(--sun);display:flex;justify-content:center;align-items:flex-start;padding:max(24px,14vh) 16px 24px}
+#gate h2{font-size:31px;line-height:1.15;margin-bottom:6px;word-break:keep-all}#gate p{word-break:keep-all}
+#nick{width:100%;height:58px;margin-top:16px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);padding:0 16px;font:24px Jua,sans-serif;user-select:text;-webkit-user-select:text}
+#nick:focus{outline:4px solid var(--blue);outline-offset:2px}#nick::placeholder{color:#8f7a70}
+#nerr{min-height:26px;color:#b3240f;font-size:16px;margin:4px 0 6px}
+#over #final{font-size:44px}#over .panel h2,#over h2{font-size:30px}#over .card{padding:14px 18px}#over #stats{margin:0 0 8px;font-size:15px}
+#rank{background:#f7e8c9;border-radius:16px;padding:9px 12px;margin-bottom:12px;min-height:44px}
+.rk{font-size:22px;line-height:1.3}.rk small{font-size:14px;margin-left:8px}
+#rank ol{list-style:none;margin:5px 0 0;padding:0}
+#rank li{display:flex;align-items:center;gap:9px;padding:3px 7px;border-radius:9px;text-align:left;font-size:17px}
+#rank li.me{background:#fff}#rank li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rank li i{font-style:normal;font-variant-numeric:tabular-nums}
+#rank li b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:400;font-size:15px;line-height:1}
+.p1{background:#ffc62e}.p2{background:#cdd3d8}.p3{background:#dd9a5f}
+@media(max-height:560px){#over{overflow-y:auto;justify-content:flex-start}#gate{padding-top:12px}}
