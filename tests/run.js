@@ -4,7 +4,8 @@ const {spawn}=require('child_process');const G='tofu egg kimbap pancake tteok sh
 const SETS={
  solo:[['items.mjs'],['look.mjs'],['effects.js'],['fit.js',...G.slice(0,3)],['fit.js',...G.slice(3)],['ranking.js'],['sync.js',...G.slice(0,3)],['sync.js',...G.slice(3)],['solo.js','nav','hub','nick','online','logic'],['solo.js','tut_']],
  multi:[['room-rules.mjs'],['rank-rules.mjs'],['rank-list.mjs'],['lobby.js','lobby'],['lobby.js','drop'],['yard.js'],...G.map(g=>['crowd.js',g])]};
-const NEW={'crowd.js':{N:'3',LIM:'12'},'yard.js':{LIM:'12'}},BAD=/\bFAIL\b|\bBAD\b|\bDIFF\b|same result:? false|^bad [1-9]/m;
+// 방 시험은 그래픽과 상관없으니 가볍게 돌리고, 고화질 여러 명은 여는 시간을 넉넉히 준다
+const NEW={'crowd.js':{N:'3',LIM:'12',WAIT:'40000'},'yard.js':{LIM:'12'},'lobby.js':{LOOK:'basic'}},BAD=/\bFAIL\b|\bBAD\b|\bDIFF\b|same result:? false|^bad [1-9]/m;
 const one=a=>new Promise(done=>{let o='';const p=spawn(process.execPath,a,{cwd:__dirname,env:{...process.env,...NEW[a[0]]}}),t=setTimeout(()=>{o+='\nFAIL 시간 초과';p.kill()},180000);p.stdout.on('data',d=>o+=d);p.stderr.on('data',d=>o+=d);p.on('close',c=>{clearTimeout(t);const ok=c===0&&o.trim()&&!BAD.test(o);console.log((ok?'통과  ':'실패  ')+a.join(' '));if(!ok)console.log(o.slice(0,2500));done(ok)})});
 (async()=>{const set=SETS[process.argv[2]];if(!set)throw new Error('solo 또는 multi를 적어 주세요');
  // 규칙 시험은 빈 저장소에서 차례로 해야 한다

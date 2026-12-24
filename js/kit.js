@@ -36,7 +36,7 @@ const S=new T.Scene();S.background=new T.Color(def.bg);
 const cam=new T.PerspectiveCamera(45,1,.1,140);const hemi=new T.HemisphereLight('#fff6e8',def.ground||'#a8705a',1.8);S.add(hemi);
 const sun=new T.DirectionalLight('#fff1d6',2.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-12,right:12,top:14,bottom:-14,far:44});sun.shadow.normalBias=.04;S.add(sun,sun.target);
 const L=def.rich&&wants(store)?createLook(R,S,sun,hemi,def.id):null;let sharp=2;
-const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.7,...o}),glow=(c,o)=>new T.MeshBasicMaterial({color:c,...o});
+const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.7,...o}),glow=(c,o)=>new T.MeshBasicMaterial({color:c,toneMapped:false,...o});
 const add=(geo,m,x=0,y=0,z=0,p=S,cast=true)=>{const o=new T.Mesh(geo,typeof m=='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o};
 const group=(x=0,y=0,z=0,p=S)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
 const box=(w,h,d)=>new T.BoxGeometry(w,h,d),cyl=(a,b,h,n=28)=>new T.CylinderGeometry(a,b,h,n),sph=(r,n=24)=>new T.SphereGeometry(r,n,Math.ceil(n*.66));
@@ -44,7 +44,8 @@ const tex=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w
 const tiles=(a,b,gap,rx,ry)=>tex(256,256,g=>{g.fillStyle=gap;g.fillRect(0,0,256,256);for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?a:b;g.fillRect(x*128+4,y*128+4,120,120);g.fillStyle='#ffffff2e';g.fillRect(x*128+12,y*128+12,104,9)}},rx,ry);
 function rbox(w,h,d,r){r=Math.min(r,w/2.01,h/2.01,d/2.01);const g=new T.BoxGeometry(1,1,1,7,7,7),p=g.attributes.position,n=g.attributes.normal,H=[w/2,h/2,d/2];
  for(let i=0;i<p.count;i++){const a=[p.getX(i),p.getY(i),p.getZ(i)],v=[],e=[];for(let k=0;k<3;k++){const j=Math.round((a[k]+.5)*7),c=H[k]-r,q=j<4?-H[k]+r*j/3:H[k]-r*(7-j)/3;v[k]=cl(q,-c,c);e[k]=q-v[k]}
-  const l=Math.hypot(...e)||1;p.setXYZ(i,v[0]+e[0]/l*r,v[1]+e[1]/l*r,v[2]+e[2]/l*r);n.setXYZ(i,e[0]/l,e[1]/l,e[2]/l)}return g}
+  const l=Math.hypot(...e)||1;p.setXYZ(i,v[0]+e[0]/l*r,v[1]+e[1]/l*r,v[2]+e[2]/l*r);n.setXYZ(i,e[0]/l,e[1]/l,e[2]/l)}
+ const uv=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i)/w+.5,y=p.getY(i)/h+.5,z=p.getZ(i)/d+.5;uv.setXY(i,(i/64|0)<2?z:x,((i/64|0)>>1)==1?z:y)}return g}
 // 앞(+z)을 보는 얼굴. mood(0 평온, 1 놀람, 2 행복)
 function face(parent,z,k=1,y=0){const g=group(0,y,z,parent);g.scale.setScalar(k);const ink=glow('#2b1512');
  const eyes=[-1,1].map(s=>{const e=add(sph(.1),ink,s*.26,0,0,g,false);e.scale.z=.4;add(sph(.035),glow('#fff'),.03,.04,.09,e,false);return e});

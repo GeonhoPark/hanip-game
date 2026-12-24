@@ -1,48 +1,60 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
-const def={id:'egg',title:'계란 탈출',bg:'#6cc3e8',ground:'#d9a86a',multi:{limit:90},lives:3,life:['#fffdf6','#ffe9b8','50%'],stick:true,endLen:4.2,bass:[131,0,165,0,147,0,196,165],
+import {createParts,noise,st,rgb,blend} from '../../js/parts.js';
+const def={id:'egg',title:'계란 탈출',bg:'#6cc3e8',ground:'#d9a86a',rich:true,multi:{limit:90},lives:3,life:['#fffdf6','#ffe9b8','50%'],stick:true,endLen:4.2,bass:[131,0,165,0,147,0,196,165],
  how:['계란을 굴려 주방을 탈출해요.','세게 부딪히면 금이 가요.','뒤에서 프라이팬이 쫓아와요!'],
  ranks:[[0,'반숙 계란프라이'],[500,'서니사이드업'],[1100,'치즈 오믈렛'],[2000,'폭신한 계란찜'],[3200,'에그 베네딕트'],[5000,'탈출한 황금알']]};
 export const mount=(root,env)=>createGame(root,env,def,G=>{
-const {S,add,group,mat,glow,box,cyl,sph,rbox,tex,sfx}=G,LEN=14,r=.62;
+const {S,add,group,mat,glow,box,cyl,sph,rbox,tex,sfx}=G,LEN=14,r=.62,K=createParts(G,'egg'),{L,food,wet,steel,lathe,lump,many,proto,M,prop}=K;L?.reach(1.5);S.fog=new T.Fog(def.bg,34,88);
 // 배경: 조리대 아래 바닥과 벽
-const floor=add(new T.PlaneGeometry(90,200),mat('#fff',{map:G.tiles('#8fd4ef','#7cc8e8','#5db3d9',24,54)}),0,-9,0,S,false);floor.rotation.x=-Math.PI/2;
+const floor=add(new T.PlaneGeometry(90,200),M.tile('#9adcf3','#7cc8e8','#d5eef7',24,54),0,-9,0,S,false);floor.rotation.x=-Math.PI/2;
+// 양옆의 낮은 조리대와 그 위의 주방 물건. 달리는 동안 앞쪽으로 되돌아가며 이어진다
+const door=food('#fff',{map:K.pic(256,512,(u,v)=>{const e=Math.min(u,1-u),f=Math.min(v,1-v)*2.4,m=Math.min(e,f),k=1-st(.02,.03,.035-m)*.35-(st(.1,.11,m)-st(.125,.135,m))*.22,h=Math.hypot((u-.82)*1,(v-.62)*2.4)<.035;return h?rgb('#d9b064'):rgb('#f3efe4').map(x=>x*k)},54,1),roughness:.5}),ctop=M.stone('#f0e2cc');ctop.map.repeat.set(4,54);
+const sides=[-1,1].map(s=>{const g=group(s*14,-9,0);add(box(8,5.6,200),door,0,2.8,0,g,false);add(box(8.5,.45,200),ctop,0,5.8,0,g,false);return g});
+const deco=[...Array(14)].map((_,i)=>{const g=prop[['eggs','pot','milk','fruit','flour','bowls'][(i*5+(i>>1))%6]]();g.position.set((i%2?1:-1)*(11.9+(i*7%5)*.45),-3,0);g.rotation.y=(i%2?-1:1)*(.3+i%3*.35);g.scale.setScalar(1.45);S.add(g);if(L)L.shade(0,.01,0,2,.6,g);return g});
 // 계란
 const egg=group();let marks=-1;
 const skin=tex(1024,512,()=>{});
-function paint(n){if(n==marks)return;marks=n;skin.redraw(g=>{g.fillStyle='#fff4e0';g.fillRect(0,0,1024,512);const X=256;g.fillStyle='#2b1512';for(const s of[-1,1]){g.beginPath();g.ellipse(X+s*42,235,14,20,0,0,7);g.fill()}g.fillStyle='#fff';for(const s of[-1,1]){g.beginPath();g.arc(X+s*42+5,227,5,0,7);g.fill()}g.fillStyle='#ff9d8a';for(const s of[-1,1]){g.beginPath();g.ellipse(X+s*76,266,15,9,0,0,7);g.fill()}g.strokeStyle='#a8261a';g.lineWidth=7;g.lineCap='round';g.beginPath();g.arc(X,258,13,.2,2.9);g.stroke();
- g.strokeStyle='#4a2a1c';g.lineWidth=7;g.lineJoin='miter';for(let k=0;k<n;k++)for(const o of[330,640,20]){g.beginPath();let x=o+k*70,y=140+k*70;g.moveTo(x,y);for(let i=0;i<8;i++){x+=24;y+=i%2?-34:38;g.lineTo(x,y)}g.stroke()}})}
-const shell=add(sph(r,32),mat('#fff',{map:skin,roughness:.45}),0,0,0,egg);shell.scale.y=1.2;
+function paint(n){if(n==marks)return;marks=n;skin.redraw(g=>{g.fillStyle='#fff1da';g.fillRect(0,0,1024,512);for(let i=0;i<260;i++){g.fillStyle=i%3?'#e9c79a55':'#d9ae7a55';g.beginPath();g.arc(i*397%1024,40+i*211%432,1+i%4*.7,0,7);g.fill()}const X=256;g.fillStyle='#2b1512';for(const s of[-1,1]){g.beginPath();g.ellipse(X+s*42,235,14,20,0,0,7);g.fill()}g.fillStyle='#fff';for(const s of[-1,1]){g.beginPath();g.arc(X+s*42+5,227,5,0,7);g.fill()}g.fillStyle='#ff9d8a';for(const s of[-1,1]){g.beginPath();g.ellipse(X+s*76,266,15,9,0,0,7);g.fill()}g.strokeStyle='#a8261a';g.lineWidth=7;g.lineCap='round';g.beginPath();g.arc(X,258,13,.2,2.9);g.stroke();
+ g.lineJoin='miter';for(let k=0;k<n;k++)for(const o of[330,640,20])for(const[c,w,d]of[['#ffffff',9,4],['#4a2a1c',7,0]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();let x=o+k*70+d,y=140+k*70+d;g.moveTo(x,y);for(let i=0;i<8;i++){x+=24;y+=i%2?-34:38;g.lineTo(x,y)}g.stroke()}})}
+const shell=add(K.eggG(r,36),wet('#fff',.42,.35,{map:skin,bumpMap:M.crumb,bumpScale:.12}),0,0,0,egg);
 const E={x:0,y:0,z:0,vx:0,vz:0,vy:0,inv:0,fall:false},q=new T.Quaternion(),ax=new T.Vector3();
 // 프라이팬
-const pan=group(),iron=mat('#2f3338',{roughness:.35,side:2});
-add(new T.LatheGeometry([[0,0],[2,0],[2.5,.65],[2.6,.65],[2.1,-.1],[0,-.1]].map(p=>new T.Vector2(...p)),44),iron,0,0,0,pan);
-const hd=add(rbox(.5,.25,3,.12),'#d93a26',0,.55,3.9,pan);hd.rotation.x=-.12;
-const fire=[...Array(9)].map((_,i)=>add(new T.ConeGeometry(.32,1.1,10),glow(i%2?'#ffb020':'#ff5a1f'),(i-4)*.5,-.5,.6-Math.abs(i-4)*.15,pan,false));
+const pan=group(),iron=wet('#26292e',.32,.6,{side:2});
+add(lathe([[0,.02],[.5,.02],[.53,.035],[.56,.02],[1.1,.02],[1.13,.035],[1.16,.02],[2,.02],[2.15,.08],[2.46,.6],[2.54,.68],[2.62,.66]],64),iron,0,0,0,pan);add(lathe([[2.62,.66],[2.6,.56],[2.24,-.06],[2.08,-.14],[0,-.14]],64),wet('#d93a26',.25,1,{side:2}),0,0,0,pan);
+{const h=group(0,.55,2.5,pan);h.rotation.x=-.12;add(rbox(.62,.16,.7,.07),steel(.25),0,0,.15,h);[-1,1].forEach(s=>add(sph(.07,10),steel(.2),s*.18,.09,.05,h));const b=add(K.stalk([[0,0,.4],[0,.05,1.4],[0,.02,2.4],[0,0,3.1]],.27,u=>.78+Math.sin(u*3)*.28,18,16),wet('#d93a26',.3),0,0,0,h);b.scale.y=.62;add(sph(.215,16),wet('#d93a26',.3),0,0,3.1,h).scale.y=.6;const o=add(new T.TorusGeometry(.13,.045,10,20),steel(.2),0,.09,2.85,h);o.rotation.x=Math.PI/2}
+const fG=lathe([[0,-.55],[.2,-.42],[.3,-.18],[.24,.1],[.12,.36],[0,.62]],14);
+const fire=[...Array(9)].map((_,i)=>{const f=add(fG,glow(i%2?'#ff9a1f':'#ff5a1f',{transparent:true,opacity:.88}),(i-4)*.5,-.8,.6-Math.abs(i-4)*.15,pan,false),c=add(fG,glow('#ffe27a'),0,-.14,.05,f,false);c.scale.setScalar(.55);return f});
 let bonus=0,picks=[],flying=[],leap=null;
 let panZ=9,secs=[],nextI=0,far=0,useP=true;
-const looks=['#e2ad64','#f7f1e3','#c98a45','#ffd45e','#f2f6f8'];
+// 길이 되는 도마와 쟁반: 밝은 나무, 대리석, 짙은 나무, 노란 도마, 쇠쟁반
+const looks=[M.wood('#f0bd78',.5),M.marble(),M.wood('#b8743f',.42),wet('#ffd04a',.42,.35,{bumpMap:M.crumb,bumpScale:.35}),steel(.34,L?{bumpMap:M.crumb,bumpScale:.2,color:'#dfe6ee'}:{})],plank=M.wood('#ee5a42',.45);
+const jarT=[['토마토','#d93226','#d93226'],['피클','#6da63a','#4f8f2f'],['간장','#3f1c0c','#7a3a1c'],['겨자','#f0b323','#c98a10']].map(([s,c,t])=>proto(g=>{const lb=food('#fff',{map:K.label(s,t,'#fff6df',640,100,62),roughness:.6}),lid=steel(.25,{color:'#e9c768'});add(lathe([[0,0],[.5,0],[.56,.06],[.56,1.1],[.5,1.24],[.44,1.3]],36),wet(c,.1),0,0,0,g);const l=add(cyl(.572,.572,.56,36),lb,0,.62,0,g,false);l.rotation.y=Math.PI;add(cyl(.49,.49,.22,30),lid,0,1.4,0,g);add(cyl(.46,.49,.06,30),lid,0,1.54,0,g);for(let i=0;i<20;i++)add(box(.03,.2,.03),lid,Math.cos(i*.314)*.49,1.4,Math.sin(i*.314)*.49,g,false)}));
+const pinT=proto(g=>{const w=M.wood('#f3c98d',.5),h=wet('#d93a26',.3);const a=add(lathe([[0,-1.1],[.36,-1.1],[.42,-1.03],[.42,1.03],[.36,1.1],[0,1.1]],36),w,0,0,0,g);a.rotation.x=Math.PI/2;for(const k of[-1,1]){const b=add(lathe([[0,0],[.1,0],[.1,.14],[.15,.2],[.17,.42],[.13,.66],[0,.72]],22),h,0,0,k*1.1,g);b.rotation.x=k*Math.PI/2}});
+const whiskT=proto(g=>{const w=steel(.2),h=wet('#d93a26',.3);const a=add(lathe([[0,-.62],[.24,-.6],[.3,-.45],[.24,0],[.3,.45],[.24,.6],[0,.62]],28),h,0,0,0,g);a.rotation.z=Math.PI/2;for(const k of[-1,1]){const n=add(cyl(.13,.17,1,18),w,k*1.05,0,0,g);n.rotation.z=Math.PI/2;for(let i=0;i<5;i++){const s=[[.85,0],[1.25,.16],[1.75,.42],[2.2,.42],[2.42,0],[2.2,-.42],[1.75,-.42],[1.25,-.16],[.85,0]].map(([x,y])=>[k*x,y,0]);add(K.stalk(s,.028,()=>1,26,6),w,0,0,0,g).rotation.x=i*.628}}});
 const segHit=(o)=>{const dx=o.bx-o.ax,dz=o.bz-o.az,l=dx*dx+dz*dz,u=l?cl(((E.x-o.ax)*dx+(E.z-o.az)*dz)/l,0,1):0;return[o.ax+dx*u,o.az+dz*u]};
-function jar(s,x,z){const g=group(x,0,z,s.g),c=['#d93a26','#4f9438','#7a4a26','#f2b632'][Math.floor(G.rnd(0,4))];add(cyl(.55,.55,1.3),mat(c,{roughness:.25}),0,.65,0,g);add(cyl(.58,.58,.3),'#fffaf0',0,1.45,0,g);add(cyl(.57,.57,.5),'#fffaf0',0,.65,0,g);const Z=s.z+z;s.obs.push({g,r:.58,ax:x+s.cx,bx:x+s.cx,az:Z,bz:Z,vel:()=>[0,0]})}
-function pin(s,z,sp,ph){const g=group(0,.42,z,s.g),a=add(cyl(.42,.42,2.2),'#e9b872',0,0,0,g);a.rotation.x=Math.PI/2;for(const k of[-1,1]){const h=add(cyl(.16,.16,.7),'#d93a26',0,0,k*1.4,g);h.rotation.x=Math.PI/2}
+function jar(s,x,z){const g=group(x,0,z,s.g);g.add(jarT[Math.floor(G.rnd(0,4))]());if(L)L.shade(0,.012,0,.95,.6,g);const Z=s.z+z;s.obs.push({g,r:.58,ax:x+s.cx,bx:x+s.cx,az:Z,bz:Z,vel:()=>[0,0]})}
+function pin(s,z,sp,ph){const g=group(0,.42,z,s.g);g.add(pinT());
  const o={g,r:.42,v:0,vel:()=>[o.v,0],up(){const A=s.w/2-.5,x=Math.sin(G.clock*sp+ph)*A;o.v=Math.cos(G.clock*sp+ph)*A*sp;g.position.x=x;g.rotation.z=-x/.42;o.ax=o.bx=s.cx+x;o.az=s.z+z-1.2;o.bz=s.z+z+1.2}};o.up();s.obs.push(o)}
-function whisk(s,z,sp){const g=group(0,.5,z,s.g),L=2;add(cyl(.32,.4,1),'#d93a26',0,0,0,g);const h=add(cyl(.16,.16,L*2),mat('#dfe5ea',{metalness:.3,roughness:.3}),0,.05,0,g);h.rotation.z=Math.PI/2;for(const k of[-1,1])for(let i=0;i<3;i++){const t=add(new T.TorusGeometry(.32,.045,6,18),mat('#dfe5ea',{metalness:.3,roughness:.3}),k*L,.05,0,g);t.rotation.x=i*1.05;t.scale.x=1.5}
- const o={g,r:.28,vel:(x,z2)=>[-(z2-s.z-z)*-sp,-(x-s.cx)*sp],up(){const a=G.clock*sp;g.rotation.y=a;const c=Math.cos(a)*L,d=-Math.sin(a)*L;o.ax=s.cx-c;o.bx=s.cx+c;o.az=s.z+z-d;o.bz=s.z+z+d}};o.up();s.obs.push(o)}
+function whisk(s,z,sp){const g=group(0,.5,z,s.g),N=2;g.add(whiskT());
+ const o={g,r:.28,vel:(x,z2)=>[-(z2-s.z-z)*-sp,-(x-s.cx)*sp],up(){const a=G.clock*sp;g.rotation.y=a;const c=Math.cos(a)*N,d=-Math.sin(a)*N;o.ax=s.cx-c;o.bx=s.cx+c;o.az=s.z+z-d;o.bz=s.z+z+d}};o.up();s.obs.push(o)}
 function make(i){const z=-i*LEN,k=Math.min(1,i/14),s={i,z,cx:0,w:6.4,obs:[],g:null};const ty=i==0||G.tut&&i>1?'plain':i==1?'jars':['jars','pins','whisk','bridge','mix'][Math.floor(G.rnd(0,Math.min(5,1.5+i)))];
  if(i>1)s.cx=cl((secs.at(-1)?.cx||0)+G.rnd(-1.3,1.3),-3,3);if(ty=='bridge')s.w=2.5-k*.6;
- s.g=group(s.cx,0,z);add(rbox(s.w,.7,LEN+.1,.18),mat(ty=='bridge'?'#d93a26':looks[i%5]),0,-.36,-LEN/2,s.g);
+ s.g=group(s.cx,0,z);add(rbox(s.w,.7,LEN+.1,.18),ty=='bridge'?plank:looks[i%5],0,-.36,-LEN/2,s.g);
  const sp=G.D.sp*(1+k*.5);
  if(ty=='jars'||ty=='mix')for(let n=0;n<3+(k>.5);n++)jar(s,[-2,1.6,-.3,2.2][n]+G.rnd(-.4,.4),-2.5-n*3.3);
  if(ty=='pins'){pin(s,-4,1.1*sp,0);pin(s,-9.5,1.25*sp,2)}
  if(ty=='whisk')whisk(s,-7,1.5*sp*(i%2?1:-1));if(ty=='mix')pin(s,-12,1.2*sp,1);
  secs.push(s)}
-const drop=s=>{S.remove(s.g);s.g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})};
+const drop=s=>K.free(s.g);
 const at=z=>secs.find(s=>z<=s.z+.001&&z>s.z-LEN)||secs[0];
-function world(){while(nextI*LEN<-E.z+62)make(nextI++);if(G.mp)secs.forEach(s=>s.g.visible=s.z-LEN<E.z+24&&s.z>E.z-64);else while(secs.length&&secs[0].z-LEN>E.z+16)drop(secs.shift());floor.position.z=Math.round(E.z/3.7037)*3.7037-40}
+function world(){while(nextI*LEN<-E.z+62)make(nextI++);if(G.mp)secs.forEach(s=>s.g.visible=s.z-LEN<E.z+24&&s.z>E.z-64);else while(secs.length&&secs[0].z-LEN>E.z+16)drop(secs.shift());floor.position.z=Math.round(E.z/3.7037)*3.7037-40;sides.forEach(g=>g.position.z=floor.position.z);deco.forEach((g,i)=>{const b=-i*8;g.position.z=b+112*Math.ceil((E.z-96-b)/112)})}
 // 엔딩용 반쪽 껍데기, 흰자, 노른자
-const half=[0,1].map(i=>{const m=add(new T.SphereGeometry(r,28,12,0,6.2832,i?Math.PI/2:0,Math.PI/2),mat('#fff4e0',{side:2}));m.scale.y=1.2;return m});
-const wm=new T.Shape();for(let i=0;i<=40;i++){const a=i/40*6.2832,R=1.45+Math.sin(a*3)*.16+Math.sin(a*5+1)*.1;wm[i?'lineTo':'moveTo'](Math.cos(a)*R,Math.sin(a)*R)}
-const albumen=add(new T.ExtrudeGeometry(wm,{depth:.05,bevelSize:.12,bevelThickness:.06,bevelSegments:4}),mat('#fffdf8',{roughness:.3}));albumen.rotation.x=-Math.PI/2;
-const yolk=group();const yk=add(sph(.62,28),mat('#ffb31a',{roughness:.2}),0,0,0,yolk);yk.scale.y=.62;const yf=G.face(yolk,.42,.75,.3);yf.g.rotation.x=-.75;
+const half=[0,1].map(i=>{const g=new T.SphereGeometry(r,36,14,0,6.2832,i?Math.PI/2:0,Math.PI/2),p=g.attributes.position;for(let j=0;j<p.count;j++)if(Math.abs(p.getY(j))<.02)p.setY(j,Math.sin(j*2.4)*.07);g.computeVertexNormals();const m=add(g,wet('#fff1da',.45,.3,{side:2}));m.scale.y=1.2;return m});
+// 흰자: 가장자리가 노릇하게 튀겨진다
+const albumen=(()=>{const N=72,Q=14,P=[],U=[],I=[],R=a=>1.62+Math.sin(a*3)*.17+Math.sin(a*5+1)*.11+Math.sin(a*11)*.035;for(let j=0;j<=Q;j++)for(let i=0;i<=N;i++){const a=i/N*6.2832,q=j/Q,d=R(a)*q,x=Math.cos(a),y=Math.sin(a);P.push(x*d,y*d,.15*(1-q**5)+Math.sin(x*d*6)*Math.cos(y*d*7)*.014*q);U.push(.5+x*q*.495,.5+y*q*.495);if(j<Q&&i<N){const k=j*(N+1)+i;I.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+ const w=rgb('#fffdf6'),h=rgb('#e9a548'),d=rgb('#9a5a1e'),m=add(g,wet('#fff',.22,.9,{map:K.pic(256,256,(u,v)=>{const q=Math.hypot(u-.5,v-.5)*2.02+(K.n2(u,v,3)-.5)*.16;return blend(blend(w,h,st(.84,.96,q)),d,st(.96,1.05,q)*.8)}),bumpMap:K.bump(128,128,(u,v)=>K.n2(u,v,3)),bumpScale:1}));m.rotation.x=-Math.PI/2;return m})();
+const yolk=group();const yk=add(sph(.62,36),wet('#ffa812',.12),0,0,0,yolk);yk.scale.y=.62;const yf=G.face(yolk,.42,.75,.3);yf.g.rotation.x=-.75;
 let ex=0,ez=0;
 // 아이템 방울은 내 앞길에 놓인다. 길 모양을 정하는 난수(G.rnd)는 쓰지 않는다
 function drop1(k){const z=E.z-15,s=at(z),b=G.badge(k,1.8);b.position.set(s.cx+rnd(-1,1)*(s.w/2-.9),1,z);S.add(b);picks.push({k,b})}
@@ -55,7 +67,7 @@ function stomp(dt){const l=leap;if((l.t+=dt)>=LEAP||l.t==dt){l.t=l.t==dt?dt:0;l.
  const u=l.t/AIM,on=l.t<AIM;ring.visible=disc.visible=on;ring.position.set(l.x,.03,l.z);disc.position.set(l.x,.025,l.z);disc.scale.setScalar(Math.max(.05,u));pan.visible=true;pan.rotation.y=.6;
  pan.position.lerp(ax.set(l.x,on?(u<.86?8:8*(1-(u-.86)/.14))+.1:l.t<AIM+STAY?.1:.1+(l.t-AIM-STAY)*18,l.z),u>.8&&l.t<AIM+STAY?1:Math.min(1,dt*9));
  if(!on&&!l.hit){l.hit=true;G.shake=.45;sfx.thud();G.hiss(1200,200,.2,.8);G.spray(l.x,.1,l.z,16,'#e2ad64',6);if(E.inv<=0&&!E.fall&&!G.items.active('butter')&&Math.hypot(E.x-l.x,E.z-l.z)<PR+.25){E.inv=1.4;return G.hurt('쾅! 금이 갔어요')}}}
-G.ghosts((p,i)=>{const g=group(),m=add(sph(r,28),shell.material,0,0,0,g);m.scale.y=1.2;let l=null;const d=new T.Vector3();return{g,top:1.5,v0:[[-1.6,1.6,0,-.9,.9,-2.4,2.4][i],0,[-2,-2,-.9,-3,-3,-1,-1][i],15],draw(v){if(l){d.set(v[2]-l[2],0,-(v[0]-l[0]));const w=d.length();if(w>.0005&&w<2)m.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(d.divideScalar(w),w/r))}l=v;g.position.set(v[0],v[1]+r*1.05,v[2])}}});
+G.ghosts((p,i)=>{const g=group(),m=add(shell.geometry,shell.material,0,0,0,g);let l=null;const d=new T.Vector3();return{g,top:1.5,v0:[[-1.6,1.6,0,-.9,.9,-2.4,2.4][i],0,[-2,-2,-.9,-3,-3,-1,-1][i],15],draw(v){if(l){d.set(v[2]-l[2],0,-(v[0]-l[0]));const w=d.length();if(w>.0005&&w<2)m.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(d.divideScalar(w),w/r))}l=v;g.position.set(v[0],v[1]+r*1.05,v[2])}}});
 return{
  items:{butter:{spawn:()=>drop1('butter'),start(){E.inv=0;shell.material.emissive.set('#8a6a00')},end(){E.inv=Math.max(E.inv,1);shell.material.emissive.set('#000')}},grease:{spawn:()=>drop1('grease'),start(){G.spray(E.x,.3,E.z,16,'#ffd75e',4)}},
   stomp:{start(){leap={t:0};sfx.hop()},end(){leap=null;ring.visible=disc.visible=false;pan.rotation.y=0;panZ=E.z+11}}},

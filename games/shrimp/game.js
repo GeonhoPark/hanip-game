@@ -1,36 +1,48 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
-const def={id:'shrimp',title:'새우튀김 점프',bg:'#24386e',ground:'#d08a1c',multi:{limit:90},lives:3,life:['#ff9a6b','#ff7a48','50%'],anyKey:true,endLen:4.2,camSpeed:5,bass:[123,0,0,147,0,185,0,147],
+import {createParts,st,rgb,blend} from '../../js/parts.js';
+const def={id:'shrimp',title:'새우튀김 점프',bg:'#24386e',ground:'#d08a1c',rich:true,multi:{limit:90},lives:3,life:['#ff9a6b','#ff7a48','50%'],anyKey:true,endLen:4.2,camSpeed:5,bass:[123,0,0,147,0,185,0,147],
  how:['톡 누르면 앞으로 폴짝 뛰어요.','움직이는 튀김 조각에 맞춰 착지하세요.','오래 서 있으면 기름에 가라앉아요!'],
  ranks:[[0,'새우깡'],[250,'분식집 새우튀김'],[650,'바삭한 새우튀김'],[1400,'왕새우튀김'],[2400,'일식집 텐동'],[3600,'바다로 돌아간 새우']]};
 export const mount=(root,env)=>createGame(root,env,def,G=>{
-const {S,add,group,mat,box,cyl,sph,rbox,sfx}=G,GAP=2.7;
-const oil=add(new T.PlaneGeometry(13,150),mat('#bd6a0c',{roughness:.15,metalness:.1}),0,0,0,S,false);oil.rotation.x=-Math.PI/2;
-const rims=[-1,1].map(s=>add(box(.7,1.8,150),mat('#c4ccd4',{metalness:.35,roughness:.3}),s*6.8,.1,0,S,false));
-const bub=[...Array(34)].map((_,i)=>add(sph(.2,12),mat(i%3?'#ffd05a':'#fff0b0',{roughness:.15}),0,0,0,S,false));
+const {S,add,group,mat,box,cyl,sph,rbox,sfx}=G,GAP=2.7,K=createParts(G,'shrimp'),{L,food,wet,steel,lathe,lump,stalk,many,proto,M,prop}=K;L?.reach(1.5);S.fog=new T.Fog(def.bg,26,52);
+// 끓는 기름: 금빛 물결이 천천히 흐른다
+const OP=9,oilM=K.pic(256,256,(u,v)=>blend(blend(rgb('#cf8a1e'),rgb('#b8700f'),st(.2,.8,K.n1(u,v,3))),rgb('#e8ac3c'),st(.5,.95,K.n1(u+.4,v+.1,4))*.6),13/OP,150/OP),oilB=K.bump(256,256,(u,v)=>K.n1(u*2,v*2,4),13/OP,150/OP),oil=add(new T.PlaneGeometry(13,150),wet('#fff',.1,1,{map:oilM,bumpMap:oilB,bumpScale:.9}),0,0,0,S,false);oil.rotation.x=-Math.PI/2;
+// 튀김 냄비의 벽과 바깥 조리대
+const wallM=steel(.24),rims=[-1,1].map(s=>{const g=group(s*6.8,0,0);add(rbox(.5,1.9,150,.12),wallM,0,.05,0,g,false);add(rbox(.95,.22,150,.1),wallM,s*.12,1,0,g,false);return g});
+const TP=4,ftM=M.tile('#33508f','#2a437d','#4a67a6',90/TP,150/TP),ft=add(new T.PlaneGeometry(90,150),ftM,0,-1,0,S,false);ft.rotation.x=-Math.PI/2;
+const deco=[...Array(12)].map((_,i)=>{const g=prop[['flour','sauce','eggs','bowls','fruit','sauce'][(i+(i>>1))%6]]();g.position.set((i%2?1:-1)*(9.3+i%3*.4),-1,0);g.rotation.y=(i%2?-1:1)*(.4+i%3*.3);g.scale.setScalar(1.25);S.add(g);if(L)L.shade(0,.012,0,2,.6,g);return g});
+const crust=M.fried(),crumbG=lump(sph(.175,8).scale(1,.78,1),.2,9),BL=GAP*10,bits=group();many(lump(sph(.1,6),.25,14),crust,[...Array(90)].map((_,i)=>[(i*.618%1-.5)*12.2,.02,6-i*BL*3/90,i,i*2,i*3,.6+i%4*.3]),bits,false);
+const bubA=wet('#ffc84a',.06),bubB=wet('#fff0b0',.06),bub=[...Array(34)].map((_,i)=>add(sph(.2,10),i%3?bubA:bubB,0,0,0,S,false));
 // 새우
-const coral=mat('#ff8a5c',{roughness:.4}),pale=mat('#ffd2b8',{roughness:.4}),crust=mat('#f4c878',{roughness:.95});
-function shrimp(p,bare){const g=group(0,0,0,p),b=group(0,0,0,g);for(let i=0;i<6;i++){const a=i*.36,m=add(sph(.36-i*.032,18),i%2?pale:coral,0,.42+Math.sin(a)*.62-(i>3?(i-3)*.03:0),.45-i*.24,b);m.scale.x=1.05}
- const tail=group(0,1.02,-.95,b);[-1,0,1].forEach(s=>{const f=add(sph(.2,12),'#e8452a',s*.17,.1,-.1,tail);f.scale.set(.5,.2,1.1);f.rotation.y=-s*.6});tail.rotation.x=.7;
- [-1,1].forEach(s=>{const w=add(cyl(.02,.03,.9,6),'#e8452a',s*.16,.85,.75,b,false);w.rotation.set(.9,0,-s*.4)});[-1,1].forEach(s=>[0,1,2].forEach(i=>{const l=add(cyl(.035,.03,.28,6),'#e8452a',s*.2,.16,.4-i*.24,b,false)}));
- const coat=bare?[]:[0,1].map(k=>{const c=group(0,0,0,b);for(let i=0;i<(k?95:30);i++){const u=(i*.618)%1*4.4,a=i*1.73,R=.37-u*.032,m=add(rbox(.27,.2,.27,.07),crust,Math.cos(a)*R,.42+Math.sin(u*.36)*.62+Math.sin(a)*R,.45-u*.24,c);m.rotation.set(i,i*2,i*3)}return c});
+// 마디가 있는 몸통, 부채꼴 꼬리, 다리와 수염
+const red=wet('#e8452a',.25,.8),bodyT=proto(b=>{const q=[[0,.36,.74]];for(let i=0;i<6;i++)q.push([0,.42+Math.sin(i*.36)*.62-(i>3?(i-3)*.03:0),.45-i*.24]);
+ const k=u=>Math.sqrt(Math.min(1,u*7+.02))*(1.02-u*.52)*(1+.05*(1-(u*7)%1)),skin=wet('#fff',.24,.8,{map:K.pic(256,64,(u,v)=>{const w=(u*7)%1;return blend(blend(rgb('#ffdcc4'),rgb('#ff8250'),st(.25,.7,w)+(K.n1(u,v,3)-.5)*.3),rgb('#ef5a2c'),st(.86,.97,w)*.8)}),bumpMap:K.bump(256,32,(u,v)=>1-st(0,.12,1-(u*7)%1)*.0-((u*7)%1)*.7),bumpScale:2});
+ add(stalk(q,.37,k,42,18),skin,0,0,0,b);const tail=group(0,1.0,-.82,b);tail.rotation.x=.7;[-2,-1,0,1,2].forEach(s=>{const f=add(sph(.24,16),red,s*.11,.05-Math.abs(s)*.02,-.18+Math.abs(s)*.04,tail);f.scale.set(.42,.13,1.15);f.rotation.y=-s*.38});add(sph(.13,14),red,0,.02,.02,tail);
+ [-1,1].forEach(s=>{add(stalk([[s*.12,.62,.7],[s*.22,.95,.95],[s*.42,1.15,.75],[s*.62,1.1,.35]],.022,u=>1-u*.6,16,6),red,0,0,0,b,false);for(let i=0;i<5;i++)add(stalk([[s*.16,.2,.5-i*.2],[s*.3,.1,.52-i*.2],[s*.27,-.02,.58-i*.2]],.034,u=>1-u*.5,6,6),red,0,0,0,b,false)})});
+function shrimp(p,bare){const g=group(0,0,0,p),b=group(0,0,0,g);b.add(bodyT());
+ const coat=bare?[]:[0,1].map(k=>{const c=group(0,0,0,b),at=[];for(let i=0;i<(k?120:34);i++){const u=(i*.618)%1*4.4,a=i*1.73,R=.37-u*.032;at.push([Math.cos(a)*R,.42+Math.sin(u*.36)*.62+Math.sin(a)*R,.45-u*.24,i,i*2,i*3,.75+i*7%5*.12])}many(crumbG,crust,at,c);return c});
  return{g,b,coat}}
 const me=shrimp(S);me.b.rotation.y=Math.PI;const fh=group(0,0,0,me.g);
 // 뒤돌아 있어도 표정이 보이도록 눈을 머리 위쪽에 단다
-const eyes=[-1,1].map(s=>{const e=add(sph(.13,14),'#fff',s*.2,.74,-.42,fh,false);const p=add(sph(.07,10),'#2b1512',0,.06,.09,e,false);return e});
+const eyes=[-1,1].map(s=>{const e=add(sph(.14,20),wet('#fff',.15),s*.2,.76,-.42,fh,false);const p=add(sph(.08,14),wet('#2b1512',.1),0,.06,.085,e,false);add(sph(.025,8),G.glow('#fff'),.025,.05,.055,p,false);return e});
 let ps=[],idx=0,nextI=0,J=null,stand=0,combo=0,hops=0,inv=0,pit=null,sq=0;const P={x:0,z:0,y:0};
-const chunk=[.9,.6,.7,.55];
+const flagG=(()=>{const g=new T.PlaneGeometry(.78,.46,8,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+.39;p.setXYZ(i,x,p.getY(i),Math.sin(x*7)*.05)}g.computeVertexNormals();return g})(),flagM=food('#d93a26',{side:2,roughness:.6});
 const LIM=()=>Math.max(1.7,3.4-hops*.02)/Math.sqrt(G.D.sp)/(G.items?.active('salt')?1.9:1);
 // 앞쪽 조각에 아이템 방울을 올린다. 황금 조각은 조각 자체가 금색이 된다
-const goldM=mat('#ffcf33',{roughness:.25,emissive:'#a86a00',emissiveIntensity:.6});
-function seat1(k){let i=idx+3;while(get(i)?.it)i++;const p=get(i);if(!p)return;p.it=k;p.b=G.badge(k,k=='gold'?1.5:1.7);p.b.position.y=k=='gold'?2.1:1.6;p.g.add(p.b);if(k=='gold')p.g.children.forEach(m=>{if(m.material==crust)m.material=goldM})}
+const goldM=wet('#ffcf33',.18,1,{emissive:'#a86a00',emissiveIntensity:.55,});
+function seat1(k){let i=idx+3;while(get(i)?.it)i++;const p=get(i);if(!p)return;p.it=k;p.b=G.badge(k,k=='gold'?1.5:1.7);p.b.position.y=k=='gold'?2.1:1.6;p.g.add(p.b);if(k=='gold')p.g.traverse(m=>{if(m.material==crust)m.material=goldM})}
 const coats=()=>{const c=G.items.active('coat');me.coat[0].visible=c||G.lives<=2;me.coat[1].visible=c||G.lives<=1};
+// 튀김 조각 네 가지. 둘레에 잔거품이 인다
+const chipT=[0,1,2,3].map(v=>proto(g=>{const q=lathe([[0,-.16],[.5,-.17],[.86,-.15],[1,-.03],[.98,.08],[.88,.16],[.6,.185],[.3,.19],[0,.19]],40),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),d=Math.hypot(x,z),k=1+(Math.sin(a*3+v*2)*.035+Math.sin(a*7+v)*.03)*d;p.setXYZ(i,x*k,p.getY(i)+Math.sin(x*9+v)*Math.cos(z*8)*.022,z*k)}q.computeVertexNormals();K.flat(q,.45);add(q,crust,0,.05,0,g);
+ for(let i=0;i<30;i++){const a=i*2.4,e=i<18,d=e?.9:.2+(i*.618%1)*.6,m=add(crumbG,crust,Math.cos(a)*d,e?.08+Math.sin(i*5)*.06:.2,Math.sin(a)*d,g);m.rotation.set(i,i*2,i*3);m.scale.setScalar(e?1.05+i%3*.2:.42+i%3*.14)}
+ for(let i=0;i<22;i++){const a=i*.2856+v,d=1.09+Math.sin(i*4)*.05;add(sph(.055+i%3*.02,8),bubB,Math.cos(a)*d,0,Math.sin(a)*d,g,false)}}));
 function make(i){const w=i==0?1.5:Math.max(.72,1.2-i*.008)*(G.D.sp>1?.92:1),g=group(0,0,-i*GAP),amp=i==0?0:G.rnd(1.2,Math.min(3.6,1.8+i*.06)),sp=G.rnd(.9,1.3)*Math.min(2.2,1+i*.014)*G.D.sp*(G.tut?.7:1);
- const m=add(cyl(w,w*.92,.34,18),crust,0,.05,0,g);for(let k=0;k<9;k++){const a=k*.7,b=add(rbox(.42,.34,.42,.1),crust,Math.cos(a)*w*.92,.08+rnd(-.05,.06),Math.sin(a)*w*.92,g);b.rotation.set(k,k*2,k)}
- if(i&&i%10==0){const f=add(new T.ConeGeometry(.3,.5,3),'#d93a26',w*.75,1.15,0,g);f.rotation.z=-Math.PI/2;add(cyl(.04,.04,1.3,8),'#fffaf0',w*.62,.8,0,g)}
+ const m=chipT[i%4]();m.scale.set(w,1,w);g.add(m);if(L)L.shade(0,.012,0,w*1.5,.42,g);
+ if(i&&i%10==0){const f=add(flagG,flagM,w*.64,1.15,0,g);f.rotation.y=-i;add(cyl(.035,.035,1.35,8),'#fff3dc',w*.62,.8,0,g)}
  ps.push({i,g,w,amp,sp,ph:G.rnd(0,6),x:0,sink:0})}
-const kill=p=>{S.remove(p.g);p.g.traverse(o=>o.geometry?.dispose())},get=i=>ps.find(p=>p.i==i);
-function world(){while(nextI<idx+14)make(nextI++);if(G.mp)ps.forEach(p=>p.g.visible=p.i>idx-7&&p.i<idx+15);else while(ps[0].i<idx-3)kill(ps.shift());const z=-idx*GAP;oil.position.z=z-30;rims.forEach(r=>r.position.z=z-30)}
-function plats(){for(const p of ps){p.x=p.amp*Math.sin(G.clock*p.sp+p.ph);p.g.position.set(p.x,-p.sink*.55+Math.sin(G.clock*2+p.i)*.04,-p.i*GAP);p.g.rotation.y=p.i}
+const kill=p=>{p.g.remove(p.b);K.free(p.g)},get=i=>ps.find(p=>p.i==i);
+function world(){while(nextI<idx+14)make(nextI++);if(G.mp)ps.forEach(p=>p.g.visible=p.i>idx-7&&p.i<idx+15);else while(ps[0].i<idx-3)kill(ps.shift());const z=-idx*GAP;oil.position.z=ft.position.z=z-30;for(const t of[oilM,oilB])t&&(t.offset.y=-(z-30)/OP%1);for(const t of[ftM.map,ftM.bumpMap])t&&(t.offset.y=-(z-30)/TP%1);rims.forEach(r=>r.position.z=z-30);bits.position.z=-Math.floor(idx/10)*BL;deco.forEach((g,i)=>{const b=-i*5.5;g.position.z=b+66*Math.ceil((z-56-b)/66)})}
+function plats(){oilM.offset.x=Math.sin(G.clock*.15)*.06;if(oilB)oilB.offset.x=G.clock*.03;for(const p of ps){p.x=p.amp*Math.sin(G.clock*p.sp+p.ph);p.g.position.set(p.x,-p.sink*.55+Math.sin(G.clock*2+p.i)*.04,-p.i*GAP);p.g.rotation.y=p.i}
  bub.forEach((b,i)=>{const k=(G.clock*(.7+i%4*.2)+i*.37)%1,z=-idx*GAP+5-(i*1.7)%26;b.position.set(((i*5.3)%12)-6,k*.12-.04,z);b.scale.setScalar(Math.sin(k*3.14)*(.6+i%3*.5)+.01)})}
 function jump(){if(J||pit||G.mode!='play')return;const p=get(idx);J={t:0,x:P.x,y:P.y,z:P.z,n:1,d:.42,h:1.6};sfx.hop();sq=-.25;p.sink=0}
 // 저절로 정확히 앉는 점프: 황금 조각의 비행과 튀김옷의 되튀기
@@ -41,11 +53,12 @@ function land(){const k=J.n,sure=J.sure;J=null;const n=get(idx+k),d=sure?0:Math.
  else fall()}
 function pick1(p,d){const k=p.it;if(!k)return;if(k=='gold'&&d>.45){G.say('아깝다! 가운데!');return}p.it=null;p.g.remove(p.b);G.spray(P.x,1,P.z,18,'#ffd34d',6);G.items.take(k);if(k=='gold')fly(5,1.25,3.6)}
 function fall(){if(!G.out&&!G.tut&&G.items.use('coat')){G.say('바삭! 살았다');G.spray(P.x,.2,P.z,24,'#f4c878',7);sfx.sizzle();combo=0;P.y=.05;fly(1,.6,2.4);return}pit={t:0};combo=0;G.spray(P.x,.2,P.z,22,'#ffd05a',6);sfx.sizzle();G.hiss(3000,1500,.4,.7)}
-G.ghosts((p,i)=>{const s=shrimp(S,true);s.b.rotation.y=Math.PI;[-1,1].forEach(k=>{const e=add(sph(.13,14),'#fff',k*.2,.74,-.42,s.g,false);add(sph(.07,10),'#2b1512',0,.06,.09,e,false)});return{g:s.g,top:1.8,v0:[[-.9,.9,0,-1.7,1.7,-.9,.9][i],.25,[0,0,.6,.6,.6,1.3,1.3][i]],draw(v){const u=-v[2]/GAP;s.g.position.set(v[0],v[1],v[2]);s.g.rotation.x=u<0?0:-(u-Math.floor(u+.02))*6.283}}});
+G.ghosts((p,i)=>{const s=shrimp(S,true);s.b.rotation.y=Math.PI;[-1,1].forEach(k=>{const e=add(sph(.14,14),'#fff',k*.2,.76,-.42,s.g,false);add(sph(.08,10),'#2b1512',0,.06,.085,e,false)});return{g:s.g,top:1.8,v0:[[-.9,.9,0,-1.7,1.7,-.9,.9][i],.25,[0,0,.6,.6,.6,1.3,1.3][i]],draw(v){const u=-v[2]/GAP;s.g.position.set(v[0],v[1],v[2]);s.g.rotation.x=u<0?0:-(u-Math.floor(u+.02))*6.283}}});
 // 엔딩
-const fin=group(),rack=group(0,0,0,fin);G.plate(3,'#fffaf0',rack);for(let i=0;i<9;i++){const a=add(cyl(.05,.05,4,8),mat('#aab3bb',{metalness:.4}),(i-4)*.42,.5,0,rack);a.rotation.x=Math.PI/2;a.scale.y=Math.sqrt(1-((i-4)/5.2)**2)}
-const sauce=group(2.9,.05,1.6,fin);add(cyl(.95,.7,.7),'#1f4fd8',0,.35,0,sauce);add(cyl(.84,.84,.04),'#4a220f',0,.7,0,sauce);
-const lemon=add(cyl(.5,.5,.16,24),'#ffe04a',-2.2,.55,1.5,fin);lemon.rotation.set(1.1,0,.3);
+const fin=group(),rack=group(0,0,0,fin);K.dish(3,rack);{const p=add(new T.PlaneGeometry(3.9,3.9),food('#fffdf8',{side:2,roughness:.9}),0,.3,0,rack);p.rotation.set(-Math.PI/2,0,.5)}for(let i=0;i<9;i++){const a=add(cyl(.05,.05,4,8),steel(.2),(i-4)*.42,.5,0,rack);a.rotation.x=Math.PI/2;a.scale.y=Math.sqrt(1-((i-4)/5.2)**2)}
+const lemM=wet('#fff',.25,.8,{map:K.pic(128,128,(u,v)=>{const x=u-.5,y=v-.5,q=Math.hypot(x,y)*2,a=(Math.atan2(y,x)/6.2832*9+9)%1;return blend(rgb('#ffe03a'),rgb('#fffbe0'),Math.max(st(.8,.86,q)*(1-st(.92,.96,q)),(1-st(.02,.07,Math.min(a,1-a)))*(q<.86?1:0),1-st(.05,.12,q)))})});
+const sauce=group(2.9,.05,1.6,fin);{const g=prop.sauce();g.scale.setScalar(1.2);sauce.add(g)}
+const lemon=add(cyl(.55,.55,.18,36),[wet('#ffd928',.35),...[0,1].map(()=>lemM)],-2.2,.55,1.5,fin);lemon.rotation.set(1.1,0,.3);
 const tem=shrimp(fin);const ff=G.face(tem.g,1,.8);ff.g.position.set(0,.5,.9);
 return{
  reset(){ps.forEach(kill);ps=[];idx=nextI=hops=combo=0;J=pit=null;stand=inv=sq=0;Object.assign(P,{x:0,y:.25,z:0,off:0});world();plats();fin.visible=false;me.g.visible=true;me.coat.forEach(c=>c.visible=false);me.g.rotation.set(0,0,0)},

@@ -19,20 +19,22 @@ export function createQuality(store,apply){const fixed=!!store.get('look'),[s,d]
     if(a<=24){before=0;return}
     if(q>=TOP-1){if(a>30)store.set('look-q',TOP+'|'+day());done=true;return}
     before=a;set(q+1,true)}}}
+export{noise,mix,st,rgb,blend};
 const made=new Map(),PW=256;let sky=null;
 function panorama(){const out=new Uint16Array(PW*PW/2*4),lin=(c,k)=>{const q=new T.Color(c);return[q.r*k,q.g*k,q.b*k]},H=T.DataUtils.toHalfFloat,up=new T.Vector3(0,1,0);
   const wall=lin('#efd3c6',.62),floor=lin('#c98a62',.5),L=[[9,11,'#fff4df',9,-11,8,5],[3,12,'#ffe6cf',5,11,5,7],[14,5,'#ffffff',3,0,14,-3]].map(([w,h,c,k,...p])=>{const P=new T.Vector3(...p),z=P.clone().normalize(),x=up.clone().cross(z).normalize();return{w:w/2,h:h/2,c:lin(c,k),P,D:P.lengthSq(),x,y:z.clone().cross(x)}}),d=new T.Vector3(),q=new T.Vector3();
   for(let j=0,i=0;j<PW/2;j++)for(let k=0;k<PW;k++,i+=4){const a=((k+.5)/PW-.5)*6.28319,b=((j+.5)/(PW/2)-.5)*3.14159;d.set(Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b));let c=d.y<-.32?floor:wall;
     for(const l of L){const t=d.dot(l.P);if(t<=0)continue;q.copy(d).multiplyScalar(l.D/t).sub(l.P);if(Math.abs(q.dot(l.x))<l.w&&Math.abs(q.dot(l.y))<l.h){c=l.c;break}}
     out[i]=H(c[0]);out[i+1]=H(c[1]);out[i+2]=H(c[2]);out[i+3]=H(1)}return out}
-export function createLook(R,S,sun,hemi,id){let count=0;
+// f(u,v)는 색 [r,g,b]나 높이(0~1)를 돌려준다. 같은 게임을 다시 열면 만들어 둔 그림을 쓴다
+export function painter(id){let count=0;return(w,h,f,rx=1,ry=1,color=true)=>{const key=id+count++;let c=made.get(key);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),d=g.createImageData(w,h);for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const p=f((x+.5)/w,1-(y+.5)/h),n=typeof p=='number'?[p*255,p*255,p*255]:p;d.data[i]=n[0];d.data[i+1]=n[1];d.data[i+2]=n[2];d.data[i+3]=n[3]??255}g.putImageData(d,0,0);made.set(key,c)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(color)t.colorSpace=T.SRGBColorSpace;return t}}
+export function createLook(R,S,sun,hemi,id){
   R.debug.checkShaderErrors=false;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.14;
   // 비치는 주변: 따뜻한 방과 커다란 창문을 작은 파노라마로 직접 계산한다. 방을 3D로 그려서 찍는 것보다 훨씬 빨리 열린다
   const pan=new T.DataTexture(sky??=panorama(),PW,PW/2,T.RGBAFormat,T.HalfFloatType,T.EquirectangularReflectionMapping,T.RepeatWrapping,T.ClampToEdgeWrapping,T.LinearFilter,T.LinearFilter);pan.needsUpdate=true;
   const pm=new T.PMREMGenerator(R),env=pm.fromEquirectangular(pan);pm.dispose();pan.dispose();S.environment=env.texture;S.environmentIntensity=.36;
   hemi.intensity=.3;sun.intensity=3.5;sun.color.set('#fff0da');sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:9,bottom:-9,far:44});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.025;sun.shadow.intensity=.82;
-  // f(u,v)는 색 [r,g,b]나 높이(0~1)를 돌려준다
-  const paint=(w,h,f,rx=1,ry=1,color=true)=>{const key=id+count++;let c=made.get(key);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),d=g.createImageData(w,h);for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const p=f((x+.5)/w,1-(y+.5)/h),n=typeof p=='number'?[p*255,p*255,p*255]:p;d.data[i]=n[0];d.data[i+1]=n[1];d.data[i+2]=n[2];d.data[i+3]=n[3]??255}g.putImageData(d,0,0);made.set(key,c)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(color)t.colorSpace=T.SRGBColorSpace;return t};
+  const paint=painter(id);
   const mats=[],keep=m=>(mats.push(m),m),food=(o)=>keep(new T.MeshStandardMaterial({roughness:.75,...o})),gloss=(c,o)=>keep(new T.MeshPhysicalMaterial({color:c,roughness:.3,clearcoat:1,clearcoatRoughness:.08,...o}));
   // 물건이 바닥에 닿는 곳의 은은한 그늘
   const soft=paint(128,128,(u,v)=>{const d=Math.hypot(u-.5,v-.5)*2;return[70,25,20,255*Math.pow(1-st(.25,1,d),1.4)]}),shade=(x,y,z,r,o=.5,p=S)=>{const m=new T.Mesh(new T.PlaneGeometry(r*2,r*2),new T.MeshBasicMaterial({map:soft,transparent:true,opacity:o,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.renderOrder=1;p.add(m);return m};
