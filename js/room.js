@@ -1,8 +1,9 @@
 // "친구와 함께" 화면: 방 만들기, 번호로 들어가기, 대기실
 import {openRoom} from './net.js';
 import {createMatch,COLORS} from './match.js';
+import {MODES} from './rules.js';
+import {itemRow} from './guide.js';
 const SEAT=['tofu','egg','kimbap','tteok'];
-const MODE={easy:'Easy',normal:'Normal',hard:'Hard'};
 export function createRoomUI({el,games,nick,launch,setHash,goHome}){
   let room=null,busy=false,played=0,inGame=false,draft='',seen=0;
   const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -31,11 +32,11 @@ export function createRoomUI({el,games,nick,launch,setHash,goHome}){
       try{await navigator.clipboard.writeText(d.text+' '+d.url);inv.textContent='복사했어요! 카톡에 붙여넣기'}catch{inv.textContent='방 번호 '+r.code+' 를 알려주세요'}setTimeout(()=>{if(inv.isConnected)inv.textContent='초대 링크 보내기'},2500)});inv.id='rinv';
     const ul=h('ul','rlist');for(let s=0;s<4;s++)ul.append(seat(s,ps[s],m.host));
     const gs=h('div','rgames');for(const g of games){const b=btn(g.id==m.game?'on':'','',()=>r.setup({game:g.id}));b.disabled=!r.host||playing;b.setAttribute('aria-pressed',g.id==m.game);const i=h('img');i.src=g.face;b.style.setProperty('--g',g.colors[0]);i.alt='';b.append(i,h('span','',g.title));gs.append(b)}
-    const ds=h('div','rmode');for(const k in MODE){const b=btn('',MODE[k],()=>r.setup({mode:k}));b.setAttribute('aria-pressed',k==m.mode);b.disabled=!r.host||playing;ds.append(b)}
+    const ds=h('div','rmode');for(const k in MODES){const b=btn('',MODES[k].n,()=>r.setup({mode:k}));b.setAttribute('aria-pressed',k==m.mode);b.disabled=!r.host||playing;ds.append(b)}
     let act;if(playing){act=h('p','rwait2','친구들이 게임 중이에요. 이번 판이 끝나면 함께 해요.')}
     else if(r.host){const ok=others.length&&others.every(i=>ps[i].ready);act=btn('go',!others.length?'친구를 기다리는 중':ok?'시작하기':'모두 준비하면 시작할 수 있어요',()=>{act.disabled=true;r.start().catch(e=>{console.warn(e);lobby()})});act.id='rstart';act.disabled=!ok}
     else{act=btn('go'+(me?.ready?' sec':''),me?.ready?'준비 취소':'준비 완료!',()=>r.ready(!me?.ready));act.id='rready'}
-    c.append(code,inv,ul,h('p','rsub',r.host?'게임과 난이도를 골라 주세요':'방장이 게임을 골라요'),gs,ds,act);const y=el.scrollTop,id=document.activeElement?.id;el.replaceChildren(top('대기실'),c);el.scrollTop=y;if(id)document.getElementById(id)?.focus({preventScroll:true})}
+    c.append(code,inv,ul,h('p','rsub',r.host?'게임과 난이도를 골라 주세요':'방장이 게임을 골라요'),gs,itemRow(m.game,true)||'',ds,act);const y=el.scrollTop,id=document.activeElement?.id;el.replaceChildren(top('대기실'),c);el.scrollTop=y;if(id)document.getElementById(id)?.focus({preventScroll:true})}
   return{entry,open,leave,get code(){return room?.code},get room(){return room},
     // 결과 화면에서 대기실로
     back(){inGame=false;launch(null);if(room)change(room);else entry()},

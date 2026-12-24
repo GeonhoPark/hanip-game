@@ -86,3 +86,19 @@ canvas.live{background-image:none!important}
 .rmode{margin:20px 0 16px}#rstart,#rready{font-size:22px}
 @media(max-height:560px){#over .card{margin-top:44px}#over #final{font-size:44px}}
 @media(prefers-reduced-motion:reduce){.game .play,.roll,.pals img,#count b,#buddy svg,#over:not([hidden]) .card{animation:none}.go,.go:active{transition:none}}
+/* 아이템 설명 */
+.items{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.items button{display:flex;align-items:center;gap:6px;min-height:44px;padding:2px 14px 4px 7px;border-radius:99px;background:#fff0c9;color:var(--brown);box-shadow:inset 0 -4px 0 #f0d79a;font-size:16px;transition:transform .22s cubic-bezier(.3,2.2,.5,1)}.items button:active{transform:translateY(3px) scale(1.04,.88)}.items svg{width:32px;height:32px}
+#room .items{margin:16px 0 0;justify-content:center}
+#guide{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:#2b1512b3;text-align:center;touch-action:auto}#guide .card{max-height:100%;overflow:auto;color:var(--ink)}#guide h2{font:27px/1.2 var(--pop);color:#d9321f}
+#guide ul{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:10px}#guide li{display:flex;align-items:center;gap:14px;text-align:left;background:#fff6df;border-radius:22px;padding:12px 16px 12px 12px;word-break:keep-all}#guide li svg{flex:none;width:62px;height:62px}#guide small{font-size:13px;color:#8a4a12}#guide b{display:block;font:22px/1.2 var(--pop);color:var(--brown)}#guide li p{font-size:16px;line-height:1.4;margin-top:3px;text-wrap:pretty}
+/* 게임 중 아이템 표시 */
+#tip{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(400px,100% - 32px);display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:26px;padding:10px 16px 10px 12px;box-shadow:0 6px 0 #0004;word-break:keep-all;font-size:15px;line-height:1.35;animation:tipin .3s cubic-bezier(.2,1.6,.5,1)}#tip[hidden],#power[hidden],#rim[hidden]{display:none}#tip svg{flex:none;width:48px;height:48px}#tip b{display:block;font:19px/1.2 var(--pop);color:#d9321f}
+@keyframes tipin{0%{opacity:0;transform:translate(-50%,40px)}}
+@media(pointer:coarse){#hud:has(#jump) #tip{bottom:152px}}
+#power{display:flex;align-items:center;gap:7px;margin-top:10px;width:150px}#power svg{flex:none;width:34px;height:34px;filter:drop-shadow(0 2px 0 var(--ink))}#power i{flex:1;height:16px;border-radius:9px;background:#2b151299;border:3px solid #fff;overflow:hidden}#power b{display:block;height:100%;background:#ffcf33;transform-origin:0 50%}
+#rim{position:fixed;inset:0;box-shadow:inset 0 0 0 5px #ffd75e,inset 0 0 70px 10px #ffb21fb0;animation:rim .5s ease-in-out infinite alternate}@keyframes rim{to{opacity:.6}}#rim.ending,#power.ending{animation:rimend .2s steps(2) infinite}@keyframes rimend{50%{opacity:.25}}
+@media(max-height:560px){.items{margin-bottom:8px}#tip{bottom:10px}}
+@media(prefers-reduced-motion:reduce){#tip,#rim,#rim.ending,#power.ending{animation:none}}
+/* 시작 화면: 작은 세로 화면은 위아래로, 가로 화면은 카드를 두 칸으로 */
+@media(max-height:600px) and (orientation:portrait){#start{flex-direction:column;justify-content:space-between;padding-top:62px}#start h1{font-size:38px!important}#start .go{min-height:54px}#start .items{margin-bottom:6px}#start #dtext{margin-bottom:6px}#start .how{margin-bottom:8px}#start .sub{margin-top:9px}}
+@media(max-height:480px) and (orientation:landscape){#start{padding-top:10px}#start h1{max-width:30vw}#start .card{width:min(580px,64vw);display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-content:center;align-items:center}#start .how{grid-area:1/1/4/2;margin:0}#start .items{grid-area:4/1;margin:8px 0 0}#start #diff{grid-area:1/2;gap:6px}#start #diff button{font-size:17px}#start #dtext{grid-area:2/2;font-size:14px;margin-bottom:6px}#start .go{grid-area:3/2}#start .sub{grid-area:4/2;margin-top:10px}}
