@@ -1,0 +1,10 @@
+// 시험을 두 개씩 나란히 돌리고 실패를 모아 보여준다. node run.js solo|multi
+const {spawn}=require('child_process');const G='tofu egg kimbap pancake tteok shrimp'.split(' ');
+const SETS={
+ solo:[['items.mjs'],['effects.js'],['fit.js',...G.slice(0,3)],['fit.js',...G.slice(3)],['ranking.js'],['sync.js',...G.slice(0,3)],['sync.js',...G.slice(3)],['solo.js','nav','hub','nick','online','logic'],['solo.js','tut_']],
+ multi:[['room-rules.mjs'],['rank-rules.mjs'],['rank-list.mjs'],['lobby.js','lobby'],['lobby.js','drop'],['yard.js'],...G.map(g=>['crowd.js',g])]};
+const NEW={'crowd.js':{N:'3',LIM:'12'},'yard.js':{LIM:'12'}},BAD=/\bFAIL\b|\bBAD\b|\bDIFF\b|same result:? false|^bad [1-9]/m;
+const one=a=>new Promise(done=>{let o='';const p=spawn(process.execPath,a,{cwd:__dirname,env:{...process.env,...NEW[a[0]]}}),t=setTimeout(()=>{o+='\nFAIL 시간 초과';p.kill()},180000);p.stdout.on('data',d=>o+=d);p.stderr.on('data',d=>o+=d);p.on('close',c=>{clearTimeout(t);const ok=c===0&&o.trim()&&!BAD.test(o);console.log((ok?'통과  ':'실패  ')+a.join(' '));if(!ok)console.log(o.slice(0,2500));done(ok)})});
+(async()=>{const set=SETS[process.argv[2]];if(!set)throw new Error('solo 또는 multi를 적어 주세요');
+ // 규칙 시험은 빈 저장소에서 차례로 해야 한다
+ let ok=true;const q=[...set];while(q[0][0].endsWith('.mjs'))ok=await one(q.shift())&&ok;await Promise.all([0,1].map(async()=>{let a;while(a=q.shift())ok=await one(a)&&ok}));console.log(ok?'\n모두 통과했어요':'\n실패한 시험이 있어요');process.exit(ok?0:1)})();

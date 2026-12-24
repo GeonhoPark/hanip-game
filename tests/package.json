@@ -1,0 +1,16 @@
+{
+  "name": "hanip-game-tests",
+  "private": true,
+  "description": "한입 게임의 미리보기와 자동 시험. 게임 자체는 설치할 것이 없습니다.",
+  "scripts": {
+    "dev": "node serve.js",
+    "dev:multi": "firebase emulators:exec --config ../firebase.json --project demo-game --only auth,database \"node serve.js --multi\"",
+    "test": "node run.js solo",
+    "test:multi": "firebase emulators:exec --config ../firebase.json --project demo-game --only auth,database,firestore \"node run.js multi\"",
+    "check:live": "node live.mjs"
+  },
+  "devDependencies": {
+    "firebase-tools": "13.35.1",
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,8 @@
+import {createRank} from '../js/rank.js';const f0=globalThis.fetch;globalThis.fetch=(u,o)=>f0(String(u).replace('https://firestore.googleapis.com','http://127.0.0.1:8080').replace(/https:\/\/(identitytoolkit|securetoken)\.googleapis\.com/,'http://127.0.0.1:9099/$1.googleapis.com'),o);
+const R='http://127.0.0.1:8080/v1/projects/demo-game/databases/(default)/documents/boards/';const put=(b,i,s)=>f0(`${R}${b}/scores/u${String(i).padStart(3,'0')}`,{method:'PATCH',headers:{authorization:'Bearer owner','content-type':'application/json'},body:JSON.stringify({fields:{nick:{stringValue:'선수'+i},score:{integerValue:String(s)}}})});
+await Promise.all([...Array(134).keys()].map(i=>put('egg-easy-s2',i,1000-Math.floor(i/3)*10)));await Promise.all([...Array(50).keys()].map(i=>put('egg-hard-s2',i,i)));
+const mk=m=>({get:k=>m[k]??null,set:(k,v)=>{m[k]=v}}),cfg={apiKey:'fake',projectId:'demo-game'};
+const all=async v=>{const o=[];let n=0;while(!v.done&&n++<20)o.push(...await v.next());return{o,n}};const t=(l,c,...x)=>console.log(c?'ok  ':'FAIL',l,...x);
+const m={'egg-best-easy-s2':'705',nick:'나야'},r=createRank(mk(m),cfg);let v=await r.browse('egg','easy'),{o,n}=await all(v);
+t('everyone once',o.length==135&&v.total==135&&new Set(o.map(x=>x.nick)).size==135,o.length,'pages',n);t('sorted',o.every((x,i)=>!i||o[i-1].score>=x.score));t('me marked once at my rank',o.filter(x=>x.me).length==1&&o.findIndex(x=>x.me)+1==v.mine.rank,v.mine.rank);
+const g={nick:'구경'};v=await createRank(mk(g),cfg).browse('egg','hard');({o,n}=await all(v));t('exactly 50, viewer has no account',o.length==50&&v.mine==null&&!g['rank-token'],n);v=await createRank(mk({}),cfg).browse('egg','normal');({o}=await all(v));t('empty',o.length==0&&v.total==0&&v.live);

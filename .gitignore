@@ -1,0 +1,5 @@
+node_modules/
+tests/out/
+*-debug.log
+.DS_Store
+.firebase/
