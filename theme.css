@@ -102,3 +102,16 @@ canvas.live{background-image:none!important}
 /* 시작 화면: 작은 세로 화면은 위아래로, 가로 화면은 카드를 두 칸으로 */
 @media(max-height:600px) and (orientation:portrait){#start{flex-direction:column;justify-content:space-between;padding-top:62px}#start h1{font-size:38px!important}#start .go{min-height:54px}#start .items{margin-bottom:6px}#start #dtext{margin-bottom:6px}#start .how{margin-bottom:8px}#start .sub{margin-top:9px}}
 @media(max-height:480px) and (orientation:landscape){#start{padding-top:10px}#start h1{max-width:30vw}#start .card{width:min(580px,64vw);display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-content:center;align-items:center}#start .how{grid-area:1/1/4/2;margin:0}#start .items{grid-area:4/1;margin:8px 0 0}#start #diff{grid-area:1/2;gap:6px}#start #diff button{font-size:17px}#start #dtext{grid-area:2/2;font-size:14px;margin-bottom:6px}#start .go{grid-area:3/2}#start .sub{grid-area:4/2;margin-top:10px}}
+/* 효과 막대는 효과마다 하나씩, 방해 알림, 여덟 명 화면 */
+#power{display:grid;gap:5px;width:150px}#power:empty,#feed:empty{display:none}#power div{display:flex;align-items:center;gap:7px}#power .k-event b{background:#ff7a2e}#power .k-prank b{background:#b57bff}
+#power .ending{animation:rimend .2s steps(2) infinite}#rim.k-event{box-shadow:inset 0 0 0 5px #ff7a2e,inset 0 0 70px 10px #ff4a1fa0}#rim.k-prank{box-shadow:inset 0 0 0 5px #b57bff,inset 0 0 80px 14px #7a34e0b0}
+#feed{display:grid;gap:4px;justify-items:start;margin-top:8px}#feed div{display:flex;align-items:center;gap:6px;max-width:66vw;background:#fff;color:var(--ink);border-radius:99px;padding:3px 12px 4px 5px;font-size:14px;animation:tipin2 .25s}#feed .me{background:#b57bff;color:#1d0838}#feed svg{flex:none;width:24px;height:24px}#feed span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@keyframes tipin2{0%{opacity:0;transform:translateX(-30px)}}
+#guide .k-event{color:#c23a08}#guide .k-prank{color:#7a34e0}
+#riv [hidden]{display:none}#riv .sum{order:9;color:#fff;font-size:15px;text-shadow:0 2px 0 var(--ink)}
+.rlist p{grid-column:1/-1;text-align:center;font-size:14px;color:#7a5a3c;margin-top:8px}.rlist li:nth-child(n+5){margin-top:10px}
+#over .card{max-height:calc(100dvh - 78px);display:flex;flex-direction:column}#over .card>*{flex:none}#over #rank{flex:0 1 auto;min-height:92px;overflow:auto;touch-action:pan-y}#over .card>#buddy{flex:none}
+#rank ol:has(li:nth-child(6)){gap:3px}#rank ol:has(li:nth-child(6)) li{padding-top:2px;padding-bottom:2px;font-size:16px}#rank ol:has(li:nth-child(6)) b{width:24px;height:24px}
+@media(prefers-reduced-motion:reduce){#power .ending,#feed div{animation:none}}
+#riv .sum{justify-self:start;width:max-content;background:#2b1512b0;border-radius:99px;padding:3px 12px;text-shadow:none}#riv div span{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#over h2{word-break:keep-all;text-wrap:balance}
+@media(max-height:600px) and (orientation:portrait){#start .items{gap:6px;flex-wrap:nowrap}#start .items button{flex:1 1 auto;flex-direction:column;justify-content:center;padding:4px 6px 6px;gap:1px;border-radius:16px;font-size:14px;line-height:1.15;white-space:nowrap}#start .items svg{width:24px;height:24px}}
+@media(max-height:480px) and (orientation:landscape){#riv:has(.sum) div:not([style*="order: 0"]){display:none}#feed div:nth-child(2){display:none}}

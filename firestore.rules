@@ -1,11 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    // boards/<게임>-<난이도>/scores/<사용자>
+    // boards/<게임>-<난이도>-<시즌>/scores/<사용자>. 시즌이 없는 것은 첫 시즌
     match /boards/{board}/scores/{uid} {
       allow read: if true;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && board.matches('^(tofu|egg|kimbap|pancake|tteok|shrimp)-(easy|normal|hard)$')
+        && board.matches('^(tofu|egg|kimbap|pancake|tteok|shrimp)-(easy|normal|hard)(-s2)?$')
         && request.resource.data.keys().hasOnly(['nick', 'score'])
         && request.resource.data.nick is string
         && request.resource.data.nick.size() >= 1 && request.resource.data.nick.size() <= 20

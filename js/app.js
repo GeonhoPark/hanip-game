@@ -1,3 +1,4 @@
+import {board,bestKey} from './rules.js';
 import {games} from './games.js';
 import {createRank,cleanNick,nickOf} from './rank.js';
 import {canMulti} from './net.js';
@@ -15,7 +16,7 @@ const drawWho=()=>{$('who').textContent=entered+' 님'};
 function ask(next,draft){after=next;$('gate').hidden=false;$('nick').value=draft??entered;$('nerr').textContent='';$('ncancel').parentNode.hidden=!entered;$('ntitle').textContent=entered?'닉네임 바꾸기':'닉네임을 정해 주세요';$('nok').textContent=entered?'바꾸기':'이 이름으로 시작';if(entered)$('nick').focus()}
 $('nform').onsubmit=e=>{e.preventDefault();const n=cleanNick($('nick').value);if([...n].length<2){$('nerr').textContent='두 글자 이상 적어 주세요.';$('nick').focus();return}
   const first=!entered;entered=n;store.set('nick',n);
-  if(first)for(const g of games)for(const m of['easy','normal','hard']){const s=+store.get((g.id=='tofu'?'tofu-best-':g.id+'-best-')+m)||0;if(s)rank.saveLocal(g.id+'-'+m,n,s)}
+  if(first)for(const g of games)for(const m of['easy','normal','hard']){const s=+store.get(bestKey(g.id,m))||0;if(s)rank.saveLocal(board(g.id,m),n,s)}
   $('nick').blur();$('gate').hidden=true;drawWho();const f=after;after=null;f?.()};
 $('ncancel').onclick=()=>{$('gate').hidden=true;after=null};
 $('who').onclick=()=>ask();

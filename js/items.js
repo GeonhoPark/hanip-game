@@ -1,34 +1,88 @@
 // 게임마다 있는 아이템과 이벤트의 설명. 시작 화면, 일시정지, 대기실, 게임 중 안내가 모두 이 목록을 쓴다.
-// kind: power 필살 아이템, event 깜짝 이벤트, bonus 보너스. multi:true면 친구와 함께 할 때만 나온다.
+// kind: power 필살 아이템, event 깜짝 이벤트, bonus 보너스, prank 방해 아이템. multi:true면 친구와 함께 할 때만 나온다.
 // 언제 얼마나 나오는지는 rules.js, 실제로 벌어지는 일은 각 게임의 items:{id:{spawn,start,end}}에 있다.
 import {numbers} from './rules.js';
-const svg=s=>`<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`;
-export const KINDS={power:'필살 아이템',event:'깜짝 이벤트',bonus:'보너스'};
+const svg=s=>`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`,K='stroke="#5b2a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+export const KINDS={power:'필살 아이템',event:'깜짝 이벤트',bonus:'보너스',prank:'방해 아이템'};
 export const ITEMS={
-  tofu:[{id:'bean',kind:'bonus',name:'콩',text:'도마 위에 나온 콩을 먹으면 50점을 더 받아요.',
-    icon:svg('<ellipse cx="24" cy="25" rx="17" ry="13" fill="#f2c53d" stroke="#5b2a10" stroke-width="3" transform="rotate(-18 24 25)"/><path d="M19 28q5 3 10-2" fill="none" stroke="#7a4a12" stroke-width="3.5" stroke-linecap="round"/><path d="M14 21q4-6 10-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>')}],
-  kimbap:[{id:'oil',kind:'power',name:'참기름',shout:'참기름 질주!',text:'먹으면 잠깐 번쩍이며 질주해요. 장애물을 다 부수고, 부술수록 점수가 커져요!',
-    icon:svg('<path d="M20 11h8v7q8 4 8 12v10q0 4-4 4H16q-4 0-4-4V30q0-8 8-12z" fill="#a4540f" stroke="#5b2a10" stroke-width="3" stroke-linejoin="round"/><rect x="18.5" y="3.5" width="11" height="8" rx="2.5" fill="#ffcf33" stroke="#5b2a10" stroke-width="3"/><path d="M12 28h24v9H12z" fill="#fff0c9" stroke="#5b2a10" stroke-width="2.5"/><path d="M24 29.5q4 4 0 6-4-2 0-6z" fill="#f2a51f"/>')}]};
+  tofu:[
+    {id:'ice',kind:'power',name:'얼음',shout:'꽁꽁 언두부!',text:'언두부가 돼서 칼을 한 번 튕겨내요. 깡!',
+      icon:svg(`<path d="M8 17L24 8l16 9v15l-16 9-16-9z" fill="#8fdcff" ${K}/><path d="M8 17l16 9 16-9M24 26v15" fill="none" ${K}/><path d="M14 25v5M33 13l-6-3" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)},
+    {id:'bean',kind:'bonus',name:'콩',text:'도마 위에 나온 콩을 먹으면 50점을 더 받아요.',
+      icon:svg(`<ellipse cx="24" cy="25" rx="17" ry="13" fill="#f2c53d" ${K} transform="rotate(-18 24 25)"/><path d="M19 28q5 3 10-2" fill="none" stroke="#7a4a12" stroke-width="3.5" stroke-linecap="round"/><path d="M14 21q4-6 10-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)},
+    {id:'dark',kind:'event',name:'셰프 필살기',shout:'셰프 필살기!',text:'불이 꺼지고 셰프가 도마를 연달아 내리쳐요. 빨간 선 사이로 피하세요!',
+      icon:svg(`<rect x="4" y="7" width="40" height="34" rx="12" fill="#3a1f4d" ${K}/><path d="M11 18l10 5M37 18l-10 5" stroke="#ff3b1f" stroke-width="4" stroke-linecap="round"/><circle cx="17" cy="27" r="3.5" fill="#ffdc3a"/><circle cx="31" cy="27" r="3.5" fill="#ffdc3a"/>`)},
+    {id:'chili',kind:'prank',multi:true,name:'고추',text:'먹으면 셰프가 화나서 앞서가는 친구를 노려요.',
+      icon:svg(`<path d="M33 13q6 14-6 22-9 6-20 5 13-5 15-14 1-9 11-13z" fill="#f0402a" ${K}/><path d="M33 14q0-6 6-8" fill="none" stroke="#3f9b3f" stroke-width="5" stroke-linecap="round"/>`)}],
+  egg:[
+    {id:'butter',kind:'power',name:'버터',shout:'버터 미끄럼!',text:'빠르게 미끄러지며 양념통과 밀대를 볼링핀처럼 날려요. 옆으로 떨어지지도 않아요.',
+      icon:svg(`<path d="M6 22l12-9h24v15l-12 9H6z" fill="#ffe45c" ${K}/><path d="M6 22h24v15M30 22l12-9" fill="none" ${K}/><path d="M12 28h9" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)},
+    {id:'stomp',kind:'event',name:'프라이팬 점프',shout:'프라이팬 점프!',text:'프라이팬이 날아올라 쿵쿵 내리찍어요. 빨간 동그라미 밖으로 피하세요!',
+      icon:svg(`<path d="M8 25q0 9 11 9t11-9z" fill="#3b4046" ${K}/><path d="M30 26l13-7" stroke="#d93a26" stroke-width="6" stroke-linecap="round"/><path d="M10 41h18M13 16V7M19 13V5M25 16V7" stroke="#ff5a45" stroke-width="3.5" stroke-linecap="round"/>`)},
+    {id:'grease',kind:'prank',multi:true,name:'식용유',text:'먹으면 앞서가는 친구의 바닥이 미끌미끌해져요.',
+      icon:svg(`<path d="M19 5h10v7q7 4 7 11v17q0 3-3 3H15q-3 0-3-3V23q0-7 7-11z" fill="#ffd75e" ${K}/><path d="M12 25h24v10H12z" fill="#fff" ${K}/><path d="M24 26.5q4 4 0 6-4-2 0-6z" fill="#f2a51f"/>`)}],
+  kimbap:[
+    {id:'oil',kind:'power',name:'참기름',shout:'참기름 질주!',text:'먹으면 잠깐 번쩍이며 질주해요. 장애물을 다 부수고, 부술수록 점수가 커져요!',
+      icon:svg(`<path d="M20 11h8v7q8 4 8 12v10q0 4-4 4H16q-4 0-4-4V30q0-8 8-12z" fill="#a4540f" ${K}/><rect x="18.5" y="3.5" width="11" height="8" rx="2.5" fill="#ffcf33" ${K}/><path d="M12 28h24v9H12z" fill="#fff0c9" stroke="#5b2a10" stroke-width="2.5"/><path d="M24 29.5q4 4 0 6-4-2 0-6z" fill="#f2a51f"/>`)},
+    {id:'rain',kind:'event',name:'재료 비',shout:'재료 비!',text:'재료가 우수수 쏟아져요. 마지막엔 큰 칼이 막으니 빈 쪽으로 피하세요!',
+      icon:svg(`<path d="M12 21q-7 0-7-6t8-6q3-6 11-6t10 6q9 0 9 6t-8 6z" fill="#dff1ff" ${K}/><rect x="9" y="27" width="8" height="8" rx="2" fill="#ff8a2b" ${K}/><rect x="21" y="33" width="8" height="8" rx="2" fill="#ffdc3a" ${K}/><rect x="33" y="27" width="8" height="8" rx="2" fill="#3f9b3f" ${K}/>`)},
+    {id:'trap',kind:'prank',multi:true,name:'와사비 폭탄',text:'먹으면 앞서가는 친구의 길에 와사비를 세 개 떨어뜨려요.',
+      icon:svg(`<path d="M6 40q-1-13 10-15 1-9 8-9t8 9q11 2 10 15z" fill="#8cc63f" ${K}/><path d="M24 16q-1-7 5-9" fill="none" ${K}/><path d="M31 7l5-3M32 10l6 1" stroke="#ff5a45" stroke-width="3" stroke-linecap="round"/><path d="M14 33q2-4 6-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)}],
+  pancake:[
+    {id:'syrup',kind:'power',name:'시럽',shout:'끈적 시럽!',text:'시럽 팬케이크를 쌓으면 다음 세 장은 어긋나도 착 붙어서 안 잘려요.',
+      icon:svg(`<path d="M14 16h17v24q0 3-3 3H17q-3 0-3-3z" fill="#a34a0c" ${K}/><path d="M17 16V8h11v8M31 21q9-1 9 7t-9 7" fill="none" ${K}/><path d="M17 8h11v7H17z" fill="#ffcf33" ${K}/><path d="M19 23v11" stroke="#f0a35a" stroke-width="3" stroke-linecap="round"/>`)},
+    {id:'choco',kind:'bonus',name:'초코칩',text:'초코칩 팬케이크를 쌓으면 50점을 더 받아요.',
+      icon:svg(`<ellipse cx="24" cy="27" rx="19" ry="12" fill="#ffdf9c" ${K}/><path d="M12 25l4-5 4 5zM22 32l4-5 4 5zM28 22l4-5 4 5z" fill="#5a2f1a" stroke="#5a2f1a" stroke-width="2" stroke-linejoin="round"/>`)},
+    {id:'berry',kind:'bonus',name:'딸기',text:'딸기 팬케이크를 쌓으면 작아진 탑이 다시 커져요.',
+      icon:svg(`<path d="M24 43Q8 33 8 21q0-8 8-8h16q8 0 8 8 0 12-16 22z" fill="#ff4d5e" ${K}/><path d="M14 13l10-7 10 7-10 5z" fill="#4f9438" ${K}/><path d="M17 24v2M24 27v2M31 24v2M21 34v1M28 34v1" stroke="#ffe08e" stroke-width="3" stroke-linecap="round"/>`)},
+    {id:'wind',kind:'event',name:'바람',shout:'바람이 분다!',text:'바람이 불면 팬케이크가 빨라졌다 느려졌다 해요. 잘 보고 누르세요!',
+      icon:svg(`<path d="M5 18h23q7 0 7-6t-6-6-6 5M5 27h33q6 0 6 6t-6 6-6-5M5 36h17" fill="none" stroke="#5b2a10" stroke-width="7" stroke-linecap="round"/><path d="M5 18h23q7 0 7-6t-6-6-6 5M5 27h33q6 0 6 6t-6 6-6-5M5 36h17" fill="none" stroke="#a8ddff" stroke-width="3" stroke-linecap="round"/>`)},
+    {id:'powder',kind:'prank',multi:true,name:'베이킹파우더',text:'이 팬케이크를 쌓으면 앞서가는 친구의 팬케이크가 훨씬 빨라져요.',
+      icon:svg(`<rect x="11" y="10" width="26" height="33" rx="4" fill="#7a8cf0" ${K}/><rect x="9" y="5" width="30" height="8" rx="3" fill="#fff" ${K}/><path d="M26 18l-8 11h6l-2 9 9-12h-6z" fill="#ffdc3a" stroke="#5b2a10" stroke-width="2.5" stroke-linejoin="round"/>`)}],
+  tteok:[
+    {id:'cheese',kind:'power',name:'치즈',shout:'치즈 이불!',text:'물 위에서 치즈를 잡으면 국물이 치즈로 덮여요. 젓가락도 국자도 못 들어와요!',
+      icon:svg(`<path d="M5 27L33 9q10 3 10 14v16H5z" fill="#ffd23a" ${K}/><path d="M5 27h38" fill="none" ${K}/><circle cx="15" cy="34" r="3" fill="#e79a14"/><circle cx="29" cy="33" r="4" fill="#e79a14"/><circle cx="32" cy="18" r="3" fill="#e79a14"/>`)},
+    {id:'boil',kind:'event',name:'불 세기 최대',shout:'불 세기 최대!',text:'국물이 펄펄 끓어서 숨이 빨리 닳아요. 대신 점수가 두 배예요!',
+      icon:svg(`<path d="M24 4q3 9 9 14t6 13q0 13-15 13T9 31q0-7 6-12 1 5 4 6 0-12 5-21z" fill="#ff5a1f" ${K}/><path d="M24 26q7 6 6 11-1 5-6 5t-6-5q0-5 6-11z" fill="#ffd23a"/>`)},
+    {id:'pepper',kind:'prank',multi:true,name:'후추',text:'물 위에서 잡으면 앞서가는 친구가 숨을 오래 못 참아요. 에취!',
+      icon:svg(`<path d="M15 17h18l3 23q0 3-3 3H15q-3 0-3-3z" fill="#fff" ${K}/><path d="M15 17q0-12 9-12t9 12z" fill="#8a8f96" ${K}/><path d="M21 11h.1M27 11h.1" stroke="#2b1512" stroke-width="3.5" stroke-linecap="round"/><path d="M19 27h.1M28 25h.1M24 32h.1M30 34h.1M18 36h.1" stroke="#2b1512" stroke-width="4" stroke-linecap="round"/>`)}],
+  shrimp:[
+    {id:'coat',kind:'power',name:'튀김옷',shout:'바삭 튀김옷!',text:'기름에 빠져도 한 번은 바삭하게 튀어 올라 다음 조각에 앉아요.',
+      icon:svg(`<path d="M13 8l6 4h10l6-4 9 9-6 7-3-2v20H13V22l-3 2-6-7z" fill="#f4c878" ${K}/><path d="M19 23h.1M27 20h.1M23 30h.1M30 31h.1M18 36h.1M27 38h.1" stroke="#b9791f" stroke-width="4" stroke-linecap="round"/>`)},
+    {id:'gold',kind:'event',name:'황금 튀김',shout:'슝! 다섯 칸!',text:'반짝이는 황금 조각의 가운데에 앉으면 다섯 칸을 한 번에 날아가요.',
+      icon:svg(`<path d="M24 4l6 12 13 2-9 10 2 14-12-6-12 6 2-14L5 18l13-2z" fill="#ffd23a" ${K}/><path d="M20 20l4-7" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)},
+    {id:'salt',kind:'prank',multi:true,name:'왕소금',text:'먹으면 앞서가는 친구의 튀김 조각이 무거워져서 빨리 가라앉아요.',
+      icon:svg(`<path d="M11 16h26l3 24q0 3-3 3H11q-3 0-3-3z" fill="#eaf4ff" ${K}/><path d="M11 16q0-9 13-9t13 9z" fill="#4a7dff" ${K}/><path d="M24 23v13M18 31l6 6 6-6" fill="none" stroke="#4a7dff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`)}]};
 export const itemsOf=(id,multi)=>(ITEMS[id]||[]).filter(x=>multi||!x.multi);
 
-// 한 판의 진행. 언제 나올지는 rand로만 정하고 내가 먹었는지에 영향받지 않아서, 함께 하기에서도 모두 같은 순간에 나온다.
-//   hooks[id]: spawn() 화면에 내놓기, start(초) 효과 시작, end() 효과 끝. ui: 화면 표시(guide.js)
-const WARN=1.6;
-export function createItems({id,multi,rand,hooks,ui}){
-  const list=itemsOf(id,multi).filter(x=>hooks[x.id]).map(x=>({x,h:hooks[x.id]}));let on=true;
-  const draw=s=>s.n.every+(rand()*2-1)*s.n.spread,find=k=>list.find(s=>s.x.id==k);
-  const begin=s=>{s.full=s.left=s.n.last;s.h.start?.(s.left);ui?.start(s.x)},stop=s=>{if(!(s.left>0))return;s.left=0;s.h.end?.();ui?.stop(s.x)};
+// 한 판의 진행. 나오는 순간은 따로 둔 난수로만 정하고 내가 먹었는지에 영향받지 않아서, 함께 하기에서도 모두 같은 순간에 나온다.
+//   hooks[id]: spawn() 화면에 내놓기, start(초) 효과 시작, end() 효과 끝. spawn이 없는 이벤트는 예고 뒤 저절로 시작한다
+//   방해 아이템: 먹으면 앞서가는 친구에게 보낸다(match.js의 prank). start/end는 내가 당했을 때, aim(대상,시각)은 모두에게 불린다
+const WARN=1.6,MORE=1.4;
+export function createItems({id,mp,hooks,ui}){
+  const list=itemsOf(id,!!mp).filter(x=>hooks[x.id]).map(x=>({x,h:hooks[x.id],left:0})),find=k=>list.find(s=>s.x.id==k),prank=list.find(s=>s.x.kind=='prank');
+  let on=true,rand=Math.random,t=0,due=[];
+  const draw=s=>s.n.every+(rand()*2-1)*s.n.spread;
+  // 함께 하기에서 뒤처진 사람은 필살 아이템이 더 오래 간다
+  const begin=s=>{const more=s.x.kind=='power'&&mp?.behind();s.full=s.uses=s.n.uses+(s.n.uses&&more?1:0);s.left=s.uses?1e9:s.n.last*(more?MORE:1);if(!s.uses)s.full=s.left;s.h.start?.(s.left);ui?.start(s.x)};
+  const stop=s=>{if(!(s.left>0))return;s.left=0;s.h.end?.();ui?.stop(s.x)};
+  if(mp)mp.onPrank=(from,to,at)=>{if(!prank)return;const nm=s=>mp.roster.find(p=>p.slot==s)?.nick||'';ui?.feed(prank.x,nm(from),nm(to),to==mp.slot);prank.h.aim?.(to,at);if(to==mp.slot&&on)due.push(at)};
   return{
-    reset(D){on=true;ui?.clear();for(const s of list){stop(s);s.n=numbers(D,s.x);s.next=s.n.first;s.warn=0;s.left=0}},
-    step(dt){for(const s of list){
-      if(s.left>0){s.left-=dt;if(s.left<=0){s.left=1e-9;stop(s)}else ui?.gauge(s.x,s.left/s.full,s.left)}
-      if(s.warn>0&&(s.warn-=dt)<=0&&on)begin(s);
-      if((s.next-=dt)<=0){s.next=s.n.life+draw(s);if(s.x.kind=='event'){s.warn=WARN;ui?.warn(s.x)}else{s.h.spawn();if(on)ui?.spawn(s.x)}}}},
+    get rand(){return rand},
+    // 새 판. 효과를 모두 끝낸 뒤 게임이 자기 상태를 되돌리도록, 게임의 reset보다 먼저 부른다
+    reset(D){for(const s of list)stop(s);on=true;t=0;due=[];rand=mp?mp.fork(7):Math.random;ui?.clear();for(const s of list){s.n=numbers(D,s.x);s.next=s.n.first;s.warn=0}},
+    step(dt){t+=dt;for(let i=due.length;i--;)if(t>=due[i]){due.splice(i,1);begin(prank)}
+      for(const s of list){
+      if(s.left>0&&!s.uses){s.left-=dt;if(s.left<=0){s.left=1e-9;stop(s)}else ui?.gauge(s.x,s.left/s.full,s.left)}
+      if(s.warn>0&&(s.warn-=dt)<=0)begin(s);
+      if((s.next-=dt)<=0){s.next=s.n.life+draw(s);if(s.h.spawn){s.h.spawn();if(on)ui?.spawn(s.x)}else{s.warn=WARN;if(on)ui?.warn(s.x)}}}},
     // 게임이 먹었다고 알린다. 혼자 할 때 사라질 시간이 정해진 아이템은 먹은 때부터 다시 센다
-    take(k){const s=find(k);ui?.take(s.x);if(!multi&&s.n.life)s.next=draw(s);if(s.n.last)begin(s)},
+    take(k){const s=find(k);if(!on)return;ui?.take(s.x);if(!mp&&s.n.life)s.next=draw(s);if(s.x.kind=='prank')mp.prank();else if(s.x.kind=='power')begin(s)},
+    // 횟수로 쓰는 아이템을 한 번 쓴다. 쓸 수 있었으면 true
+    use(k){const s=find(k);if(!(s?.left>0))return false;if(--s.uses<=0)stop(s);else ui?.gauge(s.x,s.uses/s.full,9);return true},
     life:k=>find(k).n.life,left:k=>Math.max(0,find(k)?.left||0),active:k=>(find(k)?.left||0)>0,
-    // 내 판이 끝났다. 나오는 순서는 계속 이어 가고 효과만 멈춘다
-    out(){on=false;list.forEach(stop);ui?.clear()},
+    // 내 판이 끝났다. 나오는 순서와 이벤트는 모두와 똑같이 이어 가고 내 효과만 멈춘다
+    out(all=!mp){on=false;due=[];for(const s of list)if(all||s.x.kind!='event')stop(s);ui?.clear()},
     // 시험용: 바로 나오게 하거나 한동안 안 나오게
     set(k,sec){find(k).next=sec}};
 }

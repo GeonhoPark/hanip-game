@@ -1,21 +1,30 @@
 // 한 판의 동기화. 모든 기기가 같은 시작 시각과 같은 난수로 1/60초씩 똑같이 진행하고, 상대는 0.2초 전 위치를 이어서 그린다.
-export const COLORS=['#d93a26','#1f4fd8','#2f9e4f','#8a3fd1'];
-const STEP=1/60,LAG=.2,GONE=6;
+export const COLORS=['#d93a26','#1f4fd8','#2f9e4f','#8a3fd1','#c96a00','#0b8585','#c2318a','#5f4a3a'];
+const STEP=1/60,GONE=6;
+const stream=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export function createMatch(room,limit,byTime){
   const{round,seed,startAt,mode,roster:ros}=room.meta,roster=Object.entries(ros).filter(x=>x[1]).map(([s,nick])=>({slot:+s,nick,color:COLORS[s]}));
-  let a=seed>>>0,ran=0,sent=0,mineDone=null,overAt=0,timed=false;const locks={},st={};
-  for(const p of roster)st[p.slot]={buf:[],gone:0,score:0,lives:null,res:null};
+  // 다섯 명부터는 위치를 조금 덜 자주 보내서 데이터 사용량을 줄인다
+  const crowd=roster.length>4,EVERY=crowd?150:98,LAG=crowd?.3:.2;
+  let pr=[0,0,0],ran=0,sent=0,mineDone=null,overAt=0,timed=false;const locks={},st={};
+  for(const p of roster)st[p.slot]={buf:[],pn:0,gone:0,score:0,lives:null,res:null};
   const time=()=>(room.now()-startAt)/1000;
   const res=()=>{for(const p of roster){const r=room.players[p.slot]?.res?.split(',').map(Number);if(r&&r[0]==round&&!st[p.slot].res)st[p.slot].res={score:r[1],t:r[2]}}};
   const presence=()=>{for(const p of roster){const s=st[p.slot];if(p.slot==room.slot)continue;const here=!!room.players[p.slot]&&(time()<GONE+4||time()-(s.seen||0)<GONE);s.gone=here?0:s.gone||time()}};
-  room.onLive=(slot,v)=>{const s=st[slot],n=v.split(',').map(Number);if(!s||n[0]!=round||n.some(x=>!Number.isFinite(x)))return;const T=n[1];if(s.buf.length&&T<=s.buf.at(-1).T)return;s.seen=time();s.score=n[2];s.lives=n[3];s.buf.push({T,v:n.slice(4)});if(s.buf.length>14)s.buf.shift()};
+  room.onLive=(slot,v)=>{const s=st[slot],n=v.split(',').map(Number);if(!s||n[0]!=round||n.some(x=>!Number.isFinite(x)))return;const T=n[1];if(s.buf.length&&T<=s.buf.at(-1).T)return;s.seen=time();s.score=n[2];s.lives=n[3];if(n[4]>s.pn){s.pn=n[4];m.onPrank?.(slot,n[5],n[6])}s.buf.push({T,v:n.slice(7)});if(s.buf.length>14)s.buf.shift()};
   room.onLock=(slot,v)=>{const n=v.split(',').map(Number);if(n[0]==round&&!n.some(x=>!Number.isFinite(x)))locks[n[1]]=[n[2],n[3]]};
   const m={slot:room.slot,mode,limit,roster,others:roster.filter(p=>p.slot!=room.slot),time,away:false,
-    rand(){a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
+    // rand: 공격과 지형. fork: 순서가 서로 섞이면 안 되는 곳(아이템)에 쓰는 별도의 난수
+    rand:stream(seed>>>0),fork:k=>stream((seed^Math.imul(k,0x9E3779B1))>>>0),
+    // 점수로 본 순서와, 내가 뒤쪽 절반인지
+    order:()=>roster.map(p=>p.slot).sort((x,y)=>m.isOut(x)-m.isOut(y)||st[y].score-st[x].score),
+    behind:()=>roster.length>1&&m.order().indexOf(room.slot)>=roster.length/2,
+    // 방해: 살아 있는 친구 중 1등에게 보낸다. 위치와 함께 계속 실어 보내서 놓치지 않고, 모두 같은 시각(at)에 적용한다
+    onPrank:null,prank(){const to=m.order().find(s=>s!=room.slot&&!m.isOut(s));if(to==null)return;pr=[pr[0]+1,to,+(time()+1).toFixed(2)];sent=0;m.onPrank?.(room.slot,to,pr[2])},
     // 이번 화면에서 진행할 1/60초의 수
     steps(){const T=Math.min(time(),limit);if(T<0)return 0;const n=Math.floor(T/STEP)-ran;if(ran&&n>GONE*60)m.away=true;if(n>0)ran+=n;return Math.max(0,n)},
     timeUp:()=>time()>=limit,
-    send(score,lives,v){const n=performance.now();if(mineDone||time()<0||n-sent<98)return;sent=n;room.send([round,(ran*STEP).toFixed(2),Math.floor(score),lives,...v.map(x=>+(+x).toFixed(2))].join(','))},
+    send(score,lives,v){st[room.slot].score=score;const n=performance.now();if(mineDone||time()<0||n-sent<EVERY)return;sent=n;room.send([round,(ran*STEP).toFixed(2),Math.floor(score),lives,...pr,...v.map(x=>+(+x).toFixed(2))].join(','))},
     sample(slot,lag=LAG){const s=st[slot],b=s?.buf;if(!b?.length)return null;const T=ran*STEP-lag;let i=b.length-1;while(i>0&&b[i-1].T>=T)i--;const q=b[i],p=b[i-1];
       if(!p)return q.v;const k=Math.max(0,Math.min(1+.12/(q.T-p.T),(T-p.T)/(q.T-p.T)));return q.v.map((x,j)=>p.v[j]+(x-p.v[j])*k)},
     isOut:slot=>slot==room.slot?!!mineDone:!!(st[slot].res||st[slot].gone&&time()-st[slot].gone>GONE/3||st[slot].lives===0),
@@ -35,7 +44,10 @@ export function createMatch(room,limit,byTime){
         c=document.createElement('div');c.id='count';c.innerHTML='<b></b><div></div>';for(const h of how){const p=document.createElement('p');p.textContent=h;c.lastChild.append(p)}root.append(c)}
       const T=time();c.hidden=T>=0;if(T<0){const s=Math.ceil(-T),x=s>3?'준비':String(s);if(c.firstChild.textContent!=x)c.firstChild.textContent=x}
       if(performance.now()-(m.h||0)<200)return;m.h=performance.now();res();presence();
-      m.others.forEach((p,i)=>{const r=el.children[i],s=st[p.slot],out=m.isOut(p.slot);r.className=out?'out':'';const x=(s.res?.score??s.score).toLocaleString()+(s.gone?' 나감':out?' 탈락':s.lives>0?' ♥'+s.lives:'');if(r.lastChild.textContent!=x)r.lastChild.textContent=x})},
+      // 친구가 많으면 앞선 세 명과 내 순위만 보여준다
+      const many=m.others.length>3,top=many?m.order().filter(s=>s!=room.slot).slice(0,3):null;
+      m.others.forEach((p,i)=>{const r=el.children[i],s=st[p.slot],out=m.isOut(p.slot);r.className=out?'out':'';r.hidden=many&&!top.includes(p.slot);if(many)r.style.order=top.indexOf(p.slot);const x=(s.res?.score??s.score).toLocaleString()+(s.gone?' 나감':out?' 탈락':s.lives>0?' ♥'+s.lives:'');if(r.lastChild.textContent!=x)r.lastChild.textContent=x});
+      if(many){let e=el.querySelector('.sum');if(!e){e=document.createElement('p');e.className='sum';el.append(e)}const x=`나 ${m.order().indexOf(room.slot)+1}등, ${m.alive().length}명 남음`;if(e.textContent!=x)e.textContent=x}},
     // 결과 카드 채우기
     results(root){m.close();const q=s=>root.querySelector(s),r=m.table(),me=r.findIndex(x=>x.me);q('#dish').textContent=me==0?'내가 1등!':r[0].nick+' 님이 1등!';q('#final').textContent=r[me].score.toLocaleString();q('#stats').textContent=`${r.length}명 중 ${me+1}등`;
       const ol=document.createElement('ol');r.forEach((x,i)=>{const li=document.createElement('li');if(x.me)li.className='me';const b=document.createElement('b'),n=document.createElement('span'),s=document.createElement('i');b.className='p'+(i+1);b.textContent=i+1;n.textContent=x.nick;s.textContent=x.left?'나감':(byTime?Math.floor(x.t)+'초, ':'')+x.score.toLocaleString();li.append(b,n,s);ol.append(li)});q('#rank').replaceChildren(ol);return{first:me==0,party:me==0,last:me>0&&me==r.length-1}}};

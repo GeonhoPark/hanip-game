@@ -1,5 +1,6 @@
 // 닉네임과 순위표. 순위는 게임별, 난이도별이고 한 사람은 최고 점수 하나로 겨룬다.
 import {firebase} from './config.js';
+import {board} from './rules.js';
 const json=(s,d)=>{try{return JSON.parse(s)??d}catch{return d}};
 export const cleanNick=s=>[...String(s??'').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,'').replace(/\s+/g,' ').trim()].slice(0,10).join('').trim();
 export const nickOf=store=>cleanNick(store.get('nick'));
@@ -42,7 +43,7 @@ export function createRank(store,cfg=firebase){
       const my=++run,put=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
       el.replaceChildren(put('p','rk','순위 확인 중'));
       try{
-        const b=game+'-'+mode,nick=nickOf(store)||'손님';let r=await mine.submit(b,nick,Math.floor(score)),live=false;
+        const b=board(game,mode),nick=nickOf(store)||'손님';let r=await mine.submit(b,nick,Math.floor(score)),live=false;
         // 기기의 최고 점수를 보내므로, 연결이 끊겼을 때 낸 기록도 다음 판에 함께 올라간다
         if(net)try{r=await net.submit(b,nick,r.best);live=true}catch(e){console.warn('online rank unavailable',e)}
         if(my!=run)return;

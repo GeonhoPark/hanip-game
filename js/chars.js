@@ -29,7 +29,7 @@ const io=new IntersectionObserver(es=>{for(const e of es){const a=seen.get(e.tar
 function boot(){if(R)return;const c=document.createElement('canvas');R=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});R.setSize(MAX,MAX,false);R.setClearColor(0,0);cam=new T.PerspectiveCamera(30,1,.1,60);cam.position.set(0,.5,5.9);cam.lookAt(0,0,0)}
 function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(loop)}
 document.addEventListener('visibilitychange',wake);
-function loop(n){raf=0;const dt=Math.min(.05,(n-last)/1000||0);last=n;let busy=false;for(const a of[...all]){if(!a.el.isConnected){if((a.gone=(a.gone||0)+1)>60){all.delete(a);seen.delete(a.el);io.unobserve(a.el);a.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}busy=true;continue}a.gone=0;if(a.on){a.tick(dt);if(!calm.matches||a.t<.3)busy=true}}if(busy&&!document.hidden)raf=requestAnimationFrame(loop)}
+function loop(n){raf=0;const dt=Math.min(.05,(n-last)/1000||0);last=n;let busy=false;for(const a of[...all]){if(!a.el.isConnected){if((a.gone=(a.gone||0)+1)>60){all.delete(a);seen.delete(a.el);io.unobserve(a.el);a.dead=true;a.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}busy=true;continue}a.gone=0;if(a.on){a.tick(dt);if(!calm.matches||a.t<.3)busy=true}}if(busy&&!document.hidden)raf=requestAnimationFrame(loop)}
 export function actor(el,id,mood='idle'){boot();
   const scene=S=new T.Scene();S.add(new T.HemisphereLight('#fff6e8','#f4e4da',2.3));const d=new T.DirectionalLight('#fff1d6',2.3);d.position.set(-4,7,6);S.add(d);const q=S.children.length,look=MAKE[id](),body=new T.Group();body.add(...S.children.slice(q));S.add(body);
   const w=WAY[id],ctx=el.getContext('2d');
