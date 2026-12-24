@@ -5,6 +5,7 @@ import {multiUI} from '../../js/kit.js';
 import {cheer} from '../../js/cheer.js';
 import {rules,bestKey} from '../../js/rules.js';
 import {createLook,createQuality,wants} from '../../js/look.js';
+import {bake} from '../../js/bake.js';
 import {createBadges,createCount} from '../../js/badge.js';
 import {createItems} from '../../js/items.js';
 import {itemUI,attachGuide} from '../../js/guide.js';
@@ -99,6 +100,7 @@ add(box(43.6,8,16.6),'#7c3b22',0,-5.2,4.5,S,false);const fl0=add(new T.PlaneGeom
 // 뒤 조리대와 그 위의 냄비, 그릇, 벽에 걸린 도구
 add(box(44,8,2.6),'#8a4428',0,-4.1,-9.6,S,false);add(rbox(44,.4,3,.12),L?L.gloss('#fff',{map:G3.stone,roughness:.4,clearcoat:.35}):mat('#ecd9c0'),0,.05,-9.5,S,false);
 const soups=[],flames=[];
+function burn(t){const m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),z=new T.Vector3();for(const f of flames){const k=f.userData.k;for(let i=0;i<18;i++){const a=i/18*6.283;f.setMatrixAt(i,m.compose(p.set(Math.cos(a)*.86,.36,Math.sin(a)*.86),q.setFromEuler(e.set(Math.sin(a)*.75,0,-Math.cos(a)*.75)),z.set(k,k*(.85+Math.sin(t*21+i*2.3)*.16+Math.sin(t*13+i)*.1),k)))}f.instanceMatrix.needsUpdate=true}}
 // 요리 재료. 무늬는 고화질일 때만 입힌다
 const FD=G3&&(()=>{const{noise,st,blend,rgb,paint}=L,a=noise(61,6),b=noise(73,20),pic=(n,f)=>paint(n,n,(u,v)=>{const x=u-.5,y=v-.5;return f(Math.hypot(x,y)*2,Math.atan2(y,x),u,v)});
  const broth=(c,d,o)=>pic(256,(q,t,u,v)=>{let k=blend(rgb(c),rgb(d),st(.35,.7,a(u,v,4)));k=blend(k,rgb(o),st(.62,.74,b(u,v,2))*.55);return blend(k,rgb(d),st(.82,1,q)*.6)});
@@ -106,9 +108,9 @@ const FD=G3&&(()=>{const{noise,st,blend,rgb,paint}=L,a=noise(61,6),b=noise(73,20
   carrot:pic(128,(q,t)=>blend(blend(rgb('#ffa53a'),rgb('#fb7412'),st(.3,.42,q)),rgb('#d95a08'),st(.86,.97,q)*.8+Math.max(0,Math.sin(t*14))*.16*st(.42,.6,q))),
   zuc:pic(128,(q,t)=>{const seed=st(.75,1,Math.cos(t*9))*st(.28,.36,q)*(1-st(.5,.58,q));return blend(blend(rgb('#f3f3c4'),rgb('#dcE89a'),st(.5,.95,q)),rgb('#c9b765'),seed*.8)}),
   chop:paint(64,64,(u,v)=>.5+(b(u,v,2)-.5)*.8,1,1,false)}})();
-const green=mat('#4f9f35',{roughness:.45}),pale=mat('#d9ecA0',{roughness:.45}),tofuM=mat('#fffaf0',{roughness:.5}),RG=[[.2,.155,.13],[.125,.085,.14]].map(([a,b,h])=>lathe([[b,0],[a,0],[a+.008,h/2],[a,h],[b,h],[b,0]],22));
+const green=mat('#4f9f35',{roughness:.45}),pale=mat('#d9ecA0',{roughness:.45}),tofuM=mat('#fffaf0',{roughness:.5}),RG=[[.2,.155,.13],[.125,.085,.14]].map(([a,b,h])=>lathe([[b,0],[a,0],[a+.008,h/2],[a,h],[b,h],[b,0]],14));
 // 송송 썬 파 여러 개를 한 번에 그린다. at은 [x,y,z,크기,기울기x,기울기z]
-function rings(at,p){const m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler();RG.forEach((g,k)=>{const im=new T.InstancedMesh(g,k?pale:green,at.length);at.forEach((a,i)=>im.setMatrixAt(i,m.compose(new T.Vector3(a[0],a[1],a[2]),q.setFromEuler(e.set(a[4],i,a[5])),new T.Vector3(a[3],a[3],a[3]))));im.castShadow=im.receiveShadow=true;p.add(im)})}
+function rings(at,p){const m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler();RG.forEach((g,k)=>{const im=new T.InstancedMesh(g,k?pale:green,at.length);at.forEach((a,i)=>im.setMatrixAt(i,m.compose(new T.Vector3(a[0],a[1],a[2]),q.setFromEuler(e.set(a[4],i,a[5])),new T.Vector3(a[3],a[3],a[3]))));im.castShadow=!k;im.receiveShadow=true;p.add(im)})}
 const chiliR=(x,y,z,p,k=1,c='#e02a1c')=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.set(.25,x*9,.2);g.scale.setScalar(k);p.add(g);add(lathe([[.1,0],[.16,0],[.165,.05],[.16,.1],[.1,.1],[.1,0]],18),wet(c,.25),0,0,0,g);for(let i=0;i<3;i++)add(sph(.025,8),'#fff0b0',Math.cos(i*2.1)*.05,.07,Math.sin(i*2.1)*.05,g,false)};
 const zucc=(x,y,z,ry,p,tilt=.2)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.set(tilt,ry,.1);p.add(g);const a=new T.CylinderGeometry(.42,.42,.13,26,1,false,0,Math.PI);add(a,L?[wet('#4d8f33',.35),L.food({map:FD.zuc,roughness:.45}),L.food({map:FD.zuc,roughness:.45})]:'#a9cf6a',0,0,0,g);add(box(.02,.128,.83),'#eef0b8',.0,0,0,g,false)};
 const mush=(x,y,z,ry,p)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.set(-1.15,ry,0,'YXZ');p.add(g);const q=new T.Shape();q.moveTo(-.1,-.3);q.lineTo(.1,-.3);q.lineTo(.08,0);q.quadraticCurveTo(.34,-.06,.33,.08);q.quadraticCurveTo(.2,.33,0,.33);q.quadraticCurveTo(-.2,.33,-.33,.08);q.quadraticCurveTo(-.34,-.06,-.08,0);q.lineTo(-.1,-.3);add(new T.ExtrudeGeometry(q,{depth:.07,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:2}),'#e9d3ad',0,0,0,g);const e=add(new T.TorusGeometry(.3,.05,8,20,Math.PI),'#9a6a3f',0,.05,.035,g,false);e.scale.y=.95};
@@ -116,20 +118,23 @@ const mush=(x,y,z,ry,p)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation
 function soup(p,r,y,kind,n){const g=new T.Group();g.position.y=y;p.add(g);const c=kind=='red'?'#d9482a':'#c98a2e';
  add(cyl(r,r*.98,.06,48),L?L.gloss('#fff',{map:FD[kind],bumpMap:FD.brothB,bumpScale:1.2,roughness:.18,clearcoatRoughness:.05}):mat(c,{roughness:.3}),0,0,0,g,false);
  const items=new T.Group();g.add(items);const tofu=(a,q,ry,h=.12)=>{const m=add(rbox(.5,.4,.5,.07),tofuM,Math.cos(a)*q*r,h,Math.sin(a)*q*r,items);m.rotation.set(.14,ry,.1)};
- const bub=[...Array(n)].map((_,i)=>{const a=i*2.4,q=Math.sqrt((i+.5)/n)*r*.92,m=add(sph(.11,14),L?L.gloss(kind=='red'?'#f0743f':'#e8b656',{roughness:.12,transparent:true,opacity:.8}):mat(kind=='red'?'#f0743f':'#e2ab52',{roughness:.2}),Math.cos(a)*q,.02,Math.sin(a)*q,g,false);m.userData.k=i*.37%1;return m});soups.push({items,bub,g});return{items,tofu}}
+ const bub=new T.InstancedMesh(sph(.11,14),L?L.gloss(kind=='red'?'#f0743f':'#e8b656',{roughness:.12,transparent:true,opacity:.8}):mat(kind=='red'?'#f0743f':'#e2ab52',{roughness:.2}),n);bub.frustumCulled=false;bub.receiveShadow=true;g.add(bub);bub.userData.at=[...Array(n)].map((_,i)=>{const a=i*2.4,q=Math.sqrt((i+.5)/n)*r*.92;return[Math.cos(a)*q,Math.sin(a)*q,i*.37%1]});bub.userData.at.forEach((p,i)=>bub.setMatrixAt(i,new T.Matrix4().makeScale(.7,.7,.7).setPosition(p[0],.02,p[1])));
+ // 건더기는 세 무리로 나눠 따로 흔들린다
+ const settle=()=>{const c=[...items.children];for(let k=0;k<3;k++){const h=new T.Group();items.add(h);c.filter((_,i)=>i%3==k).forEach(m=>h.add(m));bake(h)}};soups.push({items,bub,g});return{items,tofu,settle}}
 {const g=new T.Group();g.position.set(-4.35,.25,-9.35);S.add(g);
  // 가스레인지: 검은 상판, 삼발이, 손잡이, 파란 불꽃
  add(rbox(4,.26,2.7,.08),wet('#23262b',.22),0,.13,0,g);add(rbox(4.05,.3,.2,.06),steel(.3),0,.1,1.36,g);[-1.2,1.2].forEach(x=>{const k=add(cyl(.17,.19,.16,22),'#1c1e22',x,.12,1.5,g);k.rotation.x=Math.PI/2;add(box(.04,.2,.03),'#ff6a3c',x,.12,1.6,g,false)});
  add(cyl(.62,.7,.12,32),mat('#4a4e55',{roughness:.5}),0,.31,0,g);add(cyl(.42,.46,.1,28),mat('#8b9098',{roughness:.4}),0,.4,0,g);
  const iron=mat('#17191c',{roughness:.6});const gr=add(new T.TorusGeometry(1.18,.055,8,40),iron,0,.42,0,g);gr.rotation.x=Math.PI/2;for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,b=add(rbox(.95,.09,.1,.03),iron,Math.cos(a)*.95,.62,Math.sin(a)*.95,g);b.rotation.y=-a;add(rbox(.09,.32,.1,.03),iron,Math.cos(a)*1.38,.48,Math.sin(a)*1.38,g)}
  const fm=new T.MeshBasicMaterial({color:'#4aa8ff',transparent:true,opacity:.85,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}),fi=new T.MeshBasicMaterial({color:'#d6f1ff',transparent:true,opacity:.9,depthWrite:false,toneMapped:false}),fg=new T.ConeGeometry(.1,.42,10);fg.translate(0,.21,0);
- for(let i=0;i<18;i++){const a=i/18*6.283,m=add(fg,fm,Math.cos(a)*.86,.36,Math.sin(a)*.86,g,false);m.rotation.set(Math.sin(a)*.75,0,-Math.cos(a)*.75);const n=add(fg,fi,0,0,0,m,false);n.scale.set(.45,.5,.45);m.receiveShadow=n.receiveShadow=false;flames.push(m)}
+ for(const[m,k]of[[fm,1],[fi,.48]]){const f=new T.InstancedMesh(fg,m,18);f.frustumCulled=false;f.userData.k=k;f.renderOrder=k<1?1:0;g.add(f);flames.push(f)}burn(0);
  // 냄비 속 된장찌개
  const pt=new T.Group();pt.position.y=.67;g.add(pt);add(lathe([[0,0],[1.18,0],[1.3,.1],[1.36,.4],[1.38,1.12],[1.46,1.18],[1.44,1.25],[1.34,1.24],[1.3,1.1],[1.28,.3]],52),L?mat('#d8dde4',{metalness:.55,roughness:.3,side:2,envMap:S.environment,envMapIntensity:.8}):mat('#c4c9d0',{side:2}),0,0,0,pt);
  [-1,1].forEach(q=>{const h=add(new T.TorusGeometry(.26,.075,10,22),wet('#2b1512',.4),q*1.52,.92,0,pt);h.rotation.x=Math.PI/2;h.scale.x=.8});
- const{items:o,tofu}=soup(pt,1.33,1.1,'doen',18);[[.35,.7,.3],[1.75,.62,1],[3.05,.68,.5],[4.5,.66,1.4]].forEach(a=>tofu(...a,.02));
+ const{items:o,tofu,settle}=soup(pt,1.33,1.1,'doen',18);[[.35,.7,.3],[1.75,.62,1],[3.05,.68,.5],[4.5,.66,1.4]].forEach(a=>tofu(...a,.02));
  zucc(.62,.03,.72,.5,o,.1);zucc(-.55,.03,-.62,2.4,o,.1);zucc(.72,.03,-.6,3.9,o,.12);mush(-.2,.06,.42,.4,o);
  rings([[.12,.05,.02,.8,.15,.1],[-.95,.05,.42,.75,-.1,.2],[.28,.05,-.42,.8,.1,-.2],[.5,.05,.2,.7,.1,.2],[-.45,.05,.02,.75,.2,0],[.05,.05,1.05,.7,0,.2]],o);chiliR(-.2,.08,-.25,o,1.1);chiliR(.3,.08,.55,o);chiliR(-.62,.08,.98,o,.9,'#3f9b3f');
+ settle();
  // 국자
  const ld=new T.Group();ld.position.set(.72,1.12,-.35);ld.rotation.set(-.35,0,-.72);pt.add(ld);add(cyl(.05,.06,1.9,12),mat('#a9673c',{roughness:.5}),0,.95,0,ld);
  pt.userData.steam=[...Array(7)].map((_,i)=>{const m=add(sph(.42,16),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.2,depthWrite:false}),0,1.2,0,pt,false);m.receiveShadow=false;m.userData.k=i/7;return m});soups[0].steam=pt.userData.steam;soups[0].hard=1}
@@ -148,10 +153,10 @@ const pot=new T.Group();pot.position.set(8.2,-.7,-3.2);S.add(pot);
 // 뚝배기 김치찌개: 나무 받침, 유약 바른 뚝배기, 달걀과 고명, 숟가락
 add(lathe([[0,0],[2.05,0],[2.12,.08],[2.05,.18],[0,.18]],44),mat('#b9793f',{roughness:.6}),0,0,0,pot);add(lathe([[0,.18],[1.3,.18],[1.42,.24],[1.68,.7],[1.82,1.25],[1.95,1.4],[1.93,1.55],[1.8,1.6],[1.68,1.5],[1.62,1.2]],56),wet('#3b2620',.3,1,{side:2}),0,0,0,pot);
 {const t=add(new T.TorusGeometry(1.75,.035,8,56),wet('#6b4636',.4),0,.98,0,pot,false);t.rotation.x=Math.PI/2;[-1,1].forEach(q=>add(rbox(.5,.24,.75,.11),wet('#3b2620',.3),q*2.02,1.28,0,pot));
- const{items:o,tofu}=soup(pot,1.67,1.36,'red',12);[[.5,.68,.3],[1.5,.7,1.1],[2.6,.66,.5],[4.6,.68,1.3],[5.6,.7,.2]].forEach(a=>tofu(...a));
+ const{items:o,tofu,settle}=soup(pot,1.67,1.36,'red',12);[[.5,.68,.3],[1.5,.7,1.1],[2.6,.66,.5],[4.6,.68,1.3],[5.6,.7,.2]].forEach(a=>tofu(...a));
  const w=add(sph(.62,28),L?L.gloss('#fff8ea',{roughness:.35,clearcoat:.6}):'#fff8ea',-.12,.06,-.05,o);w.scale.set(1.12,.2,.95);const y=add(sph(.3,24),wet('#ffae1c',.15),-.05,.16,-.02,o);y.scale.y=.62;
  [[-1.05,.1,-.35,.3],[-.75,.12,-.85,1.3],[.95,.1,.1,2.2]].forEach(([x,yy,z,a],i)=>{const k=add(new T.PlaneGeometry(.75,.5,8,5),mat(i%2?'#e8603a':'#f3b06a',{side:2,roughness:.4}),x,yy+.06,z,o),q=k.geometry.attributes.position;for(let n=0;n<q.count;n++)q.setZ(n,Math.sin(q.getX(n)*9+i)*.07+Math.cos(q.getY(n)*8)*.05);k.geometry.computeVertexNormals();k.rotation.set(-1.35,0,a)});
- mush(.5,.14,-.85,1,o);rings([[.35,.14,.62,.85,.3,.1],[-.6,.13,.85,.8,-.2,.3],[.75,.14,-.35,.8,.2,-.3],[.1,.14,1.02,.75,.1,.3],[-.35,.15,-.75,.8,.3,0],[-1.1,.13,.3,.75,0,.3],[.62,.14,.95,.7,.2,.2]],o);chiliR(.55,.17,.25,o);chiliR(-.65,.17,.45,o,.95,'#3f9b3f');chiliR(.15,.17,-.68,o,.9);
+ mush(.5,.14,-.85,1,o);rings([[.35,.14,.62,.85,.3,.1],[-.6,.13,.85,.8,-.2,.3],[.75,.14,-.35,.8,.2,-.3],[.1,.14,1.02,.75,.1,.3],[-.35,.15,-.75,.8,.3,0],[-1.1,.13,.3,.75,0,.3],[.62,.14,.95,.7,.2,.2]],o);chiliR(.55,.17,.25,o);chiliR(-.65,.17,.45,o,.95,'#3f9b3f');chiliR(.15,.17,-.68,o,.9);settle();
  const sp=new T.Group();sp.position.set(-1.35,.02,2.35);sp.rotation.y=1.15;pot.add(sp);const b=add(sph(.36,24),steel(.2),0,.1,.9,sp);b.scale.set(.85,.22,1.15);const h=add(rbox(.13,.06,1.9,.03),steel(.2),0,.1,-.35,sp)}
 if(L){L.shade(8.2,-.69,-3.2,3,.65);L.shade(-7.6,-.69,-3.4,1.6,.6)}
 const steam=[...Array(6)].map((_,i)=>{const m=add(sph(.4),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.3,depthWrite:false}),0,2,0,pot,false);m.receiveShadow=false;m.userData.k=i/6;return m});
@@ -170,6 +175,9 @@ add(cyl(.77,.77,1),mat('#fffaf0',{map:tex(512,128,g=>{g.fillStyle='#fffaf0';g.fi
  const g=new T.Group();g.position.set(8.4,-.27,3.3);g.rotation.y=-.35;S.add(g);const c=add(new T.CylinderGeometry(.47,.36,1.7,34,5),[side,cut,cut],0,0,0,g);c.rotation.z=Math.PI/2;const ps=c.geometry.attributes.position;for(let i=0;i<ps.count;i++){const y=ps.getY(i);if(Math.abs(y)<.8){const k=1+Math.sin(y*17)*.02;ps.setX(i,ps.getX(i)*k);ps.setZ(i,ps.getZ(i)*k)}}c.geometry.computeVertexNormals();
  for(let i=0;i<7;i++){const l=add(cyl(.02,.04,.95,6),'#5fae3c',1.25,.05+Math.sin(i)*.16,Math.cos(i*1.9)*.2,g);l.rotation.set(Math.cos(i*1.9)*.35,0,-1.45+Math.sin(i*2.2)*.3);for(let n=0;n<4;n++)add(sph(.1,8),green,1.4+n*.13,.08+Math.sin(i)*.2+Math.sin(n*2+i)*.09,Math.cos(i*1.9)*(.25+n*.06),g,false).scale.set(1.3,.5,.8)}
  if(L){L.shade(7.35,-.692,1.3,1.6,.5);L.shade(8.4,-.692,3.3,1.5,.6)}}
+
+// 여기까지 놓은 주방은 움직이지 않으니 한 덩어리로 합친다
+bake(S,[...steam,...soups.flatMap(o=>[o.items,o.bub,...(o.steam||[])])],p=>p.z<-5?0:p.x<-5.5?1:p.x>5.5?2:0);
 
 // ---------- 셰프 ----------
 const chef=new T.Group();chef.position.set(0,-1,-6.3);S.add(chef);
@@ -215,12 +223,14 @@ function mood(dt,happy){const goal=mode=='play'||mode=='pause'?Math.min(1,(level
  puffs.forEach((m,i)=>{const s=i%2?1:-1,k=(clock*1.5+(i>>1)/5)%1;m.visible=boil>.05;m.position.set(s*(1.3+k*1.3),.1+k*.7,0);m.scale.setScalar(.4+k*1.3);m.material.opacity=boil*.75*(1-k)});
  daze(dt);
  head.rotation.z=stun>0?Math.sin(clock*8)*.3:calm?0:Math.sin(clock*34)*(rage*.13+cl(a-.7,0,1)*.05)}
+// 표정이 바뀌는 부분만 남기고 머리를 합친다
+bake(head,[...pupils,...brows,mouth,teeth,vein,...puffs]);
 // 팔
 const up=new T.Vector3(0,1,0),va=new T.Vector3(),vb=new T.Vector3();
 const limb=(a,b,m)=>add(cyl(a,b,1,24),m);
 const span=(o,a,b)=>{va.subVectors(b,a);const l=va.length();o.position.copy(a).addScaledVector(va,.5);o.scale.y=l;o.quaternion.setFromUnitVectors(up,va.normalize())};
 // 주먹: 손잡이를 감싼 손가락 네 개와 엄지
-function fist(){const g=new T.Group();S.add(g);add(sph(.36),skin,0,.02,0,g).scale.set(1.2,.95,.95);[-.33,-.11,.11,.33].forEach((x,i)=>{const f=add(new T.TorusGeometry(.27,.115,10,20),skin,x,-.02,0,g);f.rotation.y=Math.PI/2;f.scale.setScalar(i==0||i==3?.93:1)});const t=add(new T.CapsuleGeometry(.1,.3,6,12),skin,.16,.24,.2,g);t.rotation.set(.5,0,1.1);return g}
+function fist(){const g=new T.Group();S.add(g);add(sph(.36),skin,0,.02,0,g).scale.set(1.2,.95,.95);[-.33,-.11,.11,.33].forEach((x,i)=>{const f=add(new T.TorusGeometry(.27,.115,10,20),skin,x,-.02,0,g);f.rotation.y=Math.PI/2;f.scale.setScalar(i==0||i==3?.93:1)});const t=add(new T.CapsuleGeometry(.1,.3,6,12),skin,.16,.24,.2,g);t.rotation.set(.5,0,1.1);bake(g);return g}
 const arms=[0,1].map(()=>({s:add(sph(.6,28),white),a:limb(.57,.44,white),e:add(sph(.44),white),c:add(new T.TorusGeometry(.36,.1,10,24),white),b:limb(.33,.25,skin),h:fist()}));
 // 어깨와 손 사이에서 팔꿈치를 자연스럽게 굽힌다
 const el=new T.Vector3(),bend=new T.Vector3();
@@ -509,9 +519,9 @@ function pose(dt){const f=1-Math.exp(-dt*(K.ph=='aim'?20:13)),two=twoK(),lead=kn
  simmer();
  steam.forEach(s=>{const k=(s.userData.k+clock*.25)%1;s.position.set(Math.sin(k*5+s.userData.k*9)*.4,1.9+k*3,0);s.scale.setScalar(.5+k*1.3);s.material.opacity=.32*(1-k)})}
 // 보글보글: 냄비는 세게, 뚝배기는 잔잔하게 끓는다
-function simmer(){if(calm)return;for(const o of soups){const v=o.hard?1.9:1.1;o.bub.forEach((b,i)=>{const k=(clock*v*(.8+i%3*.25)+b.userData.k)%1,z=Math.sin(k*3.14);b.scale.setScalar(Math.max(.01,z*(.55+i%4*.28)*(o.hard?1.15:.8)))});o.items.children.forEach((m,i)=>{m.userData.y??=m.position.y;m.position.y=m.userData.y+Math.sin(clock*(o.hard?6:3)+i*1.7)*(o.hard?.028:.014)});
+function simmer(){if(calm)return;for(const o of soups){const v=o.hard?1.9:1.1;o.bub.userData.at.forEach((p,i)=>{const k=(clock*v*(.8+i%3*.25)+p[2])%1,z=Math.max(.01,Math.sin(k*3.14)*(.55+i%4*.28)*(o.hard?1.15:.8));o.bub.setMatrixAt(i,M.makeScale(z,z,z).setPosition(p[0],.02,p[1]))});o.bub.instanceMatrix.needsUpdate=true;o.items.children.forEach((m,i)=>{m.position.y=Math.sin(clock*(o.hard?6:3)+i*2.1)*(o.hard?.028:.014)});
   o.steam?.forEach(s=>{const k=(s.userData.k+clock*.32)%1;s.position.set(Math.sin(k*4+s.userData.k*9)*.45,1.25+k*3,Math.cos(s.userData.k*20)*.4);s.scale.setScalar(.5+k*1.5);s.material.opacity=.24*(1-k)*Math.min(1,k*6)})}
- flames.forEach((m,i)=>m.scale.set(1,.85+Math.sin(clock*21+i*2.3)*.16+Math.sin(clock*13+i)*.1,1))}
+ burn(clock)}
 let wide=1;const look=new T.Vector3();
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;wide=cl(1.15/cam.aspect,1,1.72);cam.updateProjectionMatrix()}
 on('resize',size);size();

@@ -16,6 +16,7 @@
   모든 기기가 같은 난수(`G.rnd`, `G.rand`)와 시각으로 똑같이 진행하므로, 공격이나 지형을 정할 때는 `Math.random()`이나 플레이어 위치를 쓰면 안 됩니다.
 - `tests/`: 미리보기와 자동 시험. 게임 실행에는 필요 없습니다
 - `js/look.js`: 고화질 그래픽(빛, 반사, 음식 질감)과 느린 휴대폰에서 화질을 자동으로 낮추는 기능. 게임 정의에 `rich:true`가 있으면 켜집니다. 지금은 팬케이크 탑이 쓰고, 두부 살려는 자기 코드에서 직접 부릅니다
+- `js/bake.js`: 움직이지 않는 물체를 합쳐 그리는 횟수를 줄입니다. 지금은 두부 살려가 씁니다
 - `database.rules.json`: 방 보안 규칙. 새 게임을 추가하면 게임 id를 여기에도 추가합니다.
 
 `vendor/firebase-*.js`는 [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) 10.14.1이며 Apache-2.0 라이선스입니다.
