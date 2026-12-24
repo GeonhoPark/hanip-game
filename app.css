@@ -58,8 +58,6 @@ p,h1,h2{margin:0;font-weight:400}
 .rerr{min-height:26px;margin-top:10px;color:#b3240f}.rwait{padding-top:30vh;font-size:21px}.rwait2{text-align:center;padding:10px 0}
 .rcodebox{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px}.rcodebox b{font-weight:400;font-size:50px;line-height:1;letter-spacing:5px}
 #rinv{min-height:50px;font-size:20px}
-.rlist{list-style:none;margin:16px 0;padding:0;display:grid;gap:6px}.rlist li{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 12px;border-radius:12px;background:#f7e8c9}
-.rlist li.empty{background:none;outline:2px dashed #2b151233;outline-offset:-2px;color:#75604f}.rlist i{flex:none;width:16px;height:16px;border-radius:50%}.rlist span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rlist em{flex:none;font-style:normal;font-size:15px}.rlist em.ok{color:#1d6b33}
 .rsub{margin-bottom:8px}.rgames{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rgames button{padding:0 0 6px;border-radius:14px;overflow:hidden;background:#f0dfc0;font-size:14px;line-height:1.2;outline-offset:0}
 .rgames img{display:block;width:100%;aspect-ratio:1.35;object-fit:cover;margin-bottom:5px}.rgames button.on{background:var(--ink);color:#fff;box-shadow:0 0 0 4px var(--ink)}.rgames button:disabled,.rmode button:disabled{cursor:default}
 .rmode{display:flex;gap:8px;margin:14px 0}.rmode button{flex:1;min-height:46px;border-radius:14px;background:#f0dfc0;font-size:18px}.rmode button[aria-pressed=true]{background:var(--ink);color:#fff}

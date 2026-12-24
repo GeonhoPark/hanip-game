@@ -1,5 +1,5 @@
 // 방: Firebase Realtime Database의 rooms/<코드>. 자리는 0~7번이라서 최대 8명이다.
-//  meta(방장이 씀), players/<자리>, live/<자리>(위치, 초당 10회), lock/<자리>(셰프가 노린 자리 확정)
+//  meta(방장이 씀), players/<자리>, live/<자리>(경기 중에는 위치를 초당 10회, 대기실에서는 yard.js의 글), lock/<자리>(셰프가 노린 자리 확정)
 import {firebase as cfg} from './config.js';
 export const canMulti=!!cfg?.databaseURL;
 let ready;
@@ -23,7 +23,7 @@ export async function openRoom({code,nick,game='tofu',onChange}){
       const s=(await late(d.get(at()))).val();if(s?.meta&&s.meta.created>now()-OLD)continue;
       try{if(s)await d.remove(at());await late(d.set(at('meta'),{host:uid,game,mode:'easy',state:'lobby',round:0,created:d.serverTimestamp()}));break}catch(e){if(e.message=='timeout')throw e}}}
   else{const s=(await late(d.get(at()))).val();if(!s?.meta||s.meta.created<now()-OLD||!s.players)throw fail('그런 방이 없어요. 번호를 확인해 주세요.')}
-  const room={code,uid,slot:-1,meta:null,players:{},now,closed:false,live:null,onLock:null,get host(){return room.meta?.host==uid}};
+  const room={code,uid,slot:-1,meta:null,players:{},now,closed:false,last:{},onLock:null,get host(){return room.meta?.host==uid}};
   const mine=()=>({uid,nick,ready:false});
   async function claim(){const p=(await late(d.get(at('players')))).val()||{};const free=[...Array(SEATS).keys()].filter(s=>!p[s]);if(room.slot>=0&&free.includes(room.slot))free.unshift(room.slot);
     for(const s of free)try{await late(d.set(at('players/'+s),mine()));room.slot=s;return true}catch(e){if(e.message=='timeout')throw e}return false}
@@ -41,7 +41,8 @@ export async function openRoom({code,nick,game='tofu',onChange}){
   listen(at('meta'),s=>{const v=s.val();if(!v){if(room.meta&&room.connected)close('방이 닫혔어요.');return}room.meta=v;arm();change()});
   listen(at('players'),s=>{room.players=s.val()||{};if(Array.isArray(room.players))room.players=Object.fromEntries(Object.entries(room.players).filter(x=>x[1]));arm();
     clearTimeout(heir);heir=setTimeout(()=>{const p=room.players,ids=Object.keys(p).sort();if(!room.closed&&room.meta&&!ids.some(i=>p[i].uid==room.meta.host)&&+ids[0]==room.slot&&p[room.slot]?.uid==uid)d.set(at('meta/host'),uid).catch(()=>{})},1500);change()});
-  for(const[n,cb]of[['live','onLive'],['lock','onLock']]){const f=s=>{const v=s.val();if(typeof v=='string'&&+s.key!=room.slot)room[cb]?.(+s.key,v)};subs.push(d.onChildAdded(at(n),f),d.onChildChanged(at(n),f))}
+  for(const[n,cb]of[['live','onLive'],['lock','onLock']]){const f=s=>{const v=s.val();if(typeof v=='string'&&+s.key!=room.slot){if(n=='live')room.last[s.key]=v;room[cb]?.(+s.key,v)}};subs.push(d.onChildAdded(at(n),f),d.onChildChanged(at(n),f))}
+  subs.push(d.onChildRemoved(at('live'),s=>{delete room.last[s.key]}));
   const put=(p,v)=>d.set(at(p),v).catch(e=>{if(!room.closed)console.warn(p,e.message)});
   Object.assign(room,{
     setup:v=>d.update(at('meta'),v),ready:v=>put(`players/${room.slot}/ready`,v),
