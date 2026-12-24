@@ -3,22 +3,24 @@
 <head>
 <meta charset="utf-8">
 <title>한입 게임</title>
-<meta name="claude:search" content="음식이 주인공인 3D 미니게임 6종 모음. 목록에서 골라 바로 플레이한다. 두부 피하기, 계란 굴리기, 김밥 러너, 팬케이크 쌓기, 떡볶이 숨기, 새우 점프. 닉네임을 정하면 게임이 끝날 때 순위와 1~3위가 나온다. 방 번호로 친구 최대 4명이 함께 할 수 있다. 조작 연습과 난이도 3단계가 있다. 노란 목록 화면과 로우폴리 만화풍. Mini game arcade, stack, endless runner, dodge, food.">
+<meta name="claude:search" content="음식이 주인공인 3D 미니게임 6종 모음. 목록에서 골라 바로 플레이한다. 두부 피하기, 계란 굴리기, 김밥 러너, 팬케이크 쌓기, 떡볶이 숨기, 새우 점프. 닉네임을 정하면 게임이 끝날 때 순위와 1~3위가 나온다. 방 번호로 친구 최대 4명이 함께 할 수 있다. 조작 연습과 난이도 3단계가 있다. 캐릭터가 통통 튀는 스티커풍 목록과 분식집 영수증 결과 화면. Mini game arcade, stack, endless runner, dodge, food.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Jua&display=swap">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="games/tofu/style.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <main id="hub">
-  <header><h1>한입 게임</h1><p>한 판만 하고 갈까요?</p><button id="who" aria-label="닉네임 바꾸기"></button></header>
+  <div id="sky" aria-hidden="true"></div>
+  <header><h1>한입 게임</h1><button id="who" aria-label="닉네임 바꾸기"></button></header>
   <div id="list" role="group" aria-label="게임 목록"></div>
   <nav id="pager"><button id="prev" aria-label="이전 게임"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="pages"></div><button id="next" aria-label="다음 게임"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav>
-  <button id="friends" hidden>친구와 함께 하기</button>
+  <button id="friends" hidden>친구와 함께</button>
 </main>
 <div id="room" hidden></div>
 <div id="stage" hidden></div>
-<div id="gate" hidden><form class="card" id="nform"><h2 id="ntitle">닉네임을 정해 주세요</h2><p>순위표에 보일 이름이에요. 실명 말고 별명이 좋아요.</p>
+<div id="gate" hidden><img class="roll" src="games/tofu/face.webp" alt=""><form class="card" id="nform"><h2 id="ntitle">닉네임을 정해 주세요</h2><p>순위표에 보일 이름이에요. 실명 말고 별명이 좋아요.</p>
 <input id="nick" name="nickname" type="text" aria-labelledby="ntitle" aria-describedby="nerr" placeholder="예: 배고픈두부" autocomplete="nickname" autocapitalize="off" spellcheck="false" enterkeyhint="done"><p id="nerr" role="alert"></p>
 <button class="go" id="nok">이 이름으로 시작</button><div class="sub"><button type="button" id="ncancel">취소</button></div></form></div>
 <script type="module" src="js/app.js"></script>

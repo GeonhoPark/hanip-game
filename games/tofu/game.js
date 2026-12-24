@@ -2,6 +2,7 @@ import * as T from '../../vendor/three.module.min.js';
 import {tutorial,firstTime} from '../../js/tutorial.js';
 import {createRivals} from '../../js/rival.js';
 import {multiUI} from '../../js/kit.js';
+import {cheer} from '../../js/cheer.js';
 const $=i=>document.getElementById(i);
 const HTML=`<canvas id="cv" aria-label="두부 살려 게임 화면"></canvas>
 <div id="hud" hidden>
@@ -34,7 +35,7 @@ const HTML=`<canvas id="cv" aria-label="두부 살려 게임 화면"></canvas>
 </section>
 <section class="panel mid" id="pausebox" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="go" id="resume">계속하기</button><div class="sub"><button data-menu>처음으로</button><button data-home>게임 목록</button></div></div></section>
 <section class="panel" id="over" hidden><div class="card">
-  <p>오늘의 요리</p><h2 id="dish"></h2><div id="final">0</div><p id="stats"></p><div id="rank" aria-live="polite"></div><button class="go" id="again">다시 하기</button><div class="sub"><button data-menu>난이도 바꾸기</button><button data-home>게임 목록</button></div></div></section>`;
+  <p class="eyebrow">오늘의 요리</p><h2 id="dish"></h2><div id="final">0</div><p id="stats"></p><div id="rank" aria-live="polite"></div><button class="go" id="again">한 그릇 더!</button><div class="sub"><button data-menu>난이도 바꾸기</button><button data-home>게임 목록</button></div></div></section>`;
 
 export function mount(root,{home,store,data,rank,match,back,leave}){
 root.innerHTML=HTML;
@@ -243,8 +244,8 @@ function learn(){audio();stopTut();reset();level=0;show('play');hud();document.a
   {text:'빨간 선에 칼이 떨어져요. 선 밖으로 비키세요!',hand:'drag',begin(){hit(chop('z',{h:0,aim:1.9}))},done:again},
   {text:touch?'가로로 베러 와요. 칼이 닿기 직전에 점프 버튼!':'가로로 베러 와요. 칼이 닿기 직전에 스페이스로 점프!',hand:'',begin(){hit(sweep(1,0,1.8))},done:again}],play)}
 const dishes=[[0,'심심한 된장찌개'],[300,'구수한 된장찌개'],[700,'차돌 된장찌개'],[1300,'해물 된장찌개'],[2200,'장인의 된장찌개'],[4000,'전설의 된장찌개']];
-function finish(){if(MP){show('over');MP.results(root);$('again').focus({preventScroll:true});return}const s=Math.floor(score),b=bestOf(),rec=s>b;if(rec)store.set('tofu-best-'+dk,s);
- $('dish').textContent=dishes.filter(d=>s>=d[0]).pop()[1];$('final').textContent=s.toLocaleString();$('stats').textContent=`${D.n}, ${mmss(t)} 버팀, 아슬아슬 ${nears}번. `+(rec?'최고 기록!':`최고 ${b.toLocaleString()}점`);rank.show($('rank'),'tofu',dk,s);show('over');$('again').focus({preventScroll:true})}
+function finish(){if(MP){show('over');cheer(root,'tofu',MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(score),b=bestOf(),rec=s>b;if(rec)store.set('tofu-best-'+dk,s);
+ $('dish').textContent=dishes.filter(d=>s>=d[0]).pop()[1];$('final').textContent=s.toLocaleString();$('stats').textContent=`${D.n}, ${mmss(t)} 버팀, 아슬아슬 ${nears}번. `+(rec?'최고 기록!':`최고 ${b.toLocaleString()}점`);rank.show($('rank'),'tofu',dk,s);root.classList.toggle('record',rec);show('over');cheer(root,'tofu',{party:rec});$('again').focus({preventScroll:true})}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 
 // 실제로 자르기: 칼이 지나간 면에서 둘로 나누고 큰 쪽이 살아남는다
@@ -411,5 +412,5 @@ window.tofuGame={MP,get out(){return out},P,K,C,bean:bean.position,step,play,lea
 if(MP){dk=MP.mode;D=MODES[dk];reset();show('play');hud()}else pick(dk);if(data?.run&&MODES[data.run.dk]){const r=data.run;pick(r.dk);play();t=r.t;score=r.score;lives=r.lives;level=D.from+Math.floor(t/12);regrow();hud();show('pause')}
 camera(0,true);requestAnimationFrame(frame);
 return{snapshot:()=>!MP&&(mode=='play'||mode=='pause')&&!tut?{run:{dk,t,score,lives}}:null,
- destroy(){dead=true;MP?.close();root.classList.remove('multi');stopTut();off.abort();AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});R.dispose();R.forceContextLoss();delete window.tofuGame}};
+ destroy(){dead=true;MP?.close();root.classList.remove('multi','record');stopTut();off.abort();AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});R.dispose();R.forceContextLoss();delete window.tofuGame}};
 }

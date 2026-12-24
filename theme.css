@@ -1,0 +1,88 @@
+/* 테마: 말랑한 스티커 + 분식집. 큰 글자는 Bagel Fat One, 읽는 글은 Jua */
+:root{--sun:#ffc93d;--red:#ff5a45;--brown:#5b2a10;--pop:"Bagel Fat One",Jua,"Apple SD Gothic Neo",sans-serif;--paper:#fffef8}
+.sticker,#hub h2,#start h1,#gate h2,.rtop h2{font-family:var(--pop);font-weight:400;-webkit-text-stroke:10px #fff;paint-order:stroke fill;color:var(--t,#e3301d);text-shadow:none;filter:drop-shadow(0 6px 0 var(--d,#a92a1b))}
+/* 젤리 버튼 */
+.go,.sub button,#friends,#pager button,#btns button,#back,.rback,#who,#diff button,.rmode button,#tskip,#jump{transition:transform .22s cubic-bezier(.3,2.2,.5,1)}
+.go:active,.sub button:active,#friends:active,#pager button:active,#btns button:active,#back:active,.rback:active,#who:active,#diff button:active,.rmode button:active,.rgames button:active{transform:translateY(4px) scale(1.04,.88)}
+.go{min-height:66px;border-radius:99px;padding:0 20px 6px;font-family:var(--pop);font-size:27px;background:var(--red);color:#fff;box-shadow:inset 0 -8px 0 #dd3522,inset 0 4px 0 #ffa596,0 7px 0 #0003}
+.go:active{box-shadow:inset 0 -8px 0 #dd3522,inset 0 4px 0 #ffa596,0 2px 0 #0003}
+.go.sec,#friends{background:#3f6ff0;color:#fff;box-shadow:inset 0 -7px 0 #2b52c4,inset 0 4px 0 #a9c3ff,0 6px 0 #0003}
+.go:disabled{background:#d9cdbb;color:#5f5145;box-shadow:inset 0 -7px 0 #c4b59f,0 6px 0 #0002}
+.sub button{border-radius:99px;background:#fff0c9;color:var(--brown);box-shadow:inset 0 -5px 0 #f0d79a}
+.card{border-radius:34px;background:#fff;box-shadow:0 9px 0 #0003}
+/* 초록 점박이 접시 */
+.dish{border-radius:50%;background:radial-gradient(circle at 20% 30%,#fff 0 1.8px,#0000 2.6px) 0 0/23px 19px,radial-gradient(circle at 70% 65%,#fffc 0 1.4px,#0000 2.2px) 0 0/17px 27px,radial-gradient(circle at 45% 85%,#fff 0 1.1px,#0000 1.8px) 0 0/31px 23px,#6fbd98;box-shadow:inset 0 0 0 8px #8fd3b2,inset 0 0 0 11px #57a37f,inset 0 12px 22px #2c6e4f66,0 10px 0 -1px #1f523c44}
+canvas:not(#cv){position:relative;background:center/100% 100% no-repeat;transform-origin:50% 82%;filter:drop-shadow(2.5px 0 #fff) drop-shadow(-2.5px 0 #fff) drop-shadow(0 2.5px #fff) drop-shadow(0 -2.5px #fff)}
+canvas.live{background-image:none!important}
+/* 목록 */
+#hub{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 0 max(20px,env(safe-area-inset-bottom))}
+#sky{position:absolute;inset:0;overflow:hidden}#sky div{position:absolute;inset:0;will-change:transform}#sky svg{position:absolute;inset:0;width:100%;height:100%}
+#sky i{position:absolute;border-radius:50%;background:#fff5;width:26px;height:26px;right:11%;top:18%}#sky i:nth-of-type(2){width:16px;height:16px;left:12%;right:auto;top:23%}#sky i:nth-of-type(3){width:11px;height:11px;right:19%;top:25%}
+#hub>:not(#sky){position:relative}
+#hub header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 20px;gap:12px}
+#hub h1{font:21px/1 var(--pop);background:#fff;color:#e3301d;border-radius:99px;padding:13px 18px;white-space:nowrap}
+#who{min-height:44px;padding:0 18px;border-radius:99px;background:#0000004d;color:#fff;max-width:52vw}
+#list{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}#list::-webkit-scrollbar{display:none}
+.game{flex:none;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 0 12px}
+.game h2,.game .tag,.game .play,.game .best{opacity:var(--on,1)}
+#hub h2{margin:0;padding:6px 14px 0;font-size:clamp(40px,min(17vw,8.6vh),78px);line-height:1.04;rotate:-3deg;word-break:keep-all}#hub h2 span{display:block}
+.game .tag{margin-top:13px;background:#fff;color:var(--ink);border-radius:99px;padding:5px 16px;font-size:16px}
+.pit{flex:1;min-height:0;width:100%;position:relative;display:grid;place-items:center}
+.pit .dish{position:absolute;bottom:3%;height:min(41%,max(140px,17vh));aspect-ratio:1.72}
+.poke{position:absolute;bottom:9%;height:min(94%,max(330px,40vh));aspect-ratio:1;padding:0;display:block;background:none;border-radius:40%}.poke canvas{position:absolute;inset:0;width:100%;height:100%}
+.best{position:absolute;left:calc(50% + min(19vw,84px));top:3%;width:84px;height:84px;border-radius:50%;background:#ffcf33;color:var(--brown);border:4px solid #fff;box-shadow:0 5px 0 #0003;rotate:10deg;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;pointer-events:none}.best small{font-size:12px}.best b{font:21px/1.1 var(--pop)}
+.game .play{flex:none;margin-top:14px;width:min(78vw,340px);min-height:74px;font-size:32px;background:#ffcf33;color:var(--brown);box-shadow:inset 0 -9px 0 #f2a51f,inset 0 5px 0 #fff2a8,0 8px 0 #0003;animation:breath 1.8s ease-in-out infinite}
+.game .play:active{animation:none;box-shadow:inset 0 -9px 0 #f2a51f,inset 0 5px 0 #fff2a8,0 2px 0 #0003}
+@keyframes breath{50%{transform:scale(1.025,.98)}}
+#pager{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 0}
+#pager button{width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:inset 0 -5px 0 #eadfce,0 4px 0 #0003;display:grid;place-items:center;padding:0 0 3px}#pager button:disabled{opacity:.4;cursor:default}
+#pager svg{width:22px;height:22px;fill:none;stroke:var(--brown);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#pages{display:flex;gap:8px}#pages i{width:12px;height:12px;border-radius:6px;background:#5b2a1055;transition:width .25s}#pages i.on{width:32px;background:var(--brown)}
+#friends{flex:none;align-self:center;margin-top:10px;width:min(64vw,280px);min-height:54px;border-radius:99px;padding:0 18px 5px;font:21px var(--pop)}
+@media(max-height:690px){#hub h2{font-size:min(9.6vw,40px);-webkit-text-stroke-width:8px}#hub h2 span{display:inline}.game{padding-top:12px}.game .tag{margin-top:9px}.game .play{min-height:62px;font-size:27px;margin-top:8px}#friends{min-height:48px;margin-top:6px}}
+@media(max-height:480px){#hub{padding:8px 0 10px}#hub header{padding:0 14px}#hub h1{padding:9px 14px;font-size:17px}#who{min-height:36px}.game{display:grid;grid-template:1fr auto auto 1fr/48% 1fr;justify-items:center;column-gap:10px;padding:0 20px}.pit{grid-area:1/1/5/2;align-self:stretch}.game h2{grid-area:1/2;align-self:end}.game .tag{grid-area:2/2}.game .play{grid-area:3/2;width:min(100%,280px);min-height:54px}
+ #pager{position:absolute!important;left:50%;top:6px;translate:-50%;padding:0}#pager button{width:40px;height:40px}#friends{position:absolute!important;right:24px;bottom:10px;width:min(40vw,240px);min-height:42px;font-size:17px;margin:0}}
+/* 불러오는 중, 닉네임 */
+.wait{position:absolute;inset:0;padding-top:34vh;font:21px var(--pop)}.wait .roll{width:120px}
+.roll{animation:roll 1.5s linear infinite}@keyframes roll{0%{transform:translateX(-46px) rotate(-90deg)}50%{transform:translateX(46px) rotate(90deg)}100%{transform:translateX(-46px) rotate(-90deg)}}
+#gate{flex-direction:column;align-items:center;justify-content:flex-start;padding-top:max(16px,7vh);background:#ff5a45}#gate .roll{flex:none;width:120px;margin-bottom:6px}#gate .card{flex:none}
+#gate h2{font-size:29px;-webkit-text-stroke-width:0;filter:none;color:#d9321f}#nick,#rcode{border-radius:99px;border-color:var(--brown);text-align:center}
+/* 게임 중 화면 */
+#score{font:46px/1 var(--pop);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:none;filter:drop-shadow(0 3px 0 var(--ink))}
+#btns button{border-radius:50%;background:#fff;box-shadow:inset 0 -5px 0 #eadfce,0 4px 0 #0005;padding-bottom:3px}#btns svg{stroke:var(--brown);stroke-width:3}
+#msg,#count b{font-family:var(--pop);font-weight:400;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:none}#msg{font-size:42px;color:#ffe27a}#count b{color:#ffe27a;-webkit-text-stroke-width:18px;animation:breath .5s ease-in-out infinite}
+#jump{font-family:var(--pop);background:#3f6ff0;box-shadow:inset 0 -9px 0 #2b52c4,inset 0 5px 0 #a9c3ff,0 7px 0 #0005}
+#knob{background:#ffcf33;box-shadow:inset 0 -6px 0 #f2a51f}#stick{background:#2b151244}
+#tcard{border-radius:30px;box-shadow:0 7px 0 #0003;padding:16px 20px}#tskip{border-radius:99px;background:#fff0c9;color:var(--brown)}#dots i{background:#f0d79a}
+#riv div,#count div{border-radius:99px}#count div{border-radius:26px}
+/* 게임 시작 화면 */
+#start h1{-webkit-text-stroke-width:12px}#back,.rback{border-radius:99px;background:#fff;color:var(--brown);box-shadow:inset 0 -5px 0 #eadfce,0 4px 0 #0003;padding:0 18px 4px}
+#diff button,.rmode button{border-radius:99px;background:#fff0c9;color:var(--brown);box-shadow:inset 0 -5px 0 #f0d79a;padding-bottom:4px}
+#diff button[aria-pressed=true],.rmode button[aria-pressed=true]{background:#ffcf33;color:var(--brown);box-shadow:inset 0 0 0 4px var(--brown),0 4px 0 #0003}
+.panel h2{font-family:var(--pop)}
+/* 결과: 영수증 */
+#over .card{position:relative;border-radius:0;background:none;box-shadow:none;padding:26px 24px 30px;isolation:isolate;color:var(--brown);filter:drop-shadow(0 6px 0 #0003)}
+#over .card::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/18px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 0/18px 100%}
+#over:not([hidden]) .card{animation:print .55s cubic-bezier(.2,1.4,.5,1)}@keyframes print{0%{transform:translateY(70%)}}
+.eyebrow{font-size:15px}#over h2{font:28px/1.15 var(--pop);padding:0 74px;overflow-wrap:anywhere}#over .eyebrow{padding:0 80px}
+#over #final{font:58px/1.05 var(--pop);color:var(--red);margin-top:8px;padding-top:8px;border-top:3px dashed #5b2a1044}
+#over #stats{padding-bottom:9px;margin-bottom:0;border-bottom:3px dashed #5b2a1044}
+#rank{background:none;border-radius:0;padding:9px 0 0;margin-bottom:14px}.rk{font-family:var(--pop);font-size:22px;font-weight:400}.rk small{font-family:Jua,sans-serif}
+#rank ol{margin-top:6px;display:grid;gap:5px}#rank li{border-radius:99px;padding:5px 16px 5px 6px;background:#fff0c9;font-size:18px}#rank li.me{background:var(--red);color:#fff}#rank li b{width:28px;height:28px;color:var(--brown);font-family:var(--pop)}
+#over .go{font-size:26px;min-height:62px}#over .sub{margin-top:12px}
+.record #over .card::after{content:"최고 기록";position:absolute;right:16px;top:20px;width:66px;height:66px;box-sizing:border-box;padding:9px 6px 0;border-radius:50%;border:5px double #d9321f;color:#d9321f;font:17px/1.1 var(--pop);text-align:center;transform:rotate(14deg);word-break:keep-all}
+#buddy{position:absolute;left:-2px;top:-44px;width:112px;pointer-events:none}#buddy canvas{width:112px;height:112px}#buddy svg{position:absolute;left:32px;top:-14px;width:50px;rotate:-10deg;fill:#ffcf33;stroke:var(--brown);stroke-width:5;stroke-linejoin:round;animation:breath .6s ease-in-out infinite}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}.confetti i{position:absolute;top:-20px;width:11px;height:17px;border-radius:3px;animation:fall 2.4s ease-in both}@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+/* 친구와 함께 */
+#room{background:#ffc93d;gap:18px;padding-top:max(14px,env(safe-area-inset-top))}.rtop h2{font-size:28px;-webkit-text-stroke-width:8px;filter:drop-shadow(0 4px 0 #c77a12);text-align:center;white-space:nowrap}
+.rtop{grid-template-columns:1fr auto 1fr}#room .card{box-shadow:0 9px 0 #dd9717}
+.pals{display:flex;justify-content:center;margin:-6px 0 8px}.pals img{width:23%;animation:bob .9s ease-in-out infinite}.pals img:nth-child(2n){animation-delay:-.45s}@keyframes bob{50%{transform:translateY(-9px) scale(.97,1.04)}}
+.rcodebox b{font-family:var(--pop);color:#e3301d;font-size:52px}
+.rlist{grid-template-columns:repeat(4,1fr);gap:4px;margin:20px 0 16px}.rlist li,.rlist li.empty{display:flex;flex-direction:column;align-items:center;gap:0;padding:0;background:none;outline:0;position:relative;min-width:0;text-align:center}
+.rlist canvas{width:100%;aspect-ratio:1;height:auto;position:relative}.rlist .dish{position:absolute;left:4%;right:4%;top:calc(25vw*.42);height:0;padding-bottom:50%;box-shadow:inset 0 0 0 5px var(--c),inset 0 0 0 7px #fff8,0 5px 0 #0002}
+@media(min-width:440px){.rlist .dish{top:42px}}
+.rlist span{flex:none;width:100%;margin-top:8px;font-size:16px;line-height:1.25}.rlist em{font-size:13px;color:#7a5a3c}.rlist li.ok em{color:#1d6b33}.rlist .empty canvas{visibility:hidden}.rlist .empty .dish{filter:grayscale(1);opacity:.35}
+.rgames button{background:var(--g);color:#fff;border-radius:22px;padding:0 4px 8px;text-shadow:0 1px 2px #0006;font-size:15px;word-break:keep-all;transition:transform .22s cubic-bezier(.3,2.2,.5,1)}.rgames img{width:74%;aspect-ratio:1;object-fit:contain;margin:4px auto 0}.rgames button.on{background:var(--g);box-shadow:0 0 0 4px #fff,0 0 0 9px var(--brown)}.rgames{gap:14px 12px;padding:4px}
+.rmode{margin:20px 0 16px}#rstart,#rready{font-size:22px}
+@media(max-height:560px){#over .card{margin-top:44px}#over #final{font-size:44px}}
+@media(prefers-reduced-motion:reduce){.game .play,.roll,.pals img,#count b,#buddy svg,#over:not([hidden]) .card{animation:none}.go,.go:active{transition:none}}

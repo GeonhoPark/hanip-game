@@ -2,6 +2,7 @@
 import * as T from '../vendor/three.module.min.js';
 import {tutorial,firstTime} from './tutorial.js';
 import {createRivals} from './rival.js';
+import {cheer} from './cheer.js';
 export {T};
 const $=i=>document.getElementById(i);
 export const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),ease=u=>u*u*(3-2*u),seg=(t,a,b)=>cl((t-a)/(b-a),0,1);
@@ -14,7 +15,7 @@ const HTML=`<canvas id="cv"></canvas>
 <div id="msg" role="status"></div>
 <section class="panel" id="start"><button id="back">게임 목록</button><h1></h1><div class="card"><div class="how"></div><div id="diff" role="group" aria-label="난이도"></div><p id="dtext"></p><button class="go" id="play">시작하기</button><div class="sub"><button id="lesson">조작 연습하기</button></div></div></section>
 <section class="panel mid" id="pausebox" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="go" id="resume">계속하기</button><div class="sub"><button data-menu>처음으로</button><button data-home>게임 목록</button></div></div></section>
-<section class="panel" id="over" hidden><div class="card"><p>오늘의 요리</p><h2 id="dish"></h2><div id="final">0</div><p id="stats"></p><div id="rank" aria-live="polite"></div><button class="go" id="again">다시 하기</button><div class="sub"><button data-menu>난이도 바꾸기</button><button data-home>게임 목록</button></div></div></section>`;
+<section class="panel" id="over" hidden><div class="card"><p class="eyebrow">오늘의 요리</p><h2 id="dish"></h2><div id="final">0</div><p id="stats"></p><div id="rank" aria-live="polite"></div><button class="go" id="again">한 그릇 더!</button><div class="sub"><button data-menu>난이도 바꾸기</button><button data-home>게임 목록</button></div></div></section>`;
 
 // 함께 하기 화면: 메뉴 대신 방으로 돌아가는 버튼을 쓴다
 export function multiUI(root,back,leave){const q=s=>root.querySelector(s);root.classList.add('multi');q('#start').remove();q('#pausebox h2').textContent='게임은 계속되고 있어요';q('#pausebox .sub').innerHTML='<button data-out>방 나가기</button>';q('#over .card>p').textContent='함께 한 결과';q('#again').textContent='대기실로';q('#over .sub').innerHTML='<button data-out>방 나가기</button>';
@@ -78,7 +79,7 @@ function clear(){tut?.close();tut=null;G.tut=G.failed=false;G.t=G.score=0;G.live
 function play(){audio();clear();show('play');hud();G.say('시작!');document.activeElement?.blur()}
 function learn(){audio();clear();G.tut=true;show('play');hud();const touch=matchMedia('(pointer:coarse)').matches;document.activeElement?.blur();tut=tutorial(root,store,def.id,g.tut.map(s=>({...s,text:touch?s.text.replace(/\(또는[^)]*\)/g,''):s.text,begin(){G.failed=false;s.begin?.call(this)}})),play)}
 const go=()=>firstTime(store,def.id)?learn():play();
-function finish(){if(MP){show('over');MP.results(root);$('again').focus({preventScroll:true});return}const s=Math.floor(G.score),b=+store.get(bk())||0,rec=s>b;if(rec)store.set(bk(),s);$('dish').textContent=def.ranks.filter(r=>s>=r[0]).pop()[1];$('final').textContent=s.toLocaleString();$('stats').textContent=`${G.D.n}, ${g.stat()}. `+(rec?'최고 기록!':`최고 ${b.toLocaleString()}점`);rank.show($('rank'),def.id,dk,s);show('over');$('again').focus({preventScroll:true})}
+function finish(){if(MP){show('over');cheer(root,def.id,MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(G.score),b=+store.get(bk())||0,rec=s>b;if(rec)store.set(bk(),s);$('dish').textContent=def.ranks.filter(r=>s>=r[0]).pop()[1];$('final').textContent=s.toLocaleString();$('stats').textContent=`${G.D.n}, ${g.stat()}. `+(rec?'최고 기록!':`최고 ${b.toLocaleString()}점`);rank.show($('rank'),def.id,dk,s);root.classList.toggle('record',rec);show('over');cheer(root,def.id,{party:rec});$('again').focus({preventScroll:true})}
 function pick(k){dk=k;G.D={k,...MODES[k]};store.set('mode-'+def.id,k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=+store.get(bk())||0;$('dtext').textContent=G.D.d+(b?` 최고 ${b.toLocaleString()}점`:'')}
 function menu(){clear();show('menu');pick(dk)}
 // ---- 입력
@@ -121,5 +122,5 @@ function together(dt){const T=MP.time();
 function frame(n){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);R.render(S,cam)}
 if(MP){dk=MP.mode;G.D={k:dk,...MODES[dk]};clear();show('play');hud()}else{pick(dk);menu()}requestAnimationFrame(frame);
 window.mini={G,g,step,pick,play,learn,def,MP,get endT(){return endT},get tutI(){return tut?.i}};
-return{snapshot:()=>null,destroy(){dead=true;MP?.close();off.abort();root.classList.remove('tutoring','multi');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.dispose()}});R.dispose();R.forceContextLoss();delete window.mini}};
+return{snapshot:()=>null,destroy(){dead=true;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.dispose()}});R.dispose();R.forceContextLoss();delete window.mini}};
 }

@@ -24,7 +24,7 @@ export function createMatch(room,limit,byTime){
     won:()=>!!byTime&&m.others.length>0&&m.others.every(p=>m.isOut(p.slot)),left:()=>Math.max(0,limit-Math.max(0,time())),
     leader(){return m.others.filter(p=>!m.isOut(p.slot)&&st[p.slot].buf.length).sort((x,y)=>st[y.slot].score-st[x.slot].score)[0]?.slot},
     lock(n,c,o){locks[n]=[c,o];room.lock([round,n,c.toFixed(3),o.toFixed(3)].join(','))},locked:n=>locks[n],
-    finish(score,t){if(mineDone)return;mineDone={score:Math.floor(score),t};st[room.slot].res=mineDone;st[room.slot].score=mineDone.score;room.result(mineDone.score,t)},
+    finish(score,t){if(mineDone)return;t=+t.toFixed(2);mineDone={score:Math.floor(score),t};st[room.slot].res=mineDone;st[room.slot].score=mineDone.score;room.result(mineDone.score,t)},
     // 모두 끝났는지. 나간 사람은 기다리지 않는다
     over(){if(!mineDone)return false;res();presence();const ok=roster.every(p=>st[p.slot].res||st[p.slot].gone)||time()>limit+8;if(!ok)overAt=0;else overAt||=performance.now();return ok&&performance.now()-overAt>900},
     table(){return roster.map(p=>({...p,me:p.slot==room.slot,score:st[p.slot].res?.score??st[p.slot].score,t:st[p.slot].res?.t??st[p.slot].buf.at(-1)?.T??0,left:!st[p.slot].res})).sort((x,y)=>x.left-y.left||(byTime?Math.round((y.t-x.t)*4):0)||y.score-x.score)},
@@ -38,6 +38,6 @@ export function createMatch(room,limit,byTime){
       m.others.forEach((p,i)=>{const r=el.children[i],s=st[p.slot],out=m.isOut(p.slot);r.className=out?'out':'';const x=(s.res?.score??s.score).toLocaleString()+(s.gone?' 나감':out?' 탈락':s.lives>0?' ♥'+s.lives:'');if(r.lastChild.textContent!=x)r.lastChild.textContent=x})},
     // 결과 카드 채우기
     results(root){m.close();const q=s=>root.querySelector(s),r=m.table(),me=r.findIndex(x=>x.me);q('#dish').textContent=me==0?'내가 1등!':r[0].nick+' 님이 1등!';q('#final').textContent=r[me].score.toLocaleString();q('#stats').textContent=`${r.length}명 중 ${me+1}등`;
-      const ol=document.createElement('ol');r.forEach((x,i)=>{const li=document.createElement('li');if(x.me)li.className='me';const b=document.createElement('b'),n=document.createElement('span'),s=document.createElement('i');b.className='p'+(i+1);b.textContent=i+1;n.textContent=x.nick;s.textContent=x.left?'나감':(byTime?Math.floor(x.t)+'초, ':'')+x.score.toLocaleString();li.append(b,n,s);ol.append(li)});q('#rank').replaceChildren(ol)}};
+      const ol=document.createElement('ol');r.forEach((x,i)=>{const li=document.createElement('li');if(x.me)li.className='me';const b=document.createElement('b'),n=document.createElement('span'),s=document.createElement('i');b.className='p'+(i+1);b.textContent=i+1;n.textContent=x.nick;s.textContent=x.left?'나감':(byTime?Math.floor(x.t)+'초, ':'')+x.score.toLocaleString();li.append(b,n,s);ol.append(li)});q('#rank').replaceChildren(ol);return{first:me==0,party:me==0,last:me>0&&me==r.length-1}}};
   return m;
 }

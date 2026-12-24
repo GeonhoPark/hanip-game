@@ -7,7 +7,7 @@ export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null
 // 첫 버전의 최고 기록은 Easy 기록으로 이어받는다
 if(store.get('tofu-best')&&!store.get('tofu-best-easy'))store.set('tofu-best-easy',store.get('tofu-best'));
 
-const rank=createRank(store);
+const rank=createRank(store),WAIT=g=>`<div class="wait" style="background:${g.colors[0]}"><img class="roll" src="${g.face}" alt=""><p>불러오는 중</p></div>`;
 let cur=null,token=0;
 // ---- 닉네임: 한 번 정하면 이 브라우저에 남아서 다음에는 묻지 않는다
 let entered=nickOf(store),after=null;
@@ -25,22 +25,29 @@ let page=0;
 const cards=()=>[...$('list').children],calm=matchMedia('(prefers-reduced-motion:reduce)');
 const offset=c=>c.offsetLeft-$('list').offsetLeft-($('list').clientWidth-c.offsetWidth)/2;
 function slide(i,now){const c=cards()[Math.max(0,Math.min(games.length-1,i))];if(c)$('list').scrollTo({left:offset(c),behavior:now||calm.matches?'instant':'smooth'})}
-function mark(i){page=i;[...$('pages').children].forEach((d,k)=>d.className=k==i?'on':'');$('prev').disabled=i==0;$('next').disabled=i==games.length-1;store.set('page',games[i].id)}
+function mark(i){if(i!=page)acts[i]?.hop();page=i;[...$('pages').children].forEach((d,k)=>d.className=k==i?'on':'');$('prev').disabled=i==0;$('next').disabled=i==games.length-1;store.set('page',games[i].id)}
 $('list').addEventListener('scroll',()=>{if($('hub').hidden)return;const x=$('list').scrollLeft,cs=cards();if(!cs.length)return;let b=0;cs.forEach((c,i)=>{if(Math.abs(offset(c)-x)<Math.abs(offset(cs[b])-x))b=i});if(b!=page)mark(b)},{passive:true});
 $('prev').onclick=()=>slide(page-1);$('next').onclick=()=>slide(page+1);
 addEventListener('keydown',e=>{if($('hub').hidden||!$('gate').hidden)return;const d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0;if(d){e.preventDefault();slide(page+d)}});
 let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lastW&&!$('hub').hidden)slide(page,true);lastW=innerWidth});
 $('pages').innerHTML=games.map(()=>'<i></i>').join('');
+// 게임마다 한 화면. 캐릭터는 콕 누르면 웃고, 넘기면 통통 튀며 나타난다
+const acts=[],HILL='<svg viewBox="0 0 400 800" preserveAspectRatio="none"><path/><path/></svg><i></i><i></i><i></i>';
+const WAVE=['M0 230C90 160 150 280 250 210S370 200 400 236V800H0z','M0 560C90 500 170 600 260 545S370 530 400 556V800H0z'];
+for(const g of games){const c=g.colors,i=games.indexOf(g),b=document.createElement('div');b.innerHTML=HILL;b.style.background=c[0];b.querySelectorAll('path').forEach((p,k)=>{p.setAttribute('d',WAVE[k]);p.setAttribute('fill',c[k+1])});$('sky').append(b);
+  const s=document.createElement('section');s.className='game';s.style.cssText=`--t:${c[3]};--d:${c[4]}`;s.setAttribute('aria-label',g.title);
+  s.innerHTML='<h2></h2><p class="tag"></p><div class="pit"><div class="dish"></div><button class="poke"><canvas></canvas></button><div class="best" hidden><small></small><b></b></div></div><button class="go play">플레이!</button>';
+  const[w,...r]=g.title.split(' '),h=s.querySelector('h2');h.append(w,' ');const l=document.createElement('span');l.textContent=r.join(' ');h.append(l);s.querySelector('.tag').textContent=g.tag;
+  const cv=s.querySelector('canvas');cv.style.backgroundImage=`url(${g.face})`;const k=s.querySelector('.poke');k.setAttribute('aria-label',g.title.split(' ')[0]+' 콕 누르기');k.onclick=()=>i!=page?slide(i):acts[i]?.poke();
+  const p=s.querySelector('.play');p.id='open-'+g.id;p.setAttribute('aria-label',g.title+' 플레이');p.onclick=()=>{store.set('page',g.id);acts[i]?.hop();setTimeout(()=>{if(!$('hub').hidden)location.hash=g.id},acts[i]&&!calm.matches?240:0)};$('list').append(s)}
+import('./chars.js').then(m=>cards().forEach((c,i)=>{acts[i]=m.actor(c.querySelector('canvas'),games[i].id)})).catch(e=>console.warn('chars',e));
+// 배경은 화면 폭만큼, 캐릭터는 조금 덜 움직여서 옆 친구가 살짝 보인다
+function lay(){const l=$('list'),w=l.clientWidth;if(!w)return;const x=l.scrollLeft/w;[...$('sky').children].forEach((b,i)=>{b.style.transform=`translateX(${(i-x)*100}%)`;b.style.visibility=Math.abs(i-x)<1.02?'visible':'hidden'});
+  const step=innerHeight<=480?w:Math.min(w*.56,430);cards().forEach((c,i)=>{const d=i-x,a=Math.min(1,Math.abs(d));c.querySelector('.pit').style.transform=Math.abs(d)<1.6?`translateX(${d*(step-w)}px) scale(${1-a*.42})`:'';c.style.setProperty('--on',Math.max(0,1-a*2.2))})}
+$('list').addEventListener('scroll',()=>requestAnimationFrame(lay),{passive:true});addEventListener('resize',lay);
 function drawList(){
-  const l=$('list');l.innerHTML='';
-  for(const g of games){
-    const b=document.createElement('button');b.className='game';b.id='open-'+g.id;
-    b.innerHTML='<img class="pic" alt=""><span class="txt"><b></b><small></small><small class="best"></small></span><span class="play">플레이</span>';
-    b.querySelector('img').src=g.poster;b.querySelector('b').textContent=g.title;b.querySelector('small').textContent=g.tag;
-    b.setAttribute('aria-label',g.title+' 플레이');const s=g.best?.(store);b.querySelector('.best').textContent=s?'최고 기록: '+s:'아직 기록이 없어요';
-    const i=games.indexOf(g);b.onclick=()=>{if(i!=page)slide(i);else{store.set('page',g.id);location.hash=g.id}};l.append(b);
-  }
-  const p=Math.max(0,games.findIndex(g=>g.id==store.get('page')));mark(p);slide(p,true);
+  cards().forEach((s,i)=>{const b=games[i].top(store),e=s.querySelector('.best');e.hidden=!b;if(b){e.firstChild.textContent=b[0]+' 최고';e.lastChild.textContent=b[1].toLocaleString()}});
+  const p=Math.max(0,games.findIndex(g=>g.id==store.get('page')));mark(p);slide(p,true);lay();
 }
 const home=()=>{if(location.hash)location.hash='';else route()};
 async function route(data){
@@ -51,14 +58,15 @@ async function route(data){
   cur?.inst?.destroy();cur=null;$('stage').innerHTML='';
   $('hub').hidden=!!g;$('stage').hidden=!g;
   if(!g){drawList();return}
-  $('stage').innerHTML='<p class="wait">불러오는 중</p>';
+  $('stage').innerHTML=WAIT(g);paint(g);
   cur={id:g.id};
   try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,data,rank})}
   catch(e){console.error(e);if(my!=token)return;$('stage').innerHTML='<div class="wait"><p>게임을 열지 못했어요. 새로고침해 주세요.</p><button class="go" id="backhome">게임 목록</button></div>';$('backhome').onclick=home}
 }
+const paint=g=>{const s=$('stage').style;s.setProperty('--t',g.colors[3]);s.setProperty('--d',g.colors[4])};
 function stop(){cur?.inst?.destroy();cur=null;$('stage').innerHTML='';$('stage').hidden=true}
 // ---- 친구와 함께. make가 있으면 방에서 시작한 판이다
-async function launch(g,make){const my=++token;stop();if(!g)return;$('hub').hidden=true;$('stage').hidden=false;$('stage').innerHTML='<p class="wait">불러오는 중</p>';cur={id:g.id,multi:true};
+async function launch(g,make){const my=++token;stop();if(!g)return;$('hub').hidden=true;$('stage').hidden=false;$('stage').innerHTML=WAIT(g);paint(g);cur={id:g.id,multi:true};
   try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,rank,match:make,back:rooms.back,leave:rooms.leave})}
   catch(e){console.error(e);if(my==token)rooms.back()}}
 const rooms=createRoomUI({el:$('room'),games,nick:()=>entered,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home});
