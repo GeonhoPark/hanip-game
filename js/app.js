@@ -1,5 +1,7 @@
 import {games} from './games.js';
 import {createRank,cleanNick,nickOf} from './rank.js';
+import {canMulti} from './net.js';
+import {createRoomUI} from './room.js';
 const $=i=>document.getElementById(i);
 export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 // 첫 버전의 최고 기록은 Easy 기록으로 이어받는다
@@ -42,7 +44,9 @@ function drawList(){
 }
 const home=()=>{if(location.hash)location.hash='';else route()};
 async function route(data){
-  const g=games.find(x=>'#'+x.id==location.hash),my=++token;
+  const h=location.hash.slice(1),g=games.find(x=>x.id==h),my=++token;
+  if(canMulti&&/^(multi|r\d{4})$/.test(h)){if(h.slice(1)!=rooms.code||h=='multi')rooms.drop();stop();$('hub').hidden=true;h=='multi'?rooms.entry():rooms.open(h.slice(1));return}
+  rooms.drop();if(cur?.multi)stop();
   if(cur&&cur.id==g?.id)return;
   cur?.inst?.destroy();cur=null;$('stage').innerHTML='';
   $('hub').hidden=!!g;$('stage').hidden=!g;
@@ -52,8 +56,15 @@ async function route(data){
   try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,data,rank})}
   catch(e){console.error(e);if(my!=token)return;$('stage').innerHTML='<div class="wait"><p>게임을 열지 못했어요. 새로고침해 주세요.</p><button class="go" id="backhome">게임 목록</button></div>';$('backhome').onclick=home}
 }
+function stop(){cur?.inst?.destroy();cur=null;$('stage').innerHTML='';$('stage').hidden=true}
+// ---- 친구와 함께. make가 있으면 방에서 시작한 판이다
+async function launch(g,make){const my=++token;stop();if(!g)return;$('hub').hidden=true;$('stage').hidden=false;$('stage').innerHTML='<p class="wait">불러오는 중</p>';cur={id:g.id,multi:true};
+  try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,rank,match:make,back:rooms.back,leave:rooms.leave})}
+  catch(e){console.error(e);if(my==token)rooms.back()}}
+const rooms=createRoomUI({el:$('room'),games,nick:()=>entered,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home});
+$('friends').hidden=!canMulti;$('friends').onclick=()=>location.hash='multi';
 addEventListener('hashchange',()=>{if(entered)route()});
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({id:cur?.id??null,game:cur?.inst?.snapshot?.()??null,draft:$('gate').hidden?null:$('nick').value}));
+hot?.snapshot?.(()=>({id:cur?.multi?null:cur?.id??null,game:cur?.inst?.snapshot?.()??null,draft:$('gate').hidden?null:$('nick').value}));
 const boot=d=>{if(d?.id&&!location.hash)history.replaceState(null,'','#'+d.id);if(entered){drawWho();route(d?.game);if(d?.draft!=null)ask(null,d.draft)}else ask(()=>route(d?.game),d?.draft)};
 hot?.ready?hot.ready(boot):boot(hot?.data);

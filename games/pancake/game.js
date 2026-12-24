@@ -1,5 +1,5 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
-const def={id:'pancake',title:'팬케이크 탑',bg:'#f59bb0',ground:'#e0a070',endLen:4.4,anyKey:true,camSpeed:4,bass:[131,0,196,0,165,0,196,220],
+const def={id:'pancake',title:'팬케이크 탑',bg:'#f59bb0',ground:'#e0a070',multi:{limit:75},endLen:4.4,anyKey:true,camSpeed:4,bass:[131,0,196,0,165,0,196,220],
  how:['화면을 톡 누르면 팬케이크가 쌓여요.','어긋난 만큼 잘려서 작아져요.','딱 맞추면 퍼펙트! 연속이면 다시 커져요.'],
  ranks:[[0,'한입 팬케이크'],[150,'아침 팬케이크'],[400,'카페 팬케이크'],[800,'수플레 팬케이크'],[1400,'호텔 조식 팬케이크'],[2200,'하늘까지 팬케이크']]};
 export const mount=(root,env)=>createGame(root,env,def,G=>{
@@ -30,6 +30,13 @@ let setMiss=0;
 // 엔딩: 버터와 시럽
 const butter=add(rbox(.8,.35,.8,.1),mat('#ffe45c',{roughness:.3})),syM=mat('#a34a0c',{roughness:.12}),pool=add(cyl(1,1,.07,40),syM),drips=[...Array(9)].map((_,i)=>{const g=group();add(cyl(.12,.12,1,12),syM,0,-.5,0,g);const b=add(sph(.17,14),syM,0,-1,0,g);g.userData.b=b;return g});
 let topR=1,topY=0;
+// 친구의 탑은 뒤쪽에 작게 쌓인다
+const K=.5;G.ghosts((p,i)=>{const s=[-2.4,2.4,0][i],g=group(-3.3+s*.84,0,-5.2-s*.54);g.scale.set(K,1,K);mug.visible=false;G.plate(3.3,p.color,g).position.y=-.46;let L=[],mv=null,mr=0;const tint=mat(new T.Color('#ffe0a0').lerp(new T.Color(p.color),.3)),mk=(r,k)=>{const c=cake(r,k);c.children[0].material=tint;g.add(c);return c};
+ for(let k=0;k<2;k++){const c=mk(R0,k);c.position.y=k*H-.34;L.push(c)}
+ return{g,solid:true,stay:true,v0:[0,R0,0,0,-3.7],get h(){return L.length*H-.34},tag(t){t.position.set(g.position.x,Math.max(this.r.h+1.3,(G.out?0:H0())-1.5),g.position.z)},
+  draw(v){const n=Math.floor(v[0]+.01);while(L.length-2<n){const c=mk(v[1],L.length);c.position.set(v[2],L.length*H-.34,v[3]);L.push(c)}
+   if(mr!=n+1){if(mv){g.remove(mv);mv.traverse(o=>o.geometry?.dispose())}mr=n+1;mv=mk(v[1],n)}const z=n%2;mv.visible=!G.mp.isOut(p.slot);mv.position.set(v[2]+(z?0:v[4]),L.length*H-.22,v[3]+(z?v[4]:0))}}},1.1);
+const seat=()=>{const l=G.out&&G.rivals.of(G.mp.leader());return l?[l.g.position.x,l.r.h,l.g.position.z]:null};
 return{
  reset(){st.forEach(free);st=[];bits.forEach(b=>S.remove(b.m));bits=[];if(cur)free(cur.g);if(lost)free(lost.g);cur=lost=null;r=R0;cx=cz=0;n=combo=perf=0;setMiss=0;sq=dropLock=0;[butter,pool,...drips].forEach(m=>m.visible=false);for(let i=0;i<2;i++){const g=cake(R0,i);g.position.y=H0();st.push(g)}next();fc.g.visible=true;this.move(0)},
  move(dt){if(cur){const v=(G.tut?2.2:Math.min(8.5,(3+n*.11)*G.D.sp));cur.s+=cur.d*v*dt;if(cur.s>3.7){cur.s=3.7;cur.d=-1}if(cur.s<-3.7){cur.s=-3.7;cur.d=1}cur.g.position.set(cx+(axis?0:cur.s),H0()+.12,cz+(axis?cur.s:0))}
@@ -38,13 +45,14 @@ return{
   for(const b of bits){b.v-=18*dt;b.m.position.y+=b.v*dt;b.m.position[b.a?'z':'x']+=b.s*1.8*dt;b.m.rotation[b.a?'x':'y']+=b.s*1.6*dt;b.l-=dt;if(b.l<=0){S.remove(b.m);b.m.geometry.dispose()}}bits=bits.filter(b=>b.l>0);
   if(lost){lost.vy-=18*dt;lost.g.position.y+=lost.vy*dt;lost.g.rotation[axis?'x':'z']+=2*dt*(axis?1:-1)*Math.sign(lost.s)}},
  idle(dt){this.move(dt*.6)},tap(){if(G.mode=='play')place()},
+ net:()=>[n,r,cx,cz,cur?cur.s:0],
  step(dt){this.move(dt);if(setMiss>0&&(setMiss-=dt)<=0)G.end()},
  endStart(){if(cur){free(cur.g);cur=null}topR=r;topY=H0();G.say('버터 올리고...')},
  ending(t,dt){this.move(dt);fc.mood(t>1.6?2:1);const u=seg(t,.7,1.15),b=ease(seg(t,1.3,2));butter.visible=t>.7;butter.scale.setScalar(cl(topR*.75,.3,1));butter.position.set(cx,topY+.24+(1-u*u)*5,cz);butter.rotation.y=.5;
   pool.visible=b>0;pool.scale.set(topR*.92*b+.01,1,topR*.92*b+.01);pool.position.set(cx,topY+.05,cz);
   drips.forEach((g,i)=>{const a=i/9*6.283+.25,l=ease(seg(t,1.8+i%3*.12,3.1))*Math.min(topY*.75+.3,(.7+(i*7%5)*.42)*(1+topY*.12));g.visible=l>.02;g.position.set(cx+Math.cos(a)*(topR+.02),topY+.06,cz+Math.sin(a)*(topR+.02));g.children[0].scale.y=l;g.children[0].position.y=-l/2;g.userData.b.position.y=-l});
   if(t>1.15&&this.b!=G.t){this.b=G.t;sfx.plop();sq=.25}if(t>2.9&&this.w!=G.t){this.w=G.t;sfx.win();G.say(`팬케이크 ${n}층 완성!`)}},
- camera(m){const w=G.wide,y=H0();if(m=='end'||m=='over'){const d=Math.max(5.6,topY*1.15+3.6)*Math.min(w,1.7);return[d*.45,topY*.55+d*.42,d*.95,0,topY*.5,0]}return[4.2*w,y+4.3*w,6.6*w,0,y-.9,0]},
+ camera(m){const w=G.wide,y=H0();if(m=='end'||m=='over'){const d=Math.max(5.6,topY*1.15+3.6)*Math.min(w,1.7);return[d*.45,topY*.55+d*.42,d*.95,0,topY*.5,0]}const q=seat();if(q)return[q[0]+3.2*w,q[1]+3.4*w,q[2]+5*w,q[0],q[1]-.8,q[2]];return[4.2*w,y+4.3*w,6.6*w,0,y-.9,0]},
  status:()=>n+'층',stat:()=>`${n}층, 퍼펙트 ${perf}번`,get cur(){return cur},
  bot(){return{tap:cur&&dropLock<=0&&Math.abs(cur.s+cur.d*rnd(-.42,.42))<.1}},
  tut:[{text:'움직이는 팬케이크가 탑 위에 왔을 때 화면을 톡(또는 스페이스) 눌러 보세요.',hand:'tap',begin(){this.n=n},done(){return G.failed?'retry':n>this.n}},
