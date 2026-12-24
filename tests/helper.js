@@ -17,13 +17,14 @@ async function open(b,nick,hash='',opt=M){const c=await b.newContext(opt),p=awai
 const auto=(p,idle)=>p.evaluate(idle=>{window.log={};const h=window.mini,t=window.tofuGame;
  if(h&&!idle){const f=h.g.step;h.g.step=function(dt){if(!h.G.out){const b=h.g.bot();h.G.ax=b.x||0;h.G.az=b.z||0;if('hold'in b)h.G.hold=b.hold;if(b.tap)h.g.tap()}return f.call(h.g,dt)}}
  if(t){let k=0;(function r(){const s=t.K.s;if(s&&t.K.ph=='stuck')for(const x of[s,s.b])if(x)log[x.n]=[x.ax,+x.c.toFixed(2),+x.o.toFixed(2),x.track?1:0];if(!idle&&!t.out&&t.state.mode=='play'){const P=t.P,all=s&&s.ty=='chop'?[s,s.b].filter(Boolean):[];t.keys.clear();for(const x of all){const d=(x.ax=='z'?P.x:P.z)-x.c;if(Math.abs(d)<1.2){if(x.ax=='z')t.keys.add((d>0&&P.x<3.8)||P.x<-3.8?'KeyD':'KeyA');else t.keys.add((d>0&&P.z<2.2)||P.z<-2.2?'KeyS':'KeyW')}}if(t.K.ph=='sweep'&&Math.abs(P.x-t.K.x)<2.9)P.buf=.05}if(window.tofuGame==t)requestAnimationFrame(r)})()}},idle);
+const pickGame=async(h,id)=>{await h.click('#rpick');await h.click(`.rgames button:nth-child(${['tofu','egg','kimbap','pancake','tteok','shrimp'].indexOf(id)+1})`);await h.waitForSelector('#rgame',{state:'detached'})};
 async function party(b,n,game,mode='easy'){const h=await open(b,'방장두부');await h.tap('#friends');await h.tap('#rmake');await h.waitForSelector('.rcodebox b');const code=await h.textContent('.rcodebox b'),ps=[h];
  for(let i=1;i<n;i++){const p=await open(b,['','민지','철수철수철수철수철수','영희','지우','하늘','보리','콩이'][i],'#r'+code);await p.waitForSelector('#rready');ps.push(p)}
- await h.click(`.rgames button:nth-child(${['tofu','egg','kimbap','pancake','tteok','shrimp'].indexOf(game)+1})`);await h.click(`.rmode button:nth-child(${['easy','normal','hard'].indexOf(mode)+1})`);await h.waitForTimeout(400);
+ await pickGame(h,game);await h.click(`.rmode button:nth-child(${['easy','normal','hard'].indexOf(mode)+1})`);await h.waitForTimeout(400);
  for(const p of ps.slice(1))await p.click('#rready');await h.waitForSelector('#rstart:not([disabled])');return{ps,code}}
 const ready=p=>p.waitForFunction(()=>window.mini||window.tofuGame,null,{timeout:+process.env.WAIT||15000});
 const world=p=>p.evaluate(()=>{const h=window.mini,t=window.tofuGame;return t?log:h.MP&&{t:+h.G.t.toFixed(3),seed:h.MP.rand()}});
-module.exports={launch,OUT,open,auto,party,ready,U,M,srv};
+module.exports={launch,OUT,open,pickGame,auto,party,ready,U,M,srv};
 if(require.main===module)(async()=>{const b=await launch();
  for(const a of process.argv.slice(2)){const[game,mode]=a.split('/');try{
   const N=+process.env.N||3,{ps}=await party(b,N,game,mode);if(game=='tofu'||process.env.LOBBY)await ps[0].screenshot({path:OUT+`lobby.png`});

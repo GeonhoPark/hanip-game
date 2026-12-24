@@ -12,7 +12,7 @@
 - `js/ranking.js`: 게임과 난이도별 전체 순위 화면
 - `js/rank.js`: 닉네임과 순위. `js/config.js`의 Firebase 프로젝트에 점수를 저장합니다.
 - `firestore.rules`: 점수 저장소 보안 규칙. 새 게임을 추가하면 게임 id도 여기에 추가해 콘솔에 다시 게시해야 합니다.
-- 함께 하기(방 번호, 최대 8명): `js/net.js`(방), `js/match.js`(동기화), `js/rival.js`(상대 표시), `js/room.js`(대기실). `js/config.js`의 `databaseURL`에 Realtime Database 주소를 넣으면 켜집니다.
+- 함께 하기(방 번호, 최대 8명): `js/net.js`(방), `js/match.js`(동기화), `js/rival.js`(상대 표시), `js/room.js`(대기실. 스크롤 없이 화면 하나에 들어가야 하고 `tests/roomfit.js`가 확인합니다). `js/config.js`의 `databaseURL`에 Realtime Database 주소를 넣으면 켜집니다.
   모든 기기가 같은 난수(`G.rnd`, `G.rand`)와 시각으로 똑같이 진행하므로, 공격이나 지형을 정할 때는 `Math.random()`이나 플레이어 위치를 쓰면 안 됩니다.
 - `tests/`: 미리보기와 자동 시험. 게임 실행에는 필요 없습니다
 - `js/look.js`: 고화질 그래픽(빛, 반사, 음식 질감)과 느린 휴대폰에서 화질을 자동으로 낮추는 기능. 게임 정의에 `rich:true`가 있으면 켜집니다. 두부 살려는 자기 코드에서 직접 부르고, 나머지 다섯 게임은 `js/kit.js`가 켭니다
