@@ -4,6 +4,7 @@ import {tutorial,firstTime} from './tutorial.js';
 import {createRivals} from './rival.js';
 import {cheer} from './cheer.js';
 import {rules,bestKey} from './rules.js';
+import {createLook} from './look.js';
 import {createBadges} from './badge.js';
 import {createItems} from './items.js';
 import {itemUI,attachGuide} from './guide.js';
@@ -32,8 +33,9 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let dead=false;
 // ---- 장면
 const R=new T.WebGLRenderer({canvas:$('cv'),antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const S=new T.Scene();S.background=new T.Color(def.bg);
-const cam=new T.PerspectiveCamera(45,1,.1,140);S.add(new T.HemisphereLight('#fff6e8',def.ground||'#a8705a',1.8));
+const cam=new T.PerspectiveCamera(45,1,.1,140);const hemi=new T.HemisphereLight('#fff6e8',def.ground||'#a8705a',1.8);S.add(hemi);
 const sun=new T.DirectionalLight('#fff1d6',2.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-12,right:12,top:14,bottom:-14,far:44});sun.shadow.normalBias=.04;S.add(sun,sun.target);
+const L=def.rich&&store.get('look')!='basic'?createLook(R,S,sun,hemi):null;
 const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.7,...o}),glow=(c,o)=>new T.MeshBasicMaterial({color:c,...o});
 const add=(geo,m,x=0,y=0,z=0,p=S,cast=true)=>{const o=new T.Mesh(geo,typeof m=='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o};
 const group=(x=0,y=0,z=0,p=S)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
@@ -64,7 +66,7 @@ const sfx={good(){tone(660,660,.09,.28,'triangle');tone(990,990,.16,.28,'triangl
 let beat=0,bi=0;function music(dt){beat-=dt;if(beat>0)return;beat+=Math.max(.13,.22-G.t*.0006);const f=def.bass[bi%def.bass.length];if(f)tone(f,f*.98,.13,.2,'triangle');if(bi%4==2)hiss(6000,5000,.04,.1);bi++}
 // ---- 상태
 let mt=null,tut=null,shown='',last=0,held='play',endT=0;
-const G={mp:MP,badge:createBadges(def.id),out:false,rand:MP?MP.rand:Math.random,rnd:(a,b)=>a+G.rand()*(b-a),rivals:null,ghosts(make,size){if(MP)G.rivals=createRivals(S,MP,make,size)},T,S,cam,sun,mat,glow,add,group,box,cyl,sph,rbox,tex,tiles,face,plate,spray,tone,hiss,sfx,calm,
+const G={mp:MP,look:L,lift:0,badge:createBadges(def.id),out:false,rand:MP?MP.rand:Math.random,rnd:(a,b)=>a+G.rand()*(b-a),rivals:null,ghosts(make,size){if(MP)G.rivals=createRivals(S,MP,make,size)},T,S,cam,sun,mat,glow,add,group,box,cyl,sph,rbox,tex,tiles,face,plate,spray,tone,hiss,sfx,calm,
  mode:'menu',clock:0,t:0,score:0,lives:def.lives||0,D:MODES.easy,ax:0,az:0,mx:0,hold:false,tut:false,failed:false,wide:1,tall:false,shake:0,snap:true,
  say(s){const m=$('msg');m.textContent=s;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')},
  // 목숨을 잃는다. 튜토리얼에서는 실패 표시만 한다. 게임이 끝나면 true
@@ -113,7 +115,7 @@ const cp=new T.Vector3(),look=new T.Vector3(),v=new T.Vector3();
 function camera(dt){const c=g.camera(G.mode),f=G.snap?1:1-Math.exp(-dt*(def.camSpeed||6));G.snap=false;cp.lerp(v.set(c[0],c[1],c[2]),f);look.lerp(v.set(c[3],c[4],c[5]),f);cam.position.copy(cp);if(G.shake>0&&!calm){cam.position.x+=rnd(-1,1)*G.shake*.3;cam.position.y+=rnd(-1,1)*G.shake*.3}G.shake=Math.max(0,G.shake-dt*1.6);cam.lookAt(look);
  // 결과 카드가 가리지 않게 요리를 옆이나 위로 옮긴다
  const w=innerWidth,h=innerHeight;if(G.mode=='over')w>=800?cam.setViewOffset(w,h,w*.23,0,w,h):cam.setViewOffset(w,h,0,h*.28,w,h);else if(G.mode=='menu'&&w<800)cam.setViewOffset(w,h,0,h*.13,w,h);else cam.clearViewOffset();
- const z=g.focus?.()||0;sun.position.set(-6,15,z+8);sun.target.position.set(0,0,z)}
+ const z=g.focus?.()||0;L?sun.position.set(-8,G.lift+13,z+5.5):sun.position.set(-6,15,z+8);sun.target.position.set(0,L?G.lift:0,z)}
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;G.wide=cl(1.15/cam.aspect,1,1.8);G.tall=cam.aspect<.8;cam.updateProjectionMatrix();G.snap=true}
 on('resize',size);size();
 // 함께 하기: 모두 같은 시각에 같은 1/60초를 진행한다
@@ -126,5 +128,5 @@ function together(dt){const T=MP.time();
 function frame(n){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);R.render(S,cam)}
 if(MP){dk=MP.mode;G.D={k:dk,...MODES[dk]};clear();show('play');hud()}else{pick(dk);menu()}requestAnimationFrame(frame);
 window.mini={G,g,step,pick,play,learn,def,MP,get endT(){return endT},get tutI(){return tut?.i}};
-return{snapshot:()=>null,destroy(){dead=true;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.dispose()}});R.dispose();R.forceContextLoss();delete window.mini}};
+return{snapshot:()=>null,destroy(){dead=true;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});L?.dispose();R.dispose();R.forceContextLoss();delete window.mini}};
 }
