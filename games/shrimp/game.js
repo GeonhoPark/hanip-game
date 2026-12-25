@@ -27,7 +27,7 @@ const me=shrimp(S);me.b.rotation.y=Math.PI;const fh=group(0,0,0,me.g);
 const eyes=[-1,1].map(s=>{const e=add(sph(.14,20),wet('#fff',.15),s*.2,.76,-.42,fh,false);const p=add(sph(.08,14),wet('#2b1512',.1),0,.06,.085,e,false);add(sph(.025,8),G.glow('#fff'),.025,.05,.055,p,false);return e});
 let ps=[],idx=0,nextI=0,J=null,stand=0,combo=0,hops=0,inv=0,pit=null,sq=0;const P={x:0,z:0,y:0};
 const flagG=(()=>{const g=new T.PlaneGeometry(.78,.46,8,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+.39;p.setXYZ(i,x,p.getY(i),Math.sin(x*7)*.05)}g.computeVertexNormals();return g})(),flagM=food('#d93a26',{side:2,roughness:.6});
-const LIM=()=>Math.max(1.7,3.4-hops*.02)/Math.sqrt(G.D.sp)/(G.items?.active('salt')?1.9:1);
+const LIM=()=>Math.max(3.4,6.8-hops*.04)/Math.sqrt(G.D.sp)/(G.items?.active('salt')?1.9:1);
 // 앞쪽 조각에 아이템 방울을 올린다. 황금 조각은 조각 자체가 금색이 된다
 const goldM=wet('#ffcf33',.18,1,{emissive:'#a86a00',emissiveIntensity:.55,});
 function seat1(k){let i=idx+3;while(get(i)?.it)i++;const p=get(i);if(!p)return;p.it=k;p.b=G.badge(k,k=='gold'?1.5:1.7);p.b.position.y=k=='gold'?2.1:1.6;p.g.add(p.b);if(k=='gold')p.g.traverse(m=>{if(m.material==crust)m.material=goldM})}
