@@ -1,0 +1,17 @@
+/* 홈과 게임 탭 뒤의 농장 언덕. --s1은 맨 위 하늘색이고 휴대폰 위쪽 시계 줄도 이 색을 따른다 */
+#hub{--s1:#8fd3f4;--s2:#c9ecf7;--s3:#fff3cf;--g1:#cdeaa0;--g2:#b3de7c;--g3:#97cf60;--t1:#7fbf4e;--t2:#8ccb5a;--sunc:#ffd95e;--cl:#fff;--wood:#a9713f;--title:#b32212;--text:#5b2a10;--star:0;background:var(--s1)}
+#hub[data-sky=dawn]{--s1:#ffc9c2;--s2:#ffe0cf;--s3:#fff3d6;--g1:#dbe6a6;--g2:#c3da86;--g3:#a9c96a;--t1:#8fbb5c;--t2:#9dc768;--sunc:#ffb37a;--cl:#fff3ec}
+#hub[data-sky=eve]{--s1:#ffb98a;--s2:#ffcfa0;--s3:#ffe6b8;--g1:#dcd98a;--g2:#c0cd6c;--g3:#a3bd56;--t1:#93ac49;--t2:#a2b852;--sunc:#ff8a4d;--cl:#ffe9da;--title:#a01c0d}
+#hub[data-sky=night]{--s1:#27386e;--s2:#3b5092;--s3:#5468a6;--g1:#467569;--g2:#3a665a;--g3:#2f574b;--t1:#4f8370;--t2:#5b9079;--sunc:#fff2b8;--cl:#50639f;--wood:#6b4a35;--title:#ffe08a;--text:#fffef8;--star:1}
+#hub header h1{color:var(--title)}#hub .shelf h2,#hub .none{color:var(--text)}
+.scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(var(--s1),var(--s2) 34%,var(--s3) 60%)}
+.scene svg,.scene i{position:absolute;display:block}
+.stars{left:0;top:0;width:100%;height:55%;fill:#fff6cf;opacity:var(--star)}
+.sun{left:40.5%;top:calc(max(14px,env(safe-area-inset-top)) + 22px);width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--sunc);box-shadow:0 0 0 8px color-mix(in srgb,var(--sunc) 28%,#0000)}
+.cloud{left:0;fill:var(--cl);animation:drift 120s linear infinite}@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(100vw)}}
+.c1{top:54px;width:80px;--x:-24px;animation-delay:-22s}.c2{top:58px;width:98px;--x:calc(100vw - 86px);animation-duration:150s;animation-delay:-124s}.c3{top:314px;width:88px;--x:30vw;animation-duration:135s;animation-delay:-62s}.c4{top:392px;width:58px;--x:78vw;animation-duration:170s;animation-delay:-142s}
+.land{position:absolute;left:0;right:0;bottom:0;height:46%}.land .h1,.land .h2,.land .h3{left:0;bottom:0;width:100%;height:100%;overflow:visible}.h1{fill:var(--g1)}.h2{fill:var(--g2)}.h3{fill:var(--g3)}
+.tree{fill:var(--wood);aspect-ratio:48/56}.tree .shine{fill:#fff;opacity:.22}
+html.calm .cloud,#hub.still .cloud{animation:none;transform:translateX(var(--x))}
+@media(max-width:350px){.scene .sun{display:none}}
+@media(min-width:700px){.sun{left:30%}.tree{scale:1.5;transform-origin:50% 100%}}

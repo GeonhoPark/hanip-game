@@ -11,6 +11,7 @@ import {createLogin} from './login.js';
 import {createRoomUI} from './room.js';
 import {openSettings} from './settings.js';
 import {applyCalm} from './prefs.js';
+import {createScene} from './scene.js';
 import {createFriends,createFriendsUI} from './friends.js';
 const $=i=>document.getElementById(i);
 export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -28,7 +29,7 @@ $('nform').onsubmit=e=>{e.preventDefault();const n=cleanNick($('nick').value);if
   if(first)for(const g of games)for(const m of['easy','normal','hard']){const s=+store.get(bestKey(g.id,m))||0;if(s)rank.saveLocal(board(g.id,m),n,s)}
   $('nick').blur();$('gate').hidden=true;drawWho();const f=after;after=null;f?.()};
 $('ncancel').onclick=()=>{$('gate').hidden=true;after=null};
-const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup()});const setup=()=>openSettings({sheet:login.sheet,store});applyCalm();$('gear').onclick=setup;rank.login=()=>login.open('로그인하면 지금 기록이 순위에 올라가요.');
+const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup()});const setup=()=>openSettings({sheet:login.sheet,store,changed:sky});const hills=createScene($('hub'),account.now);function sky(){hills();$('hub').classList.toggle('still',store.get('look')=='basic')}applyCalm();sky();$('gear').onclick=setup;rank.login=()=>login.open('로그인하면 지금 기록이 순위에 올라가요.');
 $('who').onclick=()=>account.enabled?login.profile():ask();$('nlogin').onclick=()=>login.open('전에 쓰던 방법으로 로그인하면 기록과 농장을 다시 불러와요.');
 $('nick').oninput=()=>{$('nerr').textContent=''};
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다
@@ -62,7 +63,7 @@ account.listen((what,x)=>{const n=nickOf(store);
   drawWho();if(!$('gate').hidden){$('gate').hidden=true;const f=after;after=null;f?.()}go()});
 // 게임마다 하루 첫 판을 끝내면 농장 동전을 준다
 let bye=0;addEventListener('played',e=>{const n=createPlan(store,account.now).gift(e.detail);if(!n)return;$('gift')?.remove();clearTimeout(bye);const p=document.createElement('div');p.id='gift';p.setAttribute('role','status');p.innerHTML='<i></i>';p.append(`오늘의 첫 판! 농장 동전 +${n}`);document.body.append(p);bye=setTimeout(()=>p.remove(),4000)});
-setInterval(()=>{if(document.hidden||farm||cur)return;dot();if(!$('hub').hidden&&tab=='home')view.strip()},20000);
+setInterval(()=>{if(document.hidden||farm||cur)return;dot();sky();if(!$('hub').hidden&&tab=='home')view.strip()},20000);
 async function route(data){
   const h=location.hash.slice(1),g=games.find(x=>x.id==h),my=++token;if(h!='farm')closeFarm();dot();
   if(canMulti&&/^(multi|r\d{4})$/.test(h)){if(h.slice(1)!=rooms.code||h=='multi')rooms.drop();stop();$('hub').hidden=true;light('friends');h=='multi'?rooms.entry():rooms.open(h.slice(1));return}
@@ -72,7 +73,7 @@ async function route(data){
   cur?.inst?.destroy();cur=null;$('stage').innerHTML='';
   if(h=='farm'){$('hub').hidden=$('stage').hidden=true;if(!farm)openFarm();return}
   if(friends&&/^visit-\w{6,128}$/.test(h)){$('hub').hidden=$('stage').hidden=true;openFarm(h.slice(6));return}
-  $('hub').hidden=!!g;$('stage').hidden=!g;
+  if(!g)sky();$('hub').hidden=!!g;$('stage').hidden=!g;
   if(!g){tab=h=='games'?h:'home';light(tab);view.show(tab);return}
   view.played(g.id);
   $('stage').innerHTML=WAIT(g);paint(g);
