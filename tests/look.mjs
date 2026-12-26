@@ -12,6 +12,7 @@ s=mk();ok('still slow: basic next time',(run(s,l=>[90,60,45][l]),!wants(s)),s.m[
 s=mk();ok('30fps cap keeps full',run(s,()=>33.3).q.level==0&&wants(s),s.m['look-q']);
 s=mk({'look-q':'3|yesterday'});ok('next day tries again',wants(s)&&run(s,()=>16.7).q.level==0);
 s=mk({'look-q':'1|'+today});ok('remembers today',run(s,()=>16.7).a[0]==1);
+{const farm=(s,ms)=>{const q=createQuality(s,()=>{},4,40);for(let i=0;i<4000;i++)q.frame(ms(q.level,i));return q.level};ok('farm: low power 30fps stays full',farm(mk(),(l,i)=>i%9?33.3:50)==0);ok('farm: slow phone steps down once',farm(mk(),l=>[60,34][l])==1);ok('farm: very slow reaches the last step',farm(mk(),l=>[120,95,75,60][l])==3)}
 s=mk({look:'rich'});ok('fixed',run(s,()=>90).q.level==0);ok('forced basic',!wants(mk({look:'basic'})));
 s=mk();ok('tab switch ignored',run(s,(l,i)=>i%50?16.7:9000).q.level==0);
 s=mk();{let t=0;const q=createQuality(s,()=>{});while(q.level<2&&t<60000){q.frame(700);t+=700}ok('very slow phone drops within 10s',q.level==2&&t<10000,t+'ms')}

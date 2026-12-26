@@ -1,13 +1,14 @@
 // 농장 화면. 3D 농장을 그리고, 심고 거두고 꾸민다. 규칙과 저장은 plan.js, 모양은 models.js에 있다.
 // 같은 물건은 종류마다 한 번에 그린다(InstancedMesh). 그래서 물건이 늘어도 그리는 횟수는 거의 같다.
 import * as T from '../../vendor/three.module.min.js';
-import {createLook,createQuality,wants} from '../look.js';
+import {createLook,createQuality} from '../look.js';
 import {shapes,friend,woods} from './models.js';
 import {createPlan,CROPS,THINGS,CATS,SIZE,MAX,span,josa,seoulHour} from './plan.js';
 const H=SIZE/2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),PITCH=.68,FOV=30,TAN=Math.tan(FOV*Math.PI/360);
 const PAL={tofu:'두부',egg:'계란',kimbap:'김밥',pancake:'팬케이크',tteok:'떡',shrimp:'새우',mandu:'만두',fridge:'푸딩',chef:'셰프 두부'};
 // 서울 시각에 따른 빛. [시각, 안개 색, 해 색, 해 세기, 하늘빛, 주변빛, 밤 정도, 해 위치]. 사이 시각은 앞뒤를 섞는다
-const DARK=['#1d3a52','#9db8ff',.9,.35,.16,1,[-6,26,19]],SKY=[[0,...DARK],[5,...DARK],[6.2,'#e8bfa8','#ffc2a0',1.9,.32,.26,.35,[-16,13,14]],[8,'#b0dcbc','#ffeccc',3.1,.3,.34,0,[-12,20,17]],[12,'#a8dab4','#fff0da',3.5,.3,.36,0,[-6,26,19]],[16,'#b4d9a8','#ffe9c4',3.3,.3,.35,0,[6,24,18]],[18.3,'#f5c396','#ffb272',3.1,.36,.34,.2,[15,16,15]],[19.3,'#5a5a86','#b79be0',1.2,.35,.2,.8,[12,18,16]],[20.3,...DARK],[24,...DARK]];
+// 해는 아침에 왼쪽, 한낮에 머리 위, 저녁에 오른쪽에 있다. 보는 사람 등 뒤로 지나가면 그림자가 물건 뒤에 숨는다
+const DARK=['#1d3a52','#9db8ff',.95,.33,.15,1,[-15,20,8]],SKY=[[0,...DARK],[5,...DARK],[6.2,'#e8bfa8','#ffc2a0',1.9,.32,.26,.35,[-18,14,8]],[8,'#b0dcbc','#ffeccc',3.2,.28,.33,0,[-17,17,8]],[11,'#a8dab4','#fff0da',3.5,.28,.34,0,[-14,22,7]],[14.5,'#a8dab4','#fff0da',3.5,.28,.34,0,[14,22,-3]],[16,'#b4d9a8','#ffe9c4',3.4,.28,.33,0,[17,19,-3]],[18.3,'#f5c396','#ffb272',3.1,.34,.32,.2,[19,15,-3]],[19.3,'#5a5a86','#b79be0',1.3,.33,.19,.8,[16,17,2]],[20.3,...DARK],[24,...DARK]];
 // 불이 켜지는 물건과 전구 높이
 const BULB={lamp:0,post:-.58},pics={};
 const STAGE=o=>o.k!='field'?o.k:['soil','sprout','young',o.c][o.st||0];
@@ -33,13 +34,14 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   const rim=flat(1,new T.MeshStandardMaterial({color:'#e3c88c',roughness:.95}));rim.position.y=-.03;rim.receiveShadow=true;
   const lawn=flat(1,new T.MeshStandardMaterial({map:L.paint(128,128,(u,v)=>(u<.5)==(v<.5)?[169,216,106]:[158,207,95]),roughness:.95}));lawn.receiveShadow=true;let grid=null;
   // 농장 밖은 숲이다. 농장 가까이는 낮은 덤불, 멀수록 큰 나무를 심어서 어느 쪽에서 봐도 농장을 가리지 않는다
-  const wood=woods(),woodMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),wildM={},Z=new T.Object3D();for(const k in wood){const m=wildM[k]=new T.InstancedMesh(wood[k],woodMat,1500);m.castShadow=k!='grove';m.receiveShadow=true;S.add(m)}
-  function plantWoods(){let seed=77;const R=()=>(seed=seed*16807%2147483647)/2147483647,c={};for(const k in wildM)c[k]=0;const half=plan.land/2+.35,
-      put=(k,x,z,s)=>{const m=wildM[k];if(c[k]>=1500)return;Z.position.set(x,-.05,z);Z.rotation.set(0,R()*6.28,0);Z.scale.set(s*(.9+R()*.25),s*(.9+R()*.3),s*(.9+R()*.25));Z.updateMatrix();m.setMatrixAt(c[k]++,Z.matrix)};
+  const wood=woods(),woodMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),wildM=[],Z=new T.Object3D();let leafShade=true;
+  function plantWoods(){let seed=77;const R=()=>(seed=seed*16807%2147483647)/2147483647,c=new Map(),CELL=24;for(const m of wildM.splice(0)){S.remove(m);m.dispose()}const half=plan.land/2+.35,
+      put=(k,x,z,s)=>{const id=k+Math.floor(x/CELL)+','+Math.floor(z/CELL);if(!c.has(id))c.set(id,{k,l:[]});Z.position.set(x,-.05,z);Z.rotation.set(0,R()*6.28,0);Z.scale.set(s*(.9+R()*.25),s*(.9+R()*.3),s*(.9+R()*.25));Z.updateMatrix();c.get(id).l.push(Z.matrix.clone())};
     // [안쪽 끝, 바깥 끝, 간격, 덩어리인지]
     for(const[a,b,g,far]of[[0,17,1.25],[17,34,2.3],[34,96,5.2,true]])for(let z=-b+g/2;z<b;z+=g)for(let x=-b+g/2;x<b;x+=g){const r1=R(),r2=R(),r3=R(),X=x+(r1-.5)*g*.7,Y=z+(r2-.5)*g*.7,d=Math.max(Math.abs(X),Math.abs(Y));if(Math.max(Math.abs(x),Math.abs(z))<a)continue;const e=d-half;if(e<.45)continue;
       if(far){put('grove',X,Y,6.4+r3*2);continue}const tall=Math.min(a?3.5:2.7,.3+e*.62);if(tall<1.05)put(r3<.3?'bloom':'bush',X,Y,Math.max(.75,tall));else put(r3<.45?'pine':'leafy',X,Y,tall*(.8+r3*.45))}
-    for(const k in wildM){const m=wildM[k];m.count=c[k];m.instanceMatrix.needsUpdate=true;if(c[k])m.computeBoundingSphere()}}
+    // 구역으로 나눠 두면 화면과 그림자 범위에 없는 숲은 그리지 않는다
+    for(const{k,l}of c.values()){const m=new T.InstancedMesh(wood[k],woodMat,l.length);l.forEach((x,i)=>m.setMatrixAt(i,x));m.computeBoundingSphere();m.castShadow=leafShade&&k!='grove';m.receiveShadow=k!='grove';S.add(m);wildM.push(m)}}
   // 가진 땅의 크기에 맞춰 잔디, 테두리, 숲을 다시 놓는다
   function lay(){const n=plan.land;lawn.scale.set(n,n,1);lawn.material.map.repeat.set(n/2,n/2);rim.scale.set(n+.7,n+.7,1);const on=grid?.visible;if(grid){S.remove(grid);grid.dispose()}grid=new T.GridHelper(n,n,'#fffef8','#fffef8');grid.position.y=.02;grid.material.transparent=true;grid.material.opacity=.55;grid.visible=!!on;S.add(grid);plantWoods()}
   lay();
@@ -153,16 +155,17 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
     hop(id);if(o.c){const c=CROPS[o.c],n=plan.harvest(id);if(n){changed();say(`${josa(c.name,'을','를')} 거뒀어요! 동전 +${n}`)}else say(`${josa(c.name,'이','가')} 자라는 중이에요. ${span(plan.left(o))} 남았어요`);return}
     if(hand)sow(id,hand);else{seeds(true,id);say('')}}
 
-  // ---- 반복. 8초 동안 만지지 않으면 배터리를 아끼려고 절반만 그린다
+  // ---- 반복. 3초 동안 만지지 않으면 배터리를 아끼려고 절반만 그린다
   let raf=0,last=0,touched=performance.now(),tick=0,skip=false,shown=false;const awake=()=>{touched=performance.now()};for(const n of['pointerdown','pointermove','keydown','wheel'])on(window,n,awake,{passive:true,capture:true});on(window,'resize',()=>{size();awake()});on(document,'visibilitychange',()=>{last=0;awake()});
-  // 화질. 요즘 휴대폰은 화면이 3배로 촘촘해서 거기까지 맞추고, 느리면 낮춘다. 게임과 무게가 달라서 단계를 따로 기억한다
-  const SHARP=[3,2.25,1.6,1.25],own=k=>k=='look-q'?'farm-q':k,qs={get:k=>store.get(own(k)),set:(k,v)=>store.set(own(k),v)};
-  const Qy=createQuality(qs,q=>{sharp=SHARP[q];L.level(Math.max(0,q-1));for(const k in wildM)wildM[k].castShadow=q<2&&k!='grove';sun.castShadow=q<3;size()},SHARP.length);
-  function frame(now){raf=requestAnimationFrame(frame);const idle=!editing&&now-touched>8000;if(idle&&(skip=!skip))return;const ms=last?now-last:0;last=now;const dt=Math.min(.05,ms/1000);if(!idle&&shown)Qy.frame(ms);
+  // 화질. 요즘 휴대폰은 화면이 3배로 촘촘해서 거기까지 맞춘다. 게임과 무게가 달라서 단계를 따로 기억한다.
+  // 저전력 모드의 아이폰은 초당 30장만 그린다. 농장은 그 정도면 충분하므로 25장보다 느릴 때만 낮추고, 농장 물건의 그림자는 끝까지 남긴다
+  const SHARP=[3,2.5,2,1.6],own=k=>k=='look-q'?'farm-hd':k,qs={get:k=>store.get(own(k)),set:(k,v)=>store.set(own(k),v)};
+  const setQ=q=>{sharp=SHARP[q];L.level(q>2?1:0);leafShade=q<2;for(const m of wildM)m.castShadow=leafShade&&m.geometry!=wood.grove;size()},Qy=createQuality(qs,setQ,SHARP.length,40);
+  function frame(now){raf=requestAnimationFrame(frame);const idle=!editing&&now-touched>3000;if(idle&&(skip=!skip))return;const ms=last?now-last:0;last=now;const dt=Math.min(.05,ms/1000);if(!idle&&shown)Qy.frame(ms);
     if((tick-=ms)<=0){tick=1000;grow();light(myHour)}camera(dt);if(!calm)spin+=dt*1.1;if(dirty)place(now);spinAll(now);for(const p of pals)step(p,dt,now);rings(now);float();
     const o=plan.get(drag?.id||sel);mark.visible=!!o&&(editing||!o.c);if(mark.visible){const n=THINGS[o.k].n,[x,z]=mid(o.k,drag?.x??o.x,drag?.y??o.y);mark.position.set(x,.03,z);mark.scale.set(n,n,1);mark.material.color.set(drag&&!drag.ok?'#ff3d2a':'#ffc93d')}
     R.render(S,cam);shown=true}
-  let myHour;seedTray();light();if(!wants(qs,SHARP.length)){sharp=1.25;sun.castShadow=false}size();Object.assign(W,near());Object.assign(V,W);changed();choose(0);
+  let myHour;seedTray();light();if(store.get('look')=='basic')setQ(3);size();Object.assign(W,near());Object.assign(V,W);changed();choose(0);
   if(visit){el.classList.add('visit');$('.fcoin').hidden=$('.fedit').hidden=true;$('.fback').hidden=false}const fresh=!visit&&!store.get('farm-seen');if(!visit){store.set('farm-seen','1');plan.save()}$('.fsafe').hidden=!guest;
   say(visit?`${nick}네 농장에 놀러 왔어요!`:ripe?(fresh?'나만의 농장이에요! 동전이 떠 있는 콩밭을 눌러 거둬 보세요':'다 자란 밭이 있어요. 눌러서 거둬 보세요'):'어서 와요! 빈 밭을 누르면 씨앗을 심을 수 있어요',fresh?9000:4500);
   raf=requestAnimationFrame(frame);
