@@ -1,18 +1,19 @@
 // 미니게임 목록. 새 게임은 games/<id>/game.js(js/kit.js의 createGame 사용)와 face.webp를 만들고, js/chars.js에 캐릭터를, 여기에 한 줄을 추가하면 됩니다.
+// kind: 게임 탭에서 고르는 종류. 새 종류를 적으면 버튼이 저절로 생긴다. duo: 친구와 하기 좋은 게임, fresh: 해보기 전까지 NEW를 붙일 새 게임
 // colors: 하늘, 먼 언덕, 앞 언덕, 제목, 제목 그림자
 import {bestKey} from './rules.js';
-const g=(id,title,tag,colors)=>({id,title,tag,colors,face:`games/${id}/face.webp`,load:()=>import(`../games/${id}/game.js`),
+const g=(id,kind,title,tag,colors,more)=>({id,kind,title,tag,colors,...more,face:`games/${id}/face.webp`,load:()=>import(`../games/${id}/game.js`),
   // 기록이 있는 가장 어려운 난이도
   top:s=>[['Hard','hard'],['Normal','normal'],['Easy','easy']].map(([n,k])=>[n,+s.get(bestKey(id,k))||0]).find(x=>x[1]),
   best:s=>[['Easy','easy'],['Normal','normal'],['Hard','hard']].map(([n,k])=>[n,+s.get(bestKey(id,k))||0]).filter(x=>x[1]).map(([n,v])=>`${n} ${v.toLocaleString()}`).join(', ')});
 export const games=[
-  g('tofu','두부 살려!','셰프의 칼질을 피해 버티기',['#ff5a45','#ff7a5c','#ffb547','#e3301d','#a92a1b']),
-  g('egg','계란 탈출','프라이팬에 잡히기 전에 데굴데굴',['#3fb0e8','#63c3f2','#ffd75e','#1673b3','#14598a']),
-  g('kimbap','김밥 말이 런','굴러가며 재료를 모아 김밥 한 줄',['#22a07a','#3cb88f','#ffe08a','#0f7a5a','#0a5540']),
-  g('pancake','팬케이크 탑','딱 맞춰 톡톡, 어디까지 쌓을까',['#ff86a6','#ffa3bb','#ffe08e','#d63a6a','#9c2650']),
-  g('tteok','떡볶이 숨바꼭질','젓가락을 피해 국물 속으로 쏙',['#ff9d2b','#ffb54d','#ff6a45','#d8400f','#94300c']),
-  g('shrimp','새우튀김 점프','끓는 기름 위를 폴짝폴짝',['#4f66dc','#6f85ee','#ffc55c','#e2502b','#2b388c']),
-  g('mandu','만두 밀치기','통통 부딪쳐 찜기 밖으로!',['#e8573a','#f07a55','#ffd08a','#c23318','#8a2413']),
-  g('fridge','냉장고 습격','셰프 몰래 살금살금, 멈춰!',['#6a4fc4','#8a72dc','#9fe0e6','#5a3bb8','#3b2680']),
-  g('chef','셰프는 바로 너!','이번엔 내가 셰프, 두부를 썰어라',['#1f8fa8','#3fb0c4','#ffe0a0','#0f6d84','#0a4c5e']),
+  g('tofu','피하기','두부 살려!','셰프의 칼질을 피해 버티기',['#ff5a45','#ff7a5c','#ffb547','#e3301d','#a92a1b']),
+  g('egg','피하기','계란 탈출','프라이팬에 잡히기 전에 데굴데굴',['#3fb0e8','#63c3f2','#ffd75e','#1673b3','#14598a']),
+  g('kimbap','달리기','김밥 말이 런','굴러가며 재료를 모아 김밥 한 줄',['#22a07a','#3cb88f','#ffe08a','#0f7a5a','#0a5540']),
+  g('pancake','쌓기','팬케이크 탑','딱 맞춰 톡톡, 어디까지 쌓을까',['#ff86a6','#ffa3bb','#ffe08e','#d63a6a','#9c2650']),
+  g('tteok','피하기','떡볶이 숨바꼭질','젓가락을 피해 국물 속으로 쏙',['#ff9d2b','#ffb54d','#ff6a45','#d8400f','#94300c']),
+  g('shrimp','달리기','새우튀김 점프','끓는 기름 위를 폴짝폴짝',['#4f66dc','#6f85ee','#ffc55c','#e2502b','#2b388c']),
+  g('mandu','대결','만두 밀치기','통통 부딪쳐 찜기 밖으로!',['#e8573a','#f07a55','#ffd08a','#c23318','#8a2413'],{duo:true,fresh:true}),
+  g('fridge','달리기','냉장고 습격','셰프 몰래 살금살금, 멈춰!',['#6a4fc4','#8a72dc','#9fe0e6','#5a3bb8','#3b2680'],{duo:true,fresh:true}),
+  g('chef','대결','셰프는 바로 너!','이번엔 내가 셰프, 두부를 썰어라',['#1f8fa8','#3fb0c4','#ffe0a0','#0f6d84','#0a4c5e'],{duo:true,fresh:true}),
 ];

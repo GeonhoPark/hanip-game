@@ -25,7 +25,7 @@ const HTML=`<canvas id="cv" aria-label="두부 살려 게임 화면"></canvas>
 </div>
 <div id="msg" role="status"></div>
 <section class="panel" id="start">
-  <button id="back">게임 목록</button>
+  <button id="back">나가기</button>
   <h1>두부 살려!</h1>
   <div class="card">
     <div class="how">
@@ -39,9 +39,9 @@ const HTML=`<canvas id="cv" aria-label="두부 살려 게임 화면"></canvas>
     <button class="go" id="play">시작하기</button><div class="sub"><button id="lesson">조작 연습하기</button></div>
   </div>
 </section>
-<section class="panel mid" id="pausebox" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="go" id="resume">계속하기</button><div class="sub"><button data-menu>처음으로</button><button data-home>게임 목록</button></div></div></section>
+<section class="panel mid" id="pausebox" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="go" id="resume">계속하기</button><div class="sub"><button data-menu>처음으로</button><button data-home>나가기</button></div></div></section>
 <section class="panel" id="over" hidden><div class="card">
-  <p class="eyebrow">오늘의 요리</p><h2 id="dish"></h2><div id="final">0</div><p id="stats"></p><div id="rank" aria-live="polite"></div><button class="go" id="again">한 그릇 더!</button><div class="sub"><button data-menu>난이도 바꾸기</button><button data-home>게임 목록</button></div></div></section>`;
+  <p class="eyebrow">오늘의 요리</p><h2 id="dish"></h2><div id="final">0</div><p id="stats"></p><div id="rank" aria-live="polite"></div><button class="go" id="again">한 그릇 더!</button><div class="sub"><button data-menu>난이도 바꾸기</button><button data-home>나가기</button></div></div></section>`;
 
 export function mount(root,{home,store,data,rank,match,back,leave}){
 root.innerHTML=HTML;

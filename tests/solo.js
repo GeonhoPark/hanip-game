@@ -8,7 +8,7 @@ async function open(b,opt,hash=''){const c=await b.newContext(opt),p=await c.new
 const M={viewport:{width:390,height:780},hasTouch:true,isMobile:true},L={viewport:{width:900,height:620}};
 const shot=(p,n)=>p.screenshot({path:D+n+'.png'});
 const jobs={
- async nav(b){const p=await open(b,M);await p.waitForSelector('#open-tofu');await shot(p,'hub');await p.tap('#open-tofu',{force:true});await p.waitForFunction(()=>window.tofuGame);await p.tap('[data-k=hard]');await p.waitForTimeout(1200);await shot(p,'menu');
+ async nav(b){const p=await open(b,M);await p.waitForSelector('.hero');await shot(p,'hub');await p.tap('#allgames');await p.waitForSelector('#open-tofu');await p.tap('#open-tofu',{force:true});await p.waitForFunction(()=>window.tofuGame);await p.tap('[data-k=hard]');await p.waitForTimeout(1200);await shot(p,'menu');
   await p.tap('#back');await p.waitForSelector('#open-tofu');const gone=await p.evaluate(()=>!window.tofuGame&&!document.querySelector('canvas'));
   await p.tap('#open-tofu',{force:true});await p.waitForFunction(()=>window.tofuGame);const kept=await p.getAttribute('[data-k=hard]','aria-pressed');await p.tap('#play');await p.waitForTimeout(400);await p.tap('#pause');const paused=await p.isVisible('#pausebox');await p.tap('#pausebox [data-home]');await p.waitForSelector('#open-tofu');console.log('nav',{gone,kept,paused},p.errs)},
  async logic(b){const p=await open(b,L,'#tofu');console.log('logic',await p.evaluate(()=>{const g=tofuGame,o={},run=n=>{for(let i=0;i<n*60;i++)g.step(1/60)};
@@ -57,8 +57,8 @@ const jobs={
   const o={};down=true;o.offline=await end(700);down=false;o.back=await end(100);await shot(p,'online');console.log('online',o,'sent',log,'tags',await p.evaluate(()=>document.querySelectorAll('#rank span i').length))},
  async nick(b){const p=await open(b,{...M,nonick:1});await p.waitForSelector('#nform');await p.waitForTimeout(300);await shot(p,'gate');const o={};
   await p.fill('#nick',' 가 ');await p.tap('#nok');o.short=await p.textContent('#nerr');await p.evaluate(()=>localStorage.setItem('egg-best-easy-s2','777'));
-  await p.fill('#nick','<b>두부왕</b>임');await p.tap('#nok');await p.waitForSelector('#open-tofu');o.who=await p.textContent('#who');
-  await p.reload();await p.waitForSelector('#open-tofu');o.kept=await p.isHidden('#gate')&&await p.textContent('#who');
+  await p.fill('#nick','<b>두부왕</b>임');await p.tap('#nok');await p.waitForSelector('.hero');o.who=await p.textContent('#who');
+  await p.reload();await p.waitForSelector('.hero');o.kept=await p.isHidden('#gate')&&await p.textContent('#who');
   await p.evaluate(()=>localStorage.setItem('rank-shrimp-easy-s2',JSON.stringify([{nick:'튀김장인',score:900},{nick:'바삭이',score:500},{nick:'새우깡깡깡',score:300},{nick:'꼴찌',score:0}])));
   await p.goto('http://t/#shrimp');await p.reload();await p.waitForFunction(()=>window.mini);o.deep=await p.isHidden('#gate');
   const end=async s=>{await p.evaluate(s=>{mini.play();mini.G.score=s;mini.G.hurt('',true);for(let i=0;i<400;i++)mini.step(1/60)},s);await p.waitForTimeout(1500);return p.innerText('#rank')};
@@ -68,7 +68,7 @@ const jobs={
   await p.goto('http://t/#tofu');await p.waitForFunction(()=>window.tofuGame);await p.evaluate(()=>{const g=tofuGame;g.pick('easy');g.play();g.lives=1;g.strike([{ty:'chop',ax:'z',c:.1,o:0,h:0,aim:.1,track:false}]);for(let i=0;i<900;i++)g.step(1/60)});await p.waitForTimeout(1800);o.tofu=await p.innerText('#rank');await shot(p,'rankT');
   const q=await open(b,{...M,viewport:{width:360,height:600}},'#shrimp');await q.evaluate(()=>{localStorage.setItem('rank-shrimp-easy-s2',JSON.stringify([{nick:'가나다라마바사아자차',score:90000},{nick:'나',score:80000},{nick:'다',score:7000}]));mini.play();mini.G.hurt('',true);for(let i=0;i<400;i++)mini.step(1/60)});await q.waitForTimeout(1200);await shot(q,'rankS');
   console.log('nick',JSON.stringify(o,null,1),p.errs,q.errs)},
- async hub(b){const p=await open(b,M);await p.waitForSelector('#open-shrimp');await p.waitForTimeout(400);console.log('hub',await p.evaluate(()=>[document.querySelectorAll('.game').length,[...document.images].every(i=>i.naturalWidth>0),document.documentElement.scrollWidth]),p.errs);const c=await open(b,{viewport:{width:1000,height:860}});await c.waitForSelector('#open-shrimp');await c.waitForTimeout(600);await shot(c,'hubD')},
+ async hub(b){const p=await open(b,M);await p.tap('#allgames');await p.waitForSelector('#open-shrimp');await p.waitForTimeout(400);console.log('hub',await p.evaluate(()=>[document.querySelectorAll('#list .game').length,[...document.images].every(i=>i.naturalWidth>0),document.documentElement.scrollWidth]),p.errs);const c=await open(b,{viewport:{width:1000,height:860}});await c.click('#allgames');await c.waitForSelector('#open-shrimp');await c.waitForTimeout(600);await shot(c,'hubD')},
  async tut_tofu(b){const p=await open(b,{...M,fresh:1},'#tofu');await p.tap('#play');await p.waitForTimeout(400);await shot(p,'tofu1');console.log('tut tofu',await p.evaluate(()=>{const g=tofuGame,log=[];g.learn();let last=-1;for(let i=0;i<60*60&&g.tutI!==undefined;i++){if(g.tutI!=last){last=g.tutI;log.push(last+'@'+(i/60).toFixed(1))}g.keys.clear();const K=g.K;if(last==0)g.keys.add(i%120<60?'KeyD':'KeyA');if(last==1&&K.s&&K.tm<.5)g.keys.add(K.s.c>0?'KeyA':'KeyD');if(last==2&&K.ph=='sweep'&&i>0&&(g.P.x-K.x)<2.8&&(g.P.x-K.x)>0&&g.P.ground)g.P.buf=.05;g.step(1/60)}return JSON.stringify([log,g.state.mode,g.state.lives,localStorage.getItem('tut-tofu')])}),p.errs)}};
 (async()=>{const b=await launch();
 const pick=process.argv.slice(2),run=Object.keys(jobs).filter(k=>!pick.length||pick.some(x=>k.startsWith(x)));

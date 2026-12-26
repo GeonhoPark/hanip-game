@@ -17,9 +17,9 @@ const HTML=`<canvas id="cv"></canvas>
 <div id="btns"><button id="mute" aria-label="소리 켜고 끄기"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d=""/></svg></button><button id="pause" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
 <div id="stick" hidden><div id="knob"></div></div></div>
 <div id="msg" role="status"></div>
-<section class="panel" id="start"><button id="back">게임 목록</button><h1></h1><div class="card"><div class="how"></div><div id="diff" role="group" aria-label="난이도"></div><p id="dtext"></p><button class="go" id="play">시작하기</button><div class="sub"><button id="lesson">조작 연습하기</button></div></div></section>
-<section class="panel mid" id="pausebox" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="go" id="resume">계속하기</button><div class="sub"><button data-menu>처음으로</button><button data-home>게임 목록</button></div></div></section>
-<section class="panel" id="over" hidden><div class="card"><p class="eyebrow">오늘의 요리</p><h2 id="dish"></h2><div id="final">0</div><p id="stats"></p><div id="rank" aria-live="polite"></div><button class="go" id="again">한 그릇 더!</button><div class="sub"><button data-menu>난이도 바꾸기</button><button data-home>게임 목록</button></div></div></section>`;
+<section class="panel" id="start"><button id="back">나가기</button><h1></h1><div class="card"><div class="how"></div><div id="diff" role="group" aria-label="난이도"></div><p id="dtext"></p><button class="go" id="play">시작하기</button><div class="sub"><button id="lesson">조작 연습하기</button></div></div></section>
+<section class="panel mid" id="pausebox" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="go" id="resume">계속하기</button><div class="sub"><button data-menu>처음으로</button><button data-home>나가기</button></div></div></section>
+<section class="panel" id="over" hidden><div class="card"><p class="eyebrow">오늘의 요리</p><h2 id="dish"></h2><div id="final">0</div><p id="stats"></p><div id="rank" aria-live="polite"></div><button class="go" id="again">한 그릇 더!</button><div class="sub"><button data-menu>난이도 바꾸기</button><button data-home>나가기</button></div></div></section>`;
 
 // 함께 하기 화면: 메뉴 대신 방으로 돌아가는 버튼을 쓴다
 export function multiUI(root,back,leave){const q=s=>root.querySelector(s);root.classList.add('multi');q('#start').remove();q('#pausebox h2').textContent='게임은 계속되고 있어요';q('#pausebox .sub').innerHTML='<button data-out>방 나가기</button>';q('#over .card>p').textContent='함께 한 결과';q('#again').textContent='대기실로';q('#over .sub').innerHTML='<button data-out>방 나가기</button>';

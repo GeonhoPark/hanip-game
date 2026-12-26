@@ -4,7 +4,7 @@ const{open,auto,party,ready,U,srv,launch,OUT}=require('./helper.js');
   const x=await open(b,'손님','#r9999');await x.waitForSelector('#rcode');await x.waitForFunction(()=>document.querySelector('.rerr').textContent);o('missing room:',await x.textContent('.rerr'),await x.evaluate(()=>location.hash));await x.screenshot({path:OUT+'entry.png'});
   const{ps,code}=await party(b,8,'pancake');o('8 in',(await ps[7].$$('.yard li')).length);await ps[0].screenshot({path:OUT+'lobby.png',fullPage:true});await ps[1].screenshot({path:OUT+'lobby2.png'});
   await x.fill('#rcode',code);await x.click('#rjoin');await x.waitForFunction(()=>/꽉/.test(document.querySelector('.rerr')?.textContent));o('ninth:',await x.textContent('.rerr'));
-  await ps[7].click('.rback');await ps[7].waitForSelector('#open-tofu');await ps[0].waitForFunction(()=>document.querySelectorAll('.yard li').length==7);o('left -> 7');
+  await ps[7].click('.rback');await ps[7].waitForSelector('.hero');await ps[0].waitForFunction(()=>document.querySelectorAll('.yard li').length==7);o('left -> 7');
   await x.click('#rjoin');await x.waitForSelector('#rready');o('ninth now joins');
   await ps[0].context().close();await ps[1].waitForSelector('#rstart',{timeout:15000});o('host closed tab -> new host sees start button');
   await ps[2].goBack().catch(()=>{});await ps[1].waitForFunction(()=>document.querySelectorAll('.yard li').length==6,null,{timeout:9000});o('back button leaves room');

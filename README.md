@@ -2,7 +2,8 @@
 
 음식이 주인공인 3D 미니게임 모음. 빌드 없이 그대로 실행되는 정적 웹사이트입니다. 맥북에서 개발하는 방법은 [MACBOOK.md](MACBOOK.md)에 있습니다.
 
-- `js/games.js`: 게임 목록. 새 게임은 `games/<id>/game.js`와 `face.webp`(목록 캐릭터의 정지 그림)를 만들고, `js/chars.js`에 캐릭터를, 여기에 색과 함께 한 줄 추가합니다.
+- `js/games.js`: 게임 목록. 새 게임은 `games/<id>/game.js`와 `face.webp`(목록 캐릭터의 정지 그림)를 만들고, `js/chars.js`에 캐릭터를, 여기에 색, 종류(`kind`)와 함께 한 줄 추가합니다. 새 게임은 `fresh:true`(해보기 전까지 NEW 표시), 여럿이 하기 좋으면 `duo:true`를 적습니다.
+- `js/home.js`: 첫 화면(홈의 오늘의 추천과 최근에 한 게임, 게임 탭의 종류와 찾기). 게임이 늘면 `js/games.js`를 보고 저절로 채웁니다. 아래쪽 탭은 `js/app.js`가 바꿉니다. `tests/home.js`가 확인합니다
 - `js/kit.js`: 게임 공통 엔진, `js/tutorial.js`: 첫 실행 튜토리얼
 - `theme.css`: 화면 디자인. `js/chars.js`: 목록, 대기실, 결과에서 움직이는 캐릭터. `js/cheer.js`: 결과 화면의 왕관과 색종이
 - `js/rules.js`: 난이도와 아이템의 숫자(간격, 지속 시간). 공통값과 게임별 조정값이 여기 한 곳에 있다
