@@ -1,4 +1,4 @@
-// 관리자 페이지. 보기만 하고 아무것도 고치지 않는다. 게임에서 로그인한 계정을 그대로 쓰고, 볼 수 있는지는 서버의 보안 규칙이 정한다.
+// 관리자 페이지. 보기만 하고 아무것도 고치지 않는다. 게임의 카카오, 구글 로그인과 상관없는 비밀번호 계정으로 들어온다(LOGIN.md). 볼 수 있는지는 서버의 보안 규칙이 정한다.
 // 관리자는 서버에만 적혀 있다: Firestore의 admins/<사용자>와 Realtime Database의 admins/<사용자>. 이 파일을 봐도 누구인지 알 수 없다.
 // 물음표(?a)를 붙여 부르면 휴대폰에 저장해 둔 예전 버전이 아니라 늘 지금 버전을 읽는다
 import {firebase as cfg} from './config.js?a';
@@ -19,9 +19,9 @@ const FAIL='불러오지 못했어요',note=t=>el('p','note',t);
 const table=(heads,rows,nums=[])=>{const t=el('table'),tr=(l,tag)=>{const r=el('tr');l.forEach((x,i)=>r.append(el(tag,nums.includes(i)?'n':'',x)));return r},b=el('tbody');for(const r of rows)b.append(tr(r,'td'));t.append(el('thead','',tr(heads,'th')),b);return el('div','scroll',t)};
 
 // ---- 서버에서 읽기
-let auth=null;const token=()=>auth.currentUser.getIdToken();
-async function boot(){const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);
-  auth=u.initializeAuth(a.initializeApp({apiKey:cfg.apiKey,projectId:cfg.projectId},'account'),{persistence:[u.indexedDBLocalPersistence,u.browserLocalPersistence]});if(cfg.authEmulator)u.connectAuthEmulator(auth,cfg.authEmulator,{disableWarnings:true});await auth.authStateReady();return auth.currentUser}
+let auth=null,U=null;const token=()=>auth.currentUser.getIdToken();
+async function boot(){const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);U=u;
+  auth=u.initializeAuth(a.initializeApp({apiKey:cfg.apiKey,projectId:cfg.projectId},'admin'),{persistence:[u.indexedDBLocalPersistence,u.browserLocalPersistence]});if(cfg.authEmulator)u.connectAuthEmulator(auth,cfg.authEmulator,{disableWarnings:true});await auth.authStateReady();return auth.currentUser}
 const call=async(url,o)=>{const r=await fetch(url,{...o,signal:AbortSignal.timeout(15000)});if(!r.ok)throw Object.assign(new Error('admin '+r.status),{status:r.status});return r.json()};
 async function live(path,q={}){const u=new URL(cfg.databaseURL);u.pathname=`/${path}.json`;for(const k in q)u.searchParams.set(k,q[k]);u.searchParams.set('auth',await token());return call(u)}
 const root=`projects/${cfg.projectId}/databases/(default)/documents`,FS=(cfg.firestore||'https://firestore.googleapis.com')+'/v1/'+root;
@@ -73,14 +73,21 @@ const VIEW={
 function picker(){const p=el('div','pick');p.setAttribute('role','group');p.setAttribute('aria-label','게임 고르기');for(const g of games){const b=el('button','',g.title);b.type='button';b.setAttribute('aria-pressed',g.id==game);b.onclick=()=>{game=g.id;draw()};p.append(b)}return p}
 
 for(const t in TABS){const b=el('button','',TABS[t]);b.type='button';b.dataset.t=t;b.onclick=()=>go(t);$('nav').append(b)}
-function door(text,link){const d=$('#door');d.hidden=false;$('#body').hidden=$('#again').hidden=true;d.replaceChildren(el('p','',text));if(link){const a=el('a','btn',link);a.href='./';d.append(a)}}
-async function start(){if(!cfg?.databaseURL)return door('서버 설정이 없어서 열 수 없어요');
-  let me;try{me=await boot()}catch(e){console.warn(e);return door('연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요')}
-  if(!me||me.isAnonymous)return door('먼저 게임에서 관리자 계정으로 로그인한 다음, 이 주소를 다시 열어 주세요.','게임으로 가기');
-  // 관리자가 아니면 여기서 막힌다
-  const bad=await load(['days']);if(bad[0]?.[1]==401||bad[0]?.[1]==403)return door('이 계정으로는 볼 수 없는 화면이에요.','게임으로 가기');
-  await load(['errors','rooms','users','boards','version']);$('#door').hidden=true;$('#body').hidden=$('#again').hidden=false;draw();
-  $('#again').onclick=async()=>{await load(Object.keys(WORK));draw()};
+function door(...kids){$('#door').hidden=false;$('#body').hidden=$('#again').hidden=$('#out').hidden=true;$('#door').replaceChildren(...kids)}
+// 아이디만 적으면 뒤에 사이트 주소를 붙여 메일 모양으로 만든다. 비밀번호는 이 화면에서 Firebase로 바로 가고 저장하지 않는다
+const mail=s=>s.includes('@')?s:s+'@'+cfg.projectId+'.web.app';
+const WHY=[[/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password/,'아이디나 비밀번호가 맞지 않아요'],[/too-many-requests/,'여러 번 틀려서 잠깐 막혔어요. 조금 뒤에 다시 해주세요'],[/network/,'인터넷 연결을 확인해 주세요'],[/operation-not-allowed|configuration-not-found/,'아직 비밀번호 로그인이 켜져 있지 않아요'],[/user-disabled/,'쓸 수 없게 된 계정이에요']];
+function ask(text=''){const f=el('form'),input=(id,name,type,auto)=>{const l=el('label','',name),i=el('input');l.htmlFor=i.id=id;i.type=type;i.autocomplete=auto;i.required=true;i.autocapitalize='none';i.spellcheck=false;f.append(l,i);return i},id=input('aid','관리자 아이디','text','username'),pw=input('apw','비밀번호','password','current-password'),why=el('p','bad',text),b=el('button','main','로그인');why.setAttribute('role','alert');f.append(why,b);
+  f.onsubmit=async e=>{e.preventDefault();b.disabled=true;why.textContent='';try{await U.signInWithEmailAndPassword(auth,mail(id.value.trim()),pw.value);pw.value='';await enter()}catch(e){console.warn(e.code||e.message);pw.value='';why.textContent=WHY.find(([r])=>r.test(e.code))?.[1]||'로그인하지 못했어요. 잠시 뒤 다시 해주세요'}finally{b.disabled=false}};
+  door(f)}
+const leave=async(text='')=>{clearInterval(beat);await U.signOut(auth);for(const k in D)delete D[k];$('#view').replaceChildren();tab='home';ask(text)};
+let beat=0;async function enter(){door(el('p','','불러오는 중이에요'));
+  // 관리자로 적히지 않은 계정은 여기서 막힌다
+  const bad=await load(['days']);if([401,403].includes(bad[0]?.[1]))return leave('관리자로 등록되지 않은 계정이에요');
+  await load(['errors','rooms','users','boards','version']);$('#door').hidden=true;$('#body').hidden=$('#again').hidden=$('#out').hidden=false;draw();
   // 켜 두면 1분마다 방문, 오류, 방만 새로 본다. 글을 펼쳐 읽는 중에는 그대로 둔다
-  setInterval(async()=>{if(document.hidden||busy||$('details[open]'))return;await load(['days','errors','rooms']);if(!$('details[open]'))draw()},60000)}
+  clearInterval(beat);beat=setInterval(async()=>{if(document.hidden||busy||$('details[open]'))return;await load(['days','errors','rooms']);if(auth.currentUser&&!$('details[open]'))draw()},60000)}
+$('#again').onclick=async()=>{await load(Object.keys(WORK));if(auth.currentUser)draw()};$('#out').onclick=()=>leave();
+async function start(){if(!cfg?.databaseURL)return door(el('p','','서버 설정이 없어서 열 수 없어요'));
+  try{if(!await boot())return ask()}catch(e){console.warn(e);return door(el('p','','연결하지 못했어요. 인터넷을 확인하고 새로고침해 주세요'))}await enter()}
 start();

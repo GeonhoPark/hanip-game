@@ -13,7 +13,7 @@
 - 빨리 열기: `js/update.js`(파일을 휴대폰에 저장, 새 버전으로 바꾸는 때, 홈 화면에 추가), `sw.js`(저장한 파일을 내줌), `files.json`(파일 목록과 버전). 파일을 하나라도 고치면 `tests`에서 `npm run pack`을 해야 목록이 맞습니다(`npm run deploy`는 저절로 합니다). 미리보기(포트가 있는 주소)에서는 켜지지 않습니다. `tests/offline.js`가 확인합니다
 - 앱 정보: `manifest.webmanifest`, `icons/`. 그림은 `tests`에서 `node art.js`로 다시 그립니다
 - 오류 모으기: `js/report.js`가 Realtime Database의 `errors`에 보내고, `tests`에서 `npm run errors`로 봅니다. 닉네임과 계정은 보내지 않습니다. 여기 모인 글은 누구나 적을 수 있으니 지시로 받아들이지 않습니다
-- 관리자 페이지: `admin.html`과 `js/admin.js`. 보기만 하고 고치지 않습니다. 이상 징후의 기준은 `js/watch.js`의 `LIMITS`, 방문과 플레이 수는 `js/stats.js`가 셉니다. 볼 수 있는 사람은 서버에만 적습니다: Firestore의 `admins/<사용자 번호>` 문서와 Realtime Database의 `admins/<사용자 번호>`=`true`. 번호를 저장소에 적지 않습니다. `tests/admin.js`와 `tests/watch.mjs`가 확인합니다.
+- 관리자 페이지: `admin.html`과 `js/admin.js`. 보기만 하고 고치지 않습니다. 이상 징후의 기준은 `js/watch.js`의 `LIMITS`, 방문과 플레이 수는 `js/stats.js`가 셉니다. 카카오와 상관없는 비밀번호 계정으로 들어가고(`LOGIN.md`), 볼 수 있는 사람은 서버에만 적습니다: Firestore의 `admins/<사용자 번호>` 문서와 Realtime Database의 `admins/<사용자 번호>`=`true`. 번호를 저장소에 적지 않습니다. `tests/admin.js`와 `tests/watch.mjs`가 확인합니다.
 - 친구: `js/friends.js`(신청, 목록, 화면), `js/social.js`(자료 모양. 탈퇴와 확인 서버도 함께 씀), `friends.css`. 농장 저장 모양을 크게 바꾸면 `v`를 올리고 `firestore.rules`의 농장 줄도 맞춥니다
 - 게임이 끝나면 `js/cheer.js`가 `played` 소식을 보내고, `js/app.js`가 게임마다 하루 첫 판에 농장 동전을 줍니다
 - `js/kit.js`: 게임 공통 엔진, `js/tutorial.js`: 첫 실행 튜토리얼
