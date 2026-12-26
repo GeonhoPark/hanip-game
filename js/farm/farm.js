@@ -2,6 +2,7 @@
 // 같은 물건은 종류마다 한 번에 그린다(InstancedMesh). 그래서 물건이 늘어도 그리는 횟수는 거의 같다.
 import * as T from '../../vendor/three.module.min.js';
 import {createLook,createQuality} from '../look.js';
+import {calm as still,skyHour} from '../prefs.js';
 import {shapes,friend,woods} from './models.js';
 import {createPlan,CROPS,THINGS,CATS,SIZE,MAX,span,josa,seoulHour} from './plan.js';
 const H=SIZE/2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),PITCH=.68,FOV=30,TAN=Math.tan(FOV*Math.PI/360);
@@ -22,7 +23,7 @@ const HTML=`<canvas id="fview" aria-label="내 농장. 끌어서 둘러보고 �
 
 // guest: 로그인하지 않은 사람이 '보관하기'를 눌렀을 때 할 일. visit: 친구 농장이면 돌아갈 때 할 일. 친구 농장은 보기만 하고 아무것도 저장하지 않는다
 export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visit=null}){
-  el.innerHTML=HTML;const $=q=>el.querySelector(q),off=new AbortController(),on=(t,e,f,o)=>t.addEventListener(e,f,{signal:off.signal,...o}),plan=createPlan(store,clock),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,C=$('#fview');
+  el.innerHTML=HTML;const $=q=>el.querySelector(q),off=new AbortController(),on=(t,e,f,o)=>t.addEventListener(e,f,{signal:off.signal,...o}),plan=createPlan(store,clock),calm=still.matches,C=$('#fview');
   $('h1').textContent=nick+'네 농장';let hush=0;const say=(t,ms=4500)=>{$('.fhint').textContent=t;$('.fhint').hidden=!t;clearTimeout(hush);if(t&&ms)hush=setTimeout(()=>{$('.fhint').hidden=true},ms)};
   let R;try{R=new T.WebGLRenderer({canvas:C,antialias:true,powerPreference:'high-performance'})}catch(e){console.warn(e);say('이 기기에서는 3D 농장을 열 수 없어요',0);return{destroy(){off.abort();clearTimeout(hush);el.replaceChildren()}}}
   R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
@@ -49,15 +50,17 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   // 고른 캐릭터의 발밑 동그라미와 갈 곳 표시
   const ringOf=(a,b)=>{const m=new T.Mesh(new T.RingGeometry(a,b,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffc93d',transparent:true,opacity:.95,depthWrite:false}));m.renderOrder=2;m.visible=false;S.add(m);return m},ring=ringOf(.42,.56),flag=ringOf(.24,.36);
   // ---- 물건
-  const G=shapes(),M={},mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.62}),bulb=new T.MeshBasicMaterial({color:'#fff3c4'}),coinMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.35,emissive:'#7a4a00',emissiveIntensity:.5}),Q=new T.Object3D();
-  for(const k in G){const m=M[k]=new T.InstancedMesh(G[k],k=='bulb'?bulb:k=='coin'?coinMat:mat,MAX);m.count=0;m.list=[];m.castShadow=!['bulb','path','coin'].includes(k);m.receiveShadow=k!='bulb'&&k!='coin';S.add(m)}
+  const G=shapes(),M={},mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.62}),bulb=new T.MeshBasicMaterial({color:'#fff3c4'}),litMat=new T.MeshBasicMaterial({color:'#ffd98a',transparent:true}),coinMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.35,emissive:'#7a4a00',emissiveIntensity:.5}),Q=new T.Object3D();
+  for(const k in G){const m=M[k]=new T.InstancedMesh(G[k],k=='bulb'?bulb:k=='lit'?litMat:k=='coin'?coinMat:mat,MAX);m.count=0;m.list=[];m.castShadow=!['bulb','lit','path','coin','tuft','daisy'].includes(k);m.receiveShadow=!['bulb','lit','coin'].includes(k);S.add(m)}
   const glow=new T.InstancedMesh(new T.PlaneGeometry(4.4,4.4).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:L.paint(64,64,(u,v)=>{const d=1-cl(Math.hypot(u-.5,v-.5)*2,0,1);return[255,205,110,255*d*d]}),transparent:true,depthWrite:false,blending:T.AdditiveBlending}),MAX);glow.count=0;glow.renderOrder=2;S.add(glow);
-  const pop=new Map(),SOLID=Object.keys(G).filter(k=>!['bulb','blades','coin'].includes(k));let drag=null,sel=0,editing=false,hand='',night=0,dirty=true,spin=0;
+  const pop=new Map(),SOLID=Object.keys(G).filter(k=>!['bulb','lit','blades','coin','tuft','daisy'].includes(k));let drag=null,sel=0,editing=false,hand='',night=0,dirty=true,spin=0;
   const mid=(k,x,y)=>[x+THINGS[k].n/2-H,y+THINGS[k].n/2-H],spot=o=>drag&&drag.id==o.id?[...mid(o.k,drag.x,drag.y),.3]:[...mid(o.k,o.x,o.y),0];
   function place(now){let again=false;const c={};for(const k in M)c[k]=0;
     for(const o of plan.items){const[x,z,y]=spot(o),t0=pop.get(o.id);let s=1;if(t0){const t=(now-t0)/380;if(t>=1)pop.delete(o.id);else{s=1+Math.sin(t*9.4)*.22*(1-t);again=true}}
-      Q.position.set(x,y,z);Q.rotation.set(0,o.r*Math.PI/2,0);Q.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));Q.updateMatrix();const k=STAGE(o),m=M[k];m.list[c[k]]=o.id;m.setMatrixAt(c[k]++,Q.matrix);
+      Q.position.set(x,y,z);Q.rotation.set(0,o.r*Math.PI/2,0);Q.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));Q.updateMatrix();const k=STAGE(o),m=M[k];m.list[c[k]]=o.id;m.setMatrixAt(c[k]++,Q.matrix);if(k=='house')M.lit.setMatrixAt(c.lit++,Q.matrix);
       if(o.k in BULB){Q.position.y=y+BULB[o.k];Q.updateMatrix();M.bulb.setMatrixAt(c.bulb,Q.matrix);Q.position.y=.06;Q.scale.setScalar(1);Q.updateMatrix();glow.setMatrixAt(c.bulb++,Q.matrix)}}
+    // 빈 잔디에는 풀과 들꽃이 듬성듬성 난다
+    Q.rotation.set(0,0,0);for(let y=plan.lo;y<plan.lo+plan.land;y++)for(let x=plan.lo;x<plan.lo+plan.land;x++){const h=Math.sin(x*12.9898+y*78.233)*43758.5453,f=h-Math.floor(h);if(f>.42||!plan.free('path',x,y))continue;const k=f<.07?'daisy':'tuft';Q.position.set(x+.5-H+(f*9%1-.5)*.6,0,y+.5-H+(f*23%1-.5)*.6);Q.rotation.y=f*40;Q.scale.setScalar(.8+f);Q.updateMatrix();M[k].setMatrixAt(c[k]++,Q.matrix)}
     for(const k in M){if(k=='blades'||k=='coin')continue;M[k].count=c[k];M[k].instanceMatrix.needsUpdate=true;if(c[k])M[k].computeBoundingSphere()}
     glow.count=c.bulb;glow.instanceMatrix.needsUpdate=true;if(c.bulb)glow.computeBoundingSphere();dirty=again}
   // 늘 움직이는 것: 풍차 날개, 거둘 밭 위의 동전
@@ -81,8 +84,8 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   $('.fwhole').onclick=()=>{wide=!wide;Object.assign(W,wide?far():near())};$('.fturn').onclick=()=>{W.a+=Math.PI/2};$('.fnight').onclick=()=>{flip=!flip;light(myHour)};
   $('.fpal').onclick=()=>lead(null);$('.fback').onclick=()=>visit?.();$('.fsafe').onclick=()=>guest?.();
   // 밤낮. 서울 시각을 따라 저절로 바뀌고, 달 단추를 누르면 반대쪽 풍경을 잠깐 볼 수 있다
-  let flip=false;const col=new T.Color();function light(at){const real=at??seoulHour(clock()),lit=h=>{const i=SKY.findIndex((s,i)=>h>=s[0]&&h<=SKY[i+1][0]),a=SKY[i],b=SKY[i+1],k=(h-a[0])/(b[0]-a[0]);return[a,b,k]},dark=([a,b,k])=>a[6]+(b[6]-a[6])*k;let q=lit(real);if(flip)q=lit(dark(q)>.5?12:22);
-    const[a,b,k]=q,m=i=>a[i]+(b[i]-a[i])*k,n=dark(q),mix=(c,i)=>c.set(a[i]).lerp(col.set(b[i]),k);night=n;mix(S.background,1);S.fog.color.copy(S.background);mix(sun.color,2);sun.intensity=m(3);hemi.intensity=m(4);S.environmentIntensity=m(5);sun.position.set(...a[7].map((v,i)=>v+(b[7][i]-v)*k));glow.visible=n>.05;glow.material.opacity=n;bulb.color.set('#fff3c4').lerp(col.set('#ffe9a0'),n);
+  let flip=false;const col=new T.Color();function light(at){const real=at??skyHour(seoulHour(clock())),lit=h=>{const i=SKY.findIndex((s,i)=>h>=s[0]&&h<=SKY[i+1][0]),a=SKY[i],b=SKY[i+1],k=(h-a[0])/(b[0]-a[0]);return[a,b,k]},dark=([a,b,k])=>a[6]+(b[6]-a[6])*k;let q=lit(real);if(flip)q=lit(dark(q)>.5?12:22);
+    const[a,b,k]=q,m=i=>a[i]+(b[i]-a[i])*k,n=dark(q),mix=(c,i)=>c.set(a[i]).lerp(col.set(b[i]),k);night=n;mix(S.background,1);S.fog.color.copy(S.background);mix(sun.color,2);sun.intensity=m(3);hemi.intensity=m(4);S.environmentIntensity=m(5);sun.position.set(...a[7].map((v,i)=>v+(b[7][i]-v)*k));glow.visible=n>.05;M.lit.visible=n>.05;litMat.opacity=n;glow.material.opacity=n;bulb.color.set('#fff3c4').lerp(col.set('#ffe9a0'),n);
     $('.fnight').classList.toggle('on',flip);$('.fnight').setAttribute('aria-label',flip?'지금 시각의 풍경으로 돌아가기':n>.5?'낮 풍경 보기':'밤 풍경 보기')}
   // 가방과 씨앗 그림은 실제 3D 모양을 찍어서 쓴다. 한 번 찍은 것은 다시 열 때도 쓴다
   function shoot(keys){keys=keys.filter(k=>!pics[k]);if(!keys.length)return;const w=144;R.setPixelRatio(1);R.setSize(w,w,false);R.setClearColor('#dff0b8');const s=new T.Scene(),c=new T.PerspectiveCamera(26,1,.1,50),l=new T.DirectionalLight('#fff0da',3),m2=new T.MeshStandardMaterial({vertexColors:true,roughness:.62});l.position.set(-2,5,4);s.add(l,new T.HemisphereLight('#fff','#dfe8c8',1.4));
@@ -160,7 +163,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   // 화질. 요즘 휴대폰은 화면이 3배로 촘촘해서 거기까지 맞춘다. 게임과 무게가 달라서 단계를 따로 기억한다.
   // 저전력 모드의 아이폰은 초당 30장만 그린다. 농장은 그 정도면 충분하므로 25장보다 느릴 때만 낮추고, 농장 물건의 그림자는 끝까지 남긴다
   const SHARP=[3,2.5,2,1.6],own=k=>k=='look-q'?'farm-hd':k,qs={get:k=>store.get(own(k)),set:(k,v)=>store.set(own(k),v)};
-  const setQ=q=>{sharp=SHARP[q];L.level(q>2?1:0);leafShade=q<2;for(const m of wildM)m.castShadow=leafShade&&m.geometry!=wood.grove;size()},Qy=createQuality(qs,setQ,SHARP.length,40);
+  const setQ=q=>{sharp=SHARP[q];L.level(q>2?1:0);for(const k in THINGS)if(THINGS[k].c=='flower')M[k].castShadow=q<2;leafShade=q<2;for(const m of wildM)m.castShadow=leafShade&&m.geometry!=wood.grove;size()},Qy=createQuality(qs,setQ,SHARP.length,40);
   function frame(now){raf=requestAnimationFrame(frame);const idle=!editing&&now-touched>3000;if(idle&&(skip=!skip))return;const ms=last?now-last:0;last=now;const dt=Math.min(.05,ms/1000);if(!idle&&shown)Qy.frame(ms);
     if((tick-=ms)<=0){tick=1000;grow();light(myHour)}camera(dt);if(!calm)spin+=dt*1.1;if(dirty)place(now);spinAll(now);for(const p of pals)step(p,dt,now);rings(now);float();
     const o=plan.get(drag?.id||sel);mark.visible=!!o&&(editing||!o.c);if(mark.visible){const n=THINGS[o.k].n,[x,z]=mid(o.k,drag?.x??o.x,drag?.y??o.y);mark.position.set(x,.03,z);mark.scale.set(n,n,1);mark.material.color.set(drag&&!drag.ok?'#ff3d2a':'#ffc93d')}

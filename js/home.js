@@ -1,9 +1,10 @@
 // 첫 화면. 홈(오늘의 추천, 최근에 한 게임, 함께 하기 좋은 게임)과 게임 탭(전체 목록, 종류, 찾기).
 // 게임이 늘어도 고칠 것이 없다. js/games.js에 적힌 종류와 표시를 보고 저절로 채운다.
 import {rankButton} from './ranking.js';
+import {calm} from './prefs.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
-const calm=matchMedia('(prefers-reduced-motion:reduce)'),plain=s=>s.normalize('NFC').toLowerCase().replace(/[\s!?.,]/g,'');
+const plain=s=>s.normalize('NFC').toLowerCase().replace(/[\s!?.,]/g,'');
 // 날마다 다음 게임을 추천한다. 모든 사람에게 같은 게임이 나온다
 export const todays=(games,now=new Date())=>games[Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5)%games.length];
 const LEAF='<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 31V15" stroke="#3b7a1e" stroke-width="3.5" stroke-linecap="round"/><path d="M17 20C17 12 12 8 4 8c0 8 5 12 13 12z" fill="#58a02c"/><path d="M17 16c0-7 4-11 13-11 0 8-5 11-13 11z" fill="#7cc143"/></svg>';

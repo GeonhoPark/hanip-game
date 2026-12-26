@@ -7,6 +7,7 @@
 - 로그인: `js/account.js`(계정과 서버 저장), `js/login.js`(화면), `server/worker.js`(카카오 확인 서버). 켜는 순서와 구조는 `LOGIN.md`에 있습니다. `js/config.js`의 `login`이 `null`이면 꺼집니다
 - 농장: `js/farm/plan.js`(규칙과 저장. 값, 자라는 시간, 개수 한도는 여기 한 곳), `js/farm/models.js`(3D 모양), `js/farm/farm.js`(화면과 손가락), `farm.css`. 새 작물은 `CROPS`에 한 줄과 같은 이름의 모양을, 새 장식은 `THINGS`에 한 줄과 모양을 더하고 `farm.js`의 가방 목록에 이름을 적습니다. `farm` 칸에 저장하고, 로그인했으면 서버에도 올립니다. `tests/farm.mjs`와 `tests/farm.js`가 확인합니다
 - 농장 땅은 `LANDS`, 물건 종류는 `CATS`, 숲 모양은 `models.js`의 `WOOD`, 시각별 빛은 `farm.js`의 `SKY`(서울 시각)에 있습니다. 로그인하지 않은 사람의 농장은 그 기기에만 저장됩니다
+- 설정: `js/prefs.js`(기기마다 저장하는 값), `js/settings.js`(화면), `settings.css`. 새 설정은 `settings.js`의 `ROWS`에 한 줄을 더합니다
 - 친구: `js/friends.js`(신청, 목록, 화면), `js/social.js`(자료 모양. 탈퇴와 확인 서버도 함께 씀), `friends.css`. 농장 저장 모양을 크게 바꾸면 `v`를 올리고 `firestore.rules`의 농장 줄도 맞춥니다
 - 게임이 끝나면 `js/cheer.js`가 `played` 소식을 보내고, `js/app.js`가 게임마다 하루 첫 판에 농장 동전을 줍니다
 - `js/kit.js`: 게임 공통 엔진, `js/tutorial.js`: 첫 실행 튜토리얼

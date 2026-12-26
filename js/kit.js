@@ -7,6 +7,7 @@ import {rules,bestKey} from './rules.js';
 import {createLook,createQuality,wants} from './look.js';
 import {createBadges} from './badge.js';
 import {createItems} from './items.js';
+import {calm as still,gameSharp} from './prefs.js';
 import {itemUI,attachGuide} from './guide.js';
 export {T};
 const $=i=>document.getElementById(i);
@@ -31,13 +32,13 @@ root.querySelector('h1').textContent=def.title;root.querySelector('h1').style.fo
 root.querySelector('.how').innerHTML=def.how.map(()=>'<p></p>').join('');[...root.querySelectorAll('.how p')].forEach((p,i)=>p.textContent=def.how[i]);
 const off=new AbortController(),on=(n,f)=>window.addEventListener(n,f,{signal:off.signal});
 if(def.act){const b=document.createElement('button');b.id='jump';b.textContent=def.act;$('hud').append(b);b.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(live())g.act()});b.addEventListener('click',e=>{if(e.detail==0&&live())g.act()})}
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let dead=false;
+const calm=still.matches;let dead=false;
 // ---- 장면
 const R=new T.WebGLRenderer({canvas:$('cv'),antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const S=new T.Scene();S.background=new T.Color(def.bg);
 const cam=new T.PerspectiveCamera(45,1,.1,140);const hemi=new T.HemisphereLight('#fff6e8',def.ground||'#a8705a',1.8);S.add(hemi);
 const sun=new T.DirectionalLight('#fff1d6',2.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-12,right:12,top:14,bottom:-14,far:44});sun.shadow.normalBias=.04;S.add(sun,sun.target);
-const L=def.rich&&wants(store)?createLook(R,S,sun,hemi,def.id):null;let sharp=2;
+const L=def.rich&&wants(store)?createLook(R,S,sun,hemi,def.id):null;let sharp=gameSharp();
 const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.7,...o}),glow=(c,o)=>new T.MeshBasicMaterial({color:c,toneMapped:false,...o});
 const add=(geo,m,x=0,y=0,z=0,p=S,cast=true)=>{const o=new T.Mesh(geo,typeof m=='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o};
 const group=(x=0,y=0,z=0,p=S)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
@@ -121,7 +122,7 @@ function camera(dt){const c=g.camera(G.mode),f=G.snap?1:1-Math.exp(-dt*(def.camS
  const z=g.focus?.()||0;L?sun.position.set(-8*L.k,G.lift+13*L.k,z+5.5*L.k):sun.position.set(-6,15,z+8);sun.target.position.set(0,L?G.lift:0,z)}
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;G.wide=cl(1.15/cam.aspect,1,1.8);G.tall=cam.aspect<.8;cam.updateProjectionMatrix();G.snap=true}
 on('resize',size);size();
-const Q=L&&createQuality(store,q=>{sharp=[2,1.6,1.25][q];L.level(q);const s=G.snap;size();G.snap=s});
+const Q=L&&createQuality(store,q=>{sharp=[gameSharp(),1.6,1.25][q];L.level(q);const s=G.snap;size();G.snap=s});
 // 함께 하기: 모두 같은 시각에 같은 1/60초를 진행한다
 function together(dt){const T=MP.time();
  if(G.mode=='play'){MP.hud(root,def.how);if(T<0){G.clock=T;G.mx=0;g.pose?.()}else{let n=MP.steps();if(n&&!G.t){G.clock=0;G.say('시작!')}while(n-->0)step(1/60);

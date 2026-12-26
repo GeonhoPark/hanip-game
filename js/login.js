@@ -5,7 +5,7 @@ const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24
 // 구글은 앱 안의 브라우저(카카오톡, 네이버, 인스타그램 등)에서 로그인을 막는다
 export const inApp=(ua=navigator.userAgent)=>/KAKAOTALK/i.test(ua)?'kakaotalk':/NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|; ?wv\)/i.test(ua)?'app':'';
 
-export function createLogin({account,nick,rename}){
+export function createLogin({account,nick,rename,settings}){
   const NAME={kakao:'카카오',google:'구글'};
   // 로그인 단추 묶음. 창에도, 농장 화면에도 쓴다
   function buttons(done){const box=h('div','lbtns'),err=h('p','lerr'),app=inApp(),last=account.lastBy;err.setAttribute('role','alert');
@@ -24,13 +24,13 @@ export function createLogin({account,nick,rename}){
   const open=why=>sheet('로그인',(c,close)=>c.append(h('h2','','로그인'),h('p','',why||'닉네임, 최고 기록, 농장을 안전하게 보관해요.'),buttons(close)));
   const row=(...b)=>{const d=h('div','sub');d.append(...b);return d};
   function profile(){sheet('내 정보',(c,close)=>{const me=account.user,err=h('p','lerr');err.setAttribute('role','alert');c.append(h('h2','',nick()+' 님'));
-      if(!me){c.append(h('p','','로그인하면 순위에 오르고 친구 농장에 놀러 갈 수 있어요. 휴대폰을 바꿔도 기록과 농장이 남아요.'),buttons(close),row(btn('','닉네임 바꾸기',()=>{close();rename()})));return}
+      if(!me){c.append(h('p','','로그인하면 순위에 오르고 친구 농장에 놀러 갈 수 있어요. 휴대폰을 바꿔도 기록과 농장이 남아요.'),buttons(close),row(btn('','닉네임 바꾸기',()=>{close();rename()}),btn('','설정',()=>settings())));return}
       const out=btn('','로그아웃',async()=>{out.disabled=true;err.textContent='';try{await account.out();close()}catch(e){out.disabled=false;err.textContent=e.say||'로그아웃하지 못했어요. 다시 해주세요.'}});
       const a=h('a','','개인정보 안내');a.href='privacy.html';a.target='_blank';a.rel='noopener';const more=h('p','lnote');more.append(a,btn('','탈퇴하기',()=>bye(me)));
-      c.append(h('p','',`${NAME[me.by]}로 로그인했어요. 기록과 농장이 저절로 저장돼요.`),row(btn('','닉네임 바꾸기',()=>{close();rename()}),out),err,...(me.by=='kakao'?[h('p','lnote','카카오 설정에서 한입게임 연결을 끊어도 탈퇴돼요. 기록, 농장, 친구가 모두 지워지고 복구할 수 없어요.')]:[]),more)})}
+      c.append(h('p','',`${NAME[me.by]}로 로그인했어요. 기록과 농장이 저절로 저장돼요.`),row(btn('','닉네임 바꾸기',()=>{close();rename()}),btn('','설정',()=>settings()),out),err,...(me.by=='kakao'?[h('p','lnote','카카오 설정에서 한입게임 연결을 끊어도 탈퇴돼요. 기록, 농장, 친구가 모두 지워지고 복구할 수 없어요.')]:[]),more)})}
   function bye(me){sheet('탈퇴하기',(c,close)=>{const err=h('p','lerr');err.setAttribute('role','alert');const go=btn('go','모두 지우고 탈퇴',async()=>{go.disabled=true;err.textContent='';try{if(await account.leave())close();else if(me.by!='kakao')go.disabled=false}catch(e){go.disabled=false;err.textContent=e.say||'탈퇴하지 못했어요. 다시 해주세요.'}});
       c.append(h('h2','','정말 탈퇴할까요?'),h('p','',`순위, 최고 기록, 농장, 친구가 모두 지워지고 복구할 수 없어요. 본인인지 확인하려고 ${NAME[me.by]} 로그인을 한 번 더 해요.`),err,go);if(me.by!='kakao'){go.disabled=true;account.prepare().then(()=>{go.disabled=false})}})}
   const note=t=>sheet('알림',c=>c.append(h('h2','','알려드려요'),h('p','',t)));
   // 한 번 더 묻는 창
   const ask=(title,text,label,f)=>sheet(title,(c,close)=>{const err=h('p','lerr'),go=btn('go',label,async()=>{go.disabled=true;err.textContent='';try{await f();close()}catch(e){console.warn(e);go.disabled=false;err.textContent=e.say||'연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.'}});err.setAttribute('role','alert');c.append(h('h2','',title),h('p','',text),err,go)});
-  return{open,profile,buttons,note,ask,close:()=>shut?.()}}
+  return{open,profile,buttons,note,ask,sheet,close:()=>shut?.()}}

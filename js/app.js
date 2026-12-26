@@ -9,6 +9,8 @@ import {firebase} from './config.js';
 import {createAccount} from './account.js';
 import {createLogin} from './login.js';
 import {createRoomUI} from './room.js';
+import {openSettings} from './settings.js';
+import {applyCalm} from './prefs.js';
 import {createFriends,createFriendsUI} from './friends.js';
 const $=i=>document.getElementById(i);
 export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
@@ -26,7 +28,7 @@ $('nform').onsubmit=e=>{e.preventDefault();const n=cleanNick($('nick').value);if
   if(first)for(const g of games)for(const m of['easy','normal','hard']){const s=+store.get(bestKey(g.id,m))||0;if(s)rank.saveLocal(board(g.id,m),n,s)}
   $('nick').blur();$('gate').hidden=true;drawWho();const f=after;after=null;f?.()};
 $('ncancel').onclick=()=>{$('gate').hidden=true;after=null};
-const login=createLogin({account,nick:()=>entered,rename:()=>ask()});rank.login=()=>login.open('로그인하면 지금 기록이 순위에 올라가요.');
+const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup()});const setup=()=>openSettings({sheet:login.sheet,store});applyCalm();$('gear').onclick=setup;rank.login=()=>login.open('로그인하면 지금 기록이 순위에 올라가요.');
 $('who').onclick=()=>account.enabled?login.profile():ask();$('nlogin').onclick=()=>login.open('전에 쓰던 방법으로 로그인하면 기록과 농장을 다시 불러와요.');
 $('nick').oninput=()=>{$('nerr').textContent=''};
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다

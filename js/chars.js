@@ -1,7 +1,8 @@
 // 화면 곳곳에서 살아 움직이는 음식 캐릭터. WebGL 화면 하나로 그려서 각 캔버스에 옮긴다.
 // actor(canvas,id) → {hop(), poke(), mood:'idle'|'happy'|'sad'}. 화면에 안 보이거나 문서에서 빠지면 저절로 쉰다.
 import * as T from '../vendor/three.module.min.js';
-const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),calm=matchMedia('(prefers-reduced-motion:reduce)');
+import {calm} from './prefs.js';
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 let S;
 const mat=(k,o)=>new T.MeshStandardMaterial({color:k,roughness:.6,...o}),glow=k=>new T.MeshBasicMaterial({color:k});
 const add=(g,m,x=0,y=0,z=0,p=S)=>{const o=new T.Mesh(g,typeof m=='string'?mat(m):m);o.position.set(x,y,z);p.add(o);return o},grp=(x,y,z,p=S)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};

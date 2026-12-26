@@ -37,7 +37,7 @@ await q.evaluate(()=>{localStorage['tut-egg']=1;location.hash='egg'});await q.wa
 await p.reload();await p.waitForFunction(()=>window.myFarm,null,{timeout:30000});o('첫 휴대폰도 새 농장을 받음',+await p.textContent('.fcoin b')==n1);
 await q.evaluate(()=>{myFarm.plan.add('path',5,10)});await until(async()=>JSON.parse((await get('users/'+id)).farm.stringValue).coins==n1-2);await p.evaluate(()=>{myFarm.plan.add('path',5,11)});o('엇갈린 저장은 덮어쓰지 않음',await until(async()=>+await p.textContent('.fcoin b').catch(()=>0)==n1-2)&&JSON.parse((await get('users/'+id)).farm.stringValue).coins==n1-2&&!!await ls(p,'farm-old'));
 // 로그아웃, 다른 사람 로그인
-await p.tap('[data-tab=home]');await at(p);await p.tap('#who');await p.waitForTimeout(300);await p.screenshot({path:OUT+'l_me.png'});await p.click('#login .sub button:nth-child(2)');await p.waitForSelector('#nform:visible');o('로그아웃하면 기기에서 치움',await clean()&&!await me(p));
+await p.tap('[data-tab=home]');await at(p);await p.tap('#who');await p.waitForTimeout(300);await p.screenshot({path:OUT+'l_me.png'});await p.locator('#login .sub button',{hasText:'로그아웃'}).click();await p.waitForSelector('#nform:visible');o('로그아웃하면 기기에서 치움',await clean()&&!await me(p));
 person='2002';await p.click('#nlogin');o('지난번 방법 알려줌',/지난번에 카카오로/.test(await p.textContent('#login')));await kko(p);await p.waitForSelector('#nform:visible');await p.fill('#nick','둘째두부');await p.click('#nok');await at(p);const id2=await me(p);o('다른 사람은 다른 계정',id2!=id&&await until(async()=>(await get('users/'+id2))?.nick.stringValue=='둘째두부'));
 await farmAt(p);o('새 농장으로 시작',await p.textContent('.fcoin b')=='30');await p.tap('[data-tab=home]');await at(p);
 // 탈퇴: 다른 계정으로는 못 하고, 맞으면 모두 지운다

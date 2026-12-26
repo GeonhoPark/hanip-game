@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),htt
 // 시험 도구 공통: 가짜 Firebase 설정으로 게임을 띄우고, 여러 사람이 한 방에 들어간다. 실제 순위와 방에는 닿지 않는다
 const W=path.join(__dirname,'..'),OUT=path.join(__dirname,'out')+path.sep,mt={'.webp':'image/webp','.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg'};
 fs.mkdirSync(OUT,{recursive:true});
-const launch=()=>chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const launch=()=>chromium.launch({args:['--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const LIM=+process.env.LIM||20,PORT=+process.env.PORT||20000+process.pid%20000,U=`http://127.0.0.1:${PORT}/`;
 const srv=http.createServer((q,r)=>{const f=W+(q.url.split('?')[0]=='/'?'/index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
  let b=fs.readFileSync(f);if(f.endsWith('config.js'))b=`export const firebase={apiKey:'fake',projectId:'demo-game',databaseURL:'http://127.0.0.1:9000?ns=demo-game-default-rtdb',authEmulator:'http://127.0.0.1:9099'${process.env.LOGIN?`,firestore:'http://127.0.0.1:8080',login:${process.env.LOGIN}`:''}};`;

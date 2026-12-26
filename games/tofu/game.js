@@ -9,6 +9,7 @@ import {bake} from '../../js/bake.js';
 import {createBadges,createCount} from '../../js/badge.js';
 import {createItems} from '../../js/items.js';
 import {itemUI,attachGuide} from '../../js/guide.js';
+import {calm as still,gameSharp} from '../../js/prefs.js';
 const $=i=>document.getElementById(i);
 const HTML=`<canvas id="cv" aria-label="두부 살려 게임 화면"></canvas>
 <div id="hud" hidden>
@@ -49,7 +50,7 @@ root.innerHTML=HTML;
 const MP=match?.({limit:180,byTime:true});let out=false,rivals=null;
 const off=new AbortController();let dead=false;
 const on=(n,f)=>window.addEventListener(n,f,{signal:off.signal});
-const touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const touch=matchMedia('(pointer:coarse)').matches,calm=still.matches;
 $('keys').textContent=touch?'화면을 끌어 이동, 버튼으로 점프':'방향키나 WASD로 이동, 스페이스로 점프';
 // ---------- 장면 ----------
 const R=new T.WebGLRenderer({canvas:$('cv'),antialias:true});
@@ -60,7 +61,7 @@ S.add(new T.HemisphereLight('#fff3e0','#a8553a',1.7));
 const amb=S.children.at(-1),sun=new T.DirectionalLight('#fff1d6',2.6);sun.position.set(-5,13,7);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,far:34});sun.shadow.normalBias=.04;S.add(sun);
 // 고화질(js/look.js). 느린 휴대폰에서는 L이 없고, 모양은 같은 채 단순한 재질로 그린다
-const L=wants(store)?createLook(R,S,sun,amb,'tofu'):null;let sharp=2;if(L){sun.position.set(-6,14.5,8);sun.color.set('#fff8ee');L.reach(1.25)}
+const L=wants(store)?createLook(R,S,sun,amb,'tofu'):null;let sharp=gameSharp();if(L){sun.position.set(-6,14.5,8);sun.color.set('#fff8ee');L.reach(1.25)}
 const SUN=sun.intensity,AMB=amb.intensity,ENV=S.environmentIntensity;
 
 const mat=(c,o)=>L?L.food({color:c,roughness:.62,...o}):new T.MeshStandardMaterial({color:c,roughness:.75,...o});
@@ -525,7 +526,7 @@ function simmer(){if(calm)return;for(const o of soups){const v=o.hard?1.9:1.1;o.
 let wide=1;const look=new T.Vector3();
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;wide=cl(1.15/cam.aspect,1,1.72);cam.updateProjectionMatrix()}
 on('resize',size);size();
-const QL=L&&createQuality(store,q=>{sharp=[2,1.6,1.25][q];L.level(q);L.reach(1.25);size()});
+const QL=L&&createQuality(store,q=>{sharp=[gameSharp(),1.6,1.25][q];L.level(q);L.reach(1.25);size()});
 // 함께 하기의 친구들과, 지금 노려지는 사람 머리 위 표시
 const aimed=new T.Group();S.add(aimed);aimed.visible=false;{const c=add(new T.ConeGeometry(.3,.62,4),new T.MeshBasicMaterial({color:'#ff1f0f'}),0,0,0,aimed,false);c.rotation.x=Math.PI;add(box(.22,.5,.22),new T.MeshBasicMaterial({color:'#ff1f0f'}),0,.5,0,aimed,false)}const aimed2=aimed.clone();S.add(aimed2);
 if(MP)rivals=createRivals(S,MP,p=>{const g=new T.Group();S.add(g);const f=add(rbox(...FULL,.16),milk,0,0,0,g);for(const s of[-1,1]){const e=add(sph(.1),ink,s*.27,.12,.76,g,false);e.scale.z=.4;add(sph(.17),milk,s*.38,-.62,.42,g).scale.y=.7}const l=add(sph(.08),mat('#a8261a'),0,-.08,.76,g,false);l.scale.set(1,.6,.4);

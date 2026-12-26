@@ -1,0 +1,13 @@
+/* 설정 창 */
+#login .setbox{text-align:left}.setbox h2,#login .setbox>p{text-align:center}.setrow{padding:12px 0;border-bottom:2px dashed #2b15121f}.setrow>b{display:block;font-weight:400;font-size:18px;margin-bottom:8px}.setrow small{display:block;margin-top:7px;font-size:14px;line-height:1.35;color:#6b4d33}.setrow small:empty{display:none}
+.seg{display:flex;gap:4px;padding:4px;border-radius:18px;background:#fff0c9}.seg button{flex:1 1 auto;min-width:0;min-height:44px;padding:0 6px;border-radius:14px;background:none;color:#6b4d33;font-size:16px;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--sun);color:var(--brown);box-shadow:0 2px 0 #d99a1a}
+#login .setnote{font-size:14px;color:#6b4d33;margin:12px 0 4px}.setbox .lnote{display:flex;justify-content:center;gap:10px}.setbox .rclose{display:block;margin:12px auto 0}
+#hub header:has(#gear) #who{flex:0 1 auto;min-width:0;max-width:36vw}#hub header:has(#gear) h1{flex:1 0 auto}@media(max-width:350px){#hub header:has(#gear) #who{padding:0 12px}.seg button{font-size:15px;padding:0 3px}}
+/* 화면 움직임 줄이기 */
+html.calm #gift{animation:none}
+html.calm #hand{animation:none!important}
+html.calm .htext .play,html.calm .roll,html.calm .pals img,html.calm #count b,html.calm #buddy svg,html.calm #over:not([hidden]) .card{animation:none}
+html.calm .go,html.calm .go:active{transition:none}
+html.calm #tip,html.calm #rim,html.calm #rim.ending,html.calm #power.ending{animation:none}
+html.calm #power .ending,html.calm #feed div{animation:none}
+html.calm .bubble{animation:none}
