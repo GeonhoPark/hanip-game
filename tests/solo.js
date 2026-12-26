@@ -54,7 +54,8 @@ const jobs={
    if(u.includes('signUp')||u.includes('/token'))return J({localId:'me',idToken:'t',refreshToken:'r',user_id:'me',id_token:'t',refresh_token:'r'});if(u.includes('runQuery'))return J([['a','전국일등',5000],['b','<i>해커</i>',4000],['me','테스터',700]].map(x=>({document:{name:n+x[0],fields:{nick:{stringValue:x[1]},score:{integerValue:''+x[2]}}}})));
    if(u.includes('Aggregation'))return J([{result:{aggregateFields:{n:{integerValue:q.postData().includes('GREATER')?'2':'37'}}}}]);if(m=='PATCH'){log.push(JSON.parse(q.postData()).fields.score.integerValue);return J({name:n+'me'})}return J({},404)});
   const end=async s=>{await p.evaluate(s=>{mini.play();mini.G.score=s;mini.G.hurt('',true);for(let i=0;i<400;i++)mini.step(1/60)},s);await p.waitForTimeout(1500);return(await p.innerText('#rank')).replace(/\s+/g,' ')};
-  const o={};down=true;o.offline=await end(700);down=false;o.back=await end(100);await shot(p,'online');console.log('online',o,'sent',log,'tags',await p.evaluate(()=>document.querySelectorAll('#rank span i').length))},
+  const o={};down=true;o.offline=await end(700);down=false;o.back=await end(100);await shot(p,'online');// 로그인이 켜져 있으면 손님 기록은 이 휴대폰에만 남고, 꺼져 있으면 예전처럼 익명으로 올라간다
+  const guest=await p.locator('.rkin').count()>0,right=guest?!log.length&&/이 휴대폰 기준/.test(o.back):log.join()=='700'&&!/이 휴대폰/.test(o.back);console.log(right?'ok':'FAIL','online',o,'sent',log,'tags',await p.evaluate(()=>document.querySelectorAll('#rank span i').length))},
  async nick(b){const p=await open(b,{...M,nonick:1});await p.waitForSelector('#nform');await p.waitForTimeout(300);await shot(p,'gate');const o={};
   await p.fill('#nick',' 가 ');await p.tap('#nok');o.short=await p.textContent('#nerr');await p.evaluate(()=>localStorage.setItem('egg-best-easy-s2','777'));
   await p.fill('#nick','<b>두부왕</b>임');await p.tap('#nok');await p.waitForSelector('.hero');o.who=await p.textContent('#who');
@@ -64,7 +65,7 @@ const jobs={
   const end=async s=>{await p.evaluate(s=>{mini.play();mini.G.score=s;mini.G.hurt('',true);for(let i=0;i<400;i++)mini.step(1/60)},s);await p.waitForTimeout(1500);return p.innerText('#rank')};
   o.r1=await end(120);await shot(p,'rankM');o.r2=await end(500);o.r3=await end(50);
   o.html=await p.evaluate(()=>document.querySelectorAll('#rank li b').length+'/'+document.querySelectorAll('#rank li span b').length);
-  await p.tap('#over [data-home]');await p.tap('#who');await p.fill('#nick','동생');await p.tap('#nok');o.changed=await p.textContent('#who');o.egg=await p.evaluate(()=>localStorage.getItem('rank-egg-easy-s2'));
+  await p.tap('#over [data-home]');await p.tap('#who');const mine=p.locator('#login .sub button',{hasText:'닉네임 바꾸기'});if(await mine.count())await mine.click();await p.fill('#nick','동생');await p.tap('#nok');o.changed=await p.textContent('#who');o.egg=await p.evaluate(()=>localStorage.getItem('rank-egg-easy-s2'));
   await p.goto('http://t/#tofu');await p.waitForFunction(()=>window.tofuGame);await p.evaluate(()=>{const g=tofuGame;g.pick('easy');g.play();g.lives=1;g.strike([{ty:'chop',ax:'z',c:.1,o:0,h:0,aim:.1,track:false}]);for(let i=0;i<900;i++)g.step(1/60)});await p.waitForTimeout(1800);o.tofu=await p.innerText('#rank');await shot(p,'rankT');
   const q=await open(b,{...M,viewport:{width:360,height:600}},'#shrimp');await q.evaluate(()=>{localStorage.setItem('rank-shrimp-easy-s2',JSON.stringify([{nick:'가나다라마바사아자차',score:90000},{nick:'나',score:80000},{nick:'다',score:7000}]));mini.play();mini.G.hurt('',true);for(let i=0;i<400;i++)mini.step(1/60)});await q.waitForTimeout(1200);await shot(q,'rankS');
   console.log('nick',JSON.stringify(o,null,1),p.errs,q.errs)},
