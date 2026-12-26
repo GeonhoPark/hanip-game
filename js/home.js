@@ -24,7 +24,10 @@ export function createHome({home,all,store,games,canMulti,go,rank,news}){
 
   // ---- 홈
   const hero=h('section','hero'),strip=btn('strip',null,()=>go('farm')),rows=h('div');home.append(hero,strip,rows);
-  function drawStrip(){const n=news();strip.innerHTML=LEAF;strip.append(h('span','',n.text),h('b','',n.go))}let star=null,act=null,chars=null;
+  let tale=null;function drawStrip(){tale=news();strip.innerHTML=LEAF;strip.append(h('span','',tale.text),h('b','',tale.go))}
+  // 다 자랄 때까지 남은 시간은 1초마다 줄어든다
+  setInterval(()=>{if(!tale?.left||document.hidden||!strip.offsetParent)return;const ms=tale.left();if(ms<=0)drawStrip();else{const e=strip.querySelector('span'),t=tale.say(ms);if(e.textContent!=t)e.textContent=t}},250);
+  let star=null,act=null,chars=null;
   function drawHero(){const g=todays(games);if(g==star)return;star=g;act=null;hero.setAttribute('aria-label','오늘의 추천');const c=g.colors;hero.style.cssText=`--a:${c[0]};--b:${c[1]};--c:${c[2]};--d:${c[4]}`;
     hero.innerHTML='<svg viewBox="0 0 350 222" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C80 20 140 90 220 50S320 40 350 56V222H0z"/><path d="M0 160C80 120 150 190 230 152S320 150 350 162V222H0z"/></svg>';
     const t=h('div','htext'),p=btn('go play','플레이!',()=>{act?.hop();setTimeout(()=>go(g.id),act&&!calm.matches?240:0)}),k=btn('poke',null,()=>act?.poke()),cv=h('canvas');p.setAttribute('aria-label',g.title+' 플레이');k.setAttribute('aria-label',g.title.split(' ')[0]+' 콕 누르기');cv.style.backgroundImage=`url(${g.face})`;k.append(cv);

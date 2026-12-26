@@ -19,4 +19,4 @@ for(const[n,v]of Object.entries({글자:'{{{',빈것:'null',숫자:'7',배열:'[
  const c=createPlan(box({farm:JSON.stringify({v:1,coins:1,items:[{k:'house',x:6,y:5},{k:'tree',x:2,y:9}]})}),T);o('예전 농장은 쓰던 땅을 그대로',c.items.length==2&&c.land==18&&c.lo==2,c.land)}
 o('물건마다 종류와 값',Object.entries(THINGS).every(([k,t])=>k=='house'||t.cost>0&&t.n>0&&CATS.some(c=>c[0]==t.c))&&CATS.every(([c])=>Object.values(THINGS).filter(t=>t.c==c).length>=4)&&Object.keys(THINGS).length==38,Object.keys(THINGS).length);
 o('서울 시각',seoulHour(Date.UTC(2026,0,1,3))==12&&seoulHour(Date.UTC(2026,0,1,20,30))==5.5);{const q=box(),t=Date.UTC(2026,0,1,14,59),a=createPlan(q,()=>t);a.gift('egg');o('선물은 서울 자정에 새로',createPlan(q,()=>t).gift('egg')==0&&createPlan(q,()=>t+60e3).gift('egg')==GIFT)}
-o('시간과 조사',span(1)=='1분'&&span(90*60e3)=='1시간 30분'&&span(120*60e3)=='2시간'&&josa('밀','이','가')=='밀이'&&josa('나무','이','가')=='나무가');process.exit(bad?1:0);
+o('시간과 조사',span(1)=='00:00:01'&&span(0)=='00:00:00'&&span(90*60e3)=='01:30:00'&&span(4*36e5-1500)=='03:59:59'&&span(100*36e5)=='100:00:00'&&josa('밀','이','가')=='밀이'&&josa('나무','이','가')=='나무가');process.exit(bad?1:0);

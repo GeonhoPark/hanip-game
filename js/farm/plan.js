@@ -20,7 +20,8 @@ const KEY='farm',MIN=60e3,int=(v,a,b,d=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:d,h
 export const saved=store=>!!store.get(KEY);
 // 서울 시각. 어느 나라에서 열어도, 휴대폰 시계가 어떻게 되어 있어도 같다
 const SEOUL=9*36e5;export const seoulHour=t=>(t+SEOUL)/36e5%24;
-export const span=ms=>{const m=Math.max(1,Math.ceil(ms/MIN)),h=Math.floor(m/60);return h?`${h}시간${m%60?` ${m%60}분`:''}`:`${m}분`};
+// 남은 시간을 00:00:00(시:분:초)으로 적는다
+export const span=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),t=n=>String(n).padStart(2,'0');return`${t(Math.floor(s/3600))}:${t(Math.floor(s/60)%60)}:${t(s%60)}`};
 // 받침에 맞춰 조사를 고른다. josa('콩','이','가') → 콩이
 export const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xac00;return w+(c>=0&&c<11172&&c%28?a:b)};
 
@@ -74,4 +75,6 @@ export function news(store,clock=Date.now){if(!saved(store))return{text:'나만�
   const p=createPlan(store,clock),f=p.items.filter(o=>o.k=='field'),ripe=f.filter(o=>p.stage(o)==3),grow=f.filter(o=>o.c&&p.left(o)>0).sort((a,b)=>p.left(a)-p.left(b))[0];
   if(ripe.length)return{text:`농장에서 ${josa(CROPS[ripe[0].c].name,'이','가')} 다 자랐어요!`,go:'거두기',ripe:ripe.length};
   if(f.some(o=>!o.c))return{text:'비어 있는 밭이 있어요',go:'심으러 가기',ripe:0};
-  return grow?{text:`${span(p.left(grow))} 뒤에 ${josa(CROPS[grow.c].name,'이','가')} 다 자라요`,go:'농장 가기',ripe:0}:{text:'오늘은 농장을 꾸며 볼까요?',go:'꾸미러 가기',ripe:0}}
+  const wait=()=>grow.t+CROPS[grow.c].min*MIN-clock();
+  // left: 남은 시간(ms), say: 그 시간을 넣은 글. 홈은 1초마다 이 둘만 다시 부른다
+  const say=ms=>`${span(ms)} 뒤에 ${josa(CROPS[grow.c].name,'이','가')} 다 자라요`;return grow?{text:say(wait()),left:wait,say,go:'농장 가기',ripe:0}:{text:'오늘은 농장을 꾸며 볼까요?',go:'꾸미러 가기',ripe:0}}
