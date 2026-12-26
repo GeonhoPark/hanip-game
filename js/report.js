@@ -1,6 +1,7 @@
 // 휴대폰에서 난 오류를 모은다. 누구인지는 보내지 않는다: 닉네임, 계정, 방 번호, 친구 코드, 주소의 물음표 뒤는 뺀다.
 // Realtime Database의 errors/<번호>에 둔다. 같은 오류는 번호가 같아서 한 칸에 횟수만 늘고, 칸은 4096개를 넘지 않는다.
 // 모인 것은 tests에서 npm run errors로 본다. 인터넷이 끊겨 못 보낸 것은 저장해 두었다가 다음에 보낸다.
+import {version} from './update.js';
 const LIMIT=5,json=s=>{try{const a=JSON.parse(s);return Array.isArray(a)?a:[]}catch{return[]}};
 export const clean=s=>String(s??'').replace(/https?:\/\/[^\s/)]+/g,'').replace(/[?#][^\s:)]*/g,'').replace(/[\w.+-]+@[\w.-]+/g,'(메일)').replace(/visit-\w+|add-\w+/g,'').replace(/[\w-]{24,}/g,'(긴 글자)');
 export const place=h=>/^#?(r\d+|multi)$/.test(h)?'room':h.replace(/^#/,'').split('-')[0].replace(/[^a-z]/g,'').slice(0,12)||'home';
@@ -9,7 +10,6 @@ export const browser=ua=>[/(iPhone|iPad|Android|Mac|Windows)/.exec(ua)?.[1],/(?:
 const NOISE=/ResizeObserver loop|^Script error|AbortError|NotAllowedError|popup-closed|cancelled-popup/;
 export function createReport({store,url,at=()=>location.hash}){
   const seen=new Set();let sending=null;const read=()=>json(store.get('errs')).slice(0,LIMIT);
-  async function version(){try{return(await caches.keys()).find(k=>k.startsWith('hanip-'))?.slice(6)||''}catch{return''}}
   const send=()=>sending??=(async()=>{for(const x of read()){
       const r=await fetch(url.replace(/\?|$/,`/errors/${x.id}.json$&`)+(url.includes('?')?'&':'?')+'print=silent',{method:'PATCH',body:JSON.stringify({...x.d,n:{'.sv':{increment:1}},t:{'.sv':'timestamp'}})});
       if(!r.ok)return;store.set('errs',JSON.stringify(read().filter(y=>y.id!=x.id)))}})().catch(()=>{}).finally(()=>{sending=null});

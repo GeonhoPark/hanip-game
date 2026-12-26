@@ -54,7 +54,7 @@
 <script type="module">
 import(location.hostname.endsWith('.github.io')?'./js/moved.js':'./js/app.js').catch(async e=>{console.error(e);
   // 저장해 둔 파일이 잘못됐으면 한 번만 지우고 새로 받는다
-  try{if(!navigator.serviceWorker?.controller||!navigator.onLine||sessionStorage.fixed)return;sessionStorage.fixed=1;for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k);location.reload()}catch{}})
+  try{if(!navigator.serviceWorker?.controller||!navigator.onLine||sessionStorage.fixed)return;sessionStorage.fixed=1;for(const k of await caches.keys())if(k!='fonts')await caches.delete(k);location.reload()}catch{}})
 </script>
 </body>
 </html>
