@@ -7,3 +7,6 @@ compatibility_date = "2026-12-01"
 # 카카오 REST API 키(공개되는 값). js/config.js의 key와 같아야 한다
 KAKAO_KEY = "656c45f4528f88c98cfb2235a0129e4b"
 ORIGINS = "https://mini-bddfc.web.app"
+# js/config.js의 apiKey와 projectId(공개되는 값)
+FIREBASE_WEB_KEY = "AIzaSyC7tRlTttHNFRSLBGO2Vzz_OW0FG0zXmxw"
+FIREBASE_PROJECT = "mini-bddfc"

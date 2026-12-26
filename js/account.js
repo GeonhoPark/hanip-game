@@ -7,7 +7,7 @@ const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString
 export function createAccount({store,cfg,ids}){
   const L=cfg?.login,K=L?.kakao,on=!!(L&&(K||L.google)),root=on&&`projects/${cfg.projectId}/databases/(default)/documents`,base=on&&`${cfg.firestore||'https://firestore.googleapis.com'}/v1/`;
   const BEST=ids.flatMap(id=>Object.keys(MODES).map(m=>bestKey(id,m))),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
-  let me=on?json(store.get('me')):{},quiet=false,rev=0,timer=0,clock=null,last=0,syncing=null,cached=null,working=false;if(!me.uid)me=null;
+  let me=on?json(store.get('me')):{},quiet=false,rev=0,timer=0,clock=null,last=0,syncing=null,cached=null,working=false,entering=false;if(!me.uid)me=null;
   const state=()=>json(store.get('sync')),keep=o=>set('sync',JSON.stringify({...state(),...o})),set=store.set;
   // 게임과 농장은 지금처럼 store에 적기만 하면 된다. 계정에 속한 것이 바뀌면 여기서 알아채고 올린다
   if(on)store.set=(k,v)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v))mark()};
@@ -19,7 +19,7 @@ export function createAccount({store,cfg,ids}){
   let boot=null;const sdk=()=>boot??=(async()=>{const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);
     const app=a.initializeApp({apiKey:cfg.apiKey,projectId:cfg.projectId,authDomain:cfg.authDomain||cfg.projectId+'.firebaseapp.com'},'account'),auth=u.initializeAuth(app,{persistence:[u.indexedDBLocalPersistence,u.browserLocalPersistence,u.inMemoryPersistence],popupRedirectResolver:u.browserPopupRedirectResolver});
     if(cfg.authEmulator)u.connectAuthEmulator(auth,cfg.authEmulator,{disableWarnings:true});auth.languageCode='ko';await auth.authStateReady();return{u,auth}})().catch(e=>{boot=null;throw e});
-  async function token(){const{auth}=await sdk(),q=auth.currentUser;if(!q)throw say('로그인이 필요해요');return cached={uid:q.uid,token:await q.getIdToken()}}
+  async function token(){const{auth}=await sdk(),q=auth.currentUser;if(!q){lost();throw say('로그인이 필요해요')}return cached={uid:q.uid,token:await q.getIdToken()}}
   async function api(path,body,method='POST',o={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),{token:k}=o.keepalive&&cached||await token();
     try{const r=await fetch(base+path,{method,signal:c.signal,keepalive:!!o.keepalive,headers:{'content-type':'application/json',authorization:'Bearer '+k},body:JSON.stringify(body)});if(!r.ok)throw Object.assign(new Error('users '+r.status),{status:r.status});return await r.json()}finally{clearTimeout(t)}}
 
@@ -35,14 +35,21 @@ export function createAccount({store,cfg,ids}){
     quiet=false;keep({at:d.updateTime,dirty:more});return x}
   const sync=()=>syncing??=(async()=>{if(!me)return;let x={};
     for(let i=0;;i++){const s=state(),r=(await api(root+':batchGet',{documents:[path()]}))[0];if(!me)return;clock={t:Date.parse(r.readTime),p:performance.now()};
-      if(!r.found){if(s.at){await gone();return}}else if(r.found.updateTime!=s.at)x=take(r.found);
+      if(!r.found){if(s.at){if(!entering){await gone();return}
+        // 지워진 계정으로 다시 가입했다. 휴대폰에 남은 예전 것은 되살리지 않고 새로 시작한다
+        const was=me;wipe();begin(was)}}else if(r.found.updateTime!=s.at)x=take(r.found);
       if(r.found&&!state().dirty)break;try{await push();break}catch(e){if(i>1||![400,404,409,412].includes(e.status))throw e}}
     last=performance.now();tell('sync',x);if(state().dirty){clearTimeout(timer);timer=setTimeout(flush,2500)}})().finally(()=>{syncing=null});
   // 다른 기기에서 탈퇴했거나 로그인이 풀렸다
   async function gone(){const{u,auth}=await sdk();await u.signOut(auth).catch(()=>{});wipe();tell('out')}
-  async function enter(user,by){const s=state();if(s.uid&&s.uid!=user.uid)wipe();me={uid:user.uid,by};set('me',JSON.stringify(me));set('login-by',by);if(s.uid!=user.uid)set('sync',JSON.stringify({uid:user.uid,at:'',dirty:true}));
-    await sync().catch(e=>{console.warn('first sync',e);clearTimeout(timer);timer=setTimeout(flush,30000)});tell('in')}
-  async function erase(){const{u,auth}=await sdk();await api(root+':commit',{writes:[path(),...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});await u.deleteUser(auth.currentUser);wipe();set('login-by','');tell('out')}
+  // 로그인이 저절로 풀렸다(대개 다른 곳에서 탈퇴). 서버에 다 올린 것이면 이 휴대폰에서도 치우고, 못 올린 것이 있으면 남겨 둔다
+  function lost(){if(!me)return;clearTimeout(timer);if(state().dirty){set('me','');me=null;cached=null;clock=null}else wipe();tell('out')}
+  function begin(m){me=m;set('me',JSON.stringify(m));set('login-by',m.by);if(state().uid!=m.uid)set('sync',JSON.stringify({uid:m.uid,at:'',dirty:true}))}
+  async function enter(user,by){const s=state();if(s.uid&&s.uid!=user.uid)wipe();begin({uid:user.uid,by});entering=true;
+    await sync().catch(e=>{console.warn('first sync',e);clearTimeout(timer);timer=setTimeout(flush,30000)}).finally(()=>{entering=false});tell('in')}
+  async function erase(){const{u,auth}=await sdk();await api(root+':commit',{writes:[path(),...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
+    // 카카오의 연결 끊기 소식을 받은 서버가 먼저 지웠을 수도 있다
+    await u.deleteUser(auth.currentUser).catch(e=>{if(!/user-not-found|user-token-expired/.test(e.code))throw e});wipe();set('login-by','');tell('out')}
   const once=f=>async(...a)=>{if(working)return;working=true;try{return await f(...a)}finally{working=false}};
   const popup=e=>/popup-closed|cancelled-popup|user-cancelled/.test(e.code)?null:/popup-blocked|not-supported/.test(e.code)?say('로그인 창이 막혔어요. 크롬이나 사파리에서 열어 주세요.'):/user-mismatch/.test(e.code)?say('지금 로그인한 계정과 다른 계정이에요.'):(console.warn(e),say('로그인하지 못했어요. 잠시 뒤 다시 해주세요.'));
 
@@ -58,7 +65,7 @@ export function createAccount({store,cfg,ids}){
     prepare:()=>sdk().then(()=>true,e=>(console.warn(e),false)),sync,
     // 농장을 열기 전에 서버와 한 번은 맞춘다
     fresh:()=>clock&&performance.now()-last<60000?Promise.resolve():sync(),
-    async start(){if(!me)return;const{auth}=await sdk();if(auth.currentUser?.uid!=me.uid){set('me','');me=null;cached=null;tell('out');return}await sync()},
+    async start(){if(!me)return;const{auth}=await sdk();if(auth.currentUser?.uid!=me.uid)return lost();await sync()},
     withGoogle:once(async()=>{const{u,auth}=await sdk();let r;try{r=await u.signInWithPopup(auth,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}await enter(r.user,'google');return true}),
     withKakao:()=>toKakao(),
     // 카카오에서 돌아온 주소면 로그인을 마친다. 아니면 null
