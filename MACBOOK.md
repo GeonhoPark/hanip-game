@@ -37,7 +37,7 @@ npx playwright install chromium
 | `npm test` | 혼자 하기: 아이템, 순위 화면, 작은 화면, 튜토리얼. 3~4분 |
 | `npm run test:multi` | 여러 명이 함께: 대기실, 채팅, 여섯 게임의 결과, 서버 규칙. 4분쯤 |
 | `npm run dev:multi` | 시험용 Firebase와 함께 미리보기. 창을 여러 개 열어 친구와 함께를 해볼 수 있음 |
-| `npm run check:live` | 실제 Firebase의 순위 규칙이 맞게 게시됐는지 확인. 점수는 남기지 않음 |
+| `npm run check:live` | 실제 Firebase의 순위와 방 규칙이 맞게 게시됐는지 확인. 확인용 방과 계정은 바로 지움 |
 
 `:multi` 명령에는 [Java](https://adoptium.net) 17 이상이 필요합니다. 화면 사진은 `tests/out`에 저장됩니다.
 

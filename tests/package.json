@@ -9,7 +9,7 @@
     "errors": "node errors.js",
     "test": "node run.js solo",
     "test:multi": "firebase emulators:exec --config ../firebase.json --project demo-game --only auth,database,firestore \"node run.js multi\"",
-    "check:live": "node live.mjs",
+    "check:live": "node live.mjs && node live-rooms.mjs",
     "deploy": "node pack.js && firebase deploy --config ../firebase.json --project mini-bddfc --only hosting"
   },
   "devDependencies": {
