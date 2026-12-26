@@ -45,7 +45,16 @@ npx playwright install chromium
 
 ## 4. 올리기
 
-`main`에 푸시하면 몇 분 뒤 https://geonhopark.github.io/hanip-game/ 에 반영됩니다.
+게임 주소는 https://mini-bddfc.web.app 입니다(Firebase Hosting, 무료 요금제). GitHub에 푸시해도 이 주소는 바뀌지 않고, `tests` 폴더에서 아래 명령을 실행해야 반영됩니다.
+
+```
+npm run deploy
+```
+
+처음 한 번은 `npx firebase login`으로 `mini-bddfc`를 만든 구글 계정에 로그인합니다. 게임 화면만 올라가고 보안 규칙은 올라가지 않습니다. 올리지 않을 파일은 `firebase.json`의 `ignore`에 적습니다.
+
+예전 주소 https://geonhopark.github.io/hanip-game/ 는 저장소가 공개인 동안 `main`에 푸시하면 함께 바뀝니다.
+
 `firestore.rules`나 `database.rules.json`을 고쳤다면 [Firebase 콘솔](https://console.firebase.google.com/project/mini-bddfc)에 붙여넣고 **게시**해야 적용됩니다.
 
 ## 5. 앱으로 출시할 때
