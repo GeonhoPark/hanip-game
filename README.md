@@ -8,6 +8,7 @@
 - `js/rules.js`: 난이도와 아이템의 숫자(간격, 지속 시간). 공통값과 게임별 조정값이 여기 한 곳에 있다
 - `js/items.js`: 게임별 아이템의 이름, 그림, 설명과 진행. `js/guide.js`: 설명 카드와 게임 중 표시
 - `js/badge.js`: 게임 안에 떠 있는 아이템 방울
+- `js/moved.js`: 옛 주소(`github.io`)로 들어온 사람에게 보이는 이사 안내. `index.html`이 주소를 보고 게임(`js/app.js`) 대신 엽니다. `tests/moved.js`가 확인합니다
 - `js/yard.js`: 대기실 놀이터(움직이기, 점프, 콕 찌르기)와 말풍선 채팅
 - `js/ranking.js`: 게임과 난이도별 전체 순위 화면
 - `js/rank.js`: 닉네임과 순위. `js/config.js`의 Firebase 프로젝트에 점수를 저장합니다.
