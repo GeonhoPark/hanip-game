@@ -5,15 +5,54 @@ service cloud.firestore {
     function me(uid) {
       return request.auth != null && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
-    // users/<사용자>. 닉네임, 최고 기록, 농장. 본인만 보고 고치고 지운다
+    function my() { return request.auth.uid; }
+    function signed() { return request.auth != null && me(request.auth.uid); }
+    function name(n) { return n is string && n.size() >= 1 && n.size() <= 20; }
+    function pair(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    // users/<사용자>. 닉네임, 최고 기록, 농장. 본인만 고치고 지운다. 서로 받아들인 친구는 볼 수 있다
     match /users/{uid} {
-      allow get, delete: if me(uid);
+      allow delete: if me(uid);
+      allow get: if me(uid) || (signed() && get(/databases/$(db)/documents/pairs/$(pair(uid, my()))).data.ok == true);
       allow create, update: if me(uid)
         && request.resource.data.keys().hasOnly(['nick', 'best', 'farm'])
         && request.resource.data.keys().hasAll(['nick', 'best', 'farm'])
         && request.resource.data.nick is string && request.resource.data.nick.size() <= 20
         && request.resource.data.best is map && request.resource.data.best.size() <= 200
-        && request.resource.data.farm is string && request.resource.data.farm.size() <= 30000;
+        && request.resource.data.farm is string && request.resource.data.farm.size() <= 30000
+        // 새 농장을 예전 화면이 덮어써서 물건을 잃지 않게 한다
+        && (resource == null || !resource.data.farm.matches('^[{]"v":2,.*') || request.resource.data.farm.matches('^[{]"v":2,.*'));
+    }
+    // 친구 코드. 코드를 아는 사람만 하나씩 볼 수 있고 목록은 볼 수 없다. 한 사람에 하나
+    match /codes/{code} {
+      allow get: if signed();
+      allow create: if signed() && code.matches('^[2-9A-HJ-NP-Z]{8}$')
+        && request.resource.data.keys().hasOnly(['uid', 'nick'])
+        && request.resource.data.uid == my() && name(request.resource.data.nick)
+        && getAfter(/databases/$(db)/documents/cards/$(my())).data.code == code;
+      allow delete: if signed() && (resource == null || resource.data.uid == my());
+    }
+    match /cards/{uid} {
+      allow get, delete: if me(uid);
+      allow create, update: if me(uid) && request.resource.data.keys().hasOnly(['code']) && request.resource.data.code is string
+        && getAfter(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.uid == uid;
+    }
+    // 친구 신청과 친구. 신청하려면 상대의 코드를 알아야 하고, 받아들이는 것은 상대만 할 수 있다
+    match /pairs/{id} {
+      allow get, list: if signed() && my() in resource.data.users;
+      allow create: if signed() && asks(id, request.resource.data);
+      allow update: if signed() && my() in resource.data.users
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 'nicks'])
+        && request.resource.data.ok == true && (resource.data.ok == true || resource.data.by != my())
+        && request.resource.data.nicks.diff(resource.data.nicks).affectedKeys().hasOnly([my()])
+        && name(request.resource.data.nicks[my()]);
+      allow delete: if signed() && my() in resource.data.users;
+      function asks(id, d) {
+        return d.keys().hasOnly(['users', 'by', 'ok', 'nicks', 'code']) && d.users is list && d.users.size() == 2
+          && d.users[0] < d.users[1] && id == d.users[0] + '_' + d.users[1]
+          && d.by == my() && my() in d.users && d.ok == false && d.code is string
+          && d.nicks.keys().hasOnly(d.users) && name(d.nicks[d.users[0]]) && name(d.nicks[d.users[1]])
+          && get(/databases/$(db)/documents/codes/$(d.code)).data.uid == (d.users[0] == my() ? d.users[1] : d.users[0]);
+      }
     }
     // boards/<게임>-<난이도>-<시즌>/scores/<사용자>. 시즌이 없는 것은 첫 시즌
     match /boards/{board}/scores/{uid} {

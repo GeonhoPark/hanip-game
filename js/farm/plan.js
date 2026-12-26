@@ -1,38 +1,57 @@
 // 농장의 규칙과 저장. 화면과 상관없이 돌아가서 tests/farm.mjs가 그대로 시험한다.
 // 숫자(값, 시간)는 모두 여기 있다. save는 기기에 적고, 로그인했으면 account.js가 그 글을 그대로 서버에 올린다. 시계(clock)도 서버 것을 받는다.
-export const SIZE=22,MAX=200,FIELDS=12,GIFT=20;
+export const SIZE=22,MAX=400,FIELDS=12,GIFT=20;
 // cost: 씨앗 값, pay: 거두면 받는 동전, min: 자라는 시간(분)
 export const CROPS={bean:{name:'콩',cost:0,pay:6,min:3},wheat:{name:'밀',cost:5,pay:20,min:30},carrot:{name:'당근',cost:15,pay:60,min:240}};
-// n: 차지하는 칸(가로세로), cost: 가게 값. 값이 없으면 살 수도 가방에 넣을 수도 없다
-export const THINGS={house:{name:'우리 집',n:3},field:{name:'밭',n:2,cost:50},tree:{name:'사과나무',n:1,cost:20},flower:{name:'꽃밭',n:1,cost:8},fence:{name:'울타리',n:1,cost:5},path:{name:'돌길',n:1,cost:2},lamp:{name:'등불',n:1,cost:25},pond:{name:'연못',n:2,cost:80},windmill:{name:'풍차',n:2,cost:150}};
+// 꾸미기 탭의 종류. 새 물건은 THINGS에 한 줄, models.js에 모양 하나를 더하면 된다
+export const CATS=[['tree','나무'],['flower','꽃'],['fence','울타리'],['path','길'],['deco','장식'],['big','큰 물건']];
+// c: 종류, n: 차지하는 칸(가로세로), cost: 가게 값(없으면 살 수도 가방에 넣을 수도 없다), walk: 캐릭터가 지나갈 수 있다
+const t=(c,name,cost,n=1,more)=>({c,name,cost,n,...more}),W={walk:true};
+export const THINGS={house:{name:'우리 집',n:3},
+  tree:t('tree','사과나무',20),pine:t('tree','소나무',15),orange:t('tree','귤나무',25),cherry:t('tree','벚나무',35),maple:t('tree','단풍나무',30),palm:t('tree','야자나무',40),bush:t('tree','덤불',6),
+  flower:t('flower','꽃밭',8),tulip:t('flower','튤립',10),sunflower:t('flower','해바라기',12),lavender:t('flower','라벤더',10),rose:t('flower','장미',15),
+  fence:t('fence','하얀 울타리',5),wood:t('fence','나무 울타리',4),hedge:t('fence','풀 울타리',7),stone:t('fence','돌담',8),gate:t('fence','꽃문',30,1,W),
+  path:t('path','돌길',2,1,W),sand:t('path','모랫길',2,1,W),plank:t('path','나무길',3,1,W),brick:t('path','벽돌길',4,1,W),
+  lamp:t('deco','등불',25),post:t('deco','정원등',20),bench:t('deco','벤치',25),scare:t('deco','허수아비',35),mail:t('deco','우체통',20),barrel:t('deco','나무통',10),hay:t('deco','건초',8),sign:t('deco','표지판',10),
+  field:t('big','밭',50,2),pond:t('big','연못',80,2),picnic:t('big','돗자리',45,2),well:t('big','우물',100,2),tent:t('big','텐트',120,2),windmill:t('big','풍차',150,2),fountain:t('big','분수',200,2),barn:t('big','창고',220,2)};
+// 땅은 가운데에서 사방으로 한 칸씩 넓어진다. [가로세로 칸, 값]
+export const LANDS=[[12,0],[14,150],[16,400],[18,900],[20,1800],[22,3000]];
 const KEY='farm',MIN=60e3,int=(v,a,b,d=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:d,has=(o,k)=>Object.hasOwn(o,k);
 export const saved=store=>!!store.get(KEY);
+// 서울 시각. 어느 나라에서 열어도, 휴대폰 시계가 어떻게 되어 있어도 같다
+const SEOUL=9*36e5;export const seoulHour=t=>(t+SEOUL)/36e5%24;
 export const span=ms=>{const m=Math.max(1,Math.ceil(ms/MIN)),h=Math.floor(m/60);return h?`${h}시간${m%60?` ${m%60}분`:''}`:`${m}분`};
 // 받침에 맞춰 조사를 고른다. josa('콩','이','가') → 콩이
 export const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xac00;return w+(c>=0&&c<11172&&c%28?a:b)};
 
 function first(now){const L=[['house',6,5],['field',9,10],['field',12,10],['field',9,12],['pond',5,12],['tree',5,8],['tree',15,10],['tree',7,15],['flower',6,10],['flower',7,11],['flower',10,7],['lamp',7,13],['lamp',14,8]];
   for(let i=5;i<17;i++)L.push(['path',i,9]);for(let i=10;i<15;i++)L.push(['path',8,i]);for(let i=9;i<15;i++)L.push(['fence',i,14]);
-  const items=L.map(([k,x,y])=>({k,x,y,r:0}));Object.assign(items[1],{c:'bean',t:now-3*MIN});Object.assign(items[2],{c:'wheat',t:now-14*MIN});return{coins:30,items,bag:{},day:'',done:[]}}
+  const items=L.map(([k,x,y])=>({k,x,y,r:0}));Object.assign(items[1],{c:'bean',t:now-3*MIN});Object.assign(items[2],{c:'wheat',t:now-14*MIN});return{coins:30,land:0,items,bag:{},day:'',done:[]}}
 
 export function createPlan(store,clock=Date.now){
-  let S,id=1;const map=new Int32Array(SIZE*SIZE),now=()=>clock();
+  let S,id=1,lo=0,hi=SIZE;const map=new Int32Array(SIZE*SIZE),now=()=>clock();
   const cells=(k,x,y,f)=>{for(let j=0;j<THINGS[k].n;j++)for(let i=0;i<THINGS[k].n;i++)f((y+j)*SIZE+x+i)};
-  function free(k,x,y,me=0){const n=THINGS[k].n;if(x<0||y<0||x+n>SIZE||y+n>SIZE)return false;let ok=true;cells(k,x,y,c=>{if(map[c]&&map[c]!=me)ok=false});return ok}
+  const edge=()=>{const n=LANDS[S.land][0];lo=(SIZE-n)/2;hi=lo+n},inside=(x,y)=>x>=lo&&y>=lo&&x<hi&&y<hi;
+  function free(k,x,y,me=0){const n=THINGS[k].n;if(x<lo||y<lo||x+n>hi||y+n>hi)return false;let ok=true;cells(k,x,y,c=>{if(map[c]&&map[c]!=me)ok=false});return ok}
   const paint=()=>{map.fill(0);for(const o of S.items)cells(o.k,o.x,o.y,c=>{map[c]=o.id})};
   // 저장된 것이 망가졌어도 읽을 수 있는 만큼 살린다. 모르는 물건, 겹친 물건, 이상한 숫자는 버린다
   function read(){let d=null;try{d=JSON.parse(store.get(KEY))}catch{}
-    const raw=d&&typeof d=='object'&&Array.isArray(d.items)?d:first(now()),bag={};S={coins:int(raw.coins,0,1e9),items:[],bag,day:String(raw.day||''),done:Array.isArray(raw.done)?raw.done.filter(x=>typeof x=='string').slice(0,99):[]};map.fill(0);let homes=0,fields=0;
+    const raw=d&&typeof d=='object'&&Array.isArray(d.items)?d:first(now()),bag={};lo=0;hi=SIZE;S={coins:int(raw.coins,0,1e9),land:int(raw.land,0,LANDS.length-1),items:[],bag,day:String(raw.day||''),done:Array.isArray(raw.done)?raw.done.filter(x=>typeof x=='string').slice(0,99):[]};map.fill(0);let homes=0,fields=0;
     for(const o of raw.items){if(!o||!has(THINGS,o.k)||!Number.isInteger(o.x)||!Number.isInteger(o.y)||S.items.length>=MAX||!free(o.k,o.x,o.y)||o.k=='house'&&homes++||o.k=='field'&&fields++>=FIELDS)continue;
       const q={id:id++,k:o.k,x:o.x,y:o.y,r:int(o.r,0,3)};if(o.k=='field'&&has(CROPS,o.c)&&Number.isFinite(o.t)){q.c=o.c;q.t=Math.min(o.t,now())}S.items.push(q);cells(q.k,q.x,q.y,c=>{map[c]=q.id})}
     if(!homes){S.items=S.items.filter(o=>!(o.x<9&&o.x+THINGS[o.k].n>6&&o.y<8&&o.y+THINGS[o.k].n>5));S.items.unshift({id:id++,k:'house',x:6,y:5,r:0});paint()}
+    // 땅 넓히기가 생기기 전의 농장은 이미 놓은 물건이 다 들어가는 땅을 가진 것으로 본다
+    while(edge(),S.items.some(o=>o.x<lo||o.y<lo||o.x+THINGS[o.k].n>hi||o.y+THINGS[o.k].n>hi))S.land++;
     for(const k in THINGS)if(THINGS[k].cost){const n=int(raw.bag?.[k],0,MAX);if(n)bag[k]=n}}
-  const save=()=>store.set(KEY,JSON.stringify({v:1,coins:S.coins,items:S.items.map(({id,...o})=>o),bag:S.bag,day:S.day,done:S.done}));
+  const save=()=>store.set(KEY,JSON.stringify({v:2,coins:S.coins,land:S.land,items:S.items.map(({id,...o})=>o),bag:S.bag,day:S.day,done:S.done}));
   read();
   const get=id=>S.items.find(o=>o.id==id),left=o=>o.c?Math.max(0,o.t+CROPS[o.c].min*MIN-now()):0;
   const done=(why='')=>{if(!why)save();return why};
   // 고치는 함수는 안 되는 까닭을 글로 돌려준다. 빈 글이면 된 것이다
-  const P={get coins(){return S.coins},get items(){return S.items},get bag(){return S.bag},get,free,left,save,
+  const P={get coins(){return S.coins},get items(){return S.items},get bag(){return S.bag},get,free,left,save,inside,
+    // 땅: 가로세로 칸, 시작 칸, 다음에 넓힐 땅 [칸, 값]
+    get land(){return hi-lo},get lo(){return lo},get next(){return LANDS[S.land+1]||null},
+    widen(){const l=LANDS[S.land+1];if(!l)return'땅을 끝까지 넓혔어요';if(S.coins<l[1])return`동전이 ${l[1].toLocaleString()}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;S.coins-=l[1];S.land++;edge();return done()},
     // 0 빈 밭, 1 새싹, 2 자라는 중, 3 다 자람
     stage(o){if(!o.c)return 0;const l=left(o);return l<=0?3:l>CROPS[o.c].min*MIN*.6?1:2},
     at:(x,y)=>x<0||y<0||x>=SIZE||y>=SIZE?undefined:get(map[y*SIZE+x]),
@@ -47,7 +66,7 @@ export function createPlan(store,clock=Date.now){
     turn(id){const o=get(id);if(o)o.r=(o.r+1)%4;return done()},
     keep(id){const o=get(id);if(!o||!THINGS[o.k].cost)return'집은 가방에 넣을 수 없어요. 옮기기만 돼요';if(o.c)return'작물이 있어요. 거둔 다음에 넣어 주세요';S.items=S.items.filter(q=>q!=o);S.bag[o.k]=(S.bag[o.k]||0)+1;paint();return done()},
     // 게임마다 하루 첫 판을 끝내면 동전을 준다. 받은 만큼 돌려준다
-    gift(game){const d=new Date(now()),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');if(S.day!=day){S.day=day;S.done=[]}if(S.done.includes(game))return 0;S.done.push(game);S.coins+=GIFT;done();return GIFT}};
+    gift(game){const d=new Date(now()+SEOUL),day=[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()].join('-');if(S.day!=day){S.day=day;S.done=[]}if(S.done.includes(game))return 0;S.done.push(game);S.coins+=GIFT;done();return GIFT}};
   return P}
 
 // 홈 화면에 보여줄 한 줄 소식

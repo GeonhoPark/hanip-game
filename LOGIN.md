@@ -54,14 +54,14 @@ security add-generic-password -a hanip -s hanip-id-salt -w "$(openssl rand -hex 
 
 ## 카카오 연결 끊기 소식 받기
 
-누군가 카카오 설정에서 연결을 끊으면 카카오가 확인 서버에 알려주고, 서버가 그 사람의 순위, 기록, 농장, 계정을 지웁니다.
+누군가 카카오 설정에서 연결을 끊으면 카카오가 확인 서버에 알려주고, 서버가 그 사람의 순위, 기록, 농장, 친구, 계정을 지웁니다.
 [카카오디벨로퍼스](https://developers.kakao.com/console/app/1711651)의 **앱 > 웹훅 > 계정 상태 변경 웹훅**에 아래 주소를 등록합니다.
 
 ```
 https://hanip-login.hanipgame.workers.dev/kakao/events
 ```
 
-`js/rules.js`(시즌)나 게임 목록을 바꾸면 `server/worker.js`의 `GAMES`를 맞추고 확인 서버도 다시 올립니다: `npx --yes wrangler@4 deploy`
+`js/rules.js`(시즌), `js/social.js`(친구 자료), 게임 목록을 바꾸면 `server/worker.js`의 `GAMES`를 맞추고 확인 서버도 다시 올립니다: `npx --yes wrangler@4 deploy`
 
 ## 6. 켜기
 

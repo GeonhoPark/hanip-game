@@ -1,7 +1,8 @@
 // 카카오 로그인 확인 서버 (Cloudflare Workers). 아무것도 저장하지 않는다.
 //  /kakao         카카오가 준 일회용 코드를 확인하고, Firebase에 들어갈 수 있는 짧은 표(custom token)를 만들어 준다
-//  /kakao/events  누군가 카카오 쪽에서 연결을 끊으면 카카오가 알려준다. 그 사람의 순위, 기록, 농장, 계정을 지운다
+//  /kakao/events  누군가 카카오 쪽에서 연결을 끊으면 카카오가 알려준다. 그 사람의 순위, 기록, 농장, 친구, 계정을 지운다
 import {allBoards} from '../js/rules.js';
+import {socialDocs} from '../js/social.js';
 // js/games.js의 게임과 같아야 한다. tests/login.mjs가 확인한다
 export const GAMES=['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge','chef'];
 // 비밀값(KAKAO_SECRET, FIREBASE_KEY, ID_SALT)은 Cloudflare에만 있고 이 저장소에는 넣지 않는다.
@@ -51,8 +52,8 @@ async function forget(uid,when,env){
   const s=await post(auth+'signInWithCustomToken'+k,{token:await ticket(uid,env.FIREBASE_KEY),returnSecureToken:true});
   // 연결을 끊은 뒤에 새로 가입한 계정이면 건드리지 않는다
   if(!s.isNewUser){const u=(await post(auth+'lookup'+k,{idToken:s.idToken})).users?.[0];if(+u?.createdAt>when)return}
-  const root=`projects/${env.FIREBASE_PROJECT}/databases/(default)/documents`;
-  await post((env.FIRESTORE||'https://firestore.googleapis.com')+`/v1/${root}:commit`,{writes:[`users/${uid}`,...allBoards(GAMES).map(b=>`boards/${b}/scores/${uid}`)].map(p=>({delete:`${root}/${p}`}))},{authorization:'Bearer '+s.idToken});
+  const root=`projects/${env.FIREBASE_PROJECT}/databases/(default)/documents`,ask=(path,body)=>post((env.FIRESTORE||'https://firestore.googleapis.com')+'/v1/'+path,body,{authorization:'Bearer '+s.idToken}),pals=await socialDocs(uid,root,ask);
+  await ask(root+':commit',{writes:[`${root}/users/${uid}`,...pals,...allBoards(GAMES).map(b=>`${root}/boards/${b}/scores/${uid}`)].map(d=>({delete:d}))});
   await post(auth+'delete'+k,{idToken:s.idToken})}
 
 const ready=env=>['KAKAO_KEY','KAKAO_SECRET','FIREBASE_KEY','ID_SALT','FIREBASE_WEB_KEY','FIREBASE_PROJECT'].every(k=>env[k]||(console.log('설정이 없어요: '+k),false));

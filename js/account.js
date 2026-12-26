@@ -2,6 +2,7 @@
 // 이 기기의 저장소(store)가 먼저 바뀌고, 바뀐 것을 조금 뒤에 서버로 올린다. 서버 쪽이 더 새로우면 서버 것을 받는다.
 // js/config.js의 login이 null이면 전부 꺼진다. 함께 하기의 방은 로그인과 상관없이 기기마다 따로 익명으로 들어간다(net.js).
 import {MODES,bestKey,allBoards} from './rules.js';
+import {socialDocs} from './social.js';
 const json=s=>{try{return JSON.parse(s)||{}}catch{return{}}},say=m=>Object.assign(new Error(m),{say:m});
 const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export function createAccount({store,cfg,ids}){
@@ -47,7 +48,7 @@ export function createAccount({store,cfg,ids}){
   function begin(m){me=m;set('me',JSON.stringify(m));set('login-by',m.by);if(state().uid!=m.uid)set('sync',JSON.stringify({uid:m.uid,at:'',dirty:true}))}
   async function enter(user,by){const s=state();if(s.uid&&s.uid!=user.uid)wipe();begin({uid:user.uid,by});entering=true;
     await sync().catch(e=>{console.warn('first sync',e);clearTimeout(timer);timer=setTimeout(flush,30000)}).finally(()=>{entering=false});tell('in')}
-  async function erase(){const{u,auth}=await sdk();await api(root+':commit',{writes:[path(),...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
+  async function erase(){const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api);await api(root+':commit',{writes:[path(),...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
     // 카카오의 연결 끊기 소식을 받은 서버가 먼저 지웠을 수도 있다
     await u.deleteUser(auth.currentUser).catch(e=>{if(!/user-not-found|user-token-expired/.test(e.code))throw e});wipe();set('login-by','');tell('out')}
   const once=f=>async(...a)=>{if(working)return;working=true;try{return await f(...a)}finally{working=false}};
@@ -58,7 +59,7 @@ export function createAccount({store,cfg,ids}){
       location.assign((K.authorize||'https://kauth.kakao.com/oauth/authorize')+'?'+new URLSearchParams({client_id:K.key,redirect_uri:location.origin+'/',response_type:'code',scope:'openid',state,nonce}))}
 
   if(on&&typeof document!='undefined'){document.addEventListener('visibilitychange',()=>{if(!me)return;if(document.hidden){if(state().dirty&&cached&&!syncing){clearTimeout(timer);syncing=push({keepalive:true}).catch(()=>{}).finally(()=>{syncing=null})}}else if(state().dirty||performance.now()-last>30000)flush()});addEventListener('online',()=>me&&flush())}
-  return{enabled:on,google:!!L?.google,kakao:!!K,get user(){return me},get lastBy(){return store.get('login-by')||''},token,listen:f=>ears.push(f),
+  return{enabled:on,google:!!L?.google,kakao:!!K,get user(){return me},get lastBy(){return store.get('login-by')||''},token,api,root,listen:f=>ears.push(f),
     // 서버 시계. 휴대폰 시계를 바꿔도 작물이 빨리 자라지 않는다
     now:()=>clock?clock.t+performance.now()-clock.p:Date.now(),
     // 단추를 누르자마자 창을 띄울 수 있게 미리 불러 둔다

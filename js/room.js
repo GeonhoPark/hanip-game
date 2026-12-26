@@ -7,14 +7,14 @@ import {MODES} from './rules.js';
 import {openGuide} from './guide.js';
 import {itemsOf} from './items.js';
 const PALS=['tofu','egg','kimbap','tteok'];
-export function createRoomUI({el,games,nick,launch,setHash,goHome}){
+export function createRoomUI({el,games,nick,launch,setHash,goHome,below}){
   let room=null,busy=false,played=0,inGame=false,draft='',seen=0;
   const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
   const top=t=>{const d=h('div','rtop');const first=!room&&el.classList.contains('entry');d.append(first?h('span'):btn('rback',room?'방 나가기':'나가기',leave),h('h2','',t));return d};
   function entry(msg=''){el.hidden=false;el.classList.add('entry');const c=h('div','card'),pals=h('div','pals'),f=h('form'),i=h('input');i.id='rcode';i.inputMode='numeric';i.maxLength=4;i.autocomplete='off';i.placeholder='방 번호 4자리';i.setAttribute('aria-label','방 번호 4자리');i.value=draft;i.oninput=()=>{i.value=draft=i.value.replace(/\D/g,'').slice(0,4)};
     const e=h('p','rerr',msg);e.setAttribute('role','alert');const go=h('button','go sec','들어가기');go.id='rjoin';const mk=btn('go','새 방 만들기',()=>open());mk.id='rmake';
-    f.onsubmit=x=>{x.preventDefault();if(draft.length!=4){e.textContent='방 번호 4자리를 적어 주세요.';return}open(draft)};f.append(h('p','','친구에게 받은 번호가 있나요?'),i,go);for(const id of PALS){const i=h('img');i.src=`games/${id}/face.webp`;i.alt='';pals.append(i)}c.append(pals,h('p','','방을 만들고 친구를 초대하세요. 최대 '+SEATS+'명까지 함께 해요.'),mk,h('hr'),f,e);el.replaceChildren(top('친구와 함께'),c)}
+    f.onsubmit=x=>{x.preventDefault();if(draft.length!=4){e.textContent='방 번호 4자리를 적어 주세요.';return}open(draft)};f.append(h('p','','친구에게 받은 번호가 있나요?'),i,go);for(const id of PALS){const i=h('img');i.src=`games/${id}/face.webp`;i.alt='';pals.append(i)}c.append(pals,h('p','','방을 만들고 친구를 초대하세요. 최대 '+SEATS+'명까지 함께 해요.'),mk,h('hr'),f,e);const more=below?.();el.replaceChildren(top('친구와 함께'),c,...more?[more]:[])}
   async function open(code){if(busy||room&&room.code==code)return;if(room)drop();busy=true;el.hidden=false;el.classList.remove('entry');el.replaceChildren(top('친구와 함께'),h('p','rwait',code?'방에 들어가는 중':'방을 만드는 중'));
     const my=++seen;try{const r=await openRoom({code,nick:nick(),onChange:change});if(my!=seen){r.leave();return}room=r;played=r.meta?.round??0;if(r.meta?.state!='play')played=0;setHash('r'+r.code);change(r)}
     catch(e){console.warn(e);if(my==seen){setHash('multi');entry(e.say||'연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}finally{busy=false}}
