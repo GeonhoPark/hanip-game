@@ -29,7 +29,8 @@ function first(now){const L=[['house',6,5],['field',9,10],['field',12,10],['fiel
   for(let i=5;i<17;i++)L.push(['path',i,9]);for(let i=10;i<15;i++)L.push(['path',8,i]);for(let i=9;i<15;i++)L.push(['fence',i,14]);
   const items=L.map(([k,x,y])=>({k,x,y,r:0}));Object.assign(items[1],{c:'bean',t:now-3*MIN});Object.assign(items[2],{c:'wheat',t:now-14*MIN});return{coins:30,land:0,items,bag:{},day:'',done:[]}}
 
-export function createPlan(store,clock=Date.now){
+// endless: 시험하는 계정. 사도 동전이 줄지 않는다
+export function createPlan(store,clock=Date.now,endless=false){
   let S,id=1,lo=0,hi=SIZE;const map=new Int32Array(SIZE*SIZE),now=()=>clock();
   const cells=(k,x,y,f)=>{for(let j=0;j<THINGS[k].n;j++)for(let i=0;i<THINGS[k].n;i++)f((y+j)*SIZE+x+i)};
   const edge=()=>{const n=LANDS[S.land][0];lo=(SIZE-n)/2;hi=lo+n},inside=(x,y)=>x>=lo&&y>=lo&&x<hi&&y<hi;
@@ -49,20 +50,21 @@ export function createPlan(store,clock=Date.now){
   const get=id=>S.items.find(o=>o.id==id),left=o=>o.c?Math.max(0,o.t+CROPS[o.c].min*MIN-now()):0;
   const done=(why='')=>{if(!why)save();return why};
   // 고치는 함수는 안 되는 까닭을 글로 돌려준다. 빈 글이면 된 것이다
-  const P={get coins(){return S.coins},get items(){return S.items},get bag(){return S.bag},get,free,left,save,inside,
+  const poor=n=>!endless&&S.coins<n,spend=n=>{if(!endless)S.coins-=n};
+  const P={get coins(){return endless?Infinity:S.coins},get items(){return S.items},get bag(){return S.bag},get,free,left,save,inside,
     // 땅: 가로세로 칸, 시작 칸, 다음에 넓힐 땅 [칸, 값]
     get land(){return hi-lo},get lo(){return lo},get next(){return LANDS[S.land+1]||null},
-    widen(){const l=LANDS[S.land+1];if(!l)return'땅을 끝까지 넓혔어요';if(S.coins<l[1])return`동전이 ${l[1].toLocaleString()}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;S.coins-=l[1];S.land++;edge();return done()},
+    widen(){const l=LANDS[S.land+1];if(!l)return'땅을 끝까지 넓혔어요';if(poor(l[1]))return`동전이 ${l[1].toLocaleString()}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;spend(l[1]);S.land++;edge();return done()},
     // 0 빈 밭, 1 새싹, 2 자라는 중, 3 다 자람
     stage(o){if(!o.c)return 0;const l=left(o);return l<=0?3:l>CROPS[o.c].min*MIN*.6?1:2},
     at:(x,y)=>x<0||y<0||x>=SIZE||y>=SIZE?undefined:get(map[y*SIZE+x]),
-    plant(id,c){const o=get(id);if(o?.k!='field'||!has(CROPS,c))return'밭이 아니에요';if(o.c)return'이미 자라고 있어요';if(S.coins<CROPS[c].cost)return'동전이 모자라요';S.coins-=CROPS[c].cost;o.c=c;o.t=now();return done()},
+    plant(id,c){const o=get(id);if(o?.k!='field'||!has(CROPS,c))return'밭이 아니에요';if(o.c)return'이미 자라고 있어요';if(poor(CROPS[c].cost))return'동전이 모자라요';spend(CROPS[c].cost);o.c=c;o.t=now();return done()},
     // 거둔 동전을 돌려준다. 아직이면 0
     harvest(id){const o=get(id);if(!o?.c||left(o)>0)return 0;const n=CROPS[o.c].pay;S.coins+=n;delete o.c;delete o.t;done();return n},
     // 가방에 있으면 꺼내고, 없으면 산다
     add(k,x,y){const t=THINGS[k];if(!t?.cost)return'놓을 수 없어요';if(S.items.length>=MAX)return`농장에는 ${MAX}개까지 놓을 수 있어요`;if(k=='field'&&!S.bag.field&&S.items.filter(o=>o.k==k).length>=FIELDS)return`밭은 ${FIELDS}개까지 만들 수 있어요`;
-      if(!S.bag[k]&&S.coins<t.cost)return`동전이 ${t.cost}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;if(!free(k,x,y))return'그 자리에는 이미 다른 것이 있어요';
-      if(S.bag[k]){if(!--S.bag[k])delete S.bag[k]}else S.coins-=t.cost;const o={id:id++,k,x,y,r:0};S.items.push(o);paint();return done()},
+      if(!S.bag[k]&&poor(t.cost))return`동전이 ${t.cost}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;if(!free(k,x,y))return'그 자리에는 이미 다른 것이 있어요';
+      if(S.bag[k]){if(!--S.bag[k])delete S.bag[k]}else spend(t.cost);const o={id:id++,k,x,y,r:0};S.items.push(o);paint();return done()},
     move(id,x,y){const o=get(id);if(!o||!free(o.k,x,y,id))return'그 자리에는 이미 다른 것이 있어요';o.x=x;o.y=y;paint();return done()},
     turn(id){const o=get(id);if(o)o.r=(o.r+1)%4;return done()},
     keep(id){const o=get(id);if(!o||!THINGS[o.k].cost)return'집은 가방에 넣을 수 없어요. 옮기기만 돼요';if(o.c)return'작물이 있어요. 거둔 다음에 넣어 주세요';S.items=S.items.filter(q=>q!=o);S.bag[o.k]=(S.bag[o.k]||0)+1;paint();return done()},

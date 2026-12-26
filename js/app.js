@@ -2,6 +2,7 @@ import {board,bestKey} from './rules.js';
 import {games} from './games.js';
 import {createRank,cleanNick,nickOf} from './rank.js';
 import {rude} from './words.js';
+import {tester} from './testers.js';
 import {createRanking,rankButton} from './ranking.js';
 import {createHome} from './home.js';
 import {createPlan,news} from './farm/plan.js';
@@ -51,7 +52,7 @@ async function openFarm(id=''){const me=farm={},el=$('farm');visiting=id;light(i
       if(farm!=me)return;farm=m.mount(el,{store:{get:k=>k=='farm'?f.farm:store.get(k),set(){}},nick:f.nick,pals:[],clock:account.now,visit:()=>open('multi')});return}
     let weak=false;
     // 연결이 약하면 이 휴대폰에 있는 내 농장을 먼저 연다. 연결되면 account.js가 저절로 맞춘다
-    if(account.user){const mine=account.mine,all=[account.fresh()];if(mine)all.push(new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),5000)));try{await Promise.race(all)}catch(e){console.warn('farm',e);report('farm',e);if(farm!=me)return;if(!mine){retry(el,e);return}weak=true;account.soon()}}if(farm!=me)return;await new Promise(r=>setTimeout(r,30));if(farm!=me)return;farm=m.mount(el,{store,nick:entered,pals:view.seen(),clock:account.now,guest:guest()&&(()=>login.open('로그인하면 농장이 계정에 저장돼서 휴대폰을 바꿔도 남아요. 지금 농장도 그대로 옮겨져요.'))});if(weak){const p=document.createElement('p');p.className='fnet';p.setAttribute('role','status');p.textContent='연결이 약해서 이 휴대폰에 저장하고 있어요. 연결되면 저절로 서버에 올려요.';el.querySelector('.fbar').prepend(p)}}
+    if(account.user){const mine=account.mine,all=[account.fresh()];if(mine)all.push(new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),5000)));try{await Promise.race(all)}catch(e){console.warn('farm',e);report('farm',e);if(farm!=me)return;if(!mine){retry(el,e);return}weak=true;account.soon()}}if(farm!=me)return;const endless=await tester(account.user?.uid);await new Promise(r=>setTimeout(r,30));if(farm!=me)return;farm=m.mount(el,{store,endless,nick:entered,pals:view.seen(),clock:account.now,guest:guest()&&(()=>login.open('로그인하면 농장이 계정에 저장돼서 휴대폰을 바꿔도 남아요. 지금 농장도 그대로 옮겨져요.'))});if(weak){const p=document.createElement('p');p.className='fnet';p.setAttribute('role','status');p.textContent='연결이 약해서 이 휴대폰에 저장하고 있어요. 연결되면 저절로 서버에 올려요.';el.querySelector('.fbar').prepend(p)}}
   catch(e){console.error(e);report('farm-open',e);if(farm==me)retry(el,e)}}
 function panel(el,title,text,...more){const d=document.createElement('div'),c=document.createElement('div'),i=new Image(),t=document.createElement('h2'),p=document.createElement('p');d.className='finvite';c.className='card';i.src='games/tofu/face.webp';i.alt='';t.textContent=title;p.textContent=text;c.append(i,t,p,...more);d.append(c);el.replaceChildren(d)}
 function button(text,f){const b=document.createElement('button');b.className='go';b.textContent=text;b.onclick=f;return b}
@@ -77,7 +78,10 @@ async function route(data){
   if(stay){history.pushState(null,'',location.pathname+location.search+'#'+stay);return}
   // 친구 초대 링크는 주소를 바꿔 끼운다. 그대로 두면 뒤로 가기를 눌러도 다시 친구 화면이 된다
   if(pals&&canMulti&&/^add-\w+$/.test(h)){pals.invite(h.slice(4));h='multi';history.replaceState(null,'',location.pathname+location.search+'#multi')}
-  const g=games.find(x=>x.id==h),my=++token;if(h!='farm')closeFarm();dot();
+  const g=games.find(x=>x.id==h);
+  // 이미 열었거나 불러오는 중인 게임이면 그대로 둔다. 번호(token)를 올리면 불러오던 것이 버려져 화면이 멈춘다
+  if(g&&cur&&!cur.multi&&cur.id==g.id)return;
+  const my=++token;if(h!='farm')closeFarm();dot();
   if(canMulti&&/^(multi|r\d{4})$/.test(h)){if(h.slice(1)!=rooms.code||h=='multi')rooms.drop();stop();$('hub').hidden=true;light('friends');h=='multi'?rooms.entry():rooms.open(h.slice(1));return}
   rooms.drop();if(cur?.multi)stop();
   if(cur&&cur.id==g?.id)return;
