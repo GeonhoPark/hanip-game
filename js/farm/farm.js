@@ -96,8 +96,8 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
     m2.dispose();size();if(shown)R.render(S,cam)}
   const tile=(box,k,name,go,draw)=>{const b=document.createElement('button'),i=new Image(),n=document.createElement('span'),q=document.createElement('small');b.type='button';b.dataset.k=k;i.alt='';i.src=pics[k];i.draggable=false;n.textContent=name;b.append(i,n,q);b.onclick=go;b.draw=()=>draw(b,q);box.append(b);return b};
   function seedTray(){shoot(Object.keys(CROPS));
-    for(const k in CROPS){const c=CROPS[k],b=tile($('.fseeds .ftray'),k,c.name,()=>{hand=k;for(const b of trays)b.draw()},(b,q)=>{q.textContent=`${span(c.min*60e3)} · +${c.pay}`;b.title=c.cost?`씨앗 ${c.cost}`:'씨앗 공짜';b.setAttribute('aria-pressed',hand==k);b.classList.toggle('poor',plan.coins<c.cost)});
-      const f=document.createElement('em');f.textContent=c.cost?c.cost:'공짜';b.append(f);trays.push(b)}
+    for(const k in CROPS){const c=CROPS[k],b=tile($('.fseeds .ftray'),k,c.name,()=>{hand=k;for(const b of trays)b.draw()},(b,q)=>{q.textContent=`${span(c.min*60e3)} · +${c.pay}`;b.title=`씨앗 ${c.cost}`;b.setAttribute('aria-pressed',hand==k);b.classList.toggle('poor',plan.coins<c.cost)});
+      const f=document.createElement('em');f.textContent=c.cost;b.append(f);trays.push(b)}
     trays.push({draw(){const b=$('.fsow'),c=CROPS[hand],poor=c&&plan.coins<c.cost;b.disabled=!c||poor;b.textContent=!c?'작물을 골라 주세요':poor?`동전이 ${c.cost}개 필요해요`:`${c.name} 심기`}});
     for(const[k,n]of[...CATS,['bag','가방'],['land','땅 넓히기']]){const b=document.createElement('button');b.type='button';b.dataset.cat=k;b.textContent=n;b.onclick=()=>shelf(k);$('.fcats').append(b)}}
   // 꾸미기에서 고른 종류의 물건을 보여준다
