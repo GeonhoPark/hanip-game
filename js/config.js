@@ -2,4 +2,4 @@
 // databaseURL은 Realtime Database 주소. null이면 "친구와 함께" 버튼을 숨긴다.
 // login은 로그인 설정. null이면 로그인 기능이 전부 꺼지고 예전처럼 익명으로 순위에 오른다. 켜는 순서는 LOGIN.md에 있다.
 //   {google:true,kakao:{key:'656c45f4528f88c98cfb2235a0129e4b',server:'https://hanip-login.hanipgame.workers.dev'}}
-export const firebase={apiKey:'AIzaSyC7tRlTttHNFRSLBGO2Vzz_OW0FG0zXmxw',projectId:'mini-bddfc',databaseURL:'https://mini-bddfc-default-rtdb.asia-southeast1.firebasedatabase.app',login:null};
+export const firebase={apiKey:'AIzaSyC7tRlTttHNFRSLBGO2Vzz_OW0FG0zXmxw',projectId:'mini-bddfc',databaseURL:'https://mini-bddfc-default-rtdb.asia-southeast1.firebasedatabase.app',login:{google:true,kakao:{key:'656c45f4528f88c98cfb2235a0129e4b',server:'https://hanip-login.hanipgame.workers.dev'}}};
