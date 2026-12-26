@@ -17,12 +17,13 @@ import {createScene} from './scene.js';
 import {createFriends,createFriendsUI} from './friends.js';
 import {keep,freshen} from './update.js';
 import {createReport} from './report.js';
+import {createStats} from './stats.js';
 const $=i=>document.getElementById(i);
 export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 // 첫 버전의 최고 기록은 Easy 기록으로 이어받는다
 if(store.get('tofu-best')&&!store.get('tofu-best-easy'))store.set('tofu-best-easy',store.get('tofu-best'));
 
-const report=createReport({store,url:firebase?.databaseURL});
+const report=createReport({store,url:firebase?.databaseURL}),stats=createStats({store,url:firebase?.databaseURL});stats.visit();
 const ids=games.map(g=>g.id),account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),ranking=rank.open=createRanking({store,rank,games}),WAIT=g=>`<div class="wait" style="background:${g.colors[0]}"><img class="roll" src="${g.face}" alt=""><p>불러오는 중</p></div>`;
 let cur=null,token=0;
 // ---- 닉네임: 한 번 정하면 이 브라우저에 남아서 다음에는 묻지 않는다
@@ -69,7 +70,7 @@ account.listen((what,x)=>{const n=nickOf(store);
   entered=n;const go=()=>{rank.carry(ids,account.bests()).then(()=>{for(const b of document.querySelectorAll('.rkin')){b.disabled=true;b.textContent='순위에 올렸어요'}}).catch(e=>console.warn('carry',e));again()};if(!n){const f=after;ask(()=>{(f||(()=>route()))();go()});return}
   drawWho();if(!$('gate').hidden){$('gate').hidden=true;const f=after;after=null;f?.()}go()});
 // 게임마다 하루 첫 판을 끝내면 농장 동전을 준다
-let bye=0;addEventListener('played',e=>{const n=createPlan(store,account.now).gift(e.detail);if(!n)return;$('gift')?.remove();clearTimeout(bye);const p=document.createElement('div');p.id='gift';p.setAttribute('role','status');p.innerHTML='<i></i>';p.append(`오늘의 첫 판! 농장 동전 +${n}`);document.body.append(p);bye=setTimeout(()=>p.remove(),4000)});
+let bye=0;addEventListener('played',e=>{stats.played(e.detail,!!cur?.multi);const n=createPlan(store,account.now).gift(e.detail);if(!n)return;$('gift')?.remove();clearTimeout(bye);const p=document.createElement('div');p.id='gift';p.setAttribute('role','status');p.innerHTML='<i></i>';p.append(`오늘의 첫 판! 농장 동전 +${n}`);document.body.append(p);bye=setTimeout(()=>p.remove(),4000)});
 setInterval(()=>{if(document.hidden||farm||cur)return;dot();sky();if(!$('hub').hidden&&tab=='home')view.strip()},20000);
 async function route(data){
   let h=location.hash.slice(1);

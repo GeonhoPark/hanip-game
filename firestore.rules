@@ -9,9 +9,12 @@ service cloud.firestore {
     function signed() { return request.auth != null && me(request.auth.uid); }
     function name(n) { return n is string && n.size() >= 1 && n.size() <= 20; }
     function pair(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    // 관리자. admins/<사용자>는 Firebase 콘솔에서만 만들 수 있다. 관리자는 가입자 목록을 볼 수만 있고 고칠 수 없다
+    function boss() { return signed() && exists(/databases/$(db)/documents/admins/$(my())); }
     // users/<사용자>. 닉네임, 최고 기록, 농장. 본인만 고치고 지운다. 서로 받아들인 친구는 볼 수 있다
     match /users/{uid} {
       allow delete: if me(uid);
+      allow list: if boss();
       allow get: if me(uid) || (signed() && get(/databases/$(db)/documents/pairs/$(pair(uid, my()))).data.ok == true);
       allow create, update: if me(uid)
         && request.resource.data.keys().hasOnly(['nick', 'best', 'farm'])

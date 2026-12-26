@@ -2,7 +2,19 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "admins": { ".read": false },
+    "stats": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      "$d": {
+        "$k": {
+          ".write": "newData.exists() && $d == '' + ((now + 32400000) - (now + 32400000) % 86400000) / 86400000",
+          ".validate": "$k.matches(/^(visit|new|multi|p-(tofu|egg|kimbap|pancake|tteok|shrimp|mandu|fridge|chef))$/) && newData.isNumber() && (data.exists() ? newData.val() == data.val() + 1 : newData.val() == 1)"
+        }
+      }
+    },
     "errors": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      ".indexOn": ["t"],
       "$k": {
         ".write": "newData.exists() && $k.matches(/^[0-9a-f]{3}$/)",
         ".validate": "newData.hasChildren(['k', 'm', 'n', 't'])",
@@ -19,6 +31,7 @@
       }
     },
     "rooms": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
       "$code": {
         ".read": "auth != null",
         ".write": "auth != null && !newData.exists() && (data.child('meta/host').val() == auth.uid || !data.child('players').exists() || data.child('meta/created').val() < now - 21600000)",
