@@ -41,14 +41,16 @@
 [Cloudflare](https://dash.cloudflare.com/sign-up)에 가입하고, `server/wrangler.toml`의 `KAKAO_KEY`에 REST API 키를 넣은 다음 `server` 폴더에서 차례로 합니다.
 
 ```
-npx wrangler@4 login
-npx wrangler@4 deploy
-npx wrangler@4 secret put KAKAO_SECRET
-npx wrangler@4 secret put FIREBASE_KEY < ~/Downloads/내려받은파일.json
-openssl rand -hex 32 | npx wrangler@4 secret put ID_SALT
+npx --yes wrangler@4 login
+npx --yes wrangler@4 deploy
+npx --yes wrangler@4 secret put KAKAO_SECRET
+npx --yes wrangler@4 secret put FIREBASE_KEY < ~/Downloads/내려받은파일.json
+security add-generic-password -a hanip -s hanip-id-salt -w "$(openssl rand -hex 32)" && security find-generic-password -s hanip-id-salt -w | npx --yes wrangler@4 secret put ID_SALT
 ```
 
-`ID_SALT`는 **딱 한 번만** 넣습니다. 다시 넣으면 카카오로 가입한 사람이 모두 새 사용자가 됩니다.
+`ID_SALT`는 **딱 한 번만** 만듭니다. 바뀌면 카카오로 가입한 사람이 모두 새 사용자가 됩니다. Cloudflare에 넣은 값은 다시 볼 수 없어서 맥북의 키체인(`hanip-id-salt`)에도 남겨 둡니다. 서버를 새로 만들 때는 마지막 명령의 `&&` 뒤쪽만 실행해 같은 값을 넣습니다.
+
+서버 주소: https://hanip-login.hanipgame.workers.dev
 
 ## 6. 켜기
 
