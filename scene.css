@@ -1,17 +1,47 @@
 /* 홈과 게임 탭 뒤의 농장 언덕. --s1은 맨 위 하늘색이고 휴대폰 위쪽 시계 줄도 이 색을 따른다 */
-#hub{--s1:#8fd3f4;--s2:#c9ecf7;--s3:#fff3cf;--g1:#cdeaa0;--g2:#b3de7c;--g3:#97cf60;--t1:#7fbf4e;--t2:#8ccb5a;--sunc:#ffd95e;--cl:#fff;--wood:#a9713f;--title:#b32212;--text:#5b2a10;--star:0;background:var(--s1)}
-#hub[data-sky=dawn]{--s1:#ffc9c2;--s2:#ffe0cf;--s3:#fff3d6;--g1:#dbe6a6;--g2:#c3da86;--g3:#a9c96a;--t1:#8fbb5c;--t2:#9dc768;--sunc:#ffb37a;--cl:#fff3ec}
-#hub[data-sky=eve]{--s1:#ffb98a;--s2:#ffcfa0;--s3:#ffe6b8;--g1:#dcd98a;--g2:#c0cd6c;--g3:#a3bd56;--t1:#93ac49;--t2:#a2b852;--sunc:#ff8a4d;--cl:#ffe9da;--title:#a01c0d}
-#hub[data-sky=night]{--s1:#27386e;--s2:#3b5092;--s3:#5468a6;--g1:#467569;--g2:#3a665a;--g3:#2f574b;--t1:#4f8370;--t2:#5b9079;--sunc:#fff2b8;--cl:#50639f;--wood:#6b4a35;--title:#ffe08a;--text:#fffef8;--star:1}
-#hub header h1{color:var(--title)}#hub .shelf h2,#hub .none{color:var(--text)}
+#hub{--s1:#8fd3f4;--s2:#c9ecf7;--s3:#fff3cf;--g1:#cdeaa0;--g2:#b3de7c;--g3:#97cf60;--t1:#7fbf4e;--t2:#8ccb5a;--sunc:#ffd95e;--cl:#fff;--wood:#a9713f;--title:#b32212;--text:#5b2a10;--star:0;--p1:#ff9fb8;--p2:#fff;--bird:#5a86a8;--m1:#fff6e2;--m2:#f0523f;--m3:#fffef8;--pet:#ffb7cb;--dim:1;--halo:#fffef8b3;background:var(--s1)}
+#hub[data-sky=dawn]{--s1:#ffc9c2;--s2:#ffe0cf;--s3:#fff3d6;--g1:#dbe6a6;--g2:#c3da86;--g3:#a9c96a;--t1:#8fbb5c;--t2:#9dc768;--sunc:#ffb37a;--cl:#fff3ec;--bird:#a8707c}
+#hub[data-sky=eve]{--s1:#ffb98a;--s2:#ffcfa0;--s3:#ffe6b8;--g1:#dcd98a;--g2:#c0cd6c;--g3:#a3bd56;--t1:#93ac49;--t2:#a2b852;--sunc:#ff8a4d;--cl:#ffe9da;--title:#a01c0d;--bird:#a35a3c;--pet:#f08a3c;--m1:#ffeccb}
+#hub[data-sky=night]{--s1:#27386e;--s2:#3b5092;--s3:#5468a6;--g1:#467569;--g2:#3a665a;--g3:#2f574b;--t1:#4f8370;--t2:#5b9079;--sunc:#fff2b8;--cl:#50639f;--wood:#6b4a35;--title:#ffe08a;--text:#fffef8;--star:1;--p1:#b0708e;--p2:#8fa3b8;--m1:#8f97b8;--m2:#8a4350;--m3:#aab3d0;--dim:.6;--halo:#1f3345b3}
+#hub header h1{color:var(--title)}#hub .shelf h2,#hub .none{color:var(--text)}#hub .shelf h2{-webkit-text-stroke:5px var(--halo);paint-order:stroke fill}
 .scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(var(--s1),var(--s2) 34%,var(--s3) 60%)}
-.scene svg,.scene i{position:absolute;display:block}
+.scene svg,.scene i{position:absolute;display:block}.scene i{pointer-events:none}
+.heaven,.land,.l1,.l2,.l3,.walk,.flies{position:absolute;inset:0}.land,.flies{top:auto;height:44%}
+/* 해와 달, 별 */
 .stars{left:0;top:0;width:100%;height:55%;fill:#fff6cf;opacity:var(--star)}
-.sun{left:40.5%;top:calc(max(14px,env(safe-area-inset-top)) + 22px);width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--sunc);box-shadow:0 0 0 8px color-mix(in srgb,var(--sunc) 28%,#0000)}
-.cloud{left:0;fill:var(--cl);animation:drift 120s linear infinite}@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(100vw)}}
-.c1{top:54px;width:80px;--x:-24px;animation-delay:-22s}.c2{top:58px;width:98px;--x:calc(100vw - 86px);animation-duration:150s;animation-delay:-124s}.c3{top:314px;width:88px;--x:30vw;animation-duration:135s;animation-delay:-62s}.c4{top:392px;width:58px;--x:78vw;animation-duration:170s;animation-delay:-142s}
-.land{position:absolute;left:0;right:0;bottom:0;height:46%}.land .h1,.land .h2,.land .h3{left:0;bottom:0;width:100%;height:100%;overflow:visible}.h1{fill:var(--g1)}.h2{fill:var(--g2)}.h3{fill:var(--g3)}
-.tree{fill:var(--wood);aspect-ratio:48/56}.tree .shine{fill:#fff;opacity:.22}
-html.calm .cloud,#hub.still .cloud{animation:none;transform:translateX(var(--x))}
+.sun{left:40.5%;top:calc(max(14px,env(safe-area-inset-top)) + 22px);width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--sunc)}
+.sun::before,.sun::after{content:"";position:absolute;border-radius:50%;background:var(--sunc)}.sun::before{inset:-8px;opacity:.3;animation:glow 3.6s ease-in-out infinite}
+.sun::after{inset:-12px;opacity:.85;background:repeating-conic-gradient(var(--sunc) 0 14deg,#0000 14deg 45deg);-webkit-mask:radial-gradient(#0000 21.5px,#000 22px 28px,#0000 28.5px);mask:radial-gradient(#0000 21.5px,#000 22px 28px,#0000 28.5px);animation:spin 24s linear infinite}
+#hub[data-sky=night] .sun::after{display:none}
+@keyframes glow{50%{transform:scale(1.22)}}@keyframes spin{to{transform:rotate(360deg)}}
+.shoot{display:none!important;left:78%;top:20px;width:70px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff6cf,#0000);opacity:0;animation:shoot 11s ease-in infinite}
+@keyframes shoot{0%,88%{opacity:0;transform:translate(60px,-30px) rotate(-27deg)}90%{opacity:1}97%,100%{opacity:0;transform:translate(-240px,123px) rotate(-27deg)}}
+/* 구름과 새 */
+.cloud{left:0;fill:var(--cl);animation:drift 60s linear infinite}@keyframes drift{from{transform:translate3d(-120px,0,0)}to{transform:translate3d(100vw,0,0)}}
+.c1{top:54px;width:80px;--x:-24px;animation-delay:-11s}.c2{top:58px;width:98px;--x:calc(100vw - 86px);animation-duration:78s;animation-delay:-64s}.c3{top:314px;width:88px;--x:30vw;animation-duration:52s;animation-delay:-24s}.c4{top:392px;width:58px;--x:78vw;animation-duration:90s;animation-delay:-75s}
+.bird{position:absolute;left:0;top:0;animation:fly 24s linear infinite}.bird svg{width:22px;height:10px;animation:flap .7s ease-in-out infinite alternate}.b2{animation-delay:-23.1s;margin-top:13px}.b3{animation-delay:-22.4s;margin-top:-6px}.b2 svg{width:17px}.b3 svg{width:15px;animation-delay:-.3s}
+@keyframes fly{0%{transform:translate3d(-40px,330px,0)}25%{transform:translate3d(25vw,306px,0)}50%{transform:translate3d(52vw,190px,0)}72%{transform:translate3d(78vw,58px,0)}85%,100%{transform:translate3d(108vw,20px,0)}}@keyframes flap{to{transform:scaleY(.35)}}
+#hub[data-sky=night] .bird{display:none}
+/* 언덕 */
+.hill{left:0;bottom:0;width:100%;height:100%;overflow:visible}.tree{fill:var(--wood);aspect-ratio:48/56;transform-origin:50% 100%;animation:sway 4.6s ease-in-out infinite alternate}.tree .shine{fill:#fff;opacity:.22}
+.bud{width:12px;aspect-ratio:14/22;transform-origin:50% 100%;animation:sway 2.8s ease-in-out infinite alternate;--a:9deg}@keyframes sway{from{transform:rotate(calc(var(--a,3.5deg)*-1))}to{transform:rotate(var(--a,3.5deg))}}
+.mill{position:absolute;left:67%;bottom:72%;width:40px;height:60px}.mill .body{inset:0;width:40px;height:60px}.mill .sail{left:-10px;top:-8px;width:60px;height:60px;animation:spin 9s linear infinite}.lamp{fill:var(--wood)}#hub[data-sky=night] .lamp,#hub[data-sky=eve] .lamp{fill:#ffd95e}
+/* 언덕을 걷는 음식 친구들 */
+.walk{animation:ridge 46s linear infinite}.walk img{position:absolute;left:0;bottom:calc(100% - 4px);width:30px;height:30px;object-fit:contain;transform-origin:50% 100%;filter:brightness(var(--dim)) drop-shadow(0 0 1.5px #5b2a10aa);animation:hop .62s ease-in-out infinite alternate}
+.w2{animation-delay:-43.5s}.w2 img{width:26px;height:26px;animation-delay:-.2s}.w1{animation-delay:-46s}.w3{animation-delay:-41s}.w3 img{animation-delay:-.4s}
+.w4{animation:ridge3 34s linear -9s infinite}.w4 img{width:36px;height:36px;transform-origin:50% 50%;animation:roll4 3.2s linear infinite}
+@keyframes hop{from{transform:rotate(-5deg) scale(1.05,.94)}to{transform:translateY(-8px) rotate(5deg)}}@keyframes roll4{to{transform:rotate(-360deg)}}
+@keyframes ridge{0.0%{transform:translate3d(-15.4%,9.5%,0)}11.8%{transform:translate3d(0.0%,9.5%,0)}17.8%{transform:translate3d(7.8%,4.8%,0)}24.0%{transform:translate3d(16.0%,1.6%,0)}30.4%{transform:translate3d(24.4%,-0.1%,0)}37.0%{transform:translate3d(33.0%,-0.4%,0)}43.9%{transform:translate3d(42.0%,0.9%,0)}51.0%{transform:translate3d(51.3%,3.7%,0)}58.0%{transform:translate3d(60.5%,6.4%,0)}64.7%{transform:translate3d(69.2%,7.6%,0)}71.1%{transform:translate3d(77.6%,7.2%,0)}77.1%{transform:translate3d(85.5%,5.3%,0)}82.8%{transform:translate3d(92.9%,1.9%,0)}88.2%{transform:translate3d(100.0%,-3.2%,0)}100.0%{transform:translate3d(115.4%,-3.2%,0)}}
+@keyframes ridge3{0.0%{transform:translate3d(115.4%,54.2%,0)}11.8%{transform:translate3d(100.0%,54.2%,0)}17.1%{transform:translate3d(93.0%,58.5%,0)}22.7%{transform:translate3d(85.8%,61.4%,0)}28.4%{transform:translate3d(78.2%,63.0%,0)}34.4%{transform:translate3d(70.4%,63.3%,0)}40.6%{transform:translate3d(62.3%,62.3%,0)}47.1%{transform:translate3d(53.8%,60.0%,0)}53.6%{transform:translate3d(45.2%,57.6%,0)}60.3%{transform:translate3d(36.5%,56.4%,0)}67.2%{transform:translate3d(27.6%,56.3%,0)}74.1%{transform:translate3d(18.5%,57.4%,0)}81.1%{transform:translate3d(9.3%,59.7%,0)}88.2%{transform:translate3d(0.0%,63.2%,0)}100.0%{transform:translate3d(-15.4%,63.2%,0)}}
+/* 바람에 날리는 꽃잎과 낙엽, 밤에는 반딧불 */
+.petal{width:9px;height:7px;margin-top:-80px;border-radius:80% 10% 80% 30%;background:var(--pet);animation:petal 14s linear infinite}#hub[data-sky=night] .petal{display:none}
+@keyframes petal{0%{opacity:0;transform:translate3d(60px,-60px,0) rotate(0)}12%,85%{opacity:.95}50%{transform:translate3d(-40px,110px,0) rotate(260deg)}100%{opacity:0;transform:translate3d(-150px,290px,0) rotate(560deg)}}
+.flies{display:none}#hub[data-sky=night] .flies{display:block}.fly{width:5px;height:5px;border-radius:50%;background:#ffef9a;box-shadow:0 0 7px 3px #ffe87a88;animation:fly2 6s ease-in-out infinite}
+@keyframes fly2{0%,100%{opacity:.1;transform:none}30%{opacity:1;transform:translate3d(14px,-18px,0)}55%{opacity:.25;transform:translate3d(-8px,-30px,0)}80%{opacity:1;transform:translate3d(-18px,-8px,0)}}
+#hub[data-sky=night] .shoot{display:block!important}#hub[data-sky=night] .s0{animation:twinkle 2.6s ease-in-out infinite alternate}#hub[data-sky=night] .s1{animation:twinkle 3.4s ease-in-out -1.7s infinite alternate}@keyframes twinkle{from{opacity:1}to{opacity:.3}}
+/* 화면 움직임 줄이기, 배터리 아끼기: 모두 멈춘다 */
+html.calm #hub .scene *,html.calm #hub .scene *::before,html.calm #hub .scene *::after,#hub.still .scene *,#hub.still .scene *::before,#hub.still .scene *::after{animation:none!important}
+html.calm .cloud,#hub.still .cloud{transform:translateX(var(--x))}html.calm :is(.heaven,.l1,.l2,.l3),#hub.still :is(.heaven,.l1,.l2,.l3){transform:none!important}
+html.calm :is(.bird,.petal,.shoot,.walk),#hub.still :is(.bird,.petal,.shoot,.walk){display:none!important}
 @media(max-width:350px){.scene .sun{display:none}}
-@media(min-width:700px){.sun{left:30%}.tree{scale:1.5;transform-origin:50% 100%}}
+@media(min-width:700px){.sun{left:30%}.tree{scale:1.5}.mill{scale:1.5;transform-origin:50% 100%}}

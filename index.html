@@ -17,6 +17,8 @@
 </head>
 <body>
 <main id="hub">
+  <script>/* 아이폰은 처음 그린 하늘색을 위쪽 시계 줄에 계속 쓴다. 그래서 그리기 전에 시각에 맞춘다 (js/scene.js의 skyName과 같은 시각) */
+  {let s='';try{s=localStorage.getItem('set-sky')||''}catch{}const h=(Date.now()+324e5)/36e5%24;document.getElementById('hub').dataset.sky=s||(h<5.6||h>=19.2?'night':h<7.5?'dawn':h<17?'day':'eve')}</script>
   <div id="home"><header><h1>한입 게임</h1><button id="who" aria-label="닉네임 바꾸기"></button><button id="gear" class="look" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.800l1.500 2.900 3.100-.9.900 3.100 2.900 1.500-1.500 2.600 1.500 2.600-2.900 1.500-.9 3.100-3.100-.9L12 21.200l-1.500-2.900-3.100.9-.9-3.100-2.900-1.500L5.100 12 3.600 9.400l2.900-1.500.9-3.100 3.100.9z"/></svg></button></header></div>
   <div id="games" hidden><header><h1>전체 게임</h1></header></div>
 </main>
