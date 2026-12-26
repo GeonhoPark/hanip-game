@@ -1,5 +1,5 @@
 // 농장의 규칙과 저장. 화면과 상관없이 돌아가서 tests/farm.mjs가 그대로 시험한다.
-// 숫자(값, 시간)는 모두 여기 있다. 지금은 이 휴대폰에만 저장한다. 나중에 로그인하면 save의 내용을 그대로 서버에 올린다.
+// 숫자(값, 시간)는 모두 여기 있다. save는 기기에 적고, 로그인했으면 account.js가 그 글을 그대로 서버에 올린다. 시계(clock)도 서버 것을 받는다.
 export const SIZE=22,MAX=200,FIELDS=12,GIFT=20;
 // cost: 씨앗 값, pay: 거두면 받는 동전, min: 자라는 시간(분)
 export const CROPS={bean:{name:'콩',cost:0,pay:6,min:3},wheat:{name:'밀',cost:5,pay:20,min:30},carrot:{name:'당근',cost:15,pay:60,min:240}};

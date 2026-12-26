@@ -1,10 +1,24 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
+    // 카카오나 구글로 로그인한 본인. 익명 계정은 순위에 올리거나 저장할 수 없다
+    function me(uid) {
+      return request.auth != null && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    // users/<사용자>. 닉네임, 최고 기록, 농장. 본인만 보고 고치고 지운다
+    match /users/{uid} {
+      allow get, delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['nick', 'best', 'farm'])
+        && request.resource.data.keys().hasAll(['nick', 'best', 'farm'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 20
+        && request.resource.data.best is map && request.resource.data.best.size() <= 200
+        && request.resource.data.farm is string && request.resource.data.farm.size() <= 30000;
+    }
     // boards/<게임>-<난이도>-<시즌>/scores/<사용자>. 시즌이 없는 것은 첫 시즌
     match /boards/{board}/scores/{uid} {
       allow read: if true;
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow create, update: if me(uid)
         && board.matches('^(tofu|egg|kimbap|pancake|tteok|shrimp|mandu|fridge|chef)-(easy|normal|hard)(-s2)?$')
         && request.resource.data.keys().hasOnly(['nick', 'score'])
         && request.resource.data.nick is string
@@ -12,6 +26,8 @@ service cloud.firestore {
         && request.resource.data.score is int
         && request.resource.data.score >= 0 && request.resource.data.score <= 200000
         && (resource == null || request.resource.data.score >= resource.data.score);
+      // 탈퇴하거나, 로그인하기 전의 익명 순위를 치울 때
+      allow delete: if request.auth != null && request.auth.uid == uid;
     }
   }
 }

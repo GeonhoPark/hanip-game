@@ -1,0 +1,34 @@
+// 로그인 창, 내 정보 창. 하는 일은 account.js에 있고 여기는 화면만 있다.
+const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
+const TALK='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3.500C6.800 3.500 2.600 6.800 2.600 10.900c0 2.600 1.700 4.900 4.300 6.200l-1 3.700c-.1.300.3.600.6.400l4.300-2.900 1.200.1c5.200 0 9.400-3.300 9.400-7.500S17.200 3.500 12 3.500z"/></svg>';
+const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
+// 구글은 앱 안의 브라우저(카카오톡, 네이버, 인스타그램 등)에서 로그인을 막는다
+export const inApp=(ua=navigator.userAgent)=>/KAKAOTALK/i.test(ua)?'kakaotalk':/NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|; ?wv\)/i.test(ua)?'app':'';
+
+export function createLogin({account,nick,rename}){
+  const NAME={kakao:'카카오',google:'구글'};
+  // 로그인 단추 묶음. 창에도, 농장 화면에도 쓴다
+  function buttons(done){const box=h('div','lbtns'),err=h('p','lerr'),app=inApp(),last=account.lastBy;err.setAttribute('role','alert');
+    const wrap=(b,by)=>{if(last==by)box.append(h('p','llast',`지난번에 ${NAME[by]}로 로그인했어요`));box.append(b)};
+    if(account.kakao){const b=btn('kko',null,()=>{b.disabled=true;account.withKakao()});b.innerHTML=TALK;b.append(h('span','','카카오 로그인'));addEventListener('pageshow',()=>{b.disabled=false});wrap(b,'kakao')}
+    if(account.google){const b=btn('ggl',null,async()=>{b.disabled=true;err.textContent='';try{if(await account.withGoogle())done?.()}catch(e){err.textContent=e.say||'로그인하지 못했어요. 잠시 뒤 다시 해주세요.'}finally{b.disabled=false}});b.innerHTML=G;b.append(h('span','','Google로 로그인'));
+      if(app){b.disabled=true;wrap(b,'google');const p=h('p','lnote','구글은 크롬이나 사파리에서 로그인할 수 있어요. ');if(app=='kakaotalk')p.append(btn('',"다른 브라우저로 열기",()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}));box.append(p)}
+      else{b.disabled=true;account.prepare().then(ok=>{b.disabled=false;if(!ok)err.textContent='로그인 준비를 못 했어요. 인터넷 연결을 확인해 주세요.'});wrap(b,'google')}}
+    const p=h('p','lnote','만 14세부터 로그인할 수 있어요. 로그인하면 '),a=h('a','','개인정보 안내');a.href='privacy.html';a.target='_blank';a.rel='noopener';p.append(a,'에 동의하는 것으로 볼게요.');box.append(err,p);return box}
+  let shut=null;
+  function sheet(label,fill){shut?.();const from=document.activeElement,off=new AbortController(),el=h('div'),c=h('div','card');el.id='login';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',label);
+    const close=shut=()=>{off.abort();el.remove();shut=null;if(from?.isConnected)from.focus({preventScroll:true})};
+    fill(c,close);const x=btn('rclose','닫기',close);c.append(x);el.append(c);el.onclick=e=>e.target==el&&close();
+    el.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')return close();if(e.key=='Tab'){const f=[...el.querySelectorAll('button:not(:disabled),a')],a=document.activeElement;if(e.shiftKey?a==f[0]:a==f.at(-1)){e.preventDefault();f.at(e.shiftKey?-1:0).focus()}}};
+    addEventListener('hashchange',close,{signal:off.signal});document.body.append(el);x.focus({preventScroll:true})}
+  const open=why=>sheet('로그인',(c,close)=>c.append(h('h2','','로그인'),h('p','',why||'닉네임, 최고 기록, 농장을 안전하게 보관해요.'),buttons(close)));
+  const row=(...b)=>{const d=h('div','sub');d.append(...b);return d};
+  function profile(){sheet('내 정보',(c,close)=>{const me=account.user,err=h('p','lerr');err.setAttribute('role','alert');c.append(h('h2','',nick()+' 님'));
+      if(!me){c.append(h('p','','로그인하면 순위에 오르고 농장을 가꿀 수 있어요. 휴대폰을 바꿔도 기록이 남아요.'),buttons(close),row(btn('','닉네임 바꾸기',()=>{close();rename()})));return}
+      const out=btn('','로그아웃',async()=>{out.disabled=true;err.textContent='';try{await account.out();close()}catch(e){out.disabled=false;err.textContent=e.say||'로그아웃하지 못했어요. 다시 해주세요.'}});
+      const a=h('a','','개인정보 안내');a.href='privacy.html';a.target='_blank';a.rel='noopener';const more=h('p','lnote');more.append(a,btn('','탈퇴하기',()=>bye(me)));
+      c.append(h('p','',`${NAME[me.by]}로 로그인했어요. 기록과 농장이 저절로 저장돼요.`),row(btn('','닉네임 바꾸기',()=>{close();rename()}),out),err,more)})}
+  function bye(me){sheet('탈퇴하기',(c,close)=>{const err=h('p','lerr');err.setAttribute('role','alert');const go=btn('go','모두 지우고 탈퇴',async()=>{go.disabled=true;err.textContent='';try{if(await account.leave())close();else if(me.by!='kakao')go.disabled=false}catch(e){go.disabled=false;err.textContent=e.say||'탈퇴하지 못했어요. 다시 해주세요.'}});
+      c.append(h('h2','','정말 탈퇴할까요?'),h('p','',`순위, 최고 기록, 농장이 모두 지워지고 되돌릴 수 없어요. 본인인지 확인하려고 ${NAME[me.by]} 로그인을 한 번 더 해요.`),err,go);if(me.by!='kakao'){go.disabled=true;account.prepare().then(()=>{go.disabled=false})}})}
+  const note=t=>sheet('알림',c=>c.append(h('h2','','알려드려요'),h('p','',t)));
+  return{open,profile,buttons,note,close:()=>shut?.()}}

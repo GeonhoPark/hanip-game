@@ -15,8 +15,8 @@ const HTML=`<canvas id="fview" aria-label="내 농장. 끌어서 둘러보고 �
 <section class="fseeds" aria-label="씨앗 고르기" hidden><div class="frow"><strong>무엇을 심을까요?</strong><button class="mini2 fclose">닫기</button></div><div class="ftray"></div></section>
 <section class="fdeco" aria-label="꾸미기" hidden><div class="frow"><strong></strong><button class="mini2 fspin">돌리기</button><button class="mini2 fkeep">가방에 넣기</button></div><div class="ftray"></div><button class="go fdone">다 꾸몄어요</button></section>`;
 
-export function mount(el,{store,nick,pals:want=[]}){
-  el.innerHTML=HTML;const $=q=>el.querySelector(q),off=new AbortController(),on=(t,e,f,o)=>t.addEventListener(e,f,{signal:off.signal,...o}),plan=createPlan(store),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,C=$('#fview');
+export function mount(el,{store,nick,pals:want=[],clock}){
+  el.innerHTML=HTML;const $=q=>el.querySelector(q),off=new AbortController(),on=(t,e,f,o)=>t.addEventListener(e,f,{signal:off.signal,...o}),plan=createPlan(store,clock),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,C=$('#fview');
   $('h1').textContent=nick+'네 농장';let hush=0;const say=(t,ms=4500)=>{$('.fhint').textContent=t;$('.fhint').hidden=!t;clearTimeout(hush);if(t&&ms)hush=setTimeout(()=>{$('.fhint').hidden=true},ms)};
   let R;try{R=new T.WebGLRenderer({canvas:C,antialias:true,powerPreference:'high-performance'})}catch(e){console.warn(e);say('이 기기에서는 3D 농장을 열 수 없어요',0);return{destroy(){off.abort();clearTimeout(hush);el.replaceChildren()}}}
   R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;

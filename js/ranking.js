@@ -23,7 +23,7 @@ export function createRanking({store,rank,games}){
       h2.textContent=g.title;[...gs.children].forEach((b,i)=>b.setAttribute('aria-pressed',games[i].id==id));[...ms.children].forEach((b,i)=>b.setAttribute('aria-pressed',Object.keys(MODES)[i]==mode));
       me.textContent='순위 확인 중';foot.textContent='';
       try{const v=await rank.browse(id,mode);if(my!=run)return;view=v;
-        me.textContent=v.mine?`내 순위 ${v.mine.rank.toLocaleString()}위`:'내 기록은 아직 없어요';me.append(h('small','',`${v.total.toLocaleString()}명${v.mine?' 중':' 참여'}${v.live?'':', 이 휴대폰 기준'}`));await more()}
+        me.textContent=v.mine?`내 순위 ${v.mine.rank.toLocaleString()}위`:v.guest?'로그인하면 내 순위도 나와요':'내 기록은 아직 없어요';me.append(h('small','',`${v.total.toLocaleString()}명${v.mine?' 중':' 참여'}${v.live?'':', 이 휴대폰 기준'}`));await more()}
       catch(e){console.warn(e);if(my==run){me.textContent='순위를 불러오지 못했어요';retry('')}}}
     box.append(ol,foot);c.append(h2,gs,ms,me,box,x);el.append(c);x.onclick=close;el.onclick=e=>e.target==el&&close();box.addEventListener('scroll',near,{passive:true});
     // 뒤에 있는 게임이 키를 받지 않게 막는다

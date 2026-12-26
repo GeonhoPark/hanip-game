@@ -1,0 +1,18 @@
+// 카카오 확인 서버(server/worker.js): 맞는 로그인만 통과하고, 비밀값이나 회원번호가 새지 않는지
+import worker,{userId} from '../server/worker.js';import {generateKeyPairSync,createVerify} from 'node:crypto';
+const t=(l,c,...x)=>console.log(c?'ok  ':'FAIL',l,...x),{privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048,privateKeyEncoding:{type:'pkcs8',format:'pem'},publicKeyEncoding:{type:'spki',format:'pem'}});
+const O='https://mini-bddfc.web.app',N='n'.repeat(32),env={KAKAO_KEY:'appkey',KAKAO_SECRET:'top-secret',ID_SALT:'salt',ORIGINS:O,FIREBASE_KEY:JSON.stringify({client_email:'svc@demo',private_key:privateKey})};
+const good={iss:'https://kauth.kakao.com',aud:'appkey',sub:'12345678',nonce:N,exp:Date.now()/1000+600};let claims=good,status=200,calls=[],unlink=200;
+globalThis.fetch=async(u,o)=>{calls.push([String(u),String(o.body||''),o.headers]);return String(u).includes('unlink')?new Response('{}',{status:unlink}):new Response(JSON.stringify(status==200?{access_token:'AT',...claims&&{id_token:'x.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.y'}}:{error:'invalid_grant',error_code:'KOE320'}),{status})};
+const log=console.log,hush=f=>{console.log=()=>{};return f().finally(()=>{console.log=log})};
+const go=(body={code:'c',nonce:N},{origin=O,method='POST',path='/kakao',e=env}={})=>hush(async()=>{const r=await worker.fetch(new Request('https://x.dev'+path,{method,headers:{origin,'content-type':'application/json'},...method=='POST'&&{body:typeof body=='string'?body:JSON.stringify(body)}}),e);return{s:r.status,h:r.headers,b:r.status==204?{}:await r.json()}});
+let r=await go();const[a,b,c]=(r.b.token||'..').split('.'),p=JSON.parse(Buffer.from(b,'base64url')),uid=await userId('12345678','salt');
+t('맞는 로그인',r.s==200&&r.h.get('access-control-allow-origin')==O&&r.h.get('cache-control')=='no-store');t('서명',createVerify('RSA-SHA256').update(a+'.'+b).verify(publicKey,c,'base64url'));t('표의 내용',p.uid==uid&&p.iss=='svc@demo'&&p.sub==p.iss&&p.exp-p.iat<=3600&&/IdentityToolkit$/.test(p.aud));
+t('회원번호가 드러나지 않음',!r.b.token.includes('12345678')&&!JSON.stringify(p).includes('12345678')&&/^k[0-9a-f]{32}$/.test(uid));t('카카오에 보낸 것',calls[0][1].includes('redirect_uri=https%3A%2F%2Fmini-bddfc.web.app%2F')&&calls[0][1].includes('client_secret=top-secret'));
+t('사람마다 다르고 늘 같음',uid==await userId('12345678','salt')&&uid!=await userId('12345679','salt')&&uid!=await userId('12345678','salt2'));
+for(const[l,x]of[['다른 앱의 표',{aud:'other'}],['다른 곳의 표',{iss:'https://evil'}],['지난 표',{exp:1}],['다른 로그인의 표',{nonce:'m'.repeat(32)}],['표시 없는 표',{nonce:undefined}],['회원번호 없음',{sub:''}]]){claims={...good,...x};r=await go();t(l+' 거절',r.s==401&&!r.b.token,r.s)}
+claims=null;r=await go();t('OpenID가 꺼짐',r.s==500);claims=good;status=400;r=await go();t('카카오가 거절',r.s==401&&!JSON.stringify(r.b).includes('KOE'));status=200;
+r=await go(undefined,{origin:'https://evil.example'});t('다른 사이트 거절',r.s==403&&!r.h.get('access-control-allow-origin'));t('비슷한 주소 거절',(await go(undefined,{origin:O+'.evil.com'})).s==403);t('미리 묻기',(await go(undefined,{method:'OPTIONS'})).s==204);t('GET 거절',(await go(undefined,{method:'GET'})).s==404);
+for(const x of['엉터리',{},{code:'c'},{code:'c',nonce:'짧음'},{code:1,nonce:N},{code:'c'.repeat(1001),nonce:N},{code:'c',nonce:N,leave:3},null]){r=await go(x);if(r.s!=400)t('이상한 요청 거절',false,JSON.stringify(x),r.s)}t('이상한 요청 거절',true);
+calls=[];r=await go({code:'c',nonce:N,leave:uid});t('탈퇴는 연결을 끊음',r.s==200&&calls.some(x=>x[0].endsWith('/v1/user/unlink')&&x[2].authorization=='Bearer AT'));calls=[];r=await go({code:'c',nonce:N,leave:'k0'});t('다른 계정은 끊지 않음',r.s==409&&!calls.some(x=>x[0].includes('unlink')));
+r=await go(undefined,{e:{...env,ID_SALT:''}});t('설정이 빠지면 멈춤',r.s==500&&r.b.error=='not-ready');

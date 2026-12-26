@@ -3,41 +3,56 @@ import {games} from './games.js';
 import {createRank,cleanNick,nickOf} from './rank.js';
 import {createRanking,rankButton} from './ranking.js';
 import {createHome} from './home.js';
-import {createPlan,news} from './farm/plan.js';
+import {createPlan,news,saved} from './farm/plan.js';
 import {canMulti} from './net.js';
+import {firebase} from './config.js';
+import {createAccount} from './account.js';
+import {createLogin} from './login.js';
 import {createRoomUI} from './room.js';
 const $=i=>document.getElementById(i);
 export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 // 첫 버전의 최고 기록은 Easy 기록으로 이어받는다
 if(store.get('tofu-best')&&!store.get('tofu-best-easy'))store.set('tofu-best-easy',store.get('tofu-best'));
 
-const rank=createRank(store),ranking=rank.open=createRanking({store,rank,games}),WAIT=g=>`<div class="wait" style="background:${g.colors[0]}"><img class="roll" src="${g.face}" alt=""><p>불러오는 중</p></div>`;
+const ids=games.map(g=>g.id),account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),ranking=rank.open=createRanking({store,rank,games}),WAIT=g=>`<div class="wait" style="background:${g.colors[0]}"><img class="roll" src="${g.face}" alt=""><p>불러오는 중</p></div>`;
 let cur=null,token=0;
 // ---- 닉네임: 한 번 정하면 이 브라우저에 남아서 다음에는 묻지 않는다
 let entered=nickOf(store),after=null;
 const drawWho=()=>{$('who').textContent=entered+' 님'};
-function ask(next,draft){after=next;$('gate').hidden=false;$('nick').value=draft??entered;$('nerr').textContent='';$('ncancel').parentNode.hidden=!entered;$('ntitle').textContent=entered?'닉네임 바꾸기':'닉네임을 정해 주세요';$('nok').textContent=entered?'바꾸기':'이 이름으로 시작';if(entered)$('nick').focus()}
+function ask(next,draft){after=next;$('gate').hidden=false;$('nick').value=draft??entered;$('nerr').textContent='';$('ncancel').parentNode.hidden=!entered;$('nlogin').hidden=!account.enabled||!!account.user||!!entered;$('ntitle').textContent=entered?'닉네임 바꾸기':'닉네임을 정해 주세요';$('nok').textContent=entered?'바꾸기':'이 이름으로 시작';if(entered)$('nick').focus()}
 $('nform').onsubmit=e=>{e.preventDefault();const n=cleanNick($('nick').value);if([...n].length<2){$('nerr').textContent='두 글자 이상 적어 주세요.';$('nick').focus();return}
   const first=!entered;entered=n;store.set('nick',n);
   if(first)for(const g of games)for(const m of['easy','normal','hard']){const s=+store.get(bestKey(g.id,m))||0;if(s)rank.saveLocal(board(g.id,m),n,s)}
   $('nick').blur();$('gate').hidden=true;drawWho();const f=after;after=null;f?.()};
 $('ncancel').onclick=()=>{$('gate').hidden=true;after=null};
-$('who').onclick=()=>ask();
+const login=createLogin({account,nick:()=>entered,rename:()=>ask()});rank.login=()=>login.open('로그인하면 지금 기록이 순위에 올라가요.');
+$('who').onclick=()=>account.enabled?login.profile():ask();$('nlogin').onclick=()=>login.open('전에 쓰던 방법으로 로그인하면 기록과 농장을 다시 불러와요.');
 $('nick').oninput=()=>{$('nerr').textContent=''};
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다
-let tab='home';const view=createHome({home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store),go:h=>{location.hash=h}});
+const noFarm=()=>account.enabled&&!account.user;let tab='home';const view=createHome({home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>noFarm()?{text:saved(store)?'로그인하면 농장을 계속 가꿀 수 있어요':'로그인하면 나만의 농장이 생겨요!',go:'구경하기',ripe:0}:news(store,account.now),go:h=>{location.hash=h}});
 const light=t=>{for(const b of $('tabs').children)b.dataset.tab==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
 const open=h=>{if(location.hash.slice(1)==h)route();else location.hash=h};
 const home=()=>open(tab=='games'?'games':'');
 $('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t)open(t=='home'?'':t=='friends'?'multi':t)};
 // ---- 농장. 다 자란 작물이 있으면 탭에 빨간 점이 뜬다
-let farm=null;const dot=()=>$('myfarm').classList.toggle('dot',news(store).ripe>0);
-function closeFarm(){farm?.destroy?.();farm=null;$('farm').hidden=true}
+let farm=null;const dot=()=>$('myfarm').classList.toggle('dot',!noFarm()&&news(store,account.now).ripe>0);
+function closeFarm(){farm?.destroy?.();farm=null;$('farm').hidden=true;$('farm').replaceChildren()}
 async function openFarm(){const me=farm={},el=$('farm');light('farm');$('myfarm').classList.remove('dot');$('gift')?.remove();el.hidden=false;el.innerHTML='<div class="wait" style="color:#5b2a10"><img class="roll" src="games/tofu/face.webp" alt=""><p>농장 가는 중</p></div>';
-  try{const m=await import('./farm/farm.js');await new Promise(r=>setTimeout(r,30));if(farm!=me)return;farm=m.mount(el,{store,nick:entered,pals:view.seen()})}
+  try{if(noFarm())return invite(el);const m=await import('./farm/farm.js');if(account.enabled)try{await account.fresh()}catch(e){console.warn(e);if(farm==me)retry(el);return}if(farm!=me)return;if(noFarm())return invite(el);await new Promise(r=>setTimeout(r,30));if(farm!=me)return;farm=m.mount(el,{store,nick:entered,pals:view.seen(),clock:account.now})}
   catch(e){console.error(e);if(farm!=me)return;el.innerHTML='<div class="wait" style="color:#5b2a10"><p>농장을 열지 못했어요. 새로고침해 주세요.</p></div>'}}
+function panel(el,title,text,...more){const d=document.createElement('div'),c=document.createElement('div'),i=new Image(),t=document.createElement('h2'),p=document.createElement('p');d.className='finvite';c.className='card';i.src='games/tofu/face.webp';i.alt='';t.textContent=title;p.textContent=text;c.append(i,t,p,...more);d.append(c);el.replaceChildren(d)}
+const invite=el=>panel(el,'나만의 농장',saved(store)?'가꾸던 농장이 기다리고 있어요. 로그인하면 그대로 이어서 할 수 있어요.':'작물을 심고, 동전을 모아 농장을 꾸며요. 농장은 계정에 저장돼서 로그인이 필요해요.',login.buttons());
+function retry(el){const b=document.createElement('button');b.className='go';b.textContent='다시 해보기';b.onclick=()=>{closeFarm();openFarm()};panel(el,'농장을 불러오지 못했어요','인터넷 연결을 확인해 주세요.',b)}
+// ---- 로그인이 바뀌었을 때 화면을 맞춘다
+const again=()=>{if(!$('gate').hidden||cur||!entered)return;if(farm){closeFarm();openFarm()}else if(!$('hub').hidden)view.show(tab);dot()};
+account.listen((what,x)=>{const n=nickOf(store);
+  if(what=='sync'){if(x.nick){entered=n;drawWho()}if(x.farm&&farm)again();return}
+  if(what=='out'){login.close();entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
+  // 처음 로그인한 사람은 닉네임을 정한 다음에 순위로 옮긴다
+  entered=n;const go=()=>{rank.carry(ids,account.bests()).then(()=>{for(const b of document.querySelectorAll('.rkin')){b.disabled=true;b.textContent='순위에 올렸어요'}}).catch(e=>console.warn('carry',e));again()};if(!n){const f=after;ask(()=>{(f||(()=>route()))();go()});return}
+  drawWho();if(!$('gate').hidden){$('gate').hidden=true;const f=after;after=null;f?.()}go()});
 // 게임마다 하루 첫 판을 끝내면 농장 동전을 준다
-let bye=0;addEventListener('played',e=>{const n=createPlan(store).gift(e.detail);if(!n)return;$('gift')?.remove();clearTimeout(bye);const p=document.createElement('div');p.id='gift';p.setAttribute('role','status');p.innerHTML='<i></i>';p.append(`오늘의 첫 판! 농장 동전 +${n}`);document.body.append(p);bye=setTimeout(()=>p.remove(),4000)});
+let bye=0;addEventListener('played',e=>{if(noFarm())return;const n=createPlan(store,account.now).gift(e.detail);if(!n)return;$('gift')?.remove();clearTimeout(bye);const p=document.createElement('div');p.id='gift';p.setAttribute('role','status');p.innerHTML='<i></i>';p.append(`오늘의 첫 판! 농장 동전 +${n}`);document.body.append(p);bye=setTimeout(()=>p.remove(),4000)});
 setInterval(()=>{if(document.hidden||farm||cur)return;dot();if(!$('hub').hidden&&tab=='home')view.strip()},20000);
 async function route(data){
   const h=location.hash.slice(1),g=games.find(x=>x.id==h),my=++token;if(h!='farm')closeFarm();dot();
@@ -66,4 +81,9 @@ addEventListener('hashchange',()=>{if(entered)route()});
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({id:cur?.multi?null:cur?.id??null,game:cur?.inst?.snapshot?.()??null,draft:$('gate').hidden?null:$('nick').value}));
 const boot=d=>{if(d?.id&&!location.hash)history.replaceState(null,'','#'+d.id);if(entered){drawWho();route(d?.game);if(d?.draft!=null)ask(null,d.draft)}else ask(()=>route(d?.game),d?.draft)};
-hot?.ready?hot.ready(boot):boot(hot?.data);
+async function begin(d){
+  if(account.returning()){$('stage').hidden=false;$('hub').hidden=true;$('stage').innerHTML='<div class="wait" style="background:#ffcf33;color:#5b2a10"><img class="roll" src="games/tofu/face.webp" alt=""><p>로그인하는 중</p></div>';let t='';
+    try{const r=await account.finish();if(r=='left')t='탈퇴했어요. 순위와 기록, 농장을 모두 지웠어요. 그동안 고마웠어요!'}catch(e){console.warn(e);t=e.say||'로그인하지 못했어요. 다시 해주세요.'}
+    $('stage').innerHTML='';$('stage').hidden=true;if($('gate').hidden)boot(d);if(t)login.note(t);return}
+  boot(d);account.start().catch(e=>console.warn('account',e))}
+hot?.ready?hot.ready(begin):begin(hot?.data);

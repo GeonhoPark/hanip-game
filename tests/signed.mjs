@@ -1,0 +1,4 @@
+// 시험용 Firebase에 카카오로 로그인한 것과 같은 계정을 만든다. 시험용 서버는 표의 서명을 확인하지 않는다
+const b=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+export const as=name=>{let me=null;const go=async()=>{const now=Math.floor(Date.now()/1000),t=[b({alg:'none',typ:'JWT'}),b({iss:'t',sub:'t',aud:'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',iat:now,exp:now+600,uid:name}),''].join('.');
+  const r=await(await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=fake',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:t,returnSecureToken:true})})).json();if(!r.idToken)throw new Error(JSON.stringify(r));return{uid:name,token:r.idToken}};return{enabled:true,user:{uid:name},token:()=>me??=go()}};

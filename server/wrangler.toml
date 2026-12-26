@@ -1,0 +1,9 @@
+# 카카오 로그인 확인 서버. 올리는 방법은 LOGIN.md에 있다
+name = "hanip-login"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# 카카오 REST API 키(공개되는 값). js/config.js의 key와 같아야 한다
+KAKAO_KEY = ""
+ORIGINS = "https://mini-bddfc.web.app"

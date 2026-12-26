@@ -33,3 +33,6 @@ export const numbers=(D,item)=>{const r={life:0,last:0,uses:0,cap:0,...D[item.ki
 // 규칙이 크게 바뀌면 시즌을 올려 순위와 최고 기록을 새로 시작한다. 예전 기록은 지우지 않는다. firestore.rules에도 시즌을 추가해야 한다
 const SEASON='s2';
 export const board=(id,k)=>`${id}-${k}-${SEASON}`,bestKey=(id,k)=>`${id}-best-${k}-${SEASON}`;
+// 지금까지의 모든 시즌. 탈퇴할 때 순위를 빠짐없이 지우는 데 쓴다. 시즌을 올리면 여기에도 더한다
+const SEASONS=['','-s2'];
+export const allBoards=ids=>ids.flatMap(id=>Object.keys(BASE).flatMap(k=>SEASONS.map(s=>`${id}-${k}${s}`)));
