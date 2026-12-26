@@ -24,7 +24,7 @@ await p.goto(`http://127.0.0.1:${PORT}/?code=x&state=abc`);await p.waitForSelect
 // 로그인: 기록과 농장이 계정으로 옮겨진다
 await at(p);await p.tap('#who');await kko(p);await at(p);const id=await me(p);let d=await get('users/'+id);o('카카오 로그인',/^k[0-9a-f]{32}$/.test(id)&&d.nick.stringValue=='손님두부'&&d.best.mapValue.fields['egg-best-easy-s2'].integerValue=='700'&&JSON.parse(d.farm.stringValue).coins==177);
 o('기록이 순위로 옮겨짐',await until(async()=>(await get('boards/egg-easy-s2/scores/'+id))?.score.integerValue=='700'));await farmAt(p);o('가꾸던 농장 그대로',await p.isHidden('.fsafe')&&await p.textContent('.fcoin b')=='177');
-await p.click('.fedit');await p.click('.fdeco [data-k=tree]');await p.click('.fdone');o('바뀐 농장이 저절로 저장됨',await until(async()=>JSON.parse((await get('users/'+id)).farm.stringValue).coins==157));
+await p.click('.fedit');await p.click('.fdeco [data-k=tree]');await p.click('.fpok');await p.click('.fdone');o('바뀐 농장이 저절로 저장됨',await until(async()=>JSON.parse((await get('users/'+id)).farm.stringValue).coins==157));
 // 시계를 앞당겨도 자라지 않는다
 const grow=await p.evaluate(()=>{const f=myFarm.plan;f.add('field',12,12);const q=f.items.at(-1);f.plant(q.id,'bean');const D=Date.now;Date.now=()=>D()+9e8;const l=f.left(q),got=f.harvest(q.id);Date.now=D;return[l,got]});o('휴대폰 시계를 앞당겨도 안 자람',grow[0]>17e4&&grow[1]===0,grow);
 await until(async()=>JSON.parse((await get('users/'+id)).farm.stringValue).items.some(x=>x.c=='bean'));

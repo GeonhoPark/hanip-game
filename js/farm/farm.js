@@ -19,7 +19,8 @@ const HTML=`<canvas id="fview" aria-label="내 농장. 끌어서 둘러보고 �
 <nav aria-label="보기"><button class="fwhole" aria-label="전체 보기">${SVG('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')}</button><button class="fturn" aria-label="농장 돌리기">${SVG('M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5')}</button><button class="fnight" aria-label="밤 풍경 보기">${SVG('M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z')}</button></nav>
 <div class="fbar"><button class="fsafe" hidden>이 휴대폰에만 저장돼요. <b>로그인하고 보관하기</b></button><button class="fpal" hidden></button><button class="go fback" hidden>돌아가기</button><button class="go freap" hidden></button><button class="go fedit">꾸미기</button></div>
 <section class="fseeds" aria-label="씨앗 고르기" hidden><div class="frow"><strong>이 밭에 무엇을 심을까요?</strong><button class="mini2 fclose">닫기</button></div><div class="ftray"></div><button class="go fsow"></button></section>
-<section class="fdeco" aria-label="꾸미기" hidden><div class="frow"><strong></strong><button class="mini2 fspin">돌리기</button><button class="mini2 fkeep">가방에 넣기</button></div><div class="fcats" role="group" aria-label="종류"></div><div class="ftray"></div><button class="go fdone">다 꾸몄어요</button></section>`;
+<section class="fdeco" aria-label="꾸미기" hidden><div class="frow"><strong></strong><button class="mini2 fspin">돌리기</button><button class="mini2 fkeep">가방에 넣기</button></div><div class="fcats" role="group" aria-label="종류"></div><div class="ftray"></div><button class="go fdone">다 꾸몄어요</button></section>
+<section class="fput" aria-label="자리 정하기" hidden><div class="frow"><strong></strong><button class="mini2 fpturn">돌리기</button><button class="mini2 fpkeep">가방에 넣기</button><button class="mini2 fpno">취소</button></div><button class="go fpok"></button></section>`;
 
 // guest: 로그인하지 않은 사람이 '보관하기'를 눌렀을 때 할 일. visit: 친구 농장이면 돌아갈 때 할 일. 친구 농장은 보기만 하고 아무것도 저장하지 않는다
 export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visit=null,endless=false}){
@@ -54,6 +55,9 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   for(const k in G){const m=M[k]=new T.InstancedMesh(G[k],k=='bulb'?bulb:k=='lit'?litMat:k=='coin'?coinMat:mat,MAX);m.count=0;m.list=[];m.castShadow=!['bulb','lit','path','coin','tuft','daisy'].includes(k);m.receiveShadow=!['bulb','lit','coin'].includes(k);S.add(m)}
   const glow=new T.InstancedMesh(new T.PlaneGeometry(4.4,4.4).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:L.paint(64,64,(u,v)=>{const d=1-cl(Math.hypot(u-.5,v-.5)*2,0,1);return[255,205,110,255*d*d]}),transparent:true,depthWrite:false,blending:T.AdditiveBlending}),MAX);glow.count=0;glow.renderOrder=2;S.add(glow);
   const pop=new Map(),SOLID=Object.keys(G).filter(k=>!['bulb','lit','blades','coin','tuft','daisy'].includes(k));let drag=null,sel=0,editing=false,hand='',night=0,dirty=true,spin=0;
+  // trial: 새로 놓기 전에 미리 보는 물건(id -1). 놓기를 눌러야 사서 놓는다. quick: 꾸미기 밖에서 꾹 눌러 든 물건의 번호
+  let trial=null,quick=0,last1=null;const ghost=new T.Group(),see=m=>{const c=m.clone();c.transparent=true;c.opacity=.72;return c},gMat=see(mat),gBulb=see(bulb);S.add(ghost);
+  function shade(){ghost.clear();if(!trial)return;const k=trial.k,part=(g,m,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(0,y,z);o.renderOrder=4;ghost.add(o)};part(G[k=='field'?'soil':k],gMat);if(k in BULB)part(G.bulb,gBulb,BULB[k]);if(k=='windmill')part(G.blades,gMat,1.7,.64)}
   const mid=(k,x,y)=>[x+THINGS[k].n/2-H,y+THINGS[k].n/2-H],spot=o=>drag&&drag.id==o.id?[...mid(o.k,drag.x,drag.y),.3]:[...mid(o.k,o.x,o.y),0];
   function place(now){let again=false;const c={};for(const k in M)c[k]=0;
     for(const o of plan.items){const[x,z,y]=spot(o),t0=pop.get(o.id);let s=1;if(t0){const t=(now-t0)/380;if(t>=1)pop.delete(o.id);else{s=1+Math.sin(t*9.4)*.22*(1-t);again=true}}
@@ -78,9 +82,28 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   // 고른 밭이 씨앗 창에 가리면 보이는 곳으로 화면을 옮긴다
   function show(o){const[x,z]=mid(o.k,o.x,o.y),v=new T.Vector3(x,0,z).project(cam),box=$('.fseeds').getBoundingClientRect(),top=C.getBoundingClientRect().top;if(top+(1-v.y)/2*H0<box.top-50)return;W.x=x+Math.sin(W.a)*W.d*.13;W.z=z+Math.cos(W.a)*W.d*.13;bound()}
   function sow(){const id=sel,c=hand,o=plan.get(id);if(!c||o?.k!='field')return;const why=plan.plant(id,c);if(why){say(why);seeds(false);return}seeds(false);hop(id);changed();const more=plan.items.some(o=>o.k=='field'&&!o.c);say(`${josa(CROPS[c].name,'을','를')} 심었어요. ${span(CROPS[c].min*60e3)} 뒤에 다 자라요`+(more?'. 다른 빈 밭도 눌러 보세요':''))}
-  function deco(v){editing=v;el.classList.toggle('deco',v);$('.fdeco').hidden=!v;seeds(false);$('.fbar').hidden=v;grid.visible=v;$('h1').textContent=v?'농장 꾸미기':nick+'네 농장';if(v){lead(null);shelf(cat)}choose(0);say(v?'물건을 끌어서 옮겨 보세요':'멋진 농장이 됐어요!');wide=false;Object.assign(W,near())}
-  function add(k){let b=null;const n=THINGS[k].n,cx=W.x+H,cy=W.z+H;for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++)if(plan.free(k,x,y)){const d=Math.hypot(x+n/2-cx,y+n/2-cy);if(!b||d<b[0])b=[d,x,y]}
-    const why=b?plan.add(k,b[1],b[2]):'빈 땅이 없어요. 땅을 넓히거나 다른 것을 치워 주세요';if(why)return say(why);const o=plan.items.at(-1);choose(o.id);hop(o.id);changed();if(cat=='bag')shelf(cat);say(`${josa(THINGS[k].name,'을','를')} 놓았어요. 끌어서 옮겨 보세요`)}
+  function deco(v){trial=null;shade();quick=0;panel();editing=v;el.classList.toggle('deco',v);$('.fdeco').hidden=!v;seeds(false);$('.fbar').hidden=v;grid.visible=v;$('h1').textContent=v?'농장 꾸미기':nick+'네 농장';if(v){lead(null);shelf(cat)}choose(0);say(v?'물건을 끌어서 옮겨 보세요':'멋진 농장이 됐어요! 물건을 꾹 누르면 언제든 옮길 수 있어요');wide=false;Object.assign(W,near())}
+  // 자리 정하기 창: 새로 놓기 전 미리 보기(trial)와 꾹 눌러 든 물건(quick)이 함께 쓴다
+  function panel(){const o=trial||plan.get(quick),box=$('.fput');box.hidden=!o;$('.fdeco').hidden=!editing||!!trial;if(!editing){$('.fbar').hidden=!!o;grid.visible=!!o}if(!o)return;
+    const n=plan.bag[o.k],price=trial?n?` · 가방에 ${n}개`:` · 동전 ${THINGS[o.k].cost}`:'',why=trial&&plan.can(o.k),ok=!trial||!why&&plan.free(o.k,o.x,o.y);$('.fput strong').textContent=THINGS[o.k].name+price;$('.fpkeep').hidden=!!trial||!THINGS[o.k].cost;$('.fpno').hidden=!trial;
+    const b=$('.fpok');b.disabled=!ok;b.textContent=!trial?'다 됐어요':ok?'여기에 놓기':why||'여기에는 놓을 수 없어요'}
+  const nearest=(k,cx,cy)=>{let b=null;const n=THINGS[k].n;for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++)if(plan.free(k,x,y)){const d=Math.hypot(x+n/2-cx,y+n/2-cy);if(!b||d<b[0])b=[d,x,y]}return b};
+  // 물건을 고르면 화면 가운데에서 가까운 빈 자리에 반투명하게 보여준다. 아직 사지 않는다
+  function add(k){const why=plan.can(k),b=why?null:nearest(k,W.x+H,W.z+H);if(why||!b)return say(why||'빈 땅이 없어요. 땅을 넓히거나 다른 것을 치워 주세요');
+    trial={id:-1,k,x:b[1],y:b[2],r:last1?.k==k?last1.r:0};choose(0);shade();panel();say('끌거나 땅을 눌러 자리를 정하고, 마음에 들면 놓기를 누르세요',7000)}
+  function stop(){trial=null;shade();panel()}
+  function put(){const t=trial,why=plan.add(t.k,t.x,t.y,t.r);if(why){say(why);return panel()}const o=plan.items.at(-1),from=last1?.k==t.k&&Math.hypot(last1.x-t.x,last1.y-t.y)==1?last1:{x:t.x-1,y:t.y};hop(o.id);last1={k:t.k,x:t.x,y:t.y,r:t.r};changed();
+    // 울타리와 길은 여러 개를 이어 놓으니 다음 자리를 바로 보여준다. 이것도 놓기를 눌러야 놓인다
+    const dx=t.x-from.x,dy=t.y-from.y,b=['fence','path'].includes(THINGS[t.k].c)&&!plan.can(t.k)&&(plan.free(t.k,t.x+dx,t.y+dy)?[0,t.x+dx,t.y+dy]:nearest(t.k,t.x+.5,t.y+.5));
+    if(b){W.x+=b[1]-t.x;W.z+=b[2]-t.y;bound();trial={...t,x:b[1],y:b[2]};panel();say(`놓았어요. 이어서 놓거나 그만하려면 취소를 누르세요`);return}
+    stop();choose(o.id);if(cat=='bag')shelf(cat);say(`${josa(THINGS[t.k].name,'을','를')} 놓았어요`)}
+  // 손가락이 가리키는 곳이 물건의 가운데가 되게 옮긴다. 땅 밖으로는 나가지 않는다
+  const fit=(k,x,y)=>{const a=plan.lo,m=a+plan.land-THINGS[k].n;return[cl(Math.round(x),a,m),cl(Math.round(y),a,m)]};
+  // 꾹 누르면 물건을 든다. 끌어서 놓으면 끝나고, 끌지 않고 손을 떼면 돌리기와 가방에 넣기가 나온다
+  function grab(){const o=g&&!g.two&&!g.moved&&plan.get(g.h.id);if(!o)return;seeds(false);if(who)lead(null);quick=o.id;$('.fput').hidden=true;$('.fbar').hidden=true;grid.visible=true;drag={id:o.id,x:o.x,y:o.y,ok:true};dirty=true;try{navigator.vibrate?.(20)}catch{}say('끌어서 옮기고 손을 떼면 놓여요')}
+  function drop(){quick=0;panel()}
+  $('.fpturn').onclick=()=>{if(trial){trial.r=(trial.r+1)%4;return}plan.turn(quick);hop(quick)};$('.fpno').onclick=()=>{stop();if(cat=='bag')shelf(cat);say('')};$('.fpok').onclick=()=>trial?put():drop();
+  $('.fpkeep').onclick=()=>{const why=plan.keep(quick);if(why)return say(why);drop();changed();say('가방에 넣었어요. 꾸미기의 가방에서 다시 꺼낼 수 있어요')};
   $('.fedit').onclick=()=>deco(true);$('.fdone').onclick=()=>deco(false);$('.fclose').onclick=()=>seeds(false);$('.fsow').onclick=sow;
   $('.freap').onclick=()=>{let n=0;for(const o of plan.items)if(o.c){const c=plan.harvest(o.id);if(c){n+=c;hop(o.id)}}changed();if(n)say(`모두 거뒀어요! 동전 +${n}`)};
   $('.fspin').onclick=()=>{plan.turn(sel);hop(sel)};$('.fkeep').onclick=()=>{const why=plan.keep(sel);if(why)return say(why);choose(0);changed();if(cat=='bag')shelf(cat);say('가방에 넣었어요. 언제든 다시 꺼낼 수 있어요')};
@@ -115,7 +138,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   const growing=o=>()=>{const n=josa(CROPS[o.c]?.name||'작물','이','가'),l=o.c?plan.left(o):0;return l?`${n} 자라는 중이에요. ${span(l)} 남았어요`:`${n} 다 자랐어요`};
   function times(){const on=new Set(),b=$('.fhint');if(live&&!b.hidden){const t=live();if(t!=b.textContent){b.setAttribute('aria-live','off');b.textContent=t}}for(const o of plan.items){if(o.k!='field'||!o.c||o.st==3)continue;on.add(o.id);let t=tags.get(o.id);if(!t){t=document.createElement('span');tags.set(o.id,t);tagBox.append(t)}const l=plan.left(o),s=span(l);if(t.textContent!=s)t.textContent=s}
     for(const[id,t]of tags)if(!on.has(id)){t.remove();tags.delete(id)}}
-  function float(){tagBox.hidden=editing;if(editing)return;const s=cl(34/V.d,.62,1.1);for(const[id,t]of tags){const o=plan.get(id);if(!o)continue;tp.set(o.x+1-H,.95,o.y+1-H).project(cam);t.style.transform=`translate(${((tp.x+1)/2*W0).toFixed(1)}px,${((1-tp.y)/2*H0).toFixed(1)}px) translate(-50%,-50%) scale(${s.toFixed(2)})`}}
+  function float(){tagBox.hidden=editing||!!quick;if(editing)return;const s=cl(34/V.d,.62,1.1);for(const[id,t]of tags){const o=plan.get(id);if(!o)continue;tp.set(o.x+1-H,.95,o.y+1-H).project(cam);t.style.transform=`translate(${((tp.x+1)/2*W0).toFixed(1)}px,${((1-tp.y)/2*H0).toFixed(1)}px) translate(-50%,-50%) scale(${s.toFixed(2)})`}}
 
   // ---- 캐릭터: 빈 칸과 돌길을 콩콩 뛰어다닌다. 최근에 한 게임의 친구들이 놀러 온다
   const pals=[...new Set(['tofu',...want,'egg','pancake','mandu'])].filter(k=>PAL[k]).slice(0,5).map((id,i)=>{const f=friend(id),m=new T.Mesh(f[0],mat);m.castShadow=m.receiveShadow=true;S.add(m);const[x,y]=[[9,9],[12,8],[8,12],[13,13],[11,7]][i];return{id,f,m,x,y,fx:x,fy:y,t:1,wait:1+i*.7,joy:0,a:.5,ph:i}});
@@ -143,22 +166,23 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   function camera(dt){const k=1-Math.exp(-dt*12);for(const i in V)V[i]+=(W[i]-V[i])*k;const h=Math.cos(PITCH)*V.d;cam.position.set(V.x+Math.sin(V.a)*h,Math.sin(PITCH)*V.d,V.z+Math.cos(V.a)*h);cam.near=V.d*.3;cam.far=V.d*2+30;S.fog.near=V.d*1.2;S.fog.far=V.d*1.95;cam.updateProjectionMatrix();cam.lookAt(V.x,0,V.z);cam.updateMatrixWorld()}
 
   // ---- 손가락: 한 손가락은 둘러보기나 물건 옮기기, 두 손가락은 확대와 돌리기
-  const ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0),pt=new T.Vector2(),hp=new T.Vector3(),fingers=new Map();let g=null;
+  const ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0),pt=new T.Vector2(),hp=new T.Vector3(),fingers=new Map();let g=null,hold=0;const thing=id=>id==-1?trial:plan.get(id);
   const aim=(X,Y)=>{pt.set(X/W0*2-1,1-Y/H0*2);ray.setFromCamera(pt,cam)},floor=(X,Y)=>{aim(X,Y);return ray.ray.intersectPlane(ground,hp)?{x:hp.x+H,y:hp.z+H}:null};
-  function pick(X,Y){aim(X,Y);const h=ray.intersectObjects([...pals.map(p=>p.m),...SOLID.map(k=>M[k]).filter(m=>m.count)],false)[0];if(h){const p=pals.find(p=>p.m==h.object);if(p)return{pal:p};const id=h.object.list[h.instanceId],o=plan.get(id);return{id,x:o.x,y:o.y}}const f=floor(X,Y);if(!f)return{};const x=Math.floor(f.x),y=Math.floor(f.y);return{id:plan.at(x,y)?.id,x,y}}
+  function pick(X,Y){aim(X,Y);if(trial){const f=floor(X,Y),n=THINGS[trial.k].n;aim(X,Y);if(ray.intersectObjects(ghost.children,false).length||f&&f.x>=trial.x&&f.y>=trial.y&&f.x<trial.x+n&&f.y<trial.y+n)return{id:-1,x:trial.x,y:trial.y};return f?{x:f.x,y:f.y}:{}}const h=ray.intersectObjects([...pals.map(p=>p.m),...SOLID.map(k=>M[k]).filter(m=>m.count)],false)[0];if(h){const p=pals.find(p=>p.m==h.object);if(p)return{pal:p};const id=h.object.list[h.instanceId],o=plan.get(id);return{id,x:o.x,y:o.y}}const f=floor(X,Y);if(!f)return{};const x=Math.floor(f.x),y=Math.floor(f.y);return{id:plan.at(x,y)?.id,x,y}}
   const pair=()=>{const[a,b]=[...fingers.values()];return{l:Math.hypot(a[0]-b[0],a[1]-b[1]),r:Math.atan2(b[1]-a[1],b[0]-a[0])}};
-  on(C,'pointerdown',e=>{try{C.setPointerCapture(e.pointerId)}catch{}if(fingers.size>1)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);
-    if(fingers.size==1){const h=pick(e.clientX,e.clientY),f=floor(e.clientX,e.clientY),o=plan.get(h.id);g={X:e.clientX,Y:e.clientY,h,moved:false,turn:e.button==2||e.shiftKey,a:W.a};if(o&&f){g.dx=f.x-o.x;g.dy=f.y-o.y}}else{if(drag){drag=null;dirty=true}g={two:pair(),d:W.d,a:W.a}}});
+  on(C,'pointerdown',e=>{try{C.setPointerCapture(e.pointerId)}catch{}if(fingers.size>1)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);clearTimeout(hold);
+    if(fingers.size==1){const h=pick(e.clientX,e.clientY),f=floor(e.clientX,e.clientY),o=thing(h.id);g={X:e.clientX,Y:e.clientY,h,moved:false,turn:e.button==2||e.shiftKey,a:W.a};if(o&&f){g.dx=f.x-o.x;g.dy=f.y-o.y}if(o&&!editing&&!visit&&!g.turn&&quick!=o.id)hold=setTimeout(grab,420)}else{if(drag){drag=null;dirty=true;if(quick)panel()}g={two:pair(),d:W.d,a:W.a}}});
   on(C,'pointermove',e=>{const q=fingers.get(e.pointerId);if(!q)return;const px=e.clientX-q[0],py=e.clientY-q[1];fingers.set(e.pointerId,[e.clientX,e.clientY]);if(!g)return;
     if(g.two){if(fingers.size<2)return;const p=pair();W.d=g.d*g.two.l/Math.max(20,p.l);const r=p.r-g.two.r;W.a=g.a+Math.atan2(Math.sin(r),Math.cos(r));bound();return}
-    if(!g.moved&&Math.hypot(e.clientX-g.X,e.clientY-g.Y)<7)return;g.moved=true;if(g.turn){W.a=g.a-(e.clientX-g.X)*.008;return}
-    const o=editing&&plan.get(g.h.id);if(o){const f=floor(e.clientX,e.clientY);if(!f)return;const a=plan.lo,m=a+plan.land-THINGS[o.k].n,x=cl(Math.round(f.x-g.dx),a,m),y=cl(Math.round(f.y-g.dy),a,m);drag={id:o.id,x,y,ok:plan.free(o.k,x,y,o.id)};if(sel!=o.id)choose(o.id);dirty=true;return}
+    if(!g.moved&&Math.hypot(e.clientX-g.X,e.clientY-g.Y)<7)return;g.moved=true;clearTimeout(hold);if(g.turn){W.a=g.a-(e.clientX-g.X)*.008;return}
+    const o=(editing||quick&&quick==g.h.id)&&thing(g.h.id);if(o){const f=floor(e.clientX,e.clientY);if(!f)return;const[x,y]=fit(o.k,f.x-g.dx,f.y-g.dy);if(o==trial){if(o.x!=x||o.y!=y){o.x=x;o.y=y;panel()}return}drag={id:o.id,x,y,ok:plan.free(o.k,x,y,o.id)};if(editing&&sel!=o.id)choose(o.id);dirty=true;return}
     follow=false;const s=2*TAN*V.d/H0,dx=-px*s,dz=-py*s/Math.sin(PITCH);W.x+=Math.cos(V.a)*dx+Math.sin(V.a)*dz;W.z+=-Math.sin(V.a)*dx+Math.cos(V.a)*dz;bound();V.x=W.x;V.z=W.z});
-  function lift(e){if(!fingers.delete(e.pointerId))return;const G0=g;g=null;if(fingers.size||!G0||G0.two)return;
-    if(drag){const d=drag,up=e.type=='pointerup';drag=null;dirty=true;if(!up)return;const o=plan.get(d.id);if(o.x==d.x&&o.y==d.y)return;const why=plan.move(d.id,d.x,d.y);if(!why){hop(d.id);settle()}say(why||'좋아요! 자리를 옮겼어요');return}
+  function lift(e){clearTimeout(hold);if(!fingers.delete(e.pointerId))return;const G0=g;g=null;if(fingers.size||!G0||G0.two)return;
+    if(drag){const d=drag,up=e.type=='pointerup';drag=null;dirty=true;if(!up){if(quick)drop();return}const o=plan.get(d.id);if(o.x==d.x&&o.y==d.y){if(quick){panel();say('')}return}const why=plan.move(d.id,d.x,d.y);if(!why){hop(d.id);settle()}if(quick)why?panel():drop();say(why||'좋아요! 자리를 옮겼어요');return}
     if(!G0.moved&&e.type=='pointerup')tap(G0.h)}
   on(C,'pointerup',lift);on(C,'pointercancel',lift);on(C,'contextmenu',e=>e.preventDefault());on(C,'wheel',e=>{e.preventDefault();W.d*=Math.exp(e.deltaY*.0015);bound()},{passive:false});
-  function tap({pal,id,x,y}){if(pal&&!editing){if(pal!=who)return lead(pal)}if(pal){pal.joy=1.6;if(pal.t>=1){pal.fx=pal.x;pal.fy=pal.y;pal.t=0}say(PAL[pal.id]+': 안녕!');return}
+  function tap({pal,id,x,y}){if(trial){if(id!=-1&&x!=null){const n=THINGS[trial.k].n;[trial.x,trial.y]=fit(trial.k,x-n/2,y-n/2);panel()}return}if(quick){if(id!=quick)drop();return}
+    if(pal&&!editing){if(pal!=who)return lead(pal)}if(pal){pal.joy=1.6;if(pal.t>=1){pal.fx=pal.x;pal.fy=pal.y;pal.t=0}say(PAL[pal.id]+': 안녕!');return}
     const o=plan.get(id);if(editing){choose(id);if(o)hop(id);return}
     if(o?.k!='field'||visit){if(!$('.fseeds').hidden)seeds(false);if(who&&x!=null)return plan.inside(x,y)?send(x,y):say('숲속으로는 갈 수 없어요');if(o)hop(id);else if(x!=null&&!plan.inside(x,y)&&!visit&&plan.next)say('꾸미기의 땅 넓히기에서 숲을 농장으로 바꿀 수 있어요');if(o?.k=='field'&&o.c)say(growing(o));if(o?.k=='house')say(nick+'네 집이에요');return}
     hop(id);if(o.c){seeds(false);const c=CROPS[o.c],n=plan.harvest(id);if(n){changed();say(`${josa(c.name,'을','를')} 거뒀어요! 동전 +${n}`)}else say(growing(o));return}
@@ -172,12 +196,13 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   const setQ=q=>{sharp=SHARP[q];L.level(q>2?1:0);for(const k in THINGS)if(THINGS[k].c=='flower')M[k].castShadow=q<2;leafShade=q<2;for(const m of wildM)m.castShadow=leafShade&&m.geometry!=wood.grove;size()},Qy=createQuality(qs,setQ,SHARP.length,40);
   function frame(now){raf=requestAnimationFrame(frame);const idle=!editing&&now-touched>3000;if(idle&&(skip=!skip))return;const ms=last?now-last:0;last=now;const dt=Math.min(.05,ms/1000);if(!idle&&shown)Qy.frame(ms);
     if((tick-=ms)<=0){tick=1000;grow();light(myHour)}else if((beat-=ms)<=0){beat=200;times()}camera(dt);if(!calm)spin+=dt*1.1;if(dirty)place(now);spinAll(now);for(const p of pals)step(p,dt,now);rings(now);float();
-    const o=plan.get(drag?.id||sel);mark.visible=!!o&&(editing||!o.c);if(mark.visible){const n=THINGS[o.k].n,[x,z]=mid(o.k,drag?.x??o.x,drag?.y??o.y);mark.position.set(x,.03,z);mark.scale.set(n,n,1);mark.material.color.set(drag&&!drag.ok?'#ff3d2a':'#ffc93d')}
+    ghost.visible=!!trial;if(trial){const[x,z]=mid(trial.k,trial.x,trial.y);ghost.position.set(x,.12+(calm?0:Math.sin(now/260)*.05),z);ghost.rotation.y=trial.r*Math.PI/2}
+    const o=trial||plan.get(drag?.id||quick||sel);mark.visible=!!o&&(editing||!!quick||!o.c);if(mark.visible){const n=THINGS[o.k].n,[x,z]=mid(o.k,drag?.x??o.x,drag?.y??o.y);mark.position.set(x,.03,z);mark.scale.set(n,n,1);mark.material.color.set(drag&&!drag.ok||trial&&!plan.free(trial.k,trial.x,trial.y)?'#ff3d2a':'#ffc93d')}
     R.render(S,cam);shown=true}
   // 초가 건너뛰어 보이지 않게 남은 시간은 1초보다 자주 고친다
   let myHour,beat=0;seedTray();light();if(store.get('look')=='basic')setQ(3);size();Object.assign(W,near());Object.assign(V,W);changed();choose(0);
   if(visit){el.classList.add('visit');$('.fcoin').hidden=$('.fedit').hidden=true;$('.fback').hidden=false}const fresh=!visit&&!store.get('farm-seen');if(!visit){store.set('farm-seen','1');plan.save()}$('.fsafe').hidden=!guest;
   say(visit?`${nick}네 농장에 놀러 왔어요!`:ripe?(fresh?'나만의 농장이에요! 동전이 떠 있는 콩밭을 눌러 거둬 보세요':'다 자란 밭이 있어요. 눌러서 거둬 보세요'):'어서 와요! 빈 밭을 누르면 씨앗을 심을 수 있어요',fresh?9000:4500);
   raf=requestAnimationFrame(frame);
-  window.myFarm={plan,get who(){return who},get night(){return night},set hour(h){myHour=h;light(h)},fog:S.fog,wild:wildM,pals,W,V,info:R.info,get editing(){return editing},project(x,y){const v=new T.Vector3(x-H,.1,y-H).project(cam);return[(v.x+1)/2*W0,(1-v.y)/2*H0]}};
-  return{gift:()=>changed(),destroy(){cancelAnimationFrame(raf);clearTimeout(hush);off.abort();S.traverse(o=>{o.dispose?.();o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});for(const p of pals)for(const f of p.f)f.dispose();L.dispose();R.dispose();R.forceContextLoss();delete window.myFarm;el.classList.remove('deco','visit');el.replaceChildren()}}}
+  window.myFarm={plan,get who(){return who},get night(){return night},set hour(h){myHour=h;light(h)},fog:S.fog,wild:wildM,pals,W,V,info:R.info,get editing(){return editing},get trial(){return trial},get quick(){return quick},project(x,y){const v=new T.Vector3(x-H,.1,y-H).project(cam);return[(v.x+1)/2*W0,(1-v.y)/2*H0]}};
+  return{gift:()=>changed(),destroy(){cancelAnimationFrame(raf);clearTimeout(hold);gMat.dispose();gBulb.dispose();clearTimeout(hush);off.abort();S.traverse(o=>{o.dispose?.();o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});for(const p of pals)for(const f of p.f)f.dispose();L.dispose();R.dispose();R.forceContextLoss();delete window.myFarm;el.classList.remove('deco','visit');el.replaceChildren()}}}

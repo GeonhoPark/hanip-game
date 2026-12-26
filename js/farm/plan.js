@@ -62,9 +62,11 @@ export function createPlan(store,clock=Date.now,endless=false){
     // 거둔 동전을 돌려준다. 아직이면 0
     harvest(id){const o=get(id);if(!o?.c||left(o)>0)return 0;const n=CROPS[o.c].pay;S.coins+=n;delete o.c;delete o.t;done();return n},
     // 가방에 있으면 꺼내고, 없으면 산다
-    add(k,x,y){const t=THINGS[k];if(!t?.cost)return'놓을 수 없어요';if(S.items.length>=MAX)return`농장에는 ${MAX}개까지 놓을 수 있어요`;if(k=='field'&&!S.bag.field&&S.items.filter(o=>o.k==k).length>=FIELDS)return`밭은 ${FIELDS}개까지 만들 수 있어요`;
-      if(!S.bag[k]&&poor(t.cost))return`동전이 ${t.cost}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;if(!free(k,x,y))return'그 자리에는 이미 다른 것이 있어요';
-      if(S.bag[k]){if(!--S.bag[k])delete S.bag[k]}else spend(t.cost);const o={id:id++,k,x,y,r:0};S.items.push(o);paint();return done()},
+    // can은 자리와 상관없이 놓을 수 있는지만 본다
+    can(k){const t=THINGS[k];if(!t?.cost)return'놓을 수 없어요';if(S.items.length>=MAX)return`농장에는 ${MAX}개까지 놓을 수 있어요`;if(k=='field'&&!S.bag.field&&S.items.filter(o=>o.k==k).length>=FIELDS)return`밭은 ${FIELDS}개까지 만들 수 있어요`;
+      if(!S.bag[k]&&poor(t.cost))return`동전이 ${t.cost}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;return''},
+    add(k,x,y,r=0){const why=P.can(k),t=THINGS[k];if(why)return why;if(!free(k,x,y))return'그 자리에는 이미 다른 것이 있어요';
+      if(S.bag[k]){if(!--S.bag[k])delete S.bag[k]}else spend(t.cost);const o={id:id++,k,x,y,r};S.items.push(o);paint();return done()},
     move(id,x,y){const o=get(id);if(!o||!free(o.k,x,y,id))return'그 자리에는 이미 다른 것이 있어요';o.x=x;o.y=y;paint();return done()},
     turn(id){const o=get(id);if(o)o.r=(o.r+1)%4;return done()},
     keep(id){const o=get(id);if(!o||!THINGS[o.k].cost)return'집은 가방에 넣을 수 없어요. 옮기기만 돼요';if(o.c)return'작물이 있어요. 거둔 다음에 넣어 주세요';S.items=S.items.filter(q=>q!=o);S.bag[o.k]=(S.bag[o.k]||0)+1;paint();return done()},
