@@ -1,0 +1,46 @@
+// 휴대폰에 저장해 두고 열기(sw.js, js/update.js), 앱 정보, 오류 모으기(js/report.js)를 확인한다. 실제 서버에는 닿지 않는다
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright'),{pack,hash}=require('./pack.js'),W=path.join(__dirname,'..');
+const part=process.argv[2]||'';let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)};
+const mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};
+// 버전을 바꿔 가며 보여주는 서버. change에 적은 파일만 다르게 준다
+let change={},broken=false,hits=[],got=[],refuse=false;const P=pack();
+const body=u=>u=='/js/config.js'?`export const firebase={apiKey:'fake',projectId:'demo',databaseURL:'http://127.0.0.1:${srv.address().port}/db'};`:(u=='/'?P.html:fs.readFileSync(W+u))+(change[u]||'');
+const sw=()=>{const l={...P.list};for(const u of['/js/config.js',...Object.keys(change)])l[u]=hash(Buffer.from(body(u)));return P.sw.replace(/\/\*v\*\/.*?\/\*v\*\//,`'t${hash(JSON.stringify(l)).slice(0,6)}'`).replace(/\/\*f\*\/.*?\/\*f\*\//,JSON.stringify(l))};
+const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];hits.push(u);if(u.startsWith('/db/')){let b='';q.on('data',d=>b+=d);q.on('end',()=>{if(!refuse)got.push([u,JSON.parse(b)]);r.writeHead(refuse?401:200);r.end('{}')});return}
+  const f=W+(u=='/'?'/index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mt[path.extname(f)]||'text/plain','cache-control':'no-store'});r.end(u=='/sw.js'?sw():broken&&u=='/js/site.js'?'망가짐':/\.(png|jpg|webp)$/.test(u)?fs.readFileSync(f):body(u))});
+(async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const U=`http://127.0.0.1:${srv.address().port}/`,// 바깥 인터넷은 주소를 못 찾게 해서 막는다. 시험 도구의 route로 막으면 새 버전이 없어도 있다고 잘못 알린다
+  b=await chromium.launch({args:['--mute-audio','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  await c.addInitScript(()=>{localStorage.nick||=('배고픈두부');localStorage['sw-test']='1';sessionStorage.n=+(sessionStorage.n||0)+1});
+  const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));const loads=()=>p.evaluate(()=>+sessionStorage.n),home=()=>p.waitForSelector('#home .hero h2');
+  // 저절로 다시 여는 때와 겹치면 브라우저가 앞의 것을 취소한다
+  const again=()=>p.reload().catch(e=>{if(!/ABORTED|interrupted/.test(e.message))throw e});
+  await p.goto(U);await home();await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:30000});o('첫 방문 뒤에 저장을 마침, 화면은 다시 열지 않음',await loads()==1);
+  if(part!='b'){hits=[];await again();await home();o('두 번째는 저장한 것으로 염',!hits.some(u=>/^\/(js|vendor|games)\/|css$|^\/$/.test(u)),hits.join(' '));
+  await c.setOffline(true);await again();await home();o('인터넷 없이 홈',true);
+  await p.goto(U+'#farm');await p.waitForFunction(()=>window.myFarm,null,{timeout:30000});o('인터넷 없이 농장',true);
+  for(const g of['egg','tofu']){await p.goto(U+'#'+g);await p.waitForSelector('#start',{timeout:30000});o('인터넷 없이 '+g,true)}
+  await c.setOffline(false);await p.goto(U+'#');await home();
+  // 새 버전: 막 열었을 때는 저절로, 노는 중에는 홈으로 돌아올 때
+  change={'/js/app.js':'\nwindow.ver=2;'};hits=[];await again();await p.waitForFunction(()=>window.ver==2,null,{timeout:20000});o('열자마자 새 버전으로 바뀜',true);const down=hits.filter(u=>/^\/(js|vendor|games)\//.test(u));o('바뀐 파일만 받음',down.length==1,down.join(' '));
+  await p.goto(U+'#egg');await p.waitForSelector('#start');await p.waitForTimeout(800);change={'/js/app.js':'\nwindow.ver=3;'};await p.evaluate(async()=>{await(await navigator.serviceWorker.getRegistration()).update()});await p.waitForFunction(async()=>(await navigator.serviceWorker.getRegistration()).waiting,null,{timeout:20000});await p.waitForTimeout(800);o('게임 중에는 그대로',await p.evaluate(()=>window.ver)==2);
+  await p.evaluate(()=>{location.hash=''});await p.waitForFunction(()=>window.ver==3,null,{timeout:20000});o('홈으로 돌아오면 바뀜',true);o('예전 저장본은 지움',await p.evaluate(async()=>(await caches.keys()).filter(k=>k.startsWith('hanip-')).length)==1);
+  // 올리는 중이라 파일이 어긋나면 예전 버전을 쓴다
+  change={'/js/app.js':'\nwindow.ver=4;','/js/site.js':'\n//4'};broken=true;await again();await home();await p.waitForTimeout(2500);o('어긋난 새 버전은 쓰지 않음',await p.evaluate(()=>window.ver)==3&&!await p.evaluate(async()=>(await navigator.serviceWorker.getRegistration()).waiting));broken=false;
+  await again();await p.waitForFunction(()=>window.ver==4,null,{timeout:20000});o('다음에 제대로 받음',true);
+  }if(part!='a'){if(part){change={'/js/app.js':'\nwindow.ver=4;'};await again();await p.waitForFunction(()=>window.ver==4,null,{timeout:20000});await p.waitForTimeout(500)}
+  // 저장본이 망가졌으면 지우고 새로 연다
+  await p.evaluate(async()=>{const k=(await caches.keys()).find(k=>k.startsWith('hanip-')),h=await caches.open(k);await h.put('/js/app.js',new Response('이건 코드가 아니에요(',{headers:{'content-type':'text/javascript'}}))});await again();await p.waitForFunction(()=>window.ver==4,null,{timeout:20000});o('망가진 저장본에서 살아남',true);
+  o('오류 없음',!errs.filter(e=>!/이건|Unexpected|Invalid/.test(e)).length,errs.join(' | '));
+  // 오류 모으기
+  await p.waitForTimeout(1500);  await p.evaluate(()=>{location.hash='#r1234'});await p.waitForTimeout(300);got=[];refuse=true;await p.evaluate(()=>{for(let i=0;i<3;i++)setTimeout(()=>{throw new TypeError('펑 https://x.com/a?token=abc me@x.com '+'k'.repeat(40)+' visit-abcdef')});Promise.reject(new DOMException('그만','AbortError'))});await p.waitForTimeout(700);
+  const kept=await p.evaluate(()=>JSON.parse(localStorage.errs));o('못 보내면 하나만 저장해 둠',kept.length==1,JSON.stringify(kept.map(x=>x.d.m)));refuse=false;await p.evaluate(()=>dispatchEvent(new Event('online')));await p.waitForTimeout(500);const d=got[0]?.[1]||{};
+  o('다시 연결되면 보냄',got.length==1&&/^\/db\/errors\/[0-9a-f]{3}\.json$/.test(got[0][0])&&await p.evaluate(()=>localStorage.errs)=='[]',got[0]?.[0]);o('비밀이 될 만한 것은 빠짐',/펑/.test(d.m)&&!/token|abc|me@|kkkk|x\.com/.test(JSON.stringify(d))&&!/두부|1234/.test(JSON.stringify(d))&&d.p=='room',JSON.stringify(d));
+  // 앱 정보와 공유 그림
+  const m=JSON.parse(fs.readFileSync(W+'/manifest.webmanifest')),size=f=>{const x=fs.readFileSync(W+'/'+f);return x.readUInt32BE(16)+'x'+x.readUInt32BE(20)};o('아이콘 크기',m.icons.every(i=>size(i.src)==i.sizes)&&size('icons/180.png')=='180x180');
+  const cdp=await c.newCDPSession(p),{errors}=await cdp.send('Page.getAppManifest'),{installabilityErrors:i}=await cdp.send('Page.getInstallabilityErrors');o('앱으로 추가할 수 있음',!errors.length&&!i.filter(x=>x.errorId!='in-incognito').length,JSON.stringify(i));
+  o('공유 그림',/og:image" content="https:\/\/mini-bddfc\.web\.app\/icons\/share\.jpg/.test(P.html)&&fs.statSync(W+'/icons/share.jpg').size<3e5);
+  await p.goto(U+'#');await p.waitForTimeout(3500);await p.goto(U+'#games');await p.waitForTimeout(3000);const n0=await loads();await p.goto(U+'#games');await p.goto(U+'#');await p.waitForTimeout(2000);o('저절로 계속 다시 열지 않음',await loads()==n0);
+  // 해와 달은 단추에 가리지 않는다
+  for(const[n,w]of[['검토',390],['배고픈두부',390],['배고픈두부맛있는두부',390],['배고픈두부',320],['배고픈두부',740]]){await p.setViewportSize({width:w,height:844});for(const h of['','games']){await p.evaluate(n=>{localStorage.nick=n},n);await p.goto(U+'#'+h);await again();await p.waitForTimeout(700);const r=await p.evaluate(()=>{const s=document.querySelector('.sun'),a=s.getBoundingClientRect();const t=[...document.querySelectorAll('#hub header')].find(x=>x.offsetParent);return[...t.children].slice(1).every(x=>x.getBoundingClientRect().left>=a.right+5||x.getBoundingClientRect().bottom<=a.top+2)&&a.left>t.getBoundingClientRect().left?'보임':'가림'});o(`달 ${n} ${w} ${h||'home'}`,r!='가림',r)}}
+  }o('마지막까지 오류 없음',!errs.filter(e=>!/이건|Unexpected|Invalid|펑|그만/.test(e)).length,errs.join(' | '));await b.close();srv.close();process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message.slice(0,700),e.stack.split('\n').slice(-3).join());process.exit(1)});

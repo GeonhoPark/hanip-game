@@ -2,6 +2,22 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "errors": {
+      "$k": {
+        ".write": "newData.exists() && $k.matches(/^[0-9a-f]{3}$/)",
+        ".validate": "newData.hasChildren(['k', 'm', 'n', 't'])",
+        "k": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "m": { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "s": { ".validate": "newData.isString() && newData.val().length <= 600" },
+        "p": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "v": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "b": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "o": { ".validate": "newData.isBoolean()" },
+        "n": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() == data.val() + 1 : newData.val() == 1)" },
+        "t": { ".validate": "newData.val() == now" },
+        "$other": { ".validate": false }
+      }
+    },
     "rooms": {
       "$code": {
         ".read": "auth != null",

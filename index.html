@@ -5,7 +5,23 @@
 <title>한입 게임</title>
 <meta name="claude:search" content="음식이 주인공인 3D 미니게임 9종 모음. 홈에서 오늘의 추천과 최근에 한 게임을 보고, 게임 탭에서 종류나 이름으로 골라 플레이한다. 두부 피하기, 계란 굴리기, 김밥 러너, 팬케이크 쌓기, 떡볶이 숨기, 새우 점프, 만두 밀치기, 냉장고 습격, 셰프 되기. 닉네임을 정하면 게임이 끝날 때 순위와 1~3위가 나오고, 게임별 전체 순위도 볼 수 있다. 3D 농장에서 작물을 심고 거두고 원하는 대로 꾸미고 땅을 넓힐 수 있다. 친구를 추가해서 농장에 놀러 갈 수 있다. 방 번호로 친구 최대 8명이 함께 할 수 있다. 조작 연습과 난이도 3단계가 있다. 캐릭터 카드로 된 목록과 분식집 영수증 결과 화면. Mini game arcade, stack, endless runner, dodge, food.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Jua&display=swap">
+<meta name="description" content="두부, 계란, 김밥이 주인공인 3D 미니게임과 나만의 농장. 친구와 최대 8명까지 함께 해요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="한입 게임">
+<meta property="og:title" content="한입 게임">
+<meta property="og:description" content="음식 친구들과 노는 3D 미니게임! 친구와 함께 하고, 나만의 농장도 가꿔요.">
+<meta property="og:url" content="https://mini-bddfc.web.app/">
+<meta property="og:image" content="https://mini-bddfc.web.app/icons/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+<meta name="apple-mobile-web-app-title" content="한입 게임">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Jua&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="games/tofu/style.css">
 <link rel="stylesheet" href="theme.css">
@@ -14,6 +30,7 @@
 <link rel="stylesheet" href="friends.css">
 <link rel="stylesheet" href="settings.css">
 <link rel="stylesheet" href="scene.css">
+<!--first--><link rel="modulepreload" href="js/rules.js"><link rel="modulepreload" href="js/games.js"><link rel="modulepreload" href="js/rank.js"><link rel="modulepreload" href="js/config.js"><link rel="modulepreload" href="js/ranking.js"><link rel="modulepreload" href="js/home.js"><link rel="modulepreload" href="js/prefs.js"><link rel="modulepreload" href="js/farm/plan.js"><link rel="modulepreload" href="js/net.js"><link rel="modulepreload" href="js/site.js"><link rel="modulepreload" href="js/account.js"><link rel="modulepreload" href="js/social.js"><link rel="modulepreload" href="js/login.js"><link rel="modulepreload" href="js/room.js"><link rel="modulepreload" href="js/match.js"><link rel="modulepreload" href="js/yard.js"><link rel="modulepreload" href="js/guide.js"><link rel="modulepreload" href="js/items.js"><link rel="modulepreload" href="js/settings.js"><link rel="modulepreload" href="js/update.js"><link rel="modulepreload" href="js/scene.js"><link rel="modulepreload" href="js/friends.js"><link rel="modulepreload" href="js/report.js"><link rel="modulepreload" href="js/chars.js"><link rel="modulepreload" href="vendor/three.module.min.js"><!--/first-->
 </head>
 <body>
 <main id="hub">
@@ -34,6 +51,10 @@
 <div id="gate" hidden><img class="roll" src="games/tofu/face.webp" alt=""><form class="card" id="nform"><h2 id="ntitle">닉네임을 정해 주세요</h2><p>순위표에 보일 이름이에요. 실명 말고 별명이 좋아요.</p>
 <input id="nick" name="nickname" type="text" aria-labelledby="ntitle" aria-describedby="nerr" placeholder="예: 배고픈두부" autocomplete="nickname" autocapitalize="off" spellcheck="false" enterkeyhint="done"><p id="nerr" role="alert"></p>
 <button class="go" id="nok">이 이름으로 시작</button><div class="sub"><button type="button" id="ncancel">취소</button></div><button type="button" id="nlogin" hidden>전에 로그인한 적이 있어요</button></form></div>
-<script type="module">import(location.hostname.endsWith('.github.io')?'./js/moved.js':'./js/app.js')</script>
+<script type="module">
+import(location.hostname.endsWith('.github.io')?'./js/moved.js':'./js/app.js').catch(async e=>{console.error(e);
+  // 저장해 둔 파일이 잘못됐으면 한 번만 지우고 새로 받는다
+  try{if(!navigator.serviceWorker?.controller||!navigator.onLine||sessionStorage.fixed)return;sessionStorage.fixed=1;for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k);location.reload()}catch{}})
+</script>
 </body>
 </html>

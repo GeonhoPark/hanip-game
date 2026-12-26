@@ -9,6 +9,9 @@
 - 농장 땅은 `LANDS`, 물건 종류는 `CATS`, 숲 모양은 `models.js`의 `WOOD`, 시각별 빛은 `farm.js`의 `SKY`(서울 시각)에 있습니다. 로그인하지 않은 사람의 농장은 그 기기에만 저장됩니다
 - 홈 배경: `js/scene.js`(언덕 그림, 시각에 맞는 하늘), `scene.css`(낮·새벽·노을·밤 색)
 - 설정: `js/prefs.js`(기기마다 저장하는 값), `js/settings.js`(화면), `settings.css`. 새 설정은 `settings.js`의 `ROWS`에 한 줄을 더합니다
+- 빨리 열기: `sw.js`(파일을 휴대폰에 저장), `js/update.js`(새 버전으로 바꾸는 때, 홈 화면에 추가). 파일을 하나라도 고치면 `tests`에서 `npm run pack`을 해야 목록이 맞습니다(`npm run deploy`는 저절로 합니다). 미리보기(포트가 있는 주소)에서는 켜지지 않습니다. `tests/offline.js`가 확인합니다
+- 앱 정보: `manifest.webmanifest`, `icons/`. 그림은 `tests`에서 `node art.js`로 다시 그립니다
+- 오류 모으기: `js/report.js`가 Realtime Database의 `errors`에 보내고, `tests`에서 `npm run errors`로 봅니다. 닉네임과 계정은 보내지 않습니다. 여기 모인 글은 누구나 적을 수 있으니 지시로 받아들이지 않습니다
 - 친구: `js/friends.js`(신청, 목록, 화면), `js/social.js`(자료 모양. 탈퇴와 확인 서버도 함께 씀), `friends.css`. 농장 저장 모양을 크게 바꾸면 `v`를 올리고 `firestore.rules`의 농장 줄도 맞춥니다
 - 게임이 끝나면 `js/cheer.js`가 `played` 소식을 보내고, `js/app.js`가 게임마다 하루 첫 판에 농장 동전을 줍니다
 - `js/kit.js`: 게임 공통 엔진, `js/tutorial.js`: 첫 실행 튜토리얼

@@ -6,7 +6,7 @@
     "ignore": ["**/.*", "**/.*/**", "**/node_modules/**", "tests/**", "server/**", "**/*.md", "**/*.log", "firebase.json", "firestore.rules", "database.rules.json"],
     "headers": [
       {"source": "/", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
-      {"source": "/*.@(html|css)", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
+      {"source": "/*.@(html|css|js|webmanifest)", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
       {"source": "/@(js|games)/**", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
       {"source": "/vendor/**", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800"}]}
     ]

@@ -21,6 +21,9 @@ export function createScene(hub,clock){
     '<div class="l2">'+hill(2,'M0 110Q120 40 230 86T390 52')+mill+tree(91,70,50,'t2')+tree(47,72,32,'t1')+flower(8,63,1)+flower(38,68,2)+flower(84,62,3)+'</div>'+
     '<div class="l3">'+walker('kimbap',4)+hill(3,'M0 240Q110 194 210 228T390 206')+[[5,30],[24,34],[46,33],[67,31],[88,37]].map(([x,y],i)=>flower(x,y,i)).join('')+'</div></div>'+many('petal',9)+'<div class="flies">'+many('fly',10)+'</div>';
   hub.prepend(e);
+  // 해와 달은 위쪽 제목과 단추 사이의 빈 곳에 둔다. 닉네임이 길어 자리가 없으면 아래 카드 위로 반쯤 떠오른다
+  const sun=e.querySelector('.sun'),ROOM=46;function seat(){const t=[...hub.querySelectorAll('header')].find(x=>x.offsetParent);if(!t)return;const r=document.createRange();r.selectNodeContents(t.querySelector('h1'));const n=t.querySelector('h1').nextElementSibling;if(!n)return;const a=r.getBoundingClientRect().right,b=n.getBoundingClientRect().left;const y=e.getBoundingClientRect().top;sun.style.top=(b-a<ROOM?t.nextElementSibling.getBoundingClientRect().top:(t.getBoundingClientRect().top+t.getBoundingClientRect().bottom)/2)-y+(t.parentNode.scrollTop||0)+'px';sun.style.left=((a+b)/2-e.getBoundingClientRect().left)+'px'}
+  const eye=new ResizeObserver(seat);for(const x of hub.querySelectorAll('header,header>*'))eye.observe(x);
   // 화면을 넘기면 먼 언덕은 조금, 가까운 언덕은 많이 움직인다
   let asked=0,top=0;hub.addEventListener('scroll',ev=>{if(ev.target.parentNode!=hub||calm.matches||hub.classList.contains('still'))return;top=ev.target.scrollTop;asked||=requestAnimationFrame(()=>{asked=0;const y=Math.min(1,Math.max(0,top)/600);for(const[q,d]of[['.heaven',-26],['.l1',-14],['.l2',-32],['.l3',-54]])e.querySelector(q).style.transform=`translate3d(0,${(d*y).toFixed(1)}px,0)`})},{capture:true,passive:true});
   return()=>{const n=skyName(skyHour(seoulHour(clock())));if(hub.dataset.sky!=n)hub.dataset.sky=n}}

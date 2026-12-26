@@ -9,9 +9,9 @@
 .heaven,.land,.l1,.l2,.l3,.walk,.flies{position:absolute;inset:0}.land,.flies{top:auto;height:44%}
 /* 해와 달, 별 */
 .stars{left:0;top:0;width:100%;height:55%;fill:#fff6cf;opacity:var(--star)}
-.sun{left:40.5%;top:calc(max(14px,env(safe-area-inset-top)) + 22px);width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--sunc)}
-.sun::before,.sun::after{content:"";position:absolute;border-radius:50%;background:var(--sunc)}.sun::before{inset:-8px;opacity:.3;animation:glow 3.6s ease-in-out infinite}
-.sun::after{inset:-12px;opacity:.85;background:repeating-conic-gradient(var(--sunc) 0 14deg,#0000 14deg 45deg);-webkit-mask:radial-gradient(#0000 21.5px,#000 22px 28px,#0000 28.5px);mask:radial-gradient(#0000 21.5px,#000 22px 28px,#0000 28.5px);animation:spin 24s linear infinite}
+.sun{left:40.5%;top:calc(max(14px,env(safe-area-inset-top)) + 22px);width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--sunc)}
+.sun::before,.sun::after{content:"";position:absolute;border-radius:50%;background:var(--sunc)}.sun::before{inset:-6px;opacity:.3;animation:glow 3.6s ease-in-out infinite}
+.sun::after{inset:-10px;opacity:.85;background:repeating-conic-gradient(var(--sunc) 0 14deg,#0000 14deg 45deg);-webkit-mask:radial-gradient(#0000 16.5px,#000 17px 22px,#0000 22.5px);mask:radial-gradient(#0000 16.5px,#000 17px 22px,#0000 22.5px);animation:spin 24s linear infinite}
 #hub[data-sky=night] .sun::after{display:none}
 @keyframes glow{50%{transform:scale(1.22)}}@keyframes spin{to{transform:rotate(360deg)}}
 .shoot{display:none!important;left:78%;top:20px;width:70px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff6cf,#0000);opacity:0;animation:shoot 11s ease-in infinite}
@@ -43,5 +43,4 @@
 html.calm #hub .scene *,html.calm #hub .scene *::before,html.calm #hub .scene *::after,#hub.still .scene *,#hub.still .scene *::before,#hub.still .scene *::after{animation:none!important}
 html.calm .cloud,#hub.still .cloud{transform:translateX(var(--x))}html.calm :is(.heaven,.l1,.l2,.l3),#hub.still :is(.heaven,.l1,.l2,.l3){transform:none!important}
 html.calm :is(.bird,.petal,.shoot,.walk),#hub.still :is(.bird,.petal,.shoot,.walk){display:none!important}
-@media(max-width:350px){.scene .sun{display:none}}
-@media(min-width:700px){.sun{left:30%}.tree{scale:1.5}.mill{scale:1.5;transform-origin:50% 100%}}
+@media(min-width:700px){.tree{scale:1.5}.mill{scale:1.5;transform-origin:50% 100%}}

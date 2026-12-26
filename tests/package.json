@@ -5,10 +5,12 @@
   "scripts": {
     "dev": "node serve.js",
     "dev:multi": "firebase emulators:exec --config ../firebase.json --project demo-game --only auth,database \"node serve.js --multi\"",
+    "pack": "node pack.js",
+    "errors": "node errors.js",
     "test": "node run.js solo",
     "test:multi": "firebase emulators:exec --config ../firebase.json --project demo-game --only auth,database,firestore \"node run.js multi\"",
     "check:live": "node live.mjs",
-    "deploy": "firebase deploy --config ../firebase.json --project mini-bddfc --only hosting"
+    "deploy": "node pack.js && firebase deploy --config ../firebase.json --project mini-bddfc --only hosting"
   },
   "devDependencies": {
     "firebase-tools": "13.35.1",

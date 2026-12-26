@@ -11,3 +11,4 @@ html.calm .go,html.calm .go:active{transition:none}
 html.calm #tip,html.calm #rim,html.calm #rim.ending,html.calm #power.ending{animation:none}
 html.calm #power .ending,html.calm #feed div{animation:none}
 html.calm .bubble{animation:none}
+.setadd{width:100%;min-height:48px;border-radius:18px;background:var(--sun);color:var(--brown);font-size:18px;box-shadow:0 3px 0 #d99a1a}.setadd:disabled{opacity:.6}
