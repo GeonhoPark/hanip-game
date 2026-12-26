@@ -14,7 +14,7 @@ const ball=(r,a=12,b=9)=>new T.SphereGeometry(r,a,b),rod=(a,b,h,n=10)=>new T.Cyl
 const roof=(r,h)=>{const g=new T.ConeGeometry(r,h,4).toNonIndexed();g.rotateY(Math.PI/4);g.computeVertexNormals();return g};
 const soil=()=>{add(rbox(1.86,.24,1.86,.07),'#8a5230',0,.08,0);for(const z of[-.66,-.22,.22,.66]){const m=add(new T.CapsuleGeometry(.12,1.35,3,8),'#a8683a',0,.17,z);m.rotation.z=Math.PI/2;m.scale.x=.7}};
 const each=f=>{for(const z of[-.66,-.22,.22,.66])for(const x of[-.6,0,.6])f(x+Math.sin(x*9+z*7)*.05,z)};
-const leaf=(x,y,z,s,k,a)=>{const m=add(ball(.13,8,6),k,x+Math.cos(a)*.1*s,y,z+Math.sin(a)*.1*s);m.scale.set(1.15*s,.3*s,.6*s);m.rotation.set(0,-a,.5,'YXZ')};
+const leaf=(x,y,z,s,k,a)=>{const m=add(ball(.13,12,8),k,x+Math.cos(a)*.1*s,y,z+Math.sin(a)*.1*s);m.scale.set(1.15*s,.3*s,.6*s);m.rotation.set(0,-a,.5,'YXZ')};
 const windows=(d,y,x)=>{for(const s of[-1,1]){add(rbox(.44,.46,.06,.03),'#fffef8',s*x,y,d);add(rbox(.34,.36,.08,.03),'#7ccdf2',s*x,y,d)}};
 
 // 둥근 나무. 열매 색을 주면 열매가 달린다
@@ -71,12 +71,12 @@ const SHAPE={
 };
 // 농장 둘레의 숲. 수백 그루라서 면이 적은 모양을 쓴다. 키가 1쯤 되게 맞춰서 farm.js가 크기만 바꾼다
 const WOOD={
-  bush(){add(ball(.42,7,5),'#5c9c38',-.12,.3,0);add(ball(.36,7,5),'#6fb044',.26,.26,.1)},
-  bloom(){add(ball(.4,7,5),'#68a83e',0,.28,0);for(const[x,y,z]of[[.2,.5,.24],[-.24,.52,.12],[.02,.64,-.08],[.3,.44,-.12]])add(ball(.09,5,4),'#ffd9e4',x,y,z)},
-  leafy(){add(rod(.06,.09,.4,5),'#7d4a26',0,.18,0);add(ball(.34,8,6),'#4b8f30',-.09,.56,.03);add(ball(.29,8,6),'#5ea63a',.13,.7,-.03)},
-  pine(){add(rod(.05,.07,.25,5),'#7d4a26',0,.1,0);add(new T.ConeGeometry(.33,.56,7),'#2f7a45',0,.45,0);add(new T.ConeGeometry(.24,.48,7),'#3c9052',0,.77,0)},
+  bush(){add(ball(.42,12,8),'#5c9c38',-.12,.3,0);add(ball(.36,12,8),'#6fb044',.26,.26,.1)},
+  bloom(){add(ball(.4,12,8),'#68a83e',0,.28,0);for(const[x,y,z]of[[.2,.5,.24],[-.24,.52,.12],[.02,.64,-.08],[.3,.44,-.12]])add(ball(.09,8,6),'#ffd9e4',x,y,z)},
+  leafy(){add(rod(.06,.09,.4,5),'#7d4a26',0,.18,0);add(ball(.34,12,8),'#4b8f30',-.09,.56,.03);add(ball(.29,12,8),'#5ea63a',.13,.7,-.03)},
+  pine(){add(rod(.05,.07,.25,5),'#7d4a26',0,.1,0);add(new T.ConeGeometry(.33,.56,11),'#2f7a45',0,.45,0);add(new T.ConeGeometry(.24,.48,11),'#3c9052',0,.77,0)},
   // 먼 곳은 나무 여러 그루를 뭉친 덩어리로 채운다
-  grove(){for(const[x,y,z,r,c]of[[-.3,.3,.1,.36,'#47882f'],[.28,.34,.22,.36,'#549a37'],[.05,.42,-.28,.38,'#3e7d34']])add(ball(r,6,4),c,x,y,z)}
+  grove(){for(const[x,y,z,r,c]of[[-.3,.3,.1,.36,'#47882f'],[.28,.34,.22,.36,'#549a37'],[.05,.42,-.28,.38,'#3e7d34']])add(ball(r,7,5),c,x,y,z)}
 };
 let wild=null;export const woods=()=>wild??=Object.fromEntries(Object.entries(WOOD).map(([k,f])=>[k,merge(model(f)[0])]));
 let made=null;const pals={};

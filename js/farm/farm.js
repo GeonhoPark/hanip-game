@@ -126,7 +126,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   function rings(now){ring.visible=!!who;if(!who)return;const m=who.m.position;ring.position.set(m.x,.04,m.z);if(follow){W.x=m.x;W.z=m.z}if(flag.visible)flag.scale.setScalar(calm?1:1+Math.sin(now/160)*.15)}
 
   // ---- 카메라
-  let W0=1,H0=1,wide=false,sharp=2;const V={x:0,z:0,d:34,a:.7},W={...V};
+  let W0=1,H0=1,wide=false,sharp=3;const V={x:0,z:0,d:34,a:.7},W={...V};
   const near=()=>({x:-.4,z:.8,d:cl((plan.land*.5+13)/Math.min(1,W0/H0*1.35),22,46),a:W.a}),far=()=>({x:0,z:0,d:cl((plan.land*.72+2)/TAN/1.12/Math.min(1,W0/H0),40,190),a:W.a}),bound=()=>{const b=plan.land/2+1;W.x=cl(W.x,-b,b);W.z=cl(W.z,-b,b);W.d=cl(W.d,12,far().d*1.05)};
   function size(){W0=innerWidth;H0=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(W0,H0,false);cam.aspect=W0/H0;cam.setViewOffset(W0,H0,0,H0*.08,W0,H0);cam.updateProjectionMatrix()}
   function camera(dt){const k=1-Math.exp(-dt*12);for(const i in V)V[i]+=(W[i]-V[i])*k;const h=Math.cos(PITCH)*V.d;cam.position.set(V.x+Math.sin(V.a)*h,Math.sin(PITCH)*V.d,V.z+Math.cos(V.a)*h);cam.near=V.d*.3;cam.far=V.d*2+30;S.fog.near=V.d*1.2;S.fog.far=V.d*1.95;cam.updateProjectionMatrix();cam.lookAt(V.x,0,V.z);cam.updateMatrixWorld()}
@@ -155,12 +155,14 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
 
   // ---- 반복. 8초 동안 만지지 않으면 배터리를 아끼려고 절반만 그린다
   let raf=0,last=0,touched=performance.now(),tick=0,skip=false,shown=false;const awake=()=>{touched=performance.now()};for(const n of['pointerdown','pointermove','keydown','wheel'])on(window,n,awake,{passive:true,capture:true});on(window,'resize',()=>{size();awake()});on(document,'visibilitychange',()=>{last=0;awake()});
-  const Qy=createQuality(store,q=>{sharp=[2,1.6,1.25][q];L.level(q);for(const k in wildM)wildM[k].castShadow=q<1&&k!='grove';sun.castShadow=q<2;size()});
+  // 화질. 요즘 휴대폰은 화면이 3배로 촘촘해서 거기까지 맞추고, 느리면 낮춘다. 게임과 무게가 달라서 단계를 따로 기억한다
+  const SHARP=[3,2.25,1.6,1.25],own=k=>k=='look-q'?'farm-q':k,qs={get:k=>store.get(own(k)),set:(k,v)=>store.set(own(k),v)};
+  const Qy=createQuality(qs,q=>{sharp=SHARP[q];L.level(Math.max(0,q-1));for(const k in wildM)wildM[k].castShadow=q<2&&k!='grove';sun.castShadow=q<3;size()},SHARP.length);
   function frame(now){raf=requestAnimationFrame(frame);const idle=!editing&&now-touched>8000;if(idle&&(skip=!skip))return;const ms=last?now-last:0;last=now;const dt=Math.min(.05,ms/1000);if(!idle&&shown)Qy.frame(ms);
     if((tick-=ms)<=0){tick=1000;grow();light(myHour)}camera(dt);if(!calm)spin+=dt*1.1;if(dirty)place(now);spinAll(now);for(const p of pals)step(p,dt,now);rings(now);float();
     const o=plan.get(drag?.id||sel);mark.visible=!!o&&(editing||!o.c);if(mark.visible){const n=THINGS[o.k].n,[x,z]=mid(o.k,drag?.x??o.x,drag?.y??o.y);mark.position.set(x,.03,z);mark.scale.set(n,n,1);mark.material.color.set(drag&&!drag.ok?'#ff3d2a':'#ffc93d')}
     R.render(S,cam);shown=true}
-  let myHour;seedTray();light();if(!wants(store)){sharp=1.25;sun.castShadow=false}size();Object.assign(W,near());Object.assign(V,W);changed();choose(0);
+  let myHour;seedTray();light();if(!wants(qs,SHARP.length)){sharp=1.25;sun.castShadow=false}size();Object.assign(W,near());Object.assign(V,W);changed();choose(0);
   if(visit){el.classList.add('visit');$('.fcoin').hidden=$('.fedit').hidden=true;$('.fback').hidden=false}const fresh=!visit&&!store.get('farm-seen');if(!visit){store.set('farm-seen','1');plan.save()}$('.fsafe').hidden=!guest;
   say(visit?`${nick}네 농장에 놀러 왔어요!`:ripe?(fresh?'나만의 농장이에요! 동전이 떠 있는 콩밭을 눌러 거둬 보세요':'다 자란 밭이 있어요. 눌러서 거둬 보세요'):'어서 와요! 빈 밭을 누르면 씨앗을 심을 수 있어요',fresh?9000:4500);
   raf=requestAnimationFrame(frame);

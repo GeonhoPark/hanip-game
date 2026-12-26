@@ -9,15 +9,16 @@ function noise(seed,nx,ny=nx){let a=seed;const R=()=>{a=a*16807%2147483647;retur
   return(u,v,oct=4)=>{let s=0,k=.5,t=0;for(let o=0;o<oct;o++){const w=nx<<o,h=ny<<o;s+=k*at(o,w,h,u*w,v*h);t+=k;k*=.5}return s/t}}
 // 화질 단계: 0 전부, 1 조금 낮춤, 2 많이 낮춤, 3 다음부터 기본 그래픽. 낮춘 단계는 그날만 기억한다
 const day=()=>new Date().toDateString(),TOP=3;
-export const wants=store=>{const k=store.get('look');if(k)return k!='basic';const[q,d]=(store.get('look-q')||'').split('|');return!(+q>=TOP&&d==day())};
-export function createQuality(store,apply){const fixed=!!store.get('look'),[s,d]=(store.get('look-q')||'').split('|');let q=!fixed&&d==day()?Math.min(+s||0,TOP-1):0,n=0,sum=0,skip=700,before=0,late=false,done=fixed;
-  const set=(v,keep)=>{q=v;if(q<TOP)apply(q);if(keep)store.set('look-q',q+'|'+day());n=sum=0;skip=500};if(q)apply(q);
+export const wants=(store,top=TOP)=>{const k=store.get('look');if(k)return k!='basic';const[q,d]=(store.get('look-q')||'').split('|');return!(+q>=top&&d==day())};
+// top은 단계 수
+export function createQuality(store,apply,top=TOP){const fixed=!!store.get('look'),[s,d]=(store.get('look-q')||'').split('|');let q=!fixed&&d==day()?Math.min(+s||0,top-1):0,n=0,sum=0,skip=700,before=0,late=false,done=fixed;
+  const set=(v,keep)=>{q=v;if(q<top)apply(q);if(keep)store.set('look-q',q+'|'+day());n=sum=0;skip=500};if(q)apply(q);
   // ms는 앞 장면과의 간격. 한 번 길게 멈춘 것은 다른 앱에 다녀온 것으로 보고 넘기고, 이어지면 정말 느린 것이다.
   // 초당 42장보다 느리면 낮추고, 낮춰도 그대로면(절전 모드의 30장 제한 등) 되돌리고 멈춘다
   return{get level(){return q},frame(ms){if(done||!(ms>0))return;const gap=ms>500&&!late;late=ms>500;if(gap)return;if(skip>0){skip-=ms;return}sum+=ms;n++;if(n<75&&(sum<2000||n<3))return;const a=sum/n;n=sum=0;
     if(before&&a<40&&a>before*.92){done=true;before=0;set(q-1,true);return}
     if(a<=24){before=0;return}
-    if(q>=TOP-1){if(a>30)store.set('look-q',TOP+'|'+day());done=true;return}
+    if(q>=top-1){if(a>30)store.set('look-q',top+'|'+day());done=true;return}
     before=a;set(q+1,true)}}}
 export{noise,mix,st,rgb,blend};
 const made=new Map(),PW=256;let sky=null;
