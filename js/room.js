@@ -27,7 +27,7 @@ export function createRoomUI({el,games,nick,launch,setHash,goHome}){
   let shut=null;
   function pick(r){shut?.();const off=new AbortController(),d=h('div'),c=h('div','card'),gs=h('div','rgames');d.id='rgame';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','게임 고르기');
     const close=shut=()=>{shut=null;off.abort();d.remove();document.getElementById('rpick')?.focus({preventScroll:true})};
-    for(const g of games){const on=g.id==r.meta.game,b=btn(on?'on':'','',()=>{if(!on)r.setup({game:g.id});close()});b.setAttribute('aria-pressed',on);b.style.setProperty('--g',g.colors[0]);const i=h('img');i.src=g.face;i.alt='';b.append(i,h('span','',g.title));gs.append(b)}
+    for(const g of games){const on=g.id==r.meta.game,b=btn(on?'on':'','',()=>{if(!on)r.setup({game:g.id}).catch(()=>view?.yard.note('이 게임은 아직 친구 방에서 열 수 없어요. 조금 뒤에 다시 골라 주세요.'));close()});b.setAttribute('aria-pressed',on);b.style.setProperty('--g',g.colors[0]);const i=h('img');i.src=g.face;i.alt='';b.append(i,h('span','',g.title));gs.append(b)}
     c.append(h('h2','','게임 고르기'),gs,btn('rclose','닫기',close));d.append(c);d.onclick=e=>e.target==d&&close();
     d.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')close();if(e.key=='Tab'){const L=[...d.querySelectorAll('button')],n=L.indexOf(document.activeElement)+(e.shiftKey?-1:1);e.preventDefault();L.at(n%L.length).focus()}};
     addEventListener('hashchange',close,{signal:off.signal});document.body.append(d);d.querySelector('.on')?.focus({preventScroll:true})}

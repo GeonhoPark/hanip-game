@@ -8,10 +8,12 @@ export function createMatch(room,limit,byTime){
   const crowd=roster.length>4,EVERY=crowd?150:98,LAG=crowd?.3:.2;
   let pr=[0,0,0],ran=0,sent=0,mineDone=null,overAt=0,timed=false;const locks={},st={};
   for(const p of roster)st[p.slot]={buf:[],pn:0,gone:0,score:0,lives:null,res:null};
+  // 사람 수에 따라 길이가 다른 게임은 limit을 함수로 준다
+  if(typeof limit=='function')limit=limit(roster.length);
   const time=()=>(room.now()-startAt)/1000;
   const res=()=>{for(const p of roster){const r=room.players[p.slot]?.res?.split(',').map(Number);if(r&&r[0]==round&&!st[p.slot].res)st[p.slot].res={score:r[1],t:r[2]}}};
   const presence=()=>{for(const p of roster){const s=st[p.slot];if(p.slot==room.slot)continue;const here=!!room.players[p.slot]&&(time()<GONE+4||time()-(s.seen||0)<GONE);s.gone=here?0:s.gone||time()}};
-  room.onLive=(slot,v)=>{const s=st[slot],n=v.split(',').map(Number);if(!s||n[0]!=round||n.some(x=>!Number.isFinite(x)))return;const T=n[1];if(s.buf.length&&T<=s.buf.at(-1).T)return;s.seen=time();s.score=n[2];s.lives=n[3];if(n[4]>s.pn){s.pn=n[4];m.onPrank?.(slot,n[5],n[6])}s.buf.push({T,v:n.slice(7)});if(s.buf.length>14)s.buf.shift()};
+  room.onLive=(slot,v)=>{const s=st[slot],n=v.split(',').map(Number);if(!s||n[0]!=round||n.some(x=>!Number.isFinite(x)))return;const T=n[1];if(s.buf.length&&T<=s.buf.at(-1).T)return;s.seen=time();s.score=n[2];s.lives=n[3];if(n[4]>s.pn){s.pn=n[4];m.onPrank?.(slot,n[5],n[6])}const w=n.slice(7);s.buf.push({T,v:w});m.onMove?.(slot,w);if(s.buf.length>14)s.buf.shift()};
   room.onLock=(slot,v)=>{const n=v.split(',').map(Number);if(n[0]==round&&!n.some(x=>!Number.isFinite(x)))locks[n[1]]=[n[2],n[3]]};
   const m={slot:room.slot,mode,limit,roster,others:roster.filter(p=>p.slot!=room.slot),time,away:false,
     // rand: 공격과 지형. fork: 순서가 서로 섞이면 안 되는 곳(아이템)에 쓰는 별도의 난수
@@ -24,6 +26,8 @@ export function createMatch(room,limit,byTime){
     // 이번 화면에서 진행할 1/60초의 수
     steps(){const T=Math.min(time(),limit);if(T<0)return 0;const n=Math.floor(T/STEP)-ran;if(ran&&n>GONE*60)m.away=true;if(n>0)ran+=n;return Math.max(0,n)},
     timeUp:()=>time()>=limit,
+    // 부딪침처럼 급한 소식. push는 다음 장면에 바로 보내고, onMove(자리,값)는 받은 값을 섞지 않고 그대로 알려준다
+    onMove:null,push(){sent=0},raw:slot=>st[slot]?.buf.at(-1)?.v,
     send(score,lives,v){st[room.slot].score=score;const n=performance.now();if(mineDone||time()<0||n-sent<EVERY)return;sent=n;room.send([round,(ran*STEP).toFixed(2),Math.floor(score),lives,...pr,...v.map(x=>+(+x).toFixed(2))].join(','))},
     sample(slot,lag=LAG){const s=st[slot],b=s?.buf;if(!b?.length)return null;const T=ran*STEP-lag;let i=b.length-1;while(i>0&&b[i-1].T>=T)i--;const q=b[i],p=b[i-1];
       if(!p)return q.v;const k=Math.max(0,Math.min(1+.12/(q.T-p.T),(T-p.T)/(q.T-p.T)));return q.v.map((x,j)=>p.v[j]+(x-p.v[j])*k)},

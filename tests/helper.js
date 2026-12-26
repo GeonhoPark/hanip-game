@@ -6,7 +6,7 @@ const launch=()=>chromium.launch({args:['--use-gl=angle','--use-angle=swiftshade
 const LIM=+process.env.LIM||20,PORT=+process.env.PORT||20000+process.pid%20000,U=`http://127.0.0.1:${PORT}/`;
 const srv=http.createServer((q,r)=>{const f=W+(q.url.split('?')[0]=='/'?'/index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
  let b=fs.readFileSync(f);if(f.endsWith('config.js'))b=`export const firebase={apiKey:'fake',projectId:'demo-game',databaseURL:'http://127.0.0.1:9000?ns=demo-game-default-rtdb',authEmulator:'http://127.0.0.1:9099'};`;
- if(f.endsWith('game.js'))b=String(b).replace(/multi:\{limit:\d+/,'multi:{limit:'+LIM).replace(/limit:180/,'limit:'+LIM);
+ if(f.endsWith('game.js'))b=String(b).replace(/multi:\{limit:(\d+|n=>TURNS\(n\)\*15)/,'multi:{limit:'+LIM).replace(/limit:180/,'limit:'+LIM);
  r.writeHead(200,{'content-type':mt[path.extname(f)]||'text/plain'});r.end(b)}).listen(PORT);
 const M={viewport:{width:390,height:780},hasTouch:true,isMobile:true};
 // LOOK=rich,basic은 첫 사람만 고화질로 연다
@@ -17,7 +17,7 @@ async function open(b,nick,hash='',opt=M){const c=await b.newContext(opt),p=awai
 const auto=(p,idle)=>p.evaluate(idle=>{window.log={};const h=window.mini,t=window.tofuGame;
  if(h&&!idle){const f=h.g.step;h.g.step=function(dt){if(!h.G.out){const b=h.g.bot();h.G.ax=b.x||0;h.G.az=b.z||0;if('hold'in b)h.G.hold=b.hold;if(b.tap)h.g.tap()}return f.call(h.g,dt)}}
  if(t){let k=0;(function r(){const s=t.K.s;if(s&&t.K.ph=='stuck')for(const x of[s,s.b])if(x)log[x.n]=[x.ax,+x.c.toFixed(2),+x.o.toFixed(2),x.track?1:0];if(!idle&&!t.out&&t.state.mode=='play'){const P=t.P,all=s&&s.ty=='chop'?[s,s.b].filter(Boolean):[];t.keys.clear();for(const x of all){const d=(x.ax=='z'?P.x:P.z)-x.c;if(Math.abs(d)<1.2){if(x.ax=='z')t.keys.add((d>0&&P.x<3.8)||P.x<-3.8?'KeyD':'KeyA');else t.keys.add((d>0&&P.z<2.2)||P.z<-2.2?'KeyS':'KeyW')}}if(t.K.ph=='sweep'&&Math.abs(P.x-t.K.x)<2.9)P.buf=.05}if(window.tofuGame==t)requestAnimationFrame(r)})()}},idle);
-const pickGame=async(h,id)=>{await h.click('#rpick');await h.click(`.rgames button:nth-child(${['tofu','egg','kimbap','pancake','tteok','shrimp'].indexOf(id)+1})`);await h.waitForSelector('#rgame',{state:'detached'})};
+const pickGame=async(h,id)=>{await h.click('#rpick');await h.click(`.rgames button:nth-child(${['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge','chef'].indexOf(id)+1})`);await h.waitForSelector('#rgame',{state:'detached'})};
 async function party(b,n,game,mode='easy'){const h=await open(b,'방장두부');await h.tap('#friends');await h.tap('#rmake');await h.waitForSelector('.rcodebox b');const code=await h.textContent('.rcodebox b'),ps=[h];
  for(let i=1;i<n;i++){const p=await open(b,['','민지','철수철수철수철수철수','영희','지우','하늘','보리','콩이'][i],'#r'+code);await p.waitForSelector('#rready');ps.push(p)}
  await pickGame(h,game);await h.click(`.rmode button:nth-child(${['easy','normal','hard'].indexOf(mode)+1})`);await h.waitForTimeout(400);

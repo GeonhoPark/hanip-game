@@ -25,10 +25,12 @@ const HTML=`<canvas id="cv"></canvas>
 export function multiUI(root,back,leave){const q=s=>root.querySelector(s);root.classList.add('multi');q('#start').remove();q('#pausebox h2').textContent='게임은 계속되고 있어요';q('#pausebox .sub').innerHTML='<button data-out>방 나가기</button>';q('#over .card>p').textContent='함께 한 결과';q('#again').textContent='대기실로';q('#over .sub').innerHTML='<button data-out>방 나가기</button>';
  q('#again').onclick=back;root.querySelectorAll('[data-out]').forEach(b=>b.onclick=leave);q('#pause').setAttribute('aria-label','메뉴');q('#pause').onclick=()=>q('#pausebox').hidden=false;q('#resume').onclick=()=>q('#pausebox').hidden=true}
 export function createGame(root,{home,store,rank,match,back,leave},def,build){
-const MODES=rules(def.id),MP=match?.(def.multi);root.innerHTML=HTML;root.style.background=def.bg;
+const MODES=rules(def.id),MP=match?.(def.multi);if(MP&&def.multi.free)def={...def,lives:0}; // free: 함께 할 때는 목숨 없이 끝까지 한다
+root.innerHTML=HTML;root.style.background=def.bg;
 root.querySelector('h1').textContent=def.title;root.querySelector('h1').style.fontSize=`min(${Math.floor(94/def.title.length)}vw,${def.title.length>6?76:92}px)`;$('cv').setAttribute('aria-label',def.title+' 게임 화면');
 root.querySelector('.how').innerHTML=def.how.map(()=>'<p></p>').join('');[...root.querySelectorAll('.how p')].forEach((p,i)=>p.textContent=def.how[i]);
 const off=new AbortController(),on=(n,f)=>window.addEventListener(n,f,{signal:off.signal});
+if(def.act){const b=document.createElement('button');b.id='jump';b.textContent=def.act;$('hud').append(b);b.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(live())g.act()});b.addEventListener('click',e=>{if(e.detail==0&&live())g.act()})}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let dead=false;
 // ---- 장면
 const R=new T.WebGLRenderer({canvas:$('cv'),antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
@@ -67,7 +69,7 @@ const sfx={good(){tone(660,660,.09,.28,'triangle');tone(990,990,.16,.28,'triangl
 let beat=0,bi=0;function music(dt){beat-=dt;if(beat>0)return;beat+=Math.max(.13,.22-G.t*.0006);const f=def.bass[bi%def.bass.length];if(f)tone(f,f*.98,.13,.2,'triangle');if(bi%4==2)hiss(6000,5000,.04,.1);bi++}
 // ---- 상태
 let mt=null,tut=null,shown='',last=0,held='play',endT=0;
-const G={mp:MP,look:L,lift:0,badge:createBadges(def.id),out:false,rand:MP?MP.rand:Math.random,rnd:(a,b)=>a+G.rand()*(b-a),rivals:null,ghosts(make,size){if(MP)G.rivals=createRivals(S,MP,make,size)},T,S,cam,sun,mat,glow,add,group,box,cyl,sph,rbox,tex,tiles,face,plate,spray,tone,hiss,sfx,calm,
+const G={mp:MP,look:L,lift:0,badge:createBadges(def.id),out:false,rand:MP?MP.rand:Math.random,fork:k=>MP?MP.fork(k):Math.random,label(s){const b=$('jump');if(b&&b.textContent!=s)b.textContent=s},rnd:(a,b)=>a+G.rand()*(b-a),rivals:null,ghosts(make,size){if(MP)G.rivals=createRivals(S,MP,make,size)},T,S,cam,sun,mat,glow,add,group,box,cyl,sph,rbox,tex,tiles,face,plate,spray,tone,hiss,sfx,calm,
  mode:'menu',clock:0,t:0,score:0,lives:def.lives||0,D:MODES.easy,ax:0,az:0,mx:0,hold:false,tut:false,failed:false,wide:1,tall:false,shake:0,snap:true,
  say(s){const m=$('msg');m.textContent=s;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')},
  // 목숨을 잃는다. 튜토리얼에서는 실패 표시만 한다. 게임이 끝나면 true
@@ -93,11 +95,11 @@ function menu(){clear();show('menu');pick(dk)}
 const keys=new Set();let jid=null,ox=0,oy=0,px=0,jx=0,jz=0;
 const pause=()=>{if(MP)drop();else if(G.mode=='play')show('pause')};
 const live=()=>G.mode=='play'&&!(MP&&(G.out||MP.time()<0));
-on('keydown',e=>{if(/^(Arrow|Space)/.test(e.code)&&G.mode=='play')e.preventDefault();if(e.repeat)return;keys.add(e.code);if(G.mode=='play'&&(e.code=='Space'||def.anyKey&&/^(Arrow|Key[WASD])/.test(e.code))){G.hold=true;if(live())g.tap?.()}
+on('keydown',e=>{if(/^(Arrow|Space)/.test(e.code)&&G.mode=='play')e.preventDefault();if(e.repeat)return;keys.add(e.code);if(G.mode=='play'&&(e.code=='Space'||def.anyKey&&/^(Arrow|Key[WASD])/.test(e.code))){G.hold=true;if(live())def.act?e.code=='Space'&&g.act():g.tap?.()}
  if(MP)return;if(e.code=='KeyP'||e.code=='Escape')G.mode=='play'?pause():G.mode=='pause'&&show('play');if(e.code=='Enter'&&e.target.tagName!='BUTTON'&&(G.mode=='menu'||G.mode=='over'))go()});
 on('keyup',e=>{keys.delete(e.code);if(e.code=='Space')G.hold=false});on('blur',pause);
 document.addEventListener('visibilitychange',()=>document.hidden&&pause(),{signal:off.signal});
-$('cv').addEventListener('pointerdown',e=>{if(G.mode=='end'){if(endT>1)endT=Math.max(endT,def.endLen);return}if(G.mode!='play')return;audio();if(jid!==null)return;jid=e.pointerId;ox=e.clientX;oy=e.clientY;px=ox;G.hold=true;if(live())g.tap?.();if(def.stick&&!G.out){const s=$('stick');s.hidden=false;s.style.left=ox+'px';s.style.top=oy+'px';$('knob').style.transform=''}});
+$('cv').addEventListener('pointerdown',e=>{if(G.mode=='end'){if(endT>1)endT=Math.max(endT,def.endLen);return}if(G.mode!='play')return;audio();if(jid!==null){if(def.act&&live())g.act();return}jid=e.pointerId;ox=e.clientX;oy=e.clientY;px=ox;G.hold=true;if(live())g.tap?.();if(def.stick&&!G.out){const s=$('stick');s.hidden=false;s.style.left=ox+'px';s.style.top=oy+'px';$('knob').style.transform=''}});
 on('pointermove',e=>{if(e.pointerId!==jid)return;G.mx+=(e.clientX-px)/Math.min(innerWidth,560);px=e.clientX;if(!def.stick)return;let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),k=l>48?48/l:1;x*=k;y*=k;jx=l<7?0:x/48;jz=l<7?0:y/48;$('knob').style.transform=`translate(${x}px,${y}px)`});
 for(const n of['pointerup','pointercancel'])on(n,e=>{if(e.pointerId===jid){jid=null;jx=jz=0;G.hold=false;$('stick').hidden=true}});
 if(MP)multiUI(root,back,leave);attachGuide(root,def.id,!!MP);if(!MP){$('play').onclick=$('again').onclick=go;$('lesson').onclick=learn;$('pause').onclick=pause;$('resume').onclick=()=>{audio();show('play')};

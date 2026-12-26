@@ -8,7 +8,7 @@ const T=require('./helper.js'),{launch}=T;
   const inst=m.mount(st,{home(){},store:{get:()=>null,set(){}},rank:{},back(){},leave(){},match:(lim,by)=>{if(lim&&typeof lim=='object'){by=lim.byTime;lim=lim.limit}return createMatch(room,180,by)}});
   const h=window.mini,t=window.tofuGame;let X=0;
   if(h){const G=h.G,a=G.rnd,c=G.rand;const w=v=>{L.push((['egg','shrimp'].includes(game)?'':G.t.toFixed(2)+':')+v.toFixed(6));return v};G.rand=()=>w(c());G.rnd=(x,y)=>x+G.rand()*(y-x);
-   const f=h.g.step;h.g.step=function(dt){if(bot&&!G.out){const q=h.g.bot();G.ax=q.x||0;G.az=q.z||0;if('hold'in q)G.hold=q.hold;if(q.tap)h.g.tap()}return f.call(h.g,dt)}}
+   if(game=='chef'){L.push('order '+h.g.order().join());const k=G.fork;G.fork=n=>{const q=k(n);return()=>{const v=q();L.push(n+' '+v.toFixed(6));return v}}}const f=h.g.step;h.g.step=function(dt){if(bot&&!G.out){const q=h.g.bot();G.ax=q.x||0;G.az=q.z||0;if('hold'in q)G.hold=q.hold;if(q.tap)h.g.tap()}return f.call(h.g,dt)}}
   const t0=performance.now();while(now<178e3&&performance.now()-t0<50000){now+=t?100:400;if(t){t.keys.clear();if(bot)t.keys.add(['KeyA','KeyD','KeyW','KeyS'][Math.floor(now/700)%4])}
    room.onLive(bot?0:1,[1,(now/1000).toFixed(2),5,3,0,0,0,0,0,(['egg','shrimp'].includes(game)?-now/1000*4:0),1,1,1].join(','));await new Promise(requestAnimationFrame);
    if(t){const K=t.K,s=K.s;L.push([t.state.t.toFixed(2),K.ph,K.tm.toFixed(4),s?.ty,s?.ax,s?.n,s?.b?.n,s?.b?.ax,s?.track===false?s.c.toFixed(4):'',K.ph=='sweep'?K.x.toFixed(3):'',t.state.bean?t.bean.x.toFixed(4):'',t.state.level].join())}}

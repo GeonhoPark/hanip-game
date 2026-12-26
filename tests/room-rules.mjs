@@ -11,7 +11,7 @@ await ex('create',true,'PUT',R+'meta',meta,h);await ex('host joins',true,'PUT',R
 await ex('b joins',true,'PUT',R+'players/1',{uid:b.u,nick:'b',ready:false},b);
 await ex('steal slot',false,'PUT',R+'players/1',{uid:c.u,nick:'c',ready:false},c);await ex('ninth slot',false,'PUT',R+'players/8',{uid:c.u,nick:'c',ready:false},c);
 await ex('long nick',false,'PUT',R+'players/2',{uid:c.u,nick:'c'.repeat(21),ready:false},c);await ex('kick other',false,'DELETE',R+'players/0',undefined,b);
-await ex('guest changes game',false,'PATCH',R+'meta',{game:'egg'},b);await ex('host changes game',true,'PATCH',R+'meta',{game:'egg'},h);await ex('bad game',false,'PATCH',R+'meta',{game:'x'},h);
+await ex('guest changes game',false,'PATCH',R+'meta',{game:'egg'},b);await ex('host changes game',true,'PATCH',R+'meta',{game:'egg'},h);for(const g of['mandu','fridge','chef','egg'])await ex('host picks '+g,true,'PATCH',R+'meta',{game:g},h);await ex('bad game',false,'PATCH',R+'meta',{game:'x'},h);
 await ex('steal host',false,'PUT',R+'meta/host',b.u,b);await ex('outsider live',false,'PUT',R+'live/1','1,2',c);await ex('live other',false,'PUT',R+'live/0','1,2',b);await ex('live own',true,'PUT',R+'live/1','1,2',b);await ex('live huge',false,'PUT',R+'live/1','1'.repeat(300),b);
 await ex('lock own',true,'PUT',R+'lock/1','1,2,3',b);await ex('res own',true,'PUT',R+'players/1/res','1,20,3.2',b);await ex('res other',false,'PUT',R+'players/0/res','1,20,3.2',b);
 await ex('guest deletes room',false,'DELETE',R,undefined,b);await ex('start',true,'PATCH',R+'meta',{state:'play',round:1,seed:5,startAt:9,roster:{0:'h',1:'b'}},h);

@@ -18,7 +18,13 @@ const TUNE={
   kimbap:{all:{rain:{last:5}}},
   pancake:{all:{syrup:{first:7,uses:3},choco:{every:15,first:4},berry:{every:18,first:11},wind:{first:16,every:26,last:6}}},
   tteok:{all:{cheese:{last:5}}},
-  shrimp:{all:{coat:{uses:1},gold:{every:22,first:11}}}};
+  shrimp:{all:{coat:{uses:1},gold:{every:22,first:11}}},
+  mandu:{all:{king:{first:6,life:8},sticks:{first:18,every:30},oil:{life:8}},
+    easy:{d:'만두들이 순해요. 밀치기를 익히기 좋아요.'},normal:{d:'만두들이 자주 돌진해요.'},hard:{d:'젓가락도 만두도 정신없이 빨라요!'}},
+  fridge:{all:{foil:{first:7,last:5},berry:{every:9,first:3},rage:{first:20,every:32}},
+    easy:{d:'셰프가 느긋하게 뒤돌아봐요.'},normal:{d:'가끔 속임수도 써요. 조심!'},hard:{d:'셰프가 눈치 백단이에요!'}},
+  chef:{all:{bean:{first:7,life:7,last:5},rush:{first:18,every:30},glue:{life:7}},
+    easy:{d:'두부들이 느긋해요. 시원하게 썰어요.'},normal:{d:'두부들이 눈치가 빨라져요.'},hard:{d:'언두부가 많고 정말 빨라요!'}}};
 export const MODES=BASE;
 const over=(a,b)=>{const r={...a};for(const k in b||{})r[k]=b[k]&&typeof b[k]=='object'?{...a[k],...b[k]}:b[k];return r};
 export const rules=id=>Object.fromEntries(Object.entries(BASE).map(([k,b])=>[k,{k,...over(over(b,TUNE[id]?.all),TUNE[id]?.[k])}]));

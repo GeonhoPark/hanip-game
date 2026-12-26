@@ -1,6 +1,6 @@
 // 각 게임의 아이템/이벤트를 실제로 띄워 찍는다: node fxshot.js game...
 const{open,srv,launch,OUT}=require('./helper.js');(async()=>{const b=await launch();
-const L={tofu:['ice','dark'],egg:['butter','stomp'],kimbap:['rain'],pancake:['syrup','choco','berry','wind'],tteok:['cheese','boil'],shrimp:['coat','gold']};
+const L={tofu:['ice','dark'],egg:['butter','stomp'],kimbap:['rain'],pancake:['syrup','choco','berry','wind'],tteok:['cheese','boil'],shrimp:['coat','gold'],mandu:['king','sticks'],fridge:['foil','rage'],chef:['bean','rush']};
 for(const g of process.argv.slice(2)){try{const p=await open(b,'두부왕','',{viewport:{width:300,height:600},hasTouch:true,isMobile:true});await p.evaluate(g=>{localStorage['tut-'+g]=1;location.hash=g},g);await p.waitForFunction(g=>g=='tofu'?window.tofuGame:window.mini,g);await p.waitForTimeout(500);
  for(const k of L[g]){const r=await p.evaluate(([g,k,L])=>{const T=window.tofuGame,h=T||mini,it=T?T.items:mini.G.items;h.pick('easy');h.play();const out={};let i=0;
   const lives=v=>{if(T){if(T.state.lives<4)T.lives=5}else if(mini.G.lives)mini.G.lives=3};
