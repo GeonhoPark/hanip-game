@@ -56,6 +56,10 @@ service cloud.firestore {
     }
     // boards/<게임>-<난이도>-<시즌>/scores/<사용자>. 시즌이 없는 것은 첫 시즌
     match /boards/{board}/scores/{uid} {
+      // 게임마다 나올 수 있는 가장 큰 점수. 아주 오래 잘해도 닿지 않을 만큼 넉넉하다. js/rules.js의 TOP과 같아야 한다
+      function top(b) {
+        return {'tofu': 100000, 'egg': 40000, 'kimbap': 100000, 'pancake': 30000, 'tteok': 40000, 'shrimp': 30000, 'mandu': 40000, 'fridge': 60000, 'chef': 60000}[b.split('-')[0]];
+      }
       allow read: if true;
       allow create, update: if me(uid)
         && board.matches('^(tofu|egg|kimbap|pancake|tteok|shrimp|mandu|fridge|chef)-(easy|normal|hard)(-s2)?$')
@@ -63,7 +67,7 @@ service cloud.firestore {
         && request.resource.data.nick is string
         && request.resource.data.nick.size() >= 1 && request.resource.data.nick.size() <= 20
         && request.resource.data.score is int
-        && request.resource.data.score >= 0 && request.resource.data.score <= 200000
+        && request.resource.data.score >= 0 && request.resource.data.score <= top(board)
         && (resource == null || request.resource.data.score >= resource.data.score);
       // 탈퇴하거나, 로그인하기 전의 익명 순위를 치울 때
       allow delete: if request.auth != null && request.auth.uid == uid;

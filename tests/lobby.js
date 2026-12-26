@@ -7,7 +7,7 @@ const{open,auto,party,ready,U,srv,launch,OUT}=require('./helper.js');
   await ps[7].click('.rback');await ps[7].waitForSelector('.hero');await ps[0].waitForFunction(()=>document.querySelectorAll('.yard li').length==7);o('left -> 7');
   await x.click('#rjoin');await x.waitForSelector('#rready');o('ninth now joins');
   await ps[0].context().close();await ps[1].waitForSelector('#rstart',{timeout:15000});o('host closed tab -> new host sees start button');
-  await ps[2].goBack().catch(()=>{});await ps[1].waitForFunction(()=>document.querySelectorAll('.yard li').length==6,null,{timeout:9000});o('back button leaves room');
+  await ps[2].goBack().catch(()=>{});await ps[2].waitForSelector('#login');await ps[2].goBack().catch(()=>{});await ps[1].waitForFunction(()=>document.querySelectorAll('.yard li').length==6,null,{timeout:9000});o('back button leaves room');
   for(const p of[x,...ps.slice(1)])if(p.errs.length)o('ERR',p.errs.slice(0,3))}
  if(w=='drop'){const{ps}=await party(b,3,'shrimp');await ps[0].click('#rstart');await Promise.all(ps.map(ready));await ps[0].waitForTimeout(8500);
   await ps[1].context().setOffline(true);await ps[0].context().close();o('host closed, one offline');await ps[2].waitForFunction(()=>[...document.querySelectorAll('#riv div')].filter(x=>/나감/.test(x.textContent)).length>=1,null,{timeout:14000});o(await ps[2].$$eval('#riv div',d=>d.map(x=>x.textContent)));

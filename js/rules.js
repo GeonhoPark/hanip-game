@@ -30,6 +30,8 @@ const over=(a,b)=>{const r={...a};for(const k in b||{})r[k]=b[k]&&typeof b[k]=='
 export const rules=id=>Object.fromEntries(Object.entries(BASE).map(([k,b])=>[k,{k,...over(over(b,TUNE[id]?.all),TUNE[id]?.[k])}]));
 // 아이템 하나의 숫자: 종류 기본값에 아이템별 값을 덮어쓴다
 export const numbers=(D,item)=>{const r={life:0,last:0,uses:0,cap:0,...D[item.kind],...D[item.id]};return{spread:r.every*.15,first:r.every*.6,...r}};
+// 순위에 올릴 수 있는 가장 큰 점수. firestore.rules의 top과 같아야 한다 (tests/rank-rules.mjs가 확인)
+export const TOP={tofu:100000,egg:40000,kimbap:100000,pancake:30000,tteok:40000,shrimp:30000,mandu:40000,fridge:60000,chef:60000};
 // 규칙이 크게 바뀌면 시즌을 올려 순위와 최고 기록을 새로 시작한다. 예전 기록은 지우지 않는다. firestore.rules에도 시즌을 추가해야 한다
 const SEASON='s2';
 export const board=(id,k)=>`${id}-${k}-${SEASON}`,bestKey=(id,k)=>`${id}-best-${k}-${SEASON}`;

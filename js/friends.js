@@ -25,7 +25,7 @@ export function createFriends({account,nick}){
     if(l.length>=FRIENDS)throw say(`친구는 ${FRIENDS}명까지 추가할 수 있어요.`);const n=cleanNick(f.nick?.stringValue)||'친구';
     await commit([{update:{name:doc('pairs/'+pairOf(me(),id)),fields:{users:{arrayValue:{values:[me(),id].sort().map(str)}},by:str(me()),ok:{booleanValue:false},nicks:{mapValue:{fields:{[me()]:str(nick()),[id]:str(n)}}},code:str(code)}},currentDocument:{exists:false}}]);return`${n} 님에게 친구 신청을 보냈어요.`}
   // 친구 농장. 친구가 아니면 서버가 거절한다
-  async function farmOf(id){const r=(await api(root+':batchGet',{documents:[doc('users/'+id)],mask:{fieldPaths:['nick','farm']}}))[0];if(!r.found)throw say('친구의 농장을 찾지 못했어요.');const f=r.found.fields||{};return{nick:cleanNick(f.nick?.stringValue)||'친구',farm:f.farm?.stringValue||'',now:Date.parse(r.readTime)}}
+  async function farmOf(id){const r=(await api(root+':batchGet',{documents:[doc('users/'+id)],mask:{fieldPaths:['nick','farm']}}))[0];if(!r.found)throw say('친구의 농장을 찾지 못했어요.');const f=r.found.fields||{};account.saw(r.readTime);return{nick:cleanNick(f.nick?.stringValue)||'친구',farm:f.farm?.stringValue||''}}
   return{list,myCode,makeCode,accept,drop,add,farmOf}}
 
 // 친구 탭에 들어가는 화면

@@ -2,13 +2,16 @@
 // 경기 때 위치를 보내는 live/<자리> 칸을 같이 쓴다. 움직이는 내내 보내지 않고 갈 곳만 보내서 데이터를 거의 쓰지 않는다.
 //   L,x,y,점프 시각,찌른 시각,찌른 자리,말한 시각,말   (x,y는 0~1. 'L'로 시작해서 match.js는 이 글을 무시한다)
 import {COLORS} from './match.js';
+import {tidy} from './words.js';
 const SEAT=['tofu','egg','kimbap','tteok','pancake','shrimp','tofu','egg'];
 const SPEED=190,SAY=5000,MAX=30,GAP=140,R=52,LOW=44,HELLO='바닥을 누르면 걷고, 나를 누르면 점프!';
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),home=s=>[s%4/3,s<4?.85:.08];
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-export const cleanSay=s=>[...String(s??'').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,' ').replace(/\s+/g,' ').trim()].slice(0,MAX).join('').trim();
+export const cleanSay=s=>tidy([...String(s??'').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,' ').replace(/\s+/g,' ').trim()].slice(0,MAX).join('').trim());
 export function createYard(room){
   const el=h('div','yardbox'),ul=h('ul','yard'),form=h('form','say'),input=h('input'),ok=h('button','','보내기'),hint=h('p','yhint'),field=h('div','yfield'),log=h('div','sr');
+  // hushed: 내가 가린 사람. said: 신고할 때 함께 보낼 마지막 말
+  const hushed=new Set(),said={},nameOf=p=>hushed.has(p.uid)?'가린 사람':p.nick;
   const who={};let active=false,raf=0,last=0,sent=0,timer=0,talked=0,nth=0,me={hop:0,poke:0,to:0,say:0,text:''};
   ul.tabIndex=0;ul.setAttribute('aria-label','놀이터. 화살표 키로 움직이고 스페이스로 점프해요');input.id='rsay';input.maxLength=60;input.autocomplete='off';input.enterKeyHint='send';input.placeholder='친구에게 한마디';input.setAttribute('aria-label','채팅');log.setAttribute('role','log');log.setAttribute('aria-label','채팅 기록');
   form.append(input,ok);hint.setAttribute('role','status');field.append(ul,hint);el.append(field,form,log);
@@ -34,7 +37,7 @@ export function createYard(room){
     if(n[3]!=p.poke){p.poke=n[3];if(fresh(n[3],2500))who[n[4]]?.act?.poke()}
     if(n[5]!=p.say){p.say=n[5];const t=cleanSay(a.slice(7).join(','));if(t&&fresh(n[5],SAY))bubble(+s,t)}wake()}
   // 다른 사람이 쓴 글자라서 textContent로만 넣는다
-  function bubble(s,t){const p=who[s];if(!p)return;clearTimeout(p.off);p.nth=++nth;p.say1.textContent=t;p.say1.hidden=false;p.say1.style.animation='none';void p.say1.offsetWidth;p.say1.style.animation='';p.act?.hop(.5);place(p);const l=h('p','',`${p.nick}: ${t}`);log.append(l);while(log.children.length>20)log.firstChild.remove();p.off=setTimeout(()=>{p.say1.hidden=true;place(p)},SAY)}
+  function bubble(s,t){const p=who[s];if(!p)return;said[p.uid]=t;if(hushed.has(p.uid))return;clearTimeout(p.off);p.nth=++nth;p.say1.textContent=t;p.say1.hidden=false;p.say1.style.animation='none';void p.say1.offsetWidth;p.say1.style.animation='';p.act?.hop(.5);place(p);const l=h('p','',`${p.nick}: ${t}`);log.append(l);while(log.children.length>20)log.firstChild.remove();p.off=setTimeout(()=>{p.say1.hidden=true;place(p)},SAY)}
   // ---- 그리기
   function place(p){const W=ul.clientWidth,H=ul.clientHeight;if(!W)return;const x=R+p.x*(W-2*R),y=TOP+p.y*(H-TOP-LOW);p.li.style.transform=`translate(${x}px,${y}px)`;p.li.style.zIndex=p.say1.hidden?Math.round(y):1000+p.nth;
     p.body.style.transform=`scale(${.86+p.y*.14})`;if(!p.say1.hidden){const w=p.say1.offsetWidth/2,d=cl(x,w+4,Math.max(w+4,W-w-4))-x;p.say1.style.setProperty('--dx',d+'px')}}
@@ -54,9 +57,10 @@ export function createYard(room){
   function join(s,p){const li=h('li'),body=h('div','ybody'),c=h('canvas'),tag=h('div','ytag'),say1=h('p','bubble'),[x,y]=home(s),o={uid:p.uid,nick:p.nick,li,body,say1,x,y,tx:x,ty:y,seen:s==room.slot,act:null,was:''};
     li.dataset.s=s;li.style.setProperty('--c',COLORS[s]);if(s==room.slot)li.className='me';c.style.backgroundImage=`url(games/${SEAT[s]}/face.webp)`;say1.hidden=true;tag.append(h('b'),h('small'));body.append(c);li.append(say1,body,tag);ul.append(li);who[s]=o;import('./chars.js').then(m=>{o.act=m.actor(c,SEAT[s])}).catch(()=>{});if(room.last[s])hear(s,room.last[s]);return o}
   function part(s){clearTimeout(who[s].off);who[s].li.remove();delete who[s]}
-  return{el,note,
+  return{el,note,said,hushed:u=>hushed.has(u),
+    hush(u,on){on?hushed.add(u):hushed.delete(u);for(const p of Object.values(who))if(p.uid==u){p.say1.hidden=true;p.li.querySelector('b').textContent=nameOf(p)}},
     update(){const ps=room.players;const many=Object.keys(ps).length>4;ul.classList.toggle('many',many);fit();for(const s in who)if(ps[s]?.uid!=who[s].uid)part(s);
-      for(const s in ps){const p=ps[s],o=who[s]||join(+s,p),host=p.uid==room.meta.host,k=host||p.ready;o.nick=p.nick;o.li.querySelector('b').textContent=p.nick;const t=o.li.querySelector('small');t.textContent=(+s==room.slot?'나, ':'')+(host?'방장':p.ready?(many?'준비!':'준비 완료!'):many?'대기 중':'기다리는 중');t.className=k?'ok':'';if(k&&o.was===false)o.act?.hop();o.was=!!k;place(o)}
+      for(const s in ps){const p=ps[s],o=who[s]||join(+s,p),host=p.uid==room.meta.host,k=host||p.ready;o.nick=p.nick;o.li.querySelector('b').textContent=nameOf(p);const t=o.li.querySelector('small');t.textContent=(+s==room.slot?'나, ':'')+(host?'방장':p.ready?(many?'준비!':'준비 완료!'):many?'대기 중':'기다리는 중');t.className=k?'ok':'';if(k&&o.was===false)o.act?.hop();o.was=!!k;place(o)}
       if(!active){active=true;room.onLive=hear;for(const s in room.last)if(s!=room.slot)hear(s,room.last[s]);push();wake()}},
     // 경기가 시작되면 live 칸을 경기에 넘긴다
     stop(){active=false;drag=null;clearTimeout(timer);timer=0;cancelAnimationFrame(raf);raf=0;input.blur()},

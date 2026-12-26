@@ -1,8 +1,9 @@
 // 닉네임과 순위표. 순위는 게임별, 난이도별이고 한 사람은 최고 점수 하나로 겨룬다.
 import {firebase} from './config.js';
 import {board,bestKey,allBoards} from './rules.js';
+import {tidy} from './words.js';
 const json=(s,d)=>{try{return JSON.parse(s)??d}catch{return d}};
-export const cleanNick=s=>[...String(s??'').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,'').replace(/\s+/g,' ').trim()].slice(0,10).join('').trim();
+export const cleanNick=s=>tidy([...String(s??'').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,'').replace(/\s+/g,' ').trim()].slice(0,10).join('').trim());
 export const nickOf=store=>cleanNick(store.get('nick'));
 
 // 전체 순위는 한 번에 이만큼씩 가져온다

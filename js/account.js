@@ -14,7 +14,7 @@ export function createAccount({store,cfg,ids}){
   if(on)store.set=(k,v)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v))mark()};
   function mark(){rev++;keep({dirty:true});clearTimeout(timer);timer=setTimeout(flush,2500)}
   const flush=()=>sync().catch(e=>{console.warn('save',e);clearTimeout(timer);timer=setTimeout(flush,30000)});
-  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-seen','sync','me','rank-token'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0}
+  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','sync','me','rank-token'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0}
 
   // ---- Firebase 계정
   let boot=null;const sdk=()=>boot??=(async()=>{const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);
@@ -25,19 +25,23 @@ export function createAccount({store,cfg,ids}){
     try{const r=await fetch(base+path,{method,signal:c.signal,keepalive:!!o.keepalive,headers:{'content-type':'application/json',authorization:'Bearer '+k},body:JSON.stringify(body)});if(!r.ok)throw Object.assign(new Error('users '+r.status),{status:r.status});return await r.json()}finally{clearTimeout(t)}}
 
   // ---- 서버와 맞추기
+  // 서버 시각에 지난 시간을 더해 쓴다. 휴대폰이 잠들면 performance.now가 멈추는 기기가 있어서, 휴대폰 시계와 벌어졌으면 서버에 다시 묻는다
+  const saw=t=>{clock={t:Date.parse(t),p:performance.now(),w:Date.now()}},slept=()=>!!clock&&Math.abs((Date.now()-clock.w)-(performance.now()-clock.p))>3000;
+  // 마지막으로 서버와 맞춘 농장의 표시. 이 휴대폰에서 그 뒤에 농장을 바꿨는지 안다
+  const mark2=s=>{let h=5381;for(let i=0;i<s.length;i++)h=Math.imul(h,33)^s.charCodeAt(i);return(h>>>0).toString(36)};
   const path=()=>`${root}/users/${me.uid}`;
   async function push(o){const s=state(),at=rev,farm=store.get('farm')||'',best={};for(const k of BEST){const n=Math.floor(+store.get(k)||0);if(n>0)best[k]={integerValue:String(n)}}
     const r=await api(root+':commit',{writes:[{update:{name:path(),fields:{nick:{stringValue:store.get('nick')||''},farm:{stringValue:farm},best:{mapValue:{fields:best}}}},currentDocument:s.at?{updateTime:s.at}:{exists:false}}]},'POST',o);
-    if(me)keep({at:r.writeResults[0].updateTime,dirty:rev!=at})}
-  function take(d){const f=d.fields||{},s=state(),had=store.get('farm')||'',farm=f.farm?.stringValue||'',nick=f.nick?.stringValue||'',best=f.best?.mapValue?.fields||{};let more=!!had&&!farm||!nick&&!!store.get('nick');const x={farm:!!farm&&farm!=had,nick:!!nick&&nick!=store.get('nick')};quiet=true;
+    if(me)keep({at:r.writeResults[0].updateTime,dirty:rev!=at,f:mark2(farm)})}
+  function take(d){const f=d.fields||{},s=state(),had=store.get('farm')||'',farm=f.farm?.stringValue||'',nick=f.nick?.stringValue||'',best=f.best?.mapValue?.fields||{};let more=!!had&&!farm||!nick&&!!store.get('nick');const x={farm:!!farm&&farm!=had,nick:!!nick&&nick!=store.get('nick')};x.lost=x.farm&&!!had&&!!s.at&&!!s.f&&mark2(had)!=s.f;quiet=true;
     // 농장은 서버 것이 이긴다. 올리지 못한 이 기기의 농장은 버리지 않고 옆에 남겨 둔다
     if(x.farm){if(had&&(s.dirty||!s.at))set('farm-old',had);set('farm',farm)}if(x.nick)set('nick',nick);
     for(const k of BEST){const a=+store.get(k)||0,b=+(best[k]?.integerValue||0);if(b>a)set(k,String(b));else if(a>b)more=true}
-    quiet=false;keep({at:d.updateTime,dirty:more});return x}
+    quiet=false;keep({at:d.updateTime,dirty:more,f:mark2(farm)});return x}
   // 신호가 잠깐 끊긴 것이면 한 번 더 읽어 본다
   const pull=async()=>{const go=()=>api(root+':batchGet',{documents:[path()]});try{return await go()}catch(e){if(!me||e.say||e.status<500)throw e;await new Promise(r=>setTimeout(r,700));if(!me)throw e;return await go()}};
   const sync=()=>syncing??=(async()=>{if(!me)return;let x={};
-    for(let i=0;;i++){const s=state(),r=(await pull())[0];if(!me)return;clock={t:Date.parse(r.readTime),p:performance.now()};
+    for(let i=0;;i++){const s=state(),r=(await pull())[0];if(!me)return;saw(r.readTime);
       if(!r.found){if(s.at){if(!entering){await gone();return}
         // 지워진 계정으로 다시 가입했다. 휴대폰에 남은 예전 것은 되살리지 않고 새로 시작한다
         const was=me;wipe();begin(was)}}else if(r.found.updateTime!=s.at)x=take(r.found);
@@ -60,16 +64,20 @@ export function createAccount({store,cfg,ids}){
   function toKakao(leave=false){const state=rand(),nonce=rand();set('kakao',JSON.stringify({state,nonce,leave:leave?me.uid:'',hash:location.hash,t:Date.now()}));
       location.assign((K.authorize||'https://kauth.kakao.com/oauth/authorize')+'?'+new URLSearchParams({client_id:K.key,redirect_uri:location.origin+'/',response_type:'code',scope:'openid',state,nonce}))}
 
-  if(on&&typeof document!='undefined'){document.addEventListener('visibilitychange',()=>{if(!me)return;if(document.hidden){if(state().dirty&&cached&&!syncing){clearTimeout(timer);syncing=push({keepalive:true}).catch(()=>{}).finally(()=>{syncing=null})}}else if(state().dirty||performance.now()-last>30000)flush()});addEventListener('online',()=>me&&flush())}
+  if(on&&typeof document!='undefined'){document.addEventListener('visibilitychange',()=>{if(!me)return;if(document.hidden){if(state().dirty&&cached&&!syncing){clearTimeout(timer);syncing=push({keepalive:true}).catch(()=>{}).finally(()=>{syncing=null})}}else if(state().dirty||slept()||performance.now()-last>30000)flush()});setInterval(()=>{if(me&&!document.hidden&&!syncing&&slept())flush()},5000);addEventListener('online',()=>me&&flush())}
   return{enabled:on,google:!!L?.google,kakao:!!K,get user(){return me},get lastBy(){return store.get('login-by')||''},token,api,root,listen:f=>ears.push(f),
     // 서버 시계. 휴대폰 시계를 바꿔도 작물이 빨리 자라지 않는다
     now:()=>clock?clock.t+performance.now()-clock.p:Date.now(),
     // 단추를 누르자마자 창을 띄울 수 있게 미리 불러 둔다
     prepare:()=>sdk().then(()=>true,e=>(console.warn(e),false)),sync,
     // 농장을 열기 전에 서버와 한 번은 맞춘다
-    fresh:()=>clock&&performance.now()-last<60000?Promise.resolve():sync(),
+    fresh:()=>clock&&!slept()&&performance.now()-last<60000?Promise.resolve():sync(),
     // 이 휴대폰의 농장이 지금 계정의 것이고, 서버와 한 번이라도 맞춘 적이 있다
     get mine(){const s=state();return!!me&&s.uid==me.uid&&!!s.at&&!!store.get('farm')},
+    saw,
+    // 두 휴대폰에서 엇갈려 밀려난 농장이 있으면 지금 농장과 맞바꾼다. 다시 하면 돌아온다
+    get spare(){return!!me&&!!store.get('farm-old')},
+    swap(){const old=store.get('farm-old'),now=store.get('farm')||'';if(!me||!old)return;store.set('farm',old);set('farm-old',now)},
     // 연결이 안 되면 조금 뒤에 저절로 다시 맞춘다
     soon(){clearTimeout(timer);timer=setTimeout(flush,8000)},
     async start(){if(!me)return;const{auth}=await sdk();if(auth.currentUser?.uid!=me.uid)return lost();await sync()},

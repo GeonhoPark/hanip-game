@@ -133,5 +133,7 @@ function together(dt){const T=MP.time();
 function frame(n){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);Q?.frame(n-last);last=n;if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);R.render(S,cam)}
 if(MP){dk=MP.mode;G.D={k:dk,...MODES[dk]};clear();show('play');hud()}else{pick(dk);menu()}requestAnimationFrame(frame);
 window.mini={G,g,Q,step,pick,play,learn,def,MP,get endT(){return endT},get tutI(){return tut?.i}};
-return{snapshot:()=>null,destroy(){dead=true;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});L?.dispose();R.dispose();R.forceContextLoss();delete window.mini}};
+return{snapshot:()=>null,
+// 휴대폰의 뒤로 가기를 처음 누르면 나가지 않고 잠깐 멈춘다
+hold(){if(G.mode!='play')return false;show('pause');return true},destroy(){dead=true;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});L?.dispose();R.dispose();R.forceContextLoss();delete window.mini}};
 }
