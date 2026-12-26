@@ -1,5 +1,6 @@
 // 방: Firebase Realtime Database의 rooms/<코드>. 자리는 0~7번이라서 최대 8명이다.
 //  meta(방장이 씀), players/<자리>, live/<자리>(경기 중에는 위치를 초당 10회, 대기실에서는 yard.js의 글), lock/<자리>(셰프가 노린 자리 확정)
+import {firstRound,versionNote} from './site.js';
 import {firebase as cfg} from './config.js';
 export const canMulti=!!cfg?.databaseURL;
 let ready;
@@ -21,8 +22,8 @@ export async function openRoom({code,nick,game='tofu',onChange}){
   const now=()=>Date.now()+offset;
   if(!code){for(let i=0;;i++){if(i>12)throw fail('방을 만들지 못했어요. 잠시 뒤 다시 해주세요.');code=String(Math.floor(Math.random()*10000)).padStart(4,'0');
       const s=(await late(d.get(at()))).val();if(s?.meta&&s.meta.created>now()-OLD)continue;
-      try{if(s)await d.remove(at());await late(d.set(at('meta'),{host:uid,game,mode:'easy',state:'lobby',round:0,created:d.serverTimestamp()}));break}catch(e){if(e.message=='timeout')throw e}}}
-  else{const s=(await late(d.get(at()))).val();if(!s?.meta||s.meta.created<now()-OLD||!s.players)throw fail('그런 방이 없어요. 번호를 확인해 주세요.')}
+      try{if(s)await d.remove(at());await late(d.set(at('meta'),{host:uid,game,mode:'easy',state:'lobby',round:firstRound,created:d.serverTimestamp()}));break}catch(e){if(e.message=='timeout')throw e}}}
+  else{const s=(await late(d.get(at()))).val();if(!s?.meta||s.meta.created<now()-OLD||!s.players)throw fail('그런 방이 없어요. 번호를 확인해 주세요.');const old=versionNote(s.meta.round);if(old)throw fail(old)}
   const room={code,uid,slot:-1,meta:null,players:{},now,closed:false,last:{},onLock:null,get host(){return room.meta?.host==uid}};
   const mine=()=>({uid,nick,ready:false});
   async function claim(){const p=(await late(d.get(at('players')))).val()||{};const free=[...Array(SEATS).keys()].filter(s=>!p[s]);if(room.slot>=0&&free.includes(room.slot))free.unshift(room.slot);

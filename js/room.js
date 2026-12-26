@@ -1,4 +1,5 @@
 // "친구와 함께" 화면: 방 만들기, 번호로 들어가기, 대기실
+import {inviteLink} from './site.js';
 import {openRoom,SEATS} from './net.js';
 import {createMatch} from './match.js';
 import {createYard} from './yard.js';
@@ -11,7 +12,6 @@ export function createRoomUI({el,games,nick,launch,setHash,goHome}){
   const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
   const top=t=>{const d=h('div','rtop');d.append(btn('rback',room?'방 나가기':'게임 목록',leave),h('h2','',t));return d};
-  const link=()=>location.href.split('#')[0]+'#r'+room.code;
   function entry(msg=''){el.hidden=false;const c=h('div','card'),pals=h('div','pals'),f=h('form'),i=h('input');i.id='rcode';i.inputMode='numeric';i.maxLength=4;i.autocomplete='off';i.placeholder='방 번호 4자리';i.setAttribute('aria-label','방 번호 4자리');i.value=draft;i.oninput=()=>{i.value=draft=i.value.replace(/\D/g,'').slice(0,4)};
     const e=h('p','rerr',msg);e.setAttribute('role','alert');const go=h('button','go sec','들어가기');go.id='rjoin';const mk=btn('go','새 방 만들기',()=>open());mk.id='rmake';
     f.onsubmit=x=>{x.preventDefault();if(draft.length!=4){e.textContent='방 번호 4자리를 적어 주세요.';return}open(draft)};f.append(h('p','','친구에게 받은 번호가 있나요?'),i,go);for(const id of PALS){const i=h('img');i.src=`games/${id}/face.webp`;i.alt='';pals.append(i)}c.append(pals,h('p','','방을 만들고 친구를 초대하세요. 최대 '+SEATS+'명까지 함께 해요.'),mk,h('hr'),f,e);el.replaceChildren(top('친구와 함께'),c)}
@@ -35,7 +35,7 @@ export function createRoomUI({el,games,nick,launch,setHash,goHome}){
   // 대기실은 스크롤 없이 화면 하나에 들어간다. 남는 높이는 놀이터가 쓴다
   let view=null;
   function shell(r){if(view?.room==r&&view.card.isConnected)return view;const c=h('div','card lobby'),bar=h('div','rtop'),code=h('div','rcodebox'),count=h('small'),rest=h('div','rrest'),yard=createYard(r);code.append(count,h('b','',r.code));
-    const inv=btn('rinv','초대',async()=>{const d={title:'한입 게임',text:`한입 게임 같이 하자! 방 번호 ${r.code}`,url:link()};
+    const inv=btn('rinv','초대',async()=>{const d={title:'한입 게임',text:`한입 게임 같이 하자! 방 번호 ${r.code}`,url:inviteLink(r.code)};
       try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e.name=='AbortError')return}
       try{await navigator.clipboard.writeText(d.text+' '+d.url);yard.note('초대 링크를 복사했어요. 카톡에 붙여넣어 주세요!')}catch{yard.note('친구에게 방 번호 '+r.code+' 를 알려주세요')}});inv.id='rinv';inv.setAttribute('aria-label','초대 링크 보내기');
     bar.append(btn('rback','나가기',leave),code,inv);c.append(yard.el,rest);el.replaceChildren(bar,c);return view={room:r,card:c,count,yard,rest}}
