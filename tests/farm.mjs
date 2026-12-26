@@ -1,0 +1,17 @@
+// 농장 규칙: 심기, 거두기, 사기, 옮기기, 가방, 게임 선물, 저장과 망가진 저장 되살리기
+import {createPlan,news,saved,span,josa,CROPS,THINGS,MAX,FIELDS,GIFT,SIZE} from '../js/farm/plan.js';
+let bad=0,now=Date.UTC(2026,11,26,3);const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)},box=(m={})=>({m,get:k=>m[k]??null,set:(k,v)=>{m[k]=String(v)}}),T=()=>now,min=n=>{now+=n*60e3};
+const s=box();o('처음 소식',news(s,T).go=='구경하기'&&!saved(s));let p=createPlan(s,T);const F=()=>p.items.filter(x=>x.k=='field');
+const over=p=>{const seen=new Set();for(const i of p.items)for(let a=0;a<THINGS[i.k].n;a++)for(let b=0;b<THINGS[i.k].n;b++){const c=(i.x+a)+','+(i.y+b);if(seen.has(c)||i.x+a>=SIZE||i.y+b>=SIZE)return true;seen.add(c)}return false};
+o('첫 농장은 겹치지 않음',!over(p)&&p.items.length==createPlan(s,T).items.length&&p.items.length==36,p.items.length);
+o('처음부터 거둘 콩이 있음',F().map(x=>p.stage(x)).join()=='3,2,0');const c0=p.coins;o('거두면 동전',p.harvest(F()[0].id)==CROPS.bean.pay&&p.coins==c0+6&&p.stage(F()[0])==0);o('두 번 거둘 수 없음',p.harvest(F()[0].id)==0&&p.coins==c0+6);
+o('심기',p.plant(F()[0].id,'bean')==''&&p.plant(F()[0].id,'bean')!=''&&p.coins==c0+6);o('덜 자라면 못 거둠',p.harvest(F()[0].id)==0);min(3);o('시간이 지나면 자람',p.stage(F()[0])==3&&news(s,T).text=='농장에서 콩이 다 자랐어요!'&&news(s,T).ripe==1,news(s,T).text);
+o('다시 열어도 그대로',createPlan(s,T).stage(createPlan(s,T).items[1])==3);
+o('없는 작물과 밭 아닌 곳',p.plant(F()[2].id,'__proto__')!=''&&p.plant(p.items[0].id,'bean')!='');
+{const q=box(),a=createPlan(q,T);let f=[],n=a.items.length;for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++)if(a.free('tree',x,y))f.push([x,y]);o('사기',a.add('tree',...f[0])==''&&a.coins==10&&a.items.length==n+1);o('돈이 모자라면 못 삼',/20개/.test(a.add('tree',...f[1]))&&a.coins==10);o('겹치면 못 놓고 돈도 그대로',a.add('path',6,5)!=''&&a.coins==10);
+ const t=a.items.at(-1);o('옮기기',a.move(t.id,...f[2])==''&&a.move(t.id,6,5)!=''&&t.x==f[2][0]);o('돌리기',a.turn(t.id)==''&&t.r==1);o('가방에 넣고 돈 없이 꺼내기',a.keep(t.id)==''&&a.bag.tree==1&&a.add('tree',...f[3])==''&&!a.bag.tree&&a.coins==10);
+ o('집은 못 넣음',a.keep(a.items[0].id)!='');const w=a.items.find(x=>x.c);o('작물이 있으면 못 넣음',a.keep(w.id)!='');o('가진 것이 저장됨',JSON.parse(q.m.farm).coins==10);
+ q.set('farm',JSON.stringify({coins:1e6,items:[]}));const b=createPlan(q,T);let r='',c=0;for(let y=0;y<SIZE;y+=2)for(let x=0;x<SIZE;x+=2)if(!r&&b.free('field',x,y)){r=b.add('field',x,y);if(!r)c++}o('밭 개수 한도',c==FIELDS&&/12개/.test(r),c,r);r='';for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++)if(!r&&b.free('path',x,y))r=b.add('path',x,y);o('물건 개수 한도',b.items.length==MAX&&/200개/.test(r))}
+{const q=box(),a=createPlan(q,T);o('게임마다 하루 한 번 선물',a.gift('egg')==GIFT&&a.gift('egg')==0&&a.gift('tofu')==GIFT&&a.coins==30+GIFT*2&&createPlan(q,T).gift('egg')==0);min(1440);o('다음 날 다시',createPlan(q,T).gift('egg')==GIFT)}
+for(const[n,v]of Object.entries({글자:'{{{',빈것:'null',숫자:'7',배열:'[]',이상한값:JSON.stringify({coins:-5,items:[null,{k:'constructor',x:0,y:0},{k:'tree',x:99,y:0},{k:'tree',x:1.5,y:2},{k:'house',x:3,y:3,r:9},{k:'house',x:12,y:12},{k:'tree',x:4,y:4},{k:'field',x:0,y:0,c:'toString',t:1},{k:'field',x:10,y:10,c:'bean',t:9e15}],bag:{house:3,tree:-1,fence:2,x:1}})})){const a=createPlan(box({farm:v}),T);let ok=a.items.filter(x=>x.k=='house').length==1&&!over(a)&&a.coins>=0;if(n=='이상한값')ok=ok&&a.items.length==3&&a.bag.fence==2&&!a.bag.house&&!a.bag.tree&&!a.items[1].c&&a.left(a.items[2])<=3*60e3;o('망가진 저장: '+n,ok,a.items.length)}
+o('시간과 조사',span(1)=='1분'&&span(90*60e3)=='1시간 30분'&&span(120*60e3)=='2시간'&&josa('밀','이','가')=='밀이'&&josa('나무','이','가')=='나무가');process.exit(bad?1:0);

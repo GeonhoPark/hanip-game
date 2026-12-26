@@ -2,7 +2,7 @@
 // 앞에 LOOK=rich나 LOOK=basic을 붙이면 그래픽을 고정한다
 const {spawn}=require('child_process');const G='tofu egg kimbap pancake tteok shrimp mandu fridge chef'.split(' ');
 const SETS={
- solo:[['site.mjs'],['items.mjs'],['look.mjs'],['effects.js'],['fit.js',...G.slice(0,3)],['fit.js',...G.slice(3,6)],['fit.js',...G.slice(6)],['ranking.js'],['sync.js',...G.slice(0,3)],['sync.js',...G.slice(3,6)],['sync.js',...G.slice(6)],['solo.js','nav'],['solo.js','hub','logic'],['solo.js','nick'],['solo.js','online'],['solo.js','tut_tofu','tut_egg','tut_kimbap','tut_pancake'],['solo.js','tut_tteok','tut_shrimp','tut_mandu','tut_fridge','tut_chef'],['touch.js'],['moved.js'],['home.js']],
+ solo:[['site.mjs'],['farm.mjs'],['items.mjs'],['look.mjs'],['effects.js'],['fit.js',...G.slice(0,3)],['fit.js',...G.slice(3,6)],['fit.js',...G.slice(6)],['ranking.js'],['sync.js',...G.slice(0,3)],['sync.js',...G.slice(3,6)],['sync.js',...G.slice(6)],['solo.js','nav'],['solo.js','hub','logic'],['solo.js','nick'],['solo.js','online'],['solo.js','tut_tofu','tut_egg','tut_kimbap','tut_pancake'],['solo.js','tut_tteok','tut_shrimp','tut_mandu','tut_fridge','tut_chef'],['touch.js'],['moved.js'],['home.js'],['farm.js']],
  multi:[['room-rules.mjs'],['rank-rules.mjs'],['rank-list.mjs'],['lobby.js','lobby'],['lobby.js','drop'],['version.js'],['yard.js'],['roomfit.js'],['duel.js'],...G.map(g=>['crowd.js',g])]};
 // 방 시험은 그래픽과 상관없으니 가볍게 돌리고, 고화질 여러 명은 여는 시간을 넉넉히 준다
 const NEW={'crowd.js':{N:'3',LIM:'12',WAIT:'40000'},'yard.js':{LIM:'12'},'duel.js':{LIM:'40',LOOK:'basic'},'lobby.js':{LOOK:'basic'},'version.js':{LOOK:'basic'},'roomfit.js':{LOOK:'basic'}},BAD=/\bFAIL\b|\bBAD\b|\bDIFF\b|same result:? false|^bad [1-9]/m;

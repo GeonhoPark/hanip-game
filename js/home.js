@@ -6,9 +6,10 @@ const btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),plain=s=>s.normalize('NFC').toLowerCase().replace(/[\s!?.,]/g,'');
 // 날마다 다음 게임을 추천한다. 모든 사람에게 같은 게임이 나온다
 export const todays=(games,now=new Date())=>games[Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5)%games.length];
+const LEAF='<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 31V15" stroke="#3b7a1e" stroke-width="3.5" stroke-linecap="round"/><path d="M17 20C17 12 12 8 4 8c0 8 5 12 13 12z" fill="#58a02c"/><path d="M17 16c0-7 4-11 13-11 0 8-5 11-13 11z" fill="#7cc143"/></svg>';
 const RECENT=8,CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v4M8 20h8"/></svg>';
 
-export function createHome({home,all,store,games,canMulti,go,rank}){
+export function createHome({home,all,store,games,canMulti,go,rank,news}){
   // ---- 최근에 한 게임
   const seen=()=>(store.get('recent')||'').split(',').filter(id=>games.some(g=>g.id==id));
   // 이 기능이 생기기 전에 하던 사람은 기록이 있는 게임으로 시작한다
@@ -21,14 +22,15 @@ export function createHome({home,all,store,games,canMulti,go,rank}){
   home.querySelector('header').insertBefore(cup(),home.querySelector('#who'));
 
   // ---- 홈
-  const hero=h('section','hero'),rows=h('div');home.append(hero,rows);let star=null,act=null,chars=null;
+  const hero=h('section','hero'),strip=btn('strip',null,()=>go('farm')),rows=h('div');home.append(hero,strip,rows);
+  function drawStrip(){const n=news();strip.innerHTML=LEAF;strip.append(h('span','',n.text),h('b','',n.go))}let star=null,act=null,chars=null;
   function drawHero(){const g=todays(games);if(g==star)return;star=g;act=null;hero.setAttribute('aria-label','오늘의 추천');const c=g.colors;hero.style.cssText=`--a:${c[0]};--b:${c[1]};--c:${c[2]};--d:${c[4]}`;
     hero.innerHTML='<svg viewBox="0 0 350 222" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C80 20 140 90 220 50S320 40 350 56V222H0z"/><path d="M0 160C80 120 150 190 230 152S320 150 350 162V222H0z"/></svg>';
     const t=h('div','htext'),p=btn('go play','플레이!',()=>{act?.hop();setTimeout(()=>go(g.id),act&&!calm.matches?240:0)}),k=btn('poke',null,()=>act?.poke()),cv=h('canvas');p.setAttribute('aria-label',g.title+' 플레이');k.setAttribute('aria-label',g.title.split(' ')[0]+' 콕 누르기');cv.style.backgroundImage=`url(${g.face})`;k.append(cv);
     t.append(h('span','','오늘의 추천'),h('h2','',g.title),h('p','',g.tag),p);hero.append(k,t);
     (chars??=import('./chars.js')).then(m=>{if(star==g)act=m.actor(cv,g.id)}).catch(e=>console.warn('chars',e))}
   function row(title,list,s,more){if(!list.length)return;const e=h('section','shelf'),d=h('div'),r=h('div','rail');d.append(h('h2','',title));if(more)d.append(more);r.append(...list.map(g=>tile(g,s)));e.append(d,r);rows.append(e)}
-  function drawHome(){drawHero();const s=seen(),by=id=>games.find(g=>g.id==id),duo=canMulti?games.filter(g=>g.duo):[];rows.replaceChildren();
+  function drawHome(){drawHero();drawStrip();const s=seen(),by=id=>games.find(g=>g.id==id),duo=canMulti?games.filter(g=>g.duo):[];rows.replaceChildren();
     row('최근에 한 게임',s.slice(0,RECENT).map(by),s);
     row('친구와 하기 좋은 게임',duo,s,canMulti&&btn('mini','방 만들기',()=>go('multi')));
     row(s.length?'아직 안 해본 게임':'이 게임은 어때요?',games.filter(g=>!s.includes(g.id)&&!duo.includes(g)).slice(0,RECENT),s)}
@@ -45,5 +47,5 @@ export function createHome({home,all,store,games,canMulti,go,rank}){
 
   // ---- 탭을 바꾸거나 게임에서 돌아와도 보던 자리를 지킨다
   const at={home:0,games:0};for(const[k,e]of[['home',home],['games',all]])e.addEventListener('scroll',()=>{if(!e.hidden&&e.clientHeight)at[k]=e.scrollTop},{passive:true});
-  return{played,show(tab){const y=at[tab];home.hidden=tab!='home';all.hidden=tab!='games';const e=tab=='home'?home:all;tab=='home'?drawHome():drawAll();e.scrollTop=y}};
+  return{played,seen,strip:drawStrip,show(tab){const y=at[tab];home.hidden=tab!='home';all.hidden=tab!='games';const e=tab=='home'?home:all;tab=='home'?drawHome():drawAll();e.scrollTop=y}};
 }

@@ -1,5 +1,7 @@
 // 결과 화면의 응원단: 영수증 위 캐릭터, 왕관, 색종이
 export function cheer(root,id,{first,last,party}){
+  // 한 판이 끝났다고 알린다. app.js가 듣고 농장 동전을 준다
+  dispatchEvent(new CustomEvent('played',{detail:id}));
   const card=root.querySelector('#over .card');root.querySelector('#buddy')?.remove();const b=document.createElement('div');b.id='buddy';b.setAttribute('aria-hidden','true');
   const c=document.createElement('canvas');c.style.backgroundImage=`url(games/${id}/face.webp)`;b.append(c);if(first)b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 92 62"><path d="M6 56L2 14 26 32 46 4 66 32 90 14 86 56z"/></svg>');card.append(b);
   import('./chars.js').then(m=>{if(c.isConnected)m.actor(c,id,last?'sad':first||party?'happy':'idle').hop()}).catch(e=>console.warn(e));
