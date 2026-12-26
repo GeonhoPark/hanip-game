@@ -1,5 +1,5 @@
 // Firebase 설정 (웹에 공개되는 값). firebase가 null이면 순위는 기기 안에서만 매긴다.
 // databaseURL은 Realtime Database 주소. null이면 "친구와 함께" 버튼을 숨긴다.
 // login은 로그인 설정. null이면 로그인 기능이 전부 꺼지고 예전처럼 익명으로 순위에 오른다. 켜는 순서는 LOGIN.md에 있다.
-//   {google:true,kakao:{key:'카카오 REST API 키',server:'https://hanip-login.<계정>.workers.dev'}}
+//   {google:true,kakao:{key:'656c45f4528f88c98cfb2235a0129e4b',server:'https://hanip-login.<계정>.workers.dev'}}
 export const firebase={apiKey:'AIzaSyC7tRlTttHNFRSLBGO2Vzz_OW0FG0zXmxw',projectId:'mini-bddfc',databaseURL:'https://mini-bddfc-default-rtdb.asia-southeast1.firebasedatabase.app',login:null};

@@ -5,5 +5,5 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # 카카오 REST API 키(공개되는 값). js/config.js의 key와 같아야 한다
-KAKAO_KEY = ""
+KAKAO_KEY = "656c45f4528f88c98cfb2235a0129e4b"
 ORIGINS = "https://mini-bddfc.web.app"
