@@ -34,8 +34,10 @@ export function createAccount({store,cfg,ids}){
     if(x.farm){if(had&&(s.dirty||!s.at))set('farm-old',had);set('farm',farm)}if(x.nick)set('nick',nick);
     for(const k of BEST){const a=+store.get(k)||0,b=+(best[k]?.integerValue||0);if(b>a)set(k,String(b));else if(a>b)more=true}
     quiet=false;keep({at:d.updateTime,dirty:more});return x}
+  // 신호가 잠깐 끊긴 것이면 한 번 더 읽어 본다
+  const pull=async()=>{const go=()=>api(root+':batchGet',{documents:[path()]});try{return await go()}catch(e){if(!me||e.say||e.status<500)throw e;await new Promise(r=>setTimeout(r,700));if(!me)throw e;return await go()}};
   const sync=()=>syncing??=(async()=>{if(!me)return;let x={};
-    for(let i=0;;i++){const s=state(),r=(await api(root+':batchGet',{documents:[path()]}))[0];if(!me)return;clock={t:Date.parse(r.readTime),p:performance.now()};
+    for(let i=0;;i++){const s=state(),r=(await pull())[0];if(!me)return;clock={t:Date.parse(r.readTime),p:performance.now()};
       if(!r.found){if(s.at){if(!entering){await gone();return}
         // 지워진 계정으로 다시 가입했다. 휴대폰에 남은 예전 것은 되살리지 않고 새로 시작한다
         const was=me;wipe();begin(was)}}else if(r.found.updateTime!=s.at)x=take(r.found);
@@ -66,6 +68,10 @@ export function createAccount({store,cfg,ids}){
     prepare:()=>sdk().then(()=>true,e=>(console.warn(e),false)),sync,
     // 농장을 열기 전에 서버와 한 번은 맞춘다
     fresh:()=>clock&&performance.now()-last<60000?Promise.resolve():sync(),
+    // 이 휴대폰의 농장이 지금 계정의 것이고, 서버와 한 번이라도 맞춘 적이 있다
+    get mine(){const s=state();return!!me&&s.uid==me.uid&&!!s.at&&!!store.get('farm')},
+    // 연결이 안 되면 조금 뒤에 저절로 다시 맞춘다
+    soon(){clearTimeout(timer);timer=setTimeout(flush,8000)},
     async start(){if(!me)return;const{auth}=await sdk();if(auth.currentUser?.uid!=me.uid)return lost();await sync()},
     withGoogle:once(async()=>{const{u,auth}=await sdk();let r;try{r=await u.signInWithPopup(auth,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}await enter(r.user,'google');return true}),
     withKakao:()=>toKakao(),

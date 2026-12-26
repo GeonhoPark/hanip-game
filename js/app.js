@@ -45,18 +45,20 @@ async function openFarm(id=''){const me=farm={},el=$('farm');visiting=id;light(i
   try{const m=await import('./farm/farm.js');
     if(id){if(!account.user)return panel(el,'친구 농장','로그인하면 친구 농장에 놀러 갈 수 있어요.',login.buttons());let f;try{f=await friends.farmOf(id)}catch(e){console.warn(e);if(farm==me)panel(el,'농장에 들어가지 못했어요',e.status==403?'서로 친구일 때만 놀러 갈 수 있어요.':e.say||'인터넷 연결을 확인해 주세요.',button('친구 목록으로',()=>open('multi')));return}
       const t0=performance.now();if(farm!=me)return;farm=m.mount(el,{store:{get:k=>k=='farm'?f.farm:store.get(k),set(){}},nick:f.nick,pals:[],clock:()=>f.now+performance.now()-t0,visit:()=>open('multi')});return}
-    if(account.user)try{await account.fresh()}catch(e){console.warn(e);if(farm==me)retry(el);return}if(farm!=me)return;await new Promise(r=>setTimeout(r,30));if(farm!=me)return;farm=m.mount(el,{store,nick:entered,pals:view.seen(),clock:account.now,guest:guest()&&(()=>login.open('로그인하면 농장이 계정에 저장돼서 휴대폰을 바꿔도 남아요. 지금 농장도 그대로 옮겨져요.'))})}
-  catch(e){console.error(e);if(farm!=me)return;el.innerHTML='<div class="wait" style="color:#5b2a10"><p>농장을 열지 못했어요. 새로고침해 주세요.</p></div>'}}
+    let weak=false;
+    // 연결이 약하면 이 휴대폰에 있는 내 농장을 먼저 연다. 연결되면 account.js가 저절로 맞춘다
+    if(account.user){const mine=account.mine,all=[account.fresh()];if(mine)all.push(new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),5000)));try{await Promise.race(all)}catch(e){console.warn('farm',e);if(farm!=me)return;if(!mine){retry(el,e);return}weak=true;account.soon()}}if(farm!=me)return;await new Promise(r=>setTimeout(r,30));if(farm!=me)return;farm=m.mount(el,{store,nick:entered,pals:view.seen(),clock:account.now,guest:guest()&&(()=>login.open('로그인하면 농장이 계정에 저장돼서 휴대폰을 바꿔도 남아요. 지금 농장도 그대로 옮겨져요.'))});if(weak){const p=document.createElement('p');p.className='fnet';p.setAttribute('role','status');p.textContent='연결이 약해서 이 휴대폰에 저장하고 있어요. 연결되면 저절로 서버에 올려요.';el.querySelector('.fbar').prepend(p)}}
+  catch(e){console.error(e);if(farm==me)retry(el,e)}}
 function panel(el,title,text,...more){const d=document.createElement('div'),c=document.createElement('div'),i=new Image(),t=document.createElement('h2'),p=document.createElement('p');d.className='finvite';c.className='card';i.src='games/tofu/face.webp';i.alt='';t.textContent=title;p.textContent=text;c.append(i,t,p,...more);d.append(c);el.replaceChildren(d)}
 function button(text,f){const b=document.createElement('button');b.className='go';b.textContent=text;b.onclick=f;return b}
-const retry=el=>panel(el,'농장을 불러오지 못했어요','인터넷 연결을 확인해 주세요.',button('다시 해보기',()=>{closeFarm();openFarm()}));
+const retry=(el,e)=>{const p=document.createElement('p');p.className='lnote';p.textContent='까닭: '+(e?.status||e?.code||e?.name||'모름');panel(el,'농장을 불러오지 못했어요',e?.status?'서버가 농장을 주지 않았어요. 잠시 뒤 다시 해주세요.':'인터넷 연결을 확인해 주세요.',button('다시 해보기',()=>location.reload()),p)};
 // ---- 친구. 새 신청이 있으면 친구 탭에 빨간 점이 뜬다
 const friends=account.enabled?createFriends({account,nick:()=>entered}):null,pals=friends&&createFriendsUI({account,net:friends,login,ask:login.ask,visit:id=>open('visit-'+id),waiting:n=>$('friends').classList.toggle('dot',n>0)});
 let peeked='';function peek(){const id=account.user?.uid||'';if(!friends||peeked==id)return;peeked=id;$('friends').classList.remove('dot');if(id)friends.list().then(l=>{if(peeked==id)$('friends').classList.toggle('dot',l.some(x=>!x.ok&&!x.mine))}).catch(e=>{peeked='';console.warn('friends',e)})}
 // ---- 로그인이 바뀌었을 때 화면을 맞춘다
 const again=()=>{if(!$('gate').hidden||cur||!entered)return;peek();if(farm){const id=visiting;closeFarm();openFarm(id)}else if(!$('hub').hidden)view.show(tab);else if(/^#multi$/.test(location.hash))pals?.draw();dot()};
 account.listen((what,x)=>{const n=nickOf(store);
-  if(what=='sync'){if(x.nick){entered=n;drawWho()}if(x.farm&&farm&&!visiting)again();peek();return}
+  if(what=='sync'){document.querySelector('.fnet')?.remove();if(x.nick){entered=n;drawWho()}if(x.farm&&farm&&!visiting)again();peek();return}
   if(what=='out'){login.close();entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
   // 처음 로그인한 사람은 닉네임을 정한 다음에 순위로 옮긴다
   entered=n;const go=()=>{rank.carry(ids,account.bests()).then(()=>{for(const b of document.querySelectorAll('.rkin')){b.disabled=true;b.textContent='순위에 올렸어요'}}).catch(e=>console.warn('carry',e));again()};if(!n){const f=after;ask(()=>{(f||(()=>route()))();go()});return}
