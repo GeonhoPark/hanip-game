@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>한입 팡 배경 시안</title>
+<meta name="claude:search" content="한입 팡 퍼즐 게임의 뒤 배경과 캐릭터 애니메이션 시안 세 가지. 풀밭 응원단, 주방 불 쇼, 야시장 무대를 단추로 바꾸고 평소, 콤보, 불판 타임, 막판 10초의 표정과 움직임을 직접 게임하며 비교한다. 3D match-3 game background mockup.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@700..900&display=swap">
+<link rel="stylesheet" href="../../app.css"><link rel="stylesheet" href="../../games/tofu/style.css"><link rel="stylesheet" href="../../theme.css"><link rel="stylesheet" href="../../glass.css">
+<style>
+html,body{overflow:hidden;background:#2b1512}#stage{position:fixed;left:0;top:0;width:var(--w,100vw);height:calc(100% - 112px);transform:translateZ(0);overflow:hidden}
+#stage #cv{touch-action:none}#stage #msg{left:var(--mx,50%)!important;font-size:34px}#stage .air{width:136px}#stage #power{display:none}
+#pick{position:fixed;left:0;bottom:0;width:var(--w,100vw);height:112px;padding:8px;display:grid;grid-template-rows:1fr 1fr;gap:6px;background:#2b1512;color:#fff}
+#pick div{display:flex;gap:6px}#pick button{flex:1;border-radius:14px;background:#ffffff1f;color:#fff;font-weight:800;font-size:14px;padding:0 2px;white-space:nowrap}#pick button[aria-pressed=true]{background:#ffc93d;color:#2b1512}#pick div+div button{background:#ffffff12;font-size:13.5px}#pick div+div button[aria-pressed=true]{background:#ff5a45;color:#fff}
+#note{position:fixed;left:470px;top:0;bottom:0;right:0;padding:40px;color:#fff6e4;overflow:auto;display:none}#note h1{font:400 40px/1.1 var(--pop);margin:0 0 20px}#note h2{font:400 24px/1.2 var(--pop);color:#ffd34d;margin:22px 0 6px}#note p{max-width:34em;font-weight:700}
+@media(min-width:900px){#note{display:block}}
+</style></head><body><main id="stage"></main>
+<nav id="pick"><div id="who" role="group" aria-label="시안"></div><div id="how" role="group" aria-label="상황"></div></nav>
+<aside id="note"><h1>한입 팡 배경 시안</h1><h2>1안 응원단장</h2><p>풀밭에서 두부가 응원술을 흔들어요. 콤보가 이어지면 친구들이 통 뒤에서 하나씩 올라와요.</p><h2>2안 불 쇼 셰프</h2><p>주방에서 두부 셰프가 맞출 때마다 웍을 돌려요. 콤보가 쌓일수록 불이 커져요.</p><h2>3안 야시장 무대</h2><p>다섯 친구가 등불 아래에서 춤춰요. 불판 타임에는 조명과 미러볼이 켜져요.</p></aside>
+<script type="module">
+const wide=innerWidth>=900,W=()=>wide?440:document.documentElement.clientWidth,H=()=>document.documentElement.clientHeight-112;
+Object.defineProperty(window,'innerWidth',{configurable:true,get:W});Object.defineProperty(window,'innerHeight',{configurable:true,get:H});document.documentElement.style.setProperty('--w',W()+'px');
+const{mount}=await import('../../games/pang/game.js'),{createStage}=await import('./pang-stage.js');
+const mem={'tut-pang':'1','tofu-mute':'1',look:'','mode-pang':'normal','seen-pang-fire':'1'},store={get:k=>mem[k]??null,set:(k,v)=>{mem[k]=String(v)}};
+mount(document.getElementById('stage'),{home(){},store,rank:{show(){}}});
+const{G,g,play}=mini,st=createStage(G);let how='calm',hand=0,wait=0,idx=0;
+// 통을 아래로 내리고, 그 위를 캐릭터의 무대로 쓴다
+g.camera=()=>{const a=G.cam.aspect,k=2*Math.tan(G.cam.fov*Math.PI/360),d=Math.max(7.95/(k*a),12.9/k)+.75,V=k*d,c=-.72+V/2-V*.012;return[0,c+.35,d,0,c,0]};
+const step=g.step,bot=g.bot;g.bot=()=>({});let think=0,again=0;
+g.step=dt=>{step(dt);document.getElementById('msg').style.top='';hand-=dt;if(how!='fire')G.items.set('fire',99);else if(!G.items.active('fire')&&(again-=dt)<0){again=3;G.items.set('fire',0)}
+ if(how=='last'){if(G.t<50||G.t>58)G.t=50}else if(G.t>50)G.t=20;
+ // 손을 대지 않으면 저절로 맞춘다. 평소에는 천천히, 콤보와 불판에서는 빠르게
+ if(hand<0){think+=dt;const gap={calm:3.6,combo:.15,fire:.12,last:1.6}[how];if(think>gap&&g.phase=='idle'){for(let i=0;i<40&&g.phase=='idle';i++)bot();think=0}}
+ st.step(dt,{fire:G.items.active('fire'),combo:g.combo,panic:how=='last'})};
+document.getElementById('cv').addEventListener('pointerdown',()=>{hand=6});
+const row=(id,l,f)=>{const el=document.getElementById(id);l.forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.k=k;b.onclick=()=>{for(const x of el.children)x.setAttribute('aria-pressed',x==b);f(k)};el.append(b)});return k=>el.querySelector(`[data-k="${k}"]`).click()};
+window.look=row('who',[[0,'1 응원단장'],[1,'2 불 쇼 셰프'],[2,'3 야시장 무대']],k=>{st.set(+k);document.documentElement.style.setProperty('--mx',+k==0?'36%':'50%')});
+window.act=row('how',[['calm','평소'],['combo','콤보'],['fire','불판 타임'],['last','막판 10초']],k=>{how=k;hand=again=0;play();G.t=k=='last'?50:10});
+const n=+location.hash.slice(1)||1;look(n-1);act('calm');
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.mode=='pause')document.getElementById('resume').click()});
+</script></body></html>
