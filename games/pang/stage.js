@@ -3,11 +3,13 @@
 import {T,cl,ease} from '../../js/kit.js';
 import {character} from '../../js/chars.js';
 import {merge,some} from '../../js/farm/models.js';
+import {createLiving} from '../../js/living.js';
+import {st,rgb,blend} from '../../js/parts.js';
 // 도시락 통 윗면의 높이
 const TOP=8.52;
 // 화면의 가로세로 비율이 이보다 작으면 응원단이 통 위에, 크면 옆에 선다
 export const TURN=1.1;
-export function createStage(G){
+export function createStage(G,K){
  const{S,mat,glow,rbox,sph,calm}=G;
  const add=(g,m,x=0,y=0,z=0,p=S,cast=true)=>{const o=G.add(g,m,x,y,z,p,cast);if(!cast)o.receiveShadow=false;return o},grp=(x=0,y=0,z=0,p=S)=>G.group(x,y,z,p);
  const paint=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
@@ -39,8 +41,18 @@ export function createStage(G){
  function confetti(p,z){const N=70,m=new T.InstancedMesh(new T.PlaneGeometry(.17,.25),glow('#fff',{side:2}),N),O=new T.Object3D(),l=[...Array(N)].map((_,i)=>{m.setColorAt(i,new T.Color(['#ff5a45','#ffd23a','#3f8cff','#5ac94a','#ff7fc0','#fff'][i%6]));return{x:(Math.random()-.5)*11,y:Math.random()*8,v:1.4+Math.random()*1.6,r:Math.random()*6}});m.frustumCulled=false;p.add(m);
   return(dt,k)=>{m.visible=k>.05;if(!m.visible)return;l.forEach((c,i)=>{c.y-=c.v*dt;c.r+=dt*5;if(c.y<-.4)c.y=7.5;O.position.set(c.x+Math.sin(c.r*.4)*.3,TOP+c.y,z);O.rotation.set(c.r,c.r*.7,0);O.scale.setScalar(k);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.instanceMatrix.needsUpdate=true}}
  // ---- 풀밭
- const p=grp();sky(p,['#4fb4ee','#8fd3f7','#d8f1fb','#fdf6da','#a5d86a','#a5d86a'],-24);const lawn=add(new T.CircleGeometry(60,48).rotateX(-Math.PI/2),mat('#8fd05a',{roughness:1}),0,-.62,-2,p,false);lawn.receiveShadow=true;const sun=rays(p,'#ffb52e','#ff8a2a',-22.5);
-  for(const[x,y,z,r,c]of[[-9,2.2,-18,8,'#9bd66a'],[8.5,1.4,-17,8.6,'#8bcb5c'],[0,-1.4,-14,9.6,'#7cc04e'],[-8,.8,-10,7,'#6fb544'],[9,.6,-10,7,'#79bf4b']]){const m=add(sph(r,48),mat(c,{roughness:1}),x,y,z,p,false);m.receiveShadow=true}
+ const V=createLiving(G,K);G.live=dt=>V.live(dt);
+ const turf=(c,rx=9,ry=rx)=>K.food(c,{roughness:1,map:V.pic('turf',384,384,(u,v)=>{const a=K.n1(u,v,4),b=K.n2(u,v*.5,3);return blend(blend(rgb('#dfe8c8'),rgb('#ffffff'),st(.3,.7,a)),rgb('#a9c48c'),st(.56,.74,b)*.6)},rx,ry),bumpMap:V.bump('turfB',256,256,(u,v)=>K.n2(u,v*.5,4),rx,ry),bumpScale:2});
+ const p=grp();sky(p,['#4fb4ee','#8fd3f7','#d8f1fb','#fdf6da','#a5d86a','#a5d86a'],-24);const lawn=add(new T.CircleGeometry(60,48).rotateX(-Math.PI/2),turf('#a6dd6c',26),0,-.62,-2,p,false);lawn.receiveShadow=true;const sun=rays(p,'#ffb52e','#ff8a2a',-22.5);
+  for(const[x,y,z,r,c]of[[-9,2.2,-18,8,'#9bd66a'],[8.5,1.4,-17,8.6,'#8bcb5c'],[0,-1.4,-14,9.6,'#7cc04e'],[-8,.8,-10,7,'#6fb544'],[9,.6,-10,7,'#79bf4b']]){const m=add(sph(r,64),turf(c,16,8),x,y,z,p,false);m.receiveShadow=true}
+  // 언덕에 핀 꽃과 풀 포기
+  {const hills=[[8.5,1.4,-17,8.6],[0,-1.4,-14,9.6],[-8,.8,-10,7],[9,.6,-10,7]],O=new T.Object3D(),put=(g,m,n,k,cs)=>{const im=new T.InstancedMesh(g,m,n),c=new T.Color();for(let i=0;i<n;i++){const h=hills[(i*7+k)%4],a=(i*.618%1-.5)*2.2,b=.35+(i*.7549%1)*1.15,d=new T.Vector3(Math.sin(a)*Math.cos(b*.6),Math.cos(b*.9)*.9+.1,Math.cos(a)*Math.sin(b*.8)*.8).normalize();O.position.set(h[0]+d.x*h[3],h[1]+d.y*h[3],h[2]+d.z*h[3]);O.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.lerp(new T.Vector3(0,1,.5),.5).normalize());O.scale.setScalar(.75+i*7%5*.12);O.updateMatrix();im.setMatrixAt(i,O.matrix);if(cs)im.setColorAt(i,c.set(cs[i%cs.length]))}im.receiveShadow=true;p.add(im)};
+   const fl=merge((()=>{const g=new T.Group();for(let i=0;i<6;i++){const q=new T.Mesh(new T.SphereGeometry(.085,8,6),mat('#fff'));q.position.set(Math.cos(i*1.047)*.12,.2,Math.sin(i*1.047)*.12);q.scale.set(1.2,.5,1);g.add(q)}const y=new T.Mesh(new T.SphereGeometry(.075,8,6),mat('#ffc62e'));y.position.y=.23;g.add(y);return g})()),bl=merge((()=>{const g=new T.Group();for(let i=0;i<5;i++){const q=new T.Mesh(new T.ConeGeometry(.035,.34,5),mat(i%2?'#5fa83e':'#82c654'));q.position.set(Math.cos(i*1.3)*.08,.15,Math.sin(i*1.3)*.08);q.rotation.set(Math.sin(i*1.3)*.35,0,-Math.cos(i*1.3)*.35);g.add(q)}return g})());
+   put(fl,vcol,120,0,['#ffffff','#ffc2d6','#fff0a0','#d9c8ff']);put(bl,vcol,240,1)}
+  // 나비 세 마리와 멀리 떠가는 열기구
+  const flies=calm?[]:['#ff9ecb','#fff0a0','#a8d4ff'].map((c,i)=>{const g=grp(0,0,0,p),m=mat(c,{side:2,roughness:.6}),w=[-1,1].map(s=>{const k=grp(0,0,0,g),a=add(new T.CircleGeometry(.17,16),m,s*.15,.07,0,k,false),b=add(new T.CircleGeometry(.12,14),m,s*.11,-.12,0,k,false);return k});add(new T.CapsuleGeometry(.022,.2,4,8),'#4a2a1c',0,0,0,g,false);V.add(t=>{const q=t*(.32+i*.07)+i*2.1;g.position.set(Math.sin(q)*(3.4+i*.6),TOP+2.6+i*.55+Math.sin(q*2.7)*.6,-1.6-i*.5);g.rotation.set(-.5,Math.cos(q)*.9,Math.sin(q*3)*.25);w.forEach((k,j)=>k.rotation.y=(j?-1:1)*(.25+Math.abs(Math.sin(t*9+i))*1.05))});return g});
+  {const g=grp(-3.4,14.8,-17,p),q=[];for(let i=0;i<12;i++){const m=add(new T.SphereGeometry(1.25,4,20,i*Math.PI/6,Math.PI/6,0,2.5),K.wet(i%2?'#fff6e6':'#ff6a52',.45,.4),0,0,0,g,false);m.scale.y=1.12}add(cyl2(.42,.3,.3),K.wet('#ff6a52',.4,.4),0,-1.2,0,g,false);add(rbox(.55,.42,.55,.1),K.M.wood('#b9793f',.7),0,-2.1,0,g,false);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])add(cyl2(.015,.015,.75),'#7a4a2a',a*.24,-1.6,b*.24,g,false);V.add(t=>{g.position.x=-3.4+Math.sin(t*.07)*2.2;g.position.y=14.8+Math.sin(t*.6)*.22;g.rotation.z=Math.sin(t*.5)*.035})}
+  function cyl2(a,b,h){return new T.CylinderGeometry(a,b,h,20)}
   const trees=[['tree',-3.9,7.35,-4.5,1.7],['cherry',4.6,7.3,-5,1.9],['pine',-6.2,7.6,-7,2],['orange',6.9,7.4,-7,1.8],['bush',-1.7,8,-3.4,1.1],['bush',2.4,7.9,-3.6,1.2]].map(([k,...a])=>plant(p,k,...a));
   const clouds=[[-5,13.4,-13,1],[3,14.6,-15,1.3],[9,12.8,-14,.9]].map(([x,y,z,s])=>{const g=grp(x,y,z,p);g.scale.setScalar(s);for(const[a,b,r]of[[0,0,.9],[.95,-.15,.65],[-.95,-.12,.7],[.35,.45,.6]])add(sph(r,24),mat('#fff',{roughness:1,emissive:'#cfe6f5',emissiveIntensity:.35}),a,b,0,g,false);return g});
   // 세로 화면에서는 도시락 통 위에, 가로 화면에서는 통 옆 풀밭에 선다

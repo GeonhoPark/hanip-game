@@ -1,18 +1,23 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
+import {createLiving} from '../../js/living.js';
 const def={id:'shrimp',title:'새우튀김 점프',bg:'#24386e',ground:'#d08a1c',rich:true,multi:{limit:90},lives:3,life:['#ff9a6b','#ff7a48','50%'],anyKey:true,endLen:4.2,camSpeed:5,
  how:['톡 누르면 앞으로 폴짝 뛰어요.','움직이는 튀김 조각에 맞춰 착지하세요.','오래 서 있으면 기름에 가라앉아요!'],
  ranks:[[0,'새우깡'],[250,'분식집 새우튀김'],[650,'바삭한 새우튀김'],[1400,'왕새우튀김'],[2400,'일식집 텐동'],[3600,'바다로 돌아간 새우']]};
 export const mount=(root,env)=>createGame(root,env,def,G=>{
-const {S,add,group,mat,box,cyl,sph,rbox,sfx}=G,GAP=2.7,K=createParts(G,'shrimp'),{L,food,wet,steel,lathe,lump,stalk,many,proto,M,prop}=K;L?.reach(1.5);S.fog=new T.Fog(def.bg,26,52);
+const {S,add,group,mat,box,cyl,sph,rbox,sfx}=G,GAP=2.7,K=createParts(G,'shrimp'),{L,food,wet,steel,lathe,lump,stalk,many,proto,M,prop}=K;L?.reach(1.5);S.fog=new T.Fog(def.bg,26,52);const V=createLiving(G,K);G.live=dt=>V.live(dt);
 // 끓는 기름: 금빛 물결이 천천히 흐른다
-const OP=9,oilM=K.pic(256,256,(u,v)=>blend(blend(rgb('#cf8a1e'),rgb('#b8700f'),st(.2,.8,K.n1(u,v,3))),rgb('#e8ac3c'),st(.5,.95,K.n1(u+.4,v+.1,4))*.6),13/OP,150/OP),oilB=K.bump(256,256,(u,v)=>K.n1(u*2,v*2,4),13/OP,150/OP),oil=add(new T.PlaneGeometry(13,150),wet('#fff',.1,1,{map:oilM,bumpMap:oilB,bumpScale:.9}),0,0,0,S,false);oil.rotation.x=-Math.PI/2;
+const OP=9,oilM=K.pic(512,512,(u,v)=>{const a=K.n1(u,v,4),r=1-Math.abs(K.n1(u+a*.1,v+.37,4)-.5)*2;return blend(blend(blend(rgb('#dc9420'),rgb('#a9600a'),st(.28,.72,a)),rgb('#f0b63e'),st(.5,.8,K.n1(u+.4,v+.1,4))*.6),rgb('#ffe08a'),st(.9,.99,r)*.3)},13/OP,150/OP),oilB=K.bump(512,512,(u,v)=>K.n1(u*2,v*2,5),13/OP,150/OP),oil=add(new T.PlaneGeometry(13,150),wet('#fff',.1,1,{map:oilM,bumpMap:oilB,bumpScale:2.6}),0,0,0,S,false);oil.rotation.x=-Math.PI/2;
+// 기름 위에 어른거리는 빛 그물. 바탕과 다른 쪽으로 천천히 흐른다
+const netM=V.pic('net',512,512,(u,v)=>{const a=K.n1(u,v,2),r=(k,s)=>st(.9,.995,1-Math.abs(K.n1(u+a*.16+k,v+s,3)-.5)*2);return[255,238,170,255*Math.min(1,(r(0,0)+r(.4,.27))*.5)]},13/6.5,150/6.5),net=add(new T.PlaneGeometry(13,150),G.glow('#fff',{map:netM,transparent:true,opacity:.17,depthWrite:false,blending:T.AdditiveBlending}),0,.014,0,S,false);net.rotation.x=-Math.PI/2;net.receiveShadow=false;
+// 착지할 때 퍼지는 물결
+const ripG=new T.RingGeometry(.86,1,48).rotateX(-Math.PI/2),rip=[0,1,2].map(()=>{const m=add(ripG,G.glow('#fff0b8',{transparent:true,opacity:0,depthWrite:false}),0,.03,0,S,false);m.userData.l=0;m.receiveShadow=false;return m});let ri=0;const wave=(x,z)=>{if(G.calm)return;const m=rip[ri=(ri+1)%3];m.userData.l=1;m.position.set(x,.03,z)};V.add(()=>rip.forEach(m=>{const l=m.userData.l=Math.max(0,m.userData.l-.028);m.visible=l>0;m.scale.setScalar(1.1+(1-l)*2.4);m.material.opacity=l*.6}));
 // 튀김 냄비의 벽과 바깥 조리대
 const wallM=steel(.24),rims=[-1,1].map(s=>{const g=group(s*6.8,0,0);add(rbox(.5,1.9,150,.12),wallM,0,.05,0,g,false);add(rbox(.95,.22,150,.1),wallM,s*.12,1,0,g,false);return g});
 const TP=4,ftM=M.tile('#33508f','#2a437d','#4a67a6',90/TP,150/TP),ft=add(new T.PlaneGeometry(90,150),ftM,0,-1,0,S,false);ft.rotation.x=-Math.PI/2;
 const deco=[...Array(12)].map((_,i)=>{const g=prop[['flour','sauce','eggs','bowls','fruit','sauce'][(i+(i>>1))%6]]();g.position.set((i%2?1:-1)*(9.3+i%3*.4),-1,0);g.rotation.y=(i%2?-1:1)*(.4+i%3*.3);g.scale.setScalar(1.25);S.add(g);if(L)L.shade(0,.012,0,2,.6,g);return g});
-const crust=M.fried(),crumbG=lump(sph(.175,8).scale(1,.78,1),.2,9),BL=GAP*10,bits=group();many(lump(sph(.1,6),.25,14),crust,[...Array(90)].map((_,i)=>[(i*.618%1-.5)*12.2,.02,6-i*BL*3/90,i,i*2,i*3,.6+i%4*.3]),bits,false);
-const bubA=wet('#ffc84a',.06),bubB=wet('#fff0b0',.06),bub=[...Array(34)].map((_,i)=>add(sph(.2,10),i%3?bubA:bubB,0,0,0,S,false));
+const crust=M.fried(),crumbG=lump(sph(.175,8).scale(1,.78,1),.2,9),BL=GAP*10,bits=group();many(lump(sph(.1,8),.25,14),crust,[...Array(150)].map((_,i)=>[(i*.618%1-.5)*12.2,.02,6-i*BL*3/150,i,i*2,i*3,.45+i%5*.3]),bits,false);{const leaf=wet('#3f8f34',.35,.6,{side:2});many(sph(.13,8).scale(1.5,.18,.8),leaf,[...Array(36)].map((_,i)=>[(i*.382%1-.5)*11.6,.04,5-i*BL*3/36,i%3*.2,i*2.4,.2,.7+i%3*.25]),bits,false)}
+const bubA=wet('#ffc84a',.06),bubB=wet('#fff0b0',.06),bub=[...Array(56)].map((_,i)=>add(sph(.2,10),i%3?bubA:bubB,0,0,0,S,false));
 // 새우
 // 마디가 있는 몸통, 부채꼴 꼬리, 다리와 수염
 const red=wet('#e8452a',.25,.8),bodyT=proto(b=>{const q=[[0,.36,.74]];for(let i=0;i<6;i++)q.push([0,.42+Math.sin(i*.36)*.62-(i>3?(i-3)*.03:0),.45-i*.24]);
@@ -41,18 +46,18 @@ function make(i){const Q=G.D.late,more=Math.max(0,i-Q.from),w=i==0?1.5:Math.max(
  if(i&&i%10==0){const f=add(flagG,flagM,w*.64,1.15,0,g);f.rotation.y=-i;add(cyl(.035,.035,1.35,8),'#fff3dc',w*.62,.8,0,g)}
  ps.push({i,g,w,amp,sp,ph:G.rnd(0,6),x:0,sink:0})}
 const kill=p=>{p.g.remove(p.b);K.free(p.g)},get=i=>ps.find(p=>p.i==i);
-function world(){while(nextI<idx+14)make(nextI++);if(G.mp)ps.forEach(p=>p.g.visible=p.i>idx-7&&p.i<idx+15);else while(ps[0].i<idx-3)kill(ps.shift());const z=-idx*GAP;oil.position.z=ft.position.z=z-30;for(const t of[oilM,oilB])t&&(t.offset.y=-(z-30)/OP%1);for(const t of[ftM.map,ftM.bumpMap])t&&(t.offset.y=-(z-30)/TP%1);rims.forEach(r=>r.position.z=z-30);bits.position.z=-Math.floor(idx/10)*BL;deco.forEach((g,i)=>{const b=-i*5.5;g.position.z=b+66*Math.ceil((z-56-b)/66)})}
-function plats(){oilM.offset.x=Math.sin(G.clock*.15)*.06;if(oilB)oilB.offset.x=G.clock*.03;for(const p of ps){p.x=p.amp*Math.sin(G.clock*p.sp+p.ph);p.g.position.set(p.x,-p.sink*.55+Math.sin(G.clock*2+p.i)*.04,-p.i*GAP);p.g.rotation.y=p.i}
- bub.forEach((b,i)=>{const k=(G.clock*(.7+i%4*.2)+i*.37)%1,z=-idx*GAP+5-(i*1.7)%26;b.position.set(((i*5.3)%12)-6,k*.12-.04,z);b.scale.setScalar(Math.sin(k*3.14)*(.6+i%3*.5)+.01)})}
+function world(){while(nextI<idx+14)make(nextI++);if(G.mp)ps.forEach(p=>p.g.visible=p.i>idx-7&&p.i<idx+15);else while(ps[0].i<idx-3)kill(ps.shift());const z=-idx*GAP;oil.position.z=ft.position.z=z-30;net.position.z=z-30;netM.offset.y=-(z-30)/6.5%1;for(const t of[oilM,oilB])t&&(t.offset.y=-(z-30)/OP%1);for(const t of[ftM.map,ftM.bumpMap])t&&(t.offset.y=-(z-30)/TP%1);rims.forEach(r=>r.position.z=z-30);bits.position.z=-Math.floor(idx/10)*BL;deco.forEach((g,i)=>{const b=-i*5.5;g.position.z=b+66*Math.ceil((z-56-b)/66)})}
+function plats(){netM.offset.x=-Math.sin(G.clock*.21)*.12;oilM.offset.x=Math.sin(G.clock*.15)*.06;if(oilB)oilB.offset.x=G.clock*.03;for(const p of ps){p.x=p.amp*Math.sin(G.clock*p.sp+p.ph);p.g.position.set(p.x,-p.sink*.55+Math.sin(G.clock*2+p.i)*.04,-p.i*GAP);p.g.rotation.y=p.i}
+ bub.forEach((b,i)=>{const k=(G.clock*(.7+i%4*.2)+i*.37)%1,z=-idx*GAP+5-(i*1.7)%26,s=(k<.8?Math.sin(k/.8*1.57):Math.max(0,1-(k-.8)*8))*(.35+i%5*.24)+.01;b.position.set(((i*5.3)%12)-6,k*.05-.02,z);b.scale.set(s,s*.72,s)})}
 function jump(){if(J||pit||G.mode!='play')return;const p=get(idx);J={t:0,x:P.x,y:P.y,z:P.z,n:1,d:.42,h:1.6};sfx.hop();sq=-.25;p.sink=0}
 // 저절로 정확히 앉는 점프: 황금 조각의 비행과 튀김옷의 되튀기
 const fly=(n,d,h)=>{J={t:0,x:P.x,y:P.y,z:P.z,n,d,h,sure:true};stand=0;sq=-.3;sfx.hop()};
 function land(){const k=J.n,sure=J.sure;J=null;const n=get(idx+k),d=sure?0:Math.abs(P.x-n.x);
  if(sure){idx+=k;hops+=k;stand=0;P.off=0;sq=.4;sfx.thud();if(k>1){if(!G.tut)G.score+=k*20;G.say(`+${k*20}`);sfx.good()}G.spray(P.x,.3,-idx*GAP,14,'#ffd98a',5);world();pick1(n,0);return}
- if(d<n.w+.22){idx++;hops++;stand=0;P.off=P.x-n.x;sq=.35;sfx.thud();if(d<.28){combo++;G.say(combo>1?`정중앙 x${combo}`:'정중앙!');sfx.good();if(!G.tut)G.score+=10+Math.min(combo,6)*10}else{combo=0;if(!G.tut)G.score+=10}G.spray(P.x,.3,-idx*GAP,6,'#ffd98a',3);if(!G.tut&&hops%10==0)G.say(hops+'칸 돌파!');world();pick1(n,d)}
+ if(d<n.w+.22){idx++;hops++;stand=0;P.off=P.x-n.x;sq=.35;sfx.thud();if(d<.28){combo++;G.say(combo>1?`정중앙 x${combo}`:'정중앙!');sfx.good();if(!G.tut)G.score+=10+Math.min(combo,6)*10}else{combo=0;if(!G.tut)G.score+=10}G.spray(P.x,.3,-idx*GAP,6,'#ffd98a',3);if(!G.tut&&hops%10==0)G.say(hops+'칸 돌파!');wave(P.x,-idx*GAP);V.poof(P.x,.15,-idx*GAP,'#ffe9b0',3,.6,.4);world();pick1(n,d)}
  else fall()}
 function pick1(p,d){const k=p.it;if(!k)return;if(k=='gold'&&d>.45){G.say('아깝다! 가운데!');return}p.it=null;p.g.remove(p.b);G.spray(P.x,1,P.z,18,'#ffd34d',6);G.items.take(k);if(k=='gold')fly(5,1.25,3.6)}
-function fall(){if(!G.out&&!G.tut&&G.items.use('coat')){G.say('바삭! 살았다');G.spray(P.x,.2,P.z,24,'#f4c878',7);sfx.sizzle();combo=0;P.y=.05;fly(1,.6,2.4);return}pit={t:0};combo=0;G.spray(P.x,.2,P.z,22,'#ffd05a',6);sfx.sizzle();G.hiss(3000,1500,.4,.7)}
+function fall(){if(!G.out&&!G.tut&&G.items.use('coat')){G.say('바삭! 살았다');G.spray(P.x,.2,P.z,24,'#f4c878',7);sfx.sizzle();combo=0;P.y=.05;fly(1,.6,2.4);return}pit={t:0};wave(P.x,P.z);V.poof(P.x,.3,P.z,'#fff3cf',8,1.1,.6);combo=0;G.spray(P.x,.2,P.z,22,'#ffd05a',6);sfx.sizzle();G.hiss(3000,1500,.4,.7)}
 G.ghosts((p,i)=>{const s=shrimp(S,true);s.b.rotation.y=Math.PI;[-1,1].forEach(k=>{const e=add(sph(.14,14),'#fff',k*.2,.76,-.42,s.g,false);add(sph(.08,10),'#2b1512',0,.06,.085,e,false)});return{g:s.g,top:1.8,v0:[[-.9,.9,0,-1.7,1.7,-.9,.9][i],.25,[0,0,.6,.6,.6,1.3,1.3][i]],draw(v){const u=-v[2]/GAP;s.g.position.set(v[0],v[1],v[2]);s.g.rotation.x=u<0?0:-(u-Math.floor(u+.02))*6.283}}});
 // 엔딩
 const fin=group(),rack=group(0,0,0,fin);K.dish(3,rack);{const p=add(new T.PlaneGeometry(3.9,3.9),food('#fffdf8',{side:2,roughness:.9}),0,.3,0,rack);p.rotation.set(-Math.PI/2,0,.5)}for(let i=0;i<9;i++){const a=add(cyl(.05,.05,4,8),steel(.2),(i-4)*.42,.5,0,rack);a.rotation.x=Math.PI/2;a.scale.y=Math.sqrt(1-((i-4)/5.2)**2)}

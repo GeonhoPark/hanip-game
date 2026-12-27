@@ -44,7 +44,7 @@ const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.7,...o}),glow=(c
 const add=(geo,m,x=0,y=0,z=0,p=S,cast=true)=>{const o=new T.Mesh(geo,typeof m=='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o};
 const group=(x=0,y=0,z=0,p=S)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
 const box=(w,h,d)=>new T.BoxGeometry(w,h,d),cyl=(a,b,h,n=28)=>new T.CylinderGeometry(a,b,h,n),sph=(r,n=24)=>new T.SphereGeometry(r,n,Math.ceil(n*.66));
-const tex=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;t.redraw=q=>{q(g);t.needsUpdate=true};return t};
+const tex=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;t.redraw=q=>{q(g);t.needsUpdate=true};return t};
 const tiles=(a,b,gap,rx,ry)=>tex(256,256,g=>{g.fillStyle=gap;g.fillRect(0,0,256,256);for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?a:b;g.fillRect(x*128+4,y*128+4,120,120);g.fillStyle='#ffffff2e';g.fillRect(x*128+12,y*128+12,104,9)}},rx,ry);
 function rbox(w,h,d,r){r=Math.min(r,w/2.01,h/2.01,d/2.01);const g=new T.BoxGeometry(1,1,1,7,7,7),p=g.attributes.position,n=g.attributes.normal,H=[w/2,h/2,d/2];
  for(let i=0;i<p.count;i++){const a=[p.getX(i),p.getY(i),p.getZ(i)],v=[],e=[];for(let k=0;k<3;k++){const j=Math.round((a[k]+.5)*7),c=H[k]-r,q=j<4?-H[k]+r*j/3:H[k]-r*(7-j)/3;v[k]=cl(q,-c,c);e[k]=q-v[k]}
@@ -58,10 +58,10 @@ function face(parent,z,k=1,y=0){const g=group(0,y,z,parent);g.scale.setScalar(k)
  return{g,mood(m){const bl=G.clock%3.3<.11;eyes.forEach(e=>{e.visible=m!=2;e.scale.set(m==1?1.3:1,bl?.1:m==1?1.4:1,.4)});smile.forEach(e=>e.visible=m==2);lips.scale.set(1.2,m==1?1.4:.6,.4)}}}
 function plate(r=3,c='#fffaf0',p=S){const m=add(new T.LatheGeometry([[0,0],[r*.62,0],[r*.7,.06],[r,.32],[r,.4],[r*.68,.16],[0,.12]].map(q=>new T.Vector2(...q)),48),mat(c,{side:2,roughness:.35}),0,0,0,p);return m}
 // 부스러기
-const NC=110,cr=new T.InstancedMesh(box(.13,.13,.13),mat('#fff'),NC),cs=[...Array(NC)].map(()=>({l:0})),M=new T.Matrix4(),col=new T.Color();cr.frustumCulled=false;S.add(cr);let ci=0;
+const NC=110,cr=new T.InstancedMesh((()=>{const g=new T.IcosahedronGeometry(.092,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+Math.sin(x*41+y*23)*.16+Math.cos(z*37+y*19)*.14;p.setXYZ(i,x*k*1.12,y*k*.86,z*k)}g.computeVertexNormals();return g})(),L?L.food({roughness:.5}):mat('#fff'),NC),cs=[...Array(NC)].map((_,i)=>({l:0,k:.6+i*7%10*.085})),M=new T.Matrix4(),Mq=new T.Quaternion(),Me=new T.Euler(),Mp=new T.Vector3(),Ms=new T.Vector3(),col=new T.Color();cr.frustumCulled=false;S.add(cr);let ci=0;
 for(let i=0;i<NC;i++){cr.setColorAt(i,col.set('#fff'));cr.setMatrixAt(i,M.makeScale(0,0,0))}
 function spray(x,y,z,n,c,p=4,fl=.06){for(let i=0;i<n;i++){const a=Math.random()*6.3,s=Math.random()*p;Object.assign(cs[ci],{x,y,z,fl,vx:Math.cos(a)*s,vz:Math.sin(a)*s,vy:2+Math.random()*p,l:.5+Math.random()*.5});cr.setColorAt(ci,col.set(c));ci=(ci+1)%NC}cr.instanceColor.needsUpdate=true}
-function crumbs(dt){cs.forEach((o,i)=>{if(o.l<=0)return;o.l-=dt;o.vy-=18*dt;o.x+=o.vx*dt;o.z+=o.vz*dt;o.y=Math.max(o.fl,o.y+o.vy*dt);const s=cl(o.l*3,0,1);cr.setMatrixAt(i,M.makeScale(s,s,s).setPosition(o.x,o.y,o.z))});cr.instanceMatrix.needsUpdate=true}
+function crumbs(dt){cs.forEach((o,i)=>{if(o.l<=0)return;o.l-=dt;o.vy-=18*dt;o.x+=o.vx*dt;o.z+=o.vz*dt;o.y=Math.max(o.fl,o.y+o.vy*dt);const s=cl(o.l*3,0,1)*o.k,r=o.l*9+i;cr.setMatrixAt(i,M.compose(Mp.set(o.x,o.y,o.z),Mq.setFromEuler(Me.set(r,r*.7,0)),Ms.set(s,s,s)))});cr.instanceMatrix.needsUpdate=true}
 // ---- 소리
 let AC,master,noise,muted=store.get('tofu-mute')=='1';
 function audio(){if(AC){AC.resume?.().catch(()=>{});return}try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.5;master.connect(AC.destination);noise=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch{AC=null}}
@@ -132,7 +132,7 @@ function together(dt){const T=MP.time();
    if(!G.out)MP.send(G.score,def.lives?G.lives:-1,g.net());else if(MP.over()){G.items.out(true);show('end');endT=0;g.endStart?.()}}hud()}
  else step(dt);
  G.rivals?.frame(dt,G.mode=='play')}
-function frame(n){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);Q?.frame(n-last);last=n;if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);R.render(S,cam)}
+function frame(n){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);Q?.frame(n-last);last=n;if(MP||G.mode!='pause')G.live?.(dt);if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);R.render(S,cam)}
 if(MP){dk=MP.mode;G.D={k:dk,...MODES[dk]};clear();show('play');hud()}else{pick(dk);menu()}requestAnimationFrame(frame);
 window.mini={G,g,Q,step,pick,play,learn,def,MP,get endT(){return endT},get tutI(){return tut?.i}};
 return{snapshot:()=>null,

@@ -1,25 +1,30 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
+import {createLiving} from '../../js/living.js';
 // 만두 밀치기. 찜기 크기는 끝까지 그대로고, 젓가락이 만두를 집어 간다
 const def={id:'mandu',title:'만두 밀치기',bg:'#f3a765',ground:'#b5532c',rich:true,multi:{limit:90,byTime:true},lives:3,life:['#fff3df','#eccfa0','50% 50% 42% 42%'],stick:true,act:'돌진!',endLen:4.4,camSpeed:4,
  how:['끌어서 움직이고, 돌진!으로 부딪쳐요.','다른 만두를 찜기 밖으로 미세요.','빨간 원은 젓가락! 얼른 피하세요.'],
  ranks:[[0,'물만두'],[300,'찐만두'],[800,'군만두'],[1600,'갈비만두'],[2800,'왕만두'],[4500,'만두계의 천하장사']]};
 const RINGS=[5.7,4.8,3.9,3.1],KIND=[['고기만두','#fff1da'],['김치만두','#f6a878'],['시금치만두','#c5de93'],['군만두','#e6b05c'],['새우만두','#ffc6bd'],['호박만두','#ffd45e'],['먹물만두','#77707c'],['자색고구마만두','#c69ade']];
 export const mount=(root,env)=>createGame(root,env,def,G=>{
-const {S,add,group,mat,glow,box,cyl,sph,rbox,sfx}=G,MP=G.mp,K=createParts(G,'mandu'),{L,food,wet,lathe,lump,stalk,many,proto,M,prop}=K;L?.reach(1.5);S.fog=new T.Fog(def.bg,38,80);
+const {S,add,group,mat,glow,box,cyl,sph,rbox,sfx}=G,MP=G.mp,K=createParts(G,'mandu'),{L,food,wet,lathe,lump,stalk,many,proto,M,prop}=K;L?.reach(1.5);S.fog=new T.Fog(def.bg,38,80);const V=createLiving(G,K);G.live=dt=>V.live(dt);
 // 분식집 탁자: 나무 상, 큰 솥에서 김이 오르고 둘레에 찜기와 종지가 놓였다
 const TY=-5.2,tbl=add(new T.PlaneGeometry(90,70),M.wood('#b8643a',.45),0,TY,0,S,false);tbl.rotation.x=-Math.PI/2;if(tbl.material.map){tbl.material=tbl.material.clone();for(const k of['map','bumpMap'])if(tbl.material[k]){const t=tbl.material[k]=tbl.material[k].clone();t.repeat.set(7,4);t.rotation=Math.PI/2}}
 add(lathe([[0,0],[6.6,0],[7.3,.5],[7.6,1.6],[7.7,3],[7.95,3.15],[7.95,3.35],[7.5,3.3],[7.3,1.7],[6.8,.8],[0,.5]],64),K.steel(.3,{side:2,color:'#c2c9d2'}),0,TY,0);
-const water=add(cyl(7.35,7.35,.05,56),food('#a9d8dc',{roughness:.12}),0,TY+2.1,0,S,false);
+const water=add(cyl(7.35,7.35,.05,56),wet('#fff',.06,1,{map:V.pic('boil',512,512,(u,v)=>{const a=K.n1(u,v,4),r=1-Math.abs(K.n1(u+a*.12,v+.3,3)-.5)*2;return blend(blend(rgb('#7cc3cc'),rgb('#a8dde0'),st(.3,.7,a)),rgb('#f2fdfb'),st(.86,.98,r)*.8)}),bumpMap:V.bump('boilB',256,256,(u,v)=>K.n1(u*2,v*2,4)),bumpScale:2.2}),0,TY+2.1,0,S,false);
+// 물이 보글보글 끓는다
+{const n=64,O=new T.Object3D(),b=new T.InstancedMesh(sph(.2,12),wet('#eafcff',.05,1,{transparent:true,opacity:.75}),n);b.frustumCulled=false;S.add(b);const go=t=>{for(let i=0;i<n;i++){const u=(t*(.8+i%4*.25)+i*.37)%1,a=i*2.4+Math.floor(t*(.8+i%4*.25)+i*.37)*1.3,r=5.95+(i*.618%1)*1.25,s=(u<.8?Math.sin(u/.8*1.57):Math.max(0,1-(u-.8)*8))*(.6+i%5*.2)+.001;O.position.set(Math.cos(a)*r,TY+2.13,Math.sin(a)*r);O.scale.set(s,s*.8,s);O.updateMatrix();b.setMatrixAt(i,O.matrix)}b.instanceMatrix.needsUpdate=true;water.rotation.y=t*.05};go(.4);V.add(go)}
 const deco=group(),bamboo=M.wood('#e2b36c',.55),bambooD=M.wood('#b97f3f',.55);
 const steamer=proto(g=>{add(lathe([[2,0],[2.15,0],[2.15,1.1],[2,1.1],[1.95,1.02],[1.95,.1]],44),bamboo,0,0,0,g);[.2,.9].forEach(y=>add(cyl(2.19,2.19,.13,44),bambooD,0,y,0,g));add(cyl(1.98,1.98,.06,40),bamboo,0,.5,0,g)});
 const lid=proto(g=>{add(lathe([[2.18,0],[2.24,0],[2.24,.4],[2,.55],[1,.8],[0,.86]],44),bamboo,0,0,0,g);add(cyl(2.27,2.27,.13,44),bambooD,0,.2,0,g);const h=add(new T.TorusGeometry(.35,.08,8,20,Math.PI),bambooD,0,.84,0,g);h.rotation.y=.6});
 for(const[x,z,n]of[[-11.4,-6.5,3],[11.6,-7,2],[12.2,2,1]]){for(let i=0;i<n;i++){const s=steamer();s.position.set(x,TY+i*1.12,z);s.rotation.y=i;deco.add(s)}const l=lid();l.position.set(x,TY+n*1.12,z);deco.add(l)}
 [['sauce',-10.6,3.4,1.9],['bowls',-12.6,8,1.4],['sauce',10.2,8.6,1.9],['pot',2,-14,1.7],['eggs',-4.5,-12.6,1.5]].forEach(([k,x,z,s])=>{const p=prop[k]();p.position.set(x,TY,z);p.scale.setScalar(s);S.add(p);if(L)L.shade(0,.012,0,1.8,.55,p)});
 K.bake(deco);
-const steam=[...Array(G.calm?0:8)].map((_,i)=>{const m=add(sph(1,12),new T.MeshBasicMaterial({color:'#fff7ea',transparent:true,opacity:.2,depthWrite:false}),0,0,0,S,false);m.receiveShadow=false;m.userData={a:i*2.4,k:i/8};return m});
+// 탁자 앞쪽: 행주, 송송 썬 파, 김치, 마늘과 고추, 참기름
+V.towel(S,-6.2,TY,10.6,{s:1.5,ry:.5});V.scallion(S,-1.2,TY,11.9,{s:1.15});V.garlic(S,-9.4,TY,-9.6,{s:1.5});V.bottle(S,7.2,TY,-11.4,{s:1.15,l:'간장',ry:-.3});V.bottle(S,9.5,TY,-10.2,{s:.95,l:'식초',c:'#e8d79a',cap:'#e2533d',ink:'#3f7f36',ry:-.3});V.leek(S,-8.2,TY,-14.2,{s:1.4,ry:.15});V.steam(S,2,TY+3.9,-14,{n:6,r:1.5,h:4.5,o:.4,w:.5});V.motes(S,0,4,-2,[16,8,14],20);
+const steam=[...Array(G.calm?0:14)].map((_,i)=>{const m=new T.Sprite(new T.SpriteMaterial({map:V.puffT,color:'#fffaf0',transparent:true,opacity:0,depthWrite:false}));S.add(m);m.userData={a:i*2.4,k:i/14};return m});
 // 찜기 바닥: 대나무 고리 네 겹 위에 젖은 면포와 배춧잎
-const slat=K.pic(256,256,(u,v)=>{const k=.82+K.n1(u*2,v,3)*.3-(Math.abs((u*12)%1-.5)>.46?.35:0);return blend([0,0,0],rgb('#e9bf7a'),Math.min(1,k))}),slatB=K.bump(256,256,(u,v)=>Math.abs((u*12)%1-.5)>.45?0:.8);
+const slat=K.pic(768,256,(u,v)=>{const i=Math.floor(u*12+.5),k=.74+K.n3(v+i*.37,u*.6,2)*.36+(i*7%5)*.03-(1-st(.44,.47,.5-Math.abs((u*12)%1-.5)+.44))*.55;return blend([0,0,0],rgb('#e9bf7a'),Math.min(1,k))}),slatB=K.bump(768,128,(u,v)=>Math.abs((u*12)%1-.5)>.45?0:.8);
 const slats=food('#fff',{map:slat,bumpMap:slatB,bumpScale:2,roughness:.6}),edge=M.wood('#c98d4b',.5),clothM=food('#fff6e2',{roughness:.95,bumpMap:M.crumb,bumpScale:.5});
 const rings=RINGS.map((r,i)=>{const g=group(),a=RINGS[i+1]||0;add(K.flat(lathe([[a,-.42],[r,-.42],[r,0],[a,0]].reverse(),72),.09),slats,0,0,0,g);
  const e=add(new T.TorusGeometry(r-.06,.1,8,80),edge,0,-.06,0,g);e.rotation.x=Math.PI/2;return g});
@@ -46,7 +51,7 @@ function move(b,dt,ax,az){b.cool-=dt;b.dash-=dt;b.knock-=dt;b.inv-=dt;
  if(Math.hypot(b.x,b.z)>R+.28&&b.y<=.05)drop(b)}
 function drop(b){b.fall=.001;b.vy=1.5;b.held=false;if(G.clock-b.byT>4)b.by=-1;if(b==P){P.fn++;MP?.push();sfx.hit()}else if(b.by==0&&!G.tut)ko(b);else if(b.by==0){kos++;sfx.good()}}
 const hits=(o,x,z,p,by)=>{o.vx=x*p/o.m;o.vz=z*p/o.m;o.knock=.42/Math.sqrt(o.m);o.dash=0;o.by=by;o.byT=G.clock;o.jolt=1;if(o.y<=0){o.vy=2.6;o.y=.01}};
-function boom(x,z,p){G.spray(x,.9,z,p>1.2?20:11,'#fff1d2',5);sfx.thud();G.shake=Math.max(G.shake,p>1.2?.4:.18)}
+function boom(x,z,p){V.poof(x,.5,z,'#fff6e2',p>1.2?7:4,p>1.2?1.2:.8,.6);G.spray(x,.9,z,p>1.2?20:11,'#fff1d2',5);sfx.thud();G.shake=Math.max(G.shake,p>1.2?.4:.18)}
 const POW=11.5;
 // a가 b에 닿았을 때. 둘 다 이 화면에서 움직이는 만두다
 function touch(a,b,ia,ib){if(a.fall||b.fall||a.y>1||b.y>1)return;let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||.01,rr=a.r+b.r;if(d>rr)return;dx/=d;dz/=d;const A=a.dash>0,B=b.dash>0,q=(rr-d)/(a.m+b.m);a.x-=dx*q*b.m;a.z-=dz*q*b.m;b.x+=dx*q*a.m;b.z+=dz*q*a.m;
@@ -88,7 +93,7 @@ function pose(v,b,dt,size=1){v.sv+=(-260*v.sq-13*v.sv)*dt;v.sq=cl(v.sq+v.sv*dt,-
  const sp=Math.hypot(b.vx||0,b.vz||0),run=b.dash>0||b.fall?0:Math.min(1,sp/4),w=G.clock*13;v.g.position.set(b.x,b.y+Math.abs(Math.sin(w))*.16*run,b.z);const k=Math.min(1,dt*14),t=b.dash>0?.5:.16*run;v.lx+=(Math.cos(b.dir)*t-v.lx)*k;v.lz+=(-Math.sin(b.dir)*t-v.lz)*k;v.w.rotation.set(v.lx,0,v.lz);v.b.rotation.set(b.fall||b.knock>0?Math.sin(G.clock*16)*.35:0,Math.sin(b.dir)*1.05,Math.sin(w)*.11*run);
  const s=1-v.sq*.5-(b.wind>0?.24:0);if(b.wind>0)v.b.rotation.z+=Math.sin(G.clock*55)*.07;v.b.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));v.r.visible=b.y<.6&&!b.fall;v.f.mood(b.fall||b.knock>0||b.wind>0?1:b.dash>0?2:0)}
 const all=dt=>{const big=G.items.active('king'),g=P.m>1.5?1.42:1;P.m=big?2.3:1;P.pow=big?1.5:1;P.r=big?1.1:.78;me.g.scale.setScalar(me.g.scale.x+(g-me.g.scale.x)*Math.min(1,dt*10));me.c.visible=big;pose(me,P,dt);me.g.visible=!G.out&&(P.y>-9)&&!(P.inv>0&&!P.fall&&P.y<=.1&&Math.sin(G.clock*36)<-.2);for(const b of foes)pose(b.v,b,dt)};
-const haze=()=>{steam.forEach((m,i)=>{const q=m.userData,k=(q.k+G.clock*.09)%1,r=6.7+Math.sin(q.a*3)*.5+k;m.position.set(Math.cos(q.a)*r,TY+2.4+k*7,Math.sin(q.a)*r);m.scale.setScalar(.5+k*1.5);m.material.opacity=.2*Math.sin(k*3.14)});water.position.y=TY+2.1+Math.sin(G.clock*2)*.03};
+const haze=()=>{steam.forEach((m,i)=>{const q=m.userData,k=(q.k+G.clock*.09)%1,r=6.7+Math.sin(q.a*3)*.5+k;m.position.set(Math.cos(q.a)*r,TY+2.4+k*7,Math.sin(q.a)*r);m.scale.setScalar(1.6+k*3.6);m.material.rotation=q.a+G.clock*.12;m.material.opacity=.42*Math.sin(k*3.14)});water.position.y=TY+2.1+Math.sin(G.clock*2)*.03};
 // 엔딩: 접시 위 만두 한 판
 const din=group(0,0,0);{K.dish(3.4,din,'#2f5fe0');for(let i=0;i<6;i++){const a=i*1.047,m=mandu([3,1,2,4,5,7][i],'#fff');m.r.visible=false;m.g.position.set(Math.cos(a)*1.75,.12,Math.sin(a)*1.75);m.g.rotation.y=1.57-a;m.f.mood(2);din.add(m.g)}const s=prop.sauce();s.position.set(3.9,0,1.9);s.scale.setScalar(1.15);din.add(s);K.rings([...Array(14)].map((_,i)=>[Math.cos(i*2.4)*(.5+i%5*.5),.95-(i%5)*.05,Math.sin(i*2.4)*(.5+i%5*.5),i,0,i,.9]),din)}
 G.ghosts(p=>{const m=mandu(p.slot,p.color),b={x:0,z:0,y:0,dir:0};return{g:m.g,m,solid:true,top:2,v0:spot(p.slot).concat(0,0,0),draw(v,dt){b.vx=(v[0]-b.x)/Math.max(dt,.005);b.vz=(v[1]-b.z)/Math.max(dt,.005);b.x=v[0];b.z=v[1];if(b.y>.5&&v[2]<=.05)b.land=1;b.y=v[2]||0;b.dir=v[3]||0;b.dash=v[4]>.5?1:0;b.fall=b.y<-.2?1:0;b.knock=0;const s=v[11]||1;m.g.scale.setScalar(m.g.scale.x+(s-m.g.scale.x)*Math.min(1,dt*10));m.c.visible=s>1.2;pose(m,b,dt)}}},.8);

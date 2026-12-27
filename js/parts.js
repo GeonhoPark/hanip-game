@@ -26,20 +26,22 @@ const free=g=>{g.removeFromParent();g.traverse(o=>o.geometry&&!o.geometry.userDa
 const shade=(...a)=>L?.shade(...a);
 // ---- 질감
 const n1=noise(7,6),n2=noise(91,24),n3=noise(33,46,3),memo={},once=(k,f)=>memo[k]??=f();
+// 이름이 같은 무늬는 모든 게임이 나눠 써서, 촘촘하게 그려도 다시 만들지 않는다
+const share=(k,w,h,f,rx=1,ry=1,color=true)=>painter('part:'+k+(L?'+':'-'))(half(w),half(h),f,rx,ry,color),shareB=(k,w,h,f,rx=1,ry=1)=>L?share(k,w,h,f,rx,ry,false):null;
 const M={
- grain:()=>once('grain',()=>pic(256,512,(u,v)=>{const a=n3(u,v,3),b=n1(u*3,v*.35,3),k=.8+a*.22-st(.6,.78,b)*.13-(Math.abs((u*4+.02)%1-.02)<.012?.22:0)-st(.62,.8,n3(u+.3,v*2,2))*.08;return[255*k,250*k,240*k]})),
- grainB:()=>once('grainB',()=>bump(128,256,(u,v)=>.4+n3(u,v,3)*.5-(Math.abs((u*4+.02)%1-.02)<.014?.4:0))),
+ grain:()=>once('grain',()=>share('grain',384,768,(u,v)=>{const a=n3(u,v,4),b=n1(u*3,v*.35,3),k=.8+a*.22-st(.6,.78,b)*.13-(Math.abs((u*4+.02)%1-.02)<.009?.24:0)-st(.62,.8,n3(u+.3,v*2,2))*.1;return[255*k,250*k,240*k]})),
+ grainB:()=>once('grainB',()=>shareB('grainB',256,512,(u,v)=>.4+n3(u,v,3)*.5-(Math.abs((u*4+.02)%1-.02)<.012?.4:0),1,1)),
  wood:(c,r=.5,o)=>food(c,{map:M.grain(),bumpMap:M.grainB(),bumpScale:.7,roughness:r,...o}),
- marble:()=>once('marble',()=>wet('#fff',.3,.6,{map:pic(256,512,(u,v)=>{const a=n1(u,v,5),w=Math.abs(a-.5)+Math.abs(n1(u+.37,v+.2,4)-.5)*.5,k=1-st(0,.075,w);return blend(blend(rgb('#fbf6ee'),rgb('#e4ddd6'),st(.35,.7,n1(u*2,v*2,3))*.6),rgb('#aca4a6'),k*.7)})})),
- stone:c=>food(c,{map:once('stone',()=>pic(256,256,(u,v)=>{const k=.92+n1(u,v,4)*.1-st(.74,.84,n2(u*2,v*2,2))*.2;return[255*k,252*k,246*k]},4,4)),roughness:.45}),
+ marble:()=>once('marble',()=>wet('#fff',.3,.6,{map:share('marble',512,1024,(u,v)=>{const a=n1(u,v,5),w=Math.abs(a-.5)+Math.abs(n1(u+.37,v+.2,4)-.5)*.5,k=1-st(0,.075,w);return blend(blend(rgb('#fbf6ee'),rgb('#e4ddd6'),st(.35,.7,n1(u*2,v*2,3))*.6),rgb('#aca4a6'),k*.7)})})),
+ stone:c=>food(c,{map:once('stone',()=>share('stone',384,384,(u,v)=>{const k=.92+n1(u,v,4)*.1-st(.74,.84,n2(u*2,v*2,2))*.2;return[255*k,252*k,246*k]},4,4)),roughness:.45}),
  // 유약 바른 타일 바닥. 한 무늬에 2x2장
- tile(a,b,gap,rx,ry,o){const A=[rgb(a),rgb(b)],g=rgb(gap),cell=(u,v)=>{const x=u*2%1,y=v*2%1;return[Math.min(x,1-x,y,1-y),(Math.floor(u*2)+Math.floor(v*2))%2]};return wet('#fff',.35,.7,{map:pic(256,256,(u,v)=>{const[e,k]=cell(u,v);return blend(g,blend(A[k],[255,255,255],(n1(u,v,3)-.5)*.22+.03),st(.018,.036,e))},rx,ry),bumpMap:bump(256,256,(u,v)=>st(.012,.07,cell(u,v)[0]),rx,ry),bumpScale:2.4,...o})},
- cloth(a,b,rx,ry){const A=rgb(a),B=rgb(b),W=(u,v)=>.5+Math.sin(u*402)*.22+Math.sin(v*402)*.22;return food('#fff',{map:pic(256,256,(u,v)=>{const p=u%1<.5,q=v%1<.5,k=.97+W(u,v)*.05;return blend(A,B,p&&q?1:p||q?.5:0).map(x=>x*k)},rx,ry),bumpMap:bump(256,256,W,rx,ry),bumpScale:.3,roughness:.95})},
+ tile(a,b,gap,rx,ry,o){const A=[rgb(a),rgb(b)],g=rgb(gap),cell=(u,v)=>{const x=u*2%1,y=v*2%1;return[Math.min(x,1-x,y,1-y),(Math.floor(u*2)+Math.floor(v*2))%2]};return wet('#fff',.35,.7,{map:share('tile'+a+b+gap,512,512,(u,v)=>{const[e,k]=cell(u,v);return blend(g,blend(A[k],[255,255,255],(n1(u,v,3)-.5)*.26+.03),st(.02,.032,e))},rx,ry),bumpMap:shareB('tileB',384,384,(u,v)=>st(.012,.07,cell(u,v)[0])*.94+n1(u,v,2)*.06,rx,ry),bumpScale:2.4,...o})},
+ cloth(a,b,rx,ry){const A=rgb(a),B=rgb(b),W=(u,v)=>.5+Math.sin(u*402)*.22+Math.sin(v*402)*.22;return food('#fff',{map:share('cloth'+a+b,512,512,(u,v)=>{const p=u%1<.5,q=v%1<.5,k=.97+W(u,v)*.05;return blend(A,B,p&&q?1:p||q?.5:0).map(x=>x*k)},rx,ry),bumpMap:shareB('clothB',256,256,W,rx,ry),bumpScale:.3,roughness:.95})},
  // 튀김옷: 노릇노릇하고 까슬까슬하다
- fried:(c='#fff',o)=>food(c,{map:once('fried',()=>pic(256,256,(u,v)=>{const a=n1(u,v,4),b=n2(u,v,3);return blend(blend(blend(rgb('#ffe3a0'),rgb('#eeb24e'),st(.3,.62,a)),rgb('#bf7420'),st(.6,.8,b)*.7),rgb('#fff3cf'),st(.62,.74,n2(u+.5,v+.2,2))*.45)})),bumpMap:once('friedB',()=>bump(256,256,(u,v)=>n2(u,v,4))),bumpScale:3,roughness:.8,...o}),
- crumb:once('crumb',()=>bump(128,128,(u,v)=>n2(u,v,3))),
- noriB:()=>once('nori',()=>bump(256,256,(u,v)=>n2(u,v*.6,4)*.7+n1(u*2,v*2,3)*.3)),
- noriMap:()=>once('noriM',()=>pic(256,256,(u,v)=>{const k=.72+n2(u,v*.6,4)*.5+st(.66,.8,n2(u+.4,v,3))*.35;return[190*k,205*k,190*k]})),
+ fried:(c='#fff',o)=>food(c,{map:once('fried',()=>share('fried',384,384,(u,v)=>{const a=n1(u,v,4),b=n2(u,v,3);return blend(blend(blend(rgb('#ffe3a0'),rgb('#eeb24e'),st(.3,.62,a)),rgb('#bf7420'),st(.6,.8,b)*.7),rgb('#fff3cf'),st(.62,.74,n2(u+.5,v+.2,2))*.45)})),bumpMap:once('friedB',()=>shareB('friedB',384,384,(u,v)=>n2(u,v,4),1,1)),bumpScale:3,roughness:.8,...o}),
+ crumb:once('crumb',()=>shareB('crumb',192,192,(u,v)=>n2(u,v,3),1,1)),
+ noriB:()=>once('nori',()=>shareB('nori',384,384,(u,v)=>n2(u,v*.6,4)*.7+n1(u*2,v*2,3)*.3,1,1)),
+ noriMap:()=>once('noriM',()=>share('noriM',384,384,(u,v)=>{const k=.72+n2(u,v*.6,4)*.5+st(.66,.8,n2(u+.4,v,3))*.35;return[190*k,205*k,190*k]})),
 };
 const green=wet('#4f9f35',.45,.4),pale=wet('#dcecaa',.45,.4);
 const RG=[[.2,.155,.13],[.125,.085,.14]].map(([a,b,h])=>lathe([[b,0],[a,0],[a+.008,h/2],[a,h],[b,h],[b,0]],14));

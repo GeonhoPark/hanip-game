@@ -4,6 +4,7 @@ import {character} from '../../js/chars.js';
 import {merge} from '../../js/farm/models.js';
 import {createBoard,W,H} from './board.js';
 import {createStage,TURN} from './stage.js';
+import {createParts} from '../../js/parts.js';
 // 난이도가 오르면 뒤쪽 친구가 하나씩 더 나온다. 흰 친구끼리 헷갈리지 않게 접시 색을 모두 다르게 한다
 const WHO=[['tofu','#3f8cff','#fffdf6'],['kimbap','#ffc02e','#3f9b3f'],['shrimp','#17b890','#ff8a5c'],['pancake','#ff6fae','#ffdf9c'],['fridge','#7fcf2f','#ffd75c'],['mandu','#8f5cf2','#fff0d2'],['egg','#ff5a3c','#fff0d6']];
 const LONG=60,SWAP=.13,POP=.2,WAVE=.05,GRAV=62;
@@ -13,16 +14,16 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
  const{S,add,group,box,rbox,cyl,sph,mat,glow,sfx,tone,hiss}=G,N=W*H*2,O=new T.Object3D(),Z=new T.Matrix4().makeScale(0,0,0),col=new T.Color(),calm=G.calm;
  const X=x=>x-(W-1)/2,Y=y=>y+.5;
  // ---- 도시락 통. 판은 똑바로 서 있고 카메라가 앞에서 본다
- const wood=mat('#8a4320',{roughness:.5}),lac=mat('#d9402a',{roughness:.3}),gold=mat('#ffcf5a',{roughness:.3,metalness:.2});
- const back=add(rbox(W+.35,H+.35,.4,.18),mat('#5a2a18',{roughness:.8}),0,H/2,-.38);back.castShadow=false;
+ const K=createParts(G,'pang'),wood=K.M.wood('#a85a30',.5),lac=K.wet('#d63a24',.22,1),gold=K.steel(.24,{color:'#ffcf5a'});
+ const back=add(rbox(W+.35,H+.35,.4,.18),K.M.wood('#7a3f26',.7),0,H/2,-.38);back.castShadow=false;
  for(const s of[-1,1]){add(rbox(.42,H+1.05,.95,.17),lac,s*(W/2+.3),H/2,-.05);add(rbox(W+1.02,.42,.95,.17),lac,0,H/2+s*(H/2+.3),-.05);add(rbox(.1,H+.5,.1,.04),gold,s*(W/2+.3),H/2,.45);add(rbox(W+.6,.1,.1,.04),gold,0,H/2+s*(H/2+.3),.45);
   for(const q of[-1,1])add(cyl(.17,.17,.12),gold,s*(W/2+.3),H/2+q*(H/2+.3),.44).rotation.x=Math.PI/2}
- const stage=createStage(G);
- const cell=new T.InstancedMesh(rbox(.95,.95,.08,.036),mat('#7a3d22',{roughness:.7}),W*H);cell.receiveShadow=true;S.add(cell);for(let i=0;i<W*H;i++){O.position.set(X(i%W),Y(i/W|0),-.17);O.updateMatrix();cell.setMatrixAt(i,O.matrix)}
+ const stage=createStage(G,K);
+ const cell=new T.InstancedMesh(rbox(.95,.95,.08,.036),K.M.wood('#a5613c',.6),W*H);cell.receiveShadow=true;S.add(cell);for(let i=0;i<W*H;i++){O.position.set(X(i%W),Y(i/W|0),-.17);O.updateMatrix();cell.setMatrixAt(i,O.matrix)}
  // ---- 칸. 종류마다 한 번에 그린다: 접시, 보통 얼굴, 웃는 얼굴
  const inst=(g,m,n=N,cast=true)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=cast;o.receiveShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);S.add(o);return o};
  const skin=G.look?new T.MeshPhysicalMaterial({vertexColors:true,roughness:.42,clearcoat:.45,clearcoatRoughness:.3}):new T.MeshStandardMaterial({vertexColors:true,roughness:.6});
- const dish=inst(rbox(.9,.9,.2,.09),mat('#fff',{roughness:.35}),N,false),rim=inst(rbox(.74,.74,.05,.022),mat('#fff',{roughness:.4}),N,false);for(const m of[dish,rim])for(let i=0;i<N;i++)m.setColorAt(i,col.set('#fff'));
+ const dish=inst(rbox(.9,.9,.2,.09),K.wet('#fff',.3,.7),N,false),rim=inst(rbox(.74,.74,.05,.022),mat('#fff',{roughness:.4}),N,false);for(const m of[dish,rim])for(let i=0;i<N;i++)m.setColorAt(i,col.set('#fff'));
  const tint=WHO.map(w=>new T.Color(w[1])),pale=WHO.map(w=>new T.Color(w[1]).lerp(new T.Color('#fff'),.34)),GOLD=new T.Color('#ffd23a'),LEMON=new T.Color('#fff3b0');
  // 얼굴이 정면을 보게 세우고 한 칸 크기에 맞춘다
  const face=(id,mood)=>{const[g,look]=character(id);look(mood,false);g.children[0].rotation.y*=.45;const q=merge(g);q.computeBoundingBox();const b=q.boundingBox,s=.71/Math.max(b.max.x-b.min.x,b.max.y-b.min.y);q.translate(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2,-(b.max.z+b.min.z)/2);q.scale(s,s,s*.8);return q};

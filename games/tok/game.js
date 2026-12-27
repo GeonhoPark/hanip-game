@@ -4,17 +4,18 @@ import {character} from '../../js/chars.js';
 import {merge} from '../../js/farm/models.js';
 import {createBoard,W,LIMIT,ROW,WALL} from './board.js';
 import {createStage,TOPY,GUN,BOX} from './stage.js';
+import {createParts} from '../../js/parts.js';
 // 난이도가 오르면 뒤쪽 친구가 하나씩 더 나온다. 접시 색을 모두 다르게 해서 멀리서도 가려진다
 const WHO=[['kimbap','#ffc02e','#3f9b3f'],['shrimp','#17b890','#ff8a5c'],['tok','#ff4f3a','#fffdf6'],['tofu','#3f8cff','#fffdf6'],['fridge','#7fcf2f','#ffd75c'],['mandu','#9a62f5','#fff0d2']];
 const SPEED=27,POP=.22,WAVE=.045,MAXA=1.36,N=(LIMIT+5)*W+40,NEXT=[1.42,.98],OY=GUN-TOPY;
 export const mount=(root,env)=>createGame(root,env,{id:'tok',title:'한입 톡톡',bg:'#e87f8f',ground:'#b9705c',rich:true,endLen:3.4,camSpeed:7,
  how:['겨누고 손을 떼면 친구가 날아가요.','같은 친구 셋이 붙으면 냠!','위쪽을 끊으면 매달린 친구들도 우수수!','친구들이 점선 아래까지 차면 끝나요.'],
  ranks:[[0,'떡꼬치 한 개'],[2500,'야식 한 접시'],[7000,'야시장 단골'],[15000,'소문난 맛집'],[30000,'야시장의 별'],[60000,'전설의 국자']]},G=>{
- const{S,add,rbox,cyl,mat,glow,sfx,tone,hiss,calm}=G,O=new T.Object3D(),col=new T.Color(),stage=createStage(G);G.lift=5;
+ const{S,add,rbox,cyl,mat,glow,sfx,tone,hiss,calm}=G,O=new T.Object3D(),col=new T.Color(),K=createParts(G,'tok'),stage=createStage(G,K);G.lift=5;
  const inst=(g,m,n=N,cast=true)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=cast;o.receiveShadow=cast;o.instanceMatrix.setUsage(T.DynamicDrawUsage);S.add(o);return o};
  const round=(r,h)=>new T.LatheGeometry([[0,-h/2],[r*.8,-h/2],[r*.97,-h*.28],[r,0],[r*.95,h*.32],[r*.86,h/2],[r*.8,h*.42],[0,h*.36]].map(p=>new T.Vector2(...p)),36).rotateX(Math.PI/2);
  const skin=G.look?new T.MeshPhysicalMaterial({vertexColors:true,roughness:.42,clearcoat:.45,clearcoatRoughness:.3}):new T.MeshStandardMaterial({vertexColors:true,roughness:.6});
- const dish=inst(round(.485,.2),mat('#fff',{roughness:.32})),rim=inst(round(.385,.06),mat('#fff',{roughness:.4}),N,false);for(const m of[dish,rim])for(let i=0;i<N;i++)m.setColorAt(i,col.set('#fff'));
+ const dish=inst(round(.485,.2),K.wet('#fff',.28,.8)),rim=inst(round(.385,.06),mat('#fff',{roughness:.4}),N,false);for(const m of[dish,rim])for(let i=0;i<N;i++)m.setColorAt(i,col.set('#fff'));
  const tint=WHO.map(w=>new T.Color(w[1])),pale=WHO.map(w=>new T.Color(w[1]).lerp(new T.Color('#fff'),.36)),HOT=new T.Color('#3a1c1c'),MIX=new T.Color('#fff'),WARM=new T.Color('#ff8a3c');
  const fit=(q,k)=>{q.computeBoundingBox();const b=q.boundingBox,s=k/Math.max(b.max.x-b.min.x,b.max.y-b.min.y);q.translate(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2,-(b.max.z+b.min.z)/2);q.scale(s,s,s*.8);return q};
  const face=(id,mood)=>{const[g,look]=character(id);look(mood,false);g.children[0].rotation.y*=.45;return fit(merge(g),.7)},calmly=WHO.map(([id])=>inst(face(id,'idle'),skin)),happy=WHO.map(([id])=>inst(face(id,'happy'),skin));
