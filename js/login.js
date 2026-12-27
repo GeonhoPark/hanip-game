@@ -1,4 +1,5 @@
 // 로그인 창, 내 정보 창. 하는 일은 account.js에 있고 여기는 화면만 있다.
+import {native} from './native.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
 const TALK='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3.500C6.800 3.500 2.600 6.800 2.600 10.900c0 2.600 1.700 4.900 4.300 6.200l-1 3.700c-.1.300.3.600.6.400l4.300-2.900 1.200.1c5.200 0 9.400-3.300 9.400-7.500S17.200 3.500 12 3.500z"/></svg>';
 const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
@@ -8,7 +9,7 @@ export const inApp=(ua=navigator.userAgent)=>/KAKAOTALK/i.test(ua)?'kakaotalk':/
 export function createLogin({account,nick,rename,settings,swapped}){
   const NAME={kakao:'카카오',google:'구글'};
   // 로그인 단추 묶음. 창에도, 농장 화면에도 쓴다
-  function buttons(done){const box=h('div','lbtns'),err=h('p','lerr'),app=inApp(),last=account.lastBy;err.setAttribute('role','alert');
+  function buttons(done){const box=h('div','lbtns'),err=h('p','lerr'),app=native?'':inApp(),last=account.lastBy;err.setAttribute('role','alert');
     const wrap=(b,by)=>{if(last==by)box.append(h('p','llast',`지난번에 ${NAME[by]}로 로그인했어요`));box.append(b)};
     if(account.kakao){const b=btn('kko',null,()=>{b.disabled=true;account.withKakao()});b.innerHTML=TALK;b.append(h('span','','카카오 로그인'));addEventListener('pageshow',()=>{b.disabled=false});wrap(b,'kakao')}
     if(account.google){const b=btn('ggl',null,async()=>{b.disabled=true;err.textContent='';try{if(await account.withGoogle())done?.()}catch(e){err.textContent=e.say||'로그인하지 못했어요. 잠시 뒤 다시 해주세요.'}finally{b.disabled=false}});b.innerHTML=G;b.append(h('span','','Google로 로그인'));

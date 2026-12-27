@@ -1,0 +1,21 @@
+{
+  "name": "hanip-game-app",
+  "private": true,
+  "description": "한입 게임을 안드로이드 앱으로 감싼다. 쓰는 법은 APP.md에 있다.",
+  "scripts": {
+    "www": "node www.js",
+    "sync": "node www.js && cap sync android",
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug",
+    "aab": "npm run sync && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/share": "^9.0.3",
+    "@capawesome/capacitor-google-sign-in": "^9.1.0"
+  },
+  "version": "1.0.0",
+  "build": 1
+}

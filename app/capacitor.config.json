@@ -1,0 +1,15 @@
+{
+  "appId": "com.hanipgame.app",
+  "appName": "한입 게임",
+  "webDir": "www",
+  "backgroundColor": "#8fd3f4",
+  "zoomEnabled": false,
+  "server": {
+    "hostname": "mini-bddfc.web.app",
+    "androidScheme": "https",
+    "allowNavigation": [
+      "kauth.kakao.com",
+      "accounts.kakao.com"
+    ]
+  }
+}

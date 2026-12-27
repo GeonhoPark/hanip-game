@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 그림은 icons/mask.png 하나를 통째로 뒤 칸에 쓴다 (tests/art.js가 그린다) -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/icon" />
+    <foreground android:drawable="@drawable/clear" />
+</adaptive-icon>

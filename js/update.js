@@ -1,13 +1,15 @@
 // 게임 파일을 휴대폰에 저장하고(내주는 일은 sw.js), 새 버전이 나오면 놀이를 방해하지 않는 때에 바꾼다.
 // files.json에 파일마다 내용으로 만든 번호가 있다. 바뀐 파일만 받고, 하나라도 어긋나면 예전 버전을 그대로 쓴다.
 // 개발용 미리보기(포트가 있는 주소)에서는 켜지 않는다. 시험은 저장소의 sw-test를 '1'로 두고 켠다
+import {native} from './native.js';
 const BOX='hanip',WAYS=6,EVERY=60e3;
 let gone=false,ask=null,touched=false,boot=true,ready='',last=0,working=null,busy=()=>true;
 // 안드로이드와 컴퓨터의 크롬은 "홈 화면에 추가" 창을 띄울 기회를 한 번 준다. 설정 창의 단추가 쓴다
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});addEventListener('appinstalled',()=>{ask=null});
-export const app={get on(){return matchMedia('(display-mode:standalone)').matches||navigator.standalone===true},get can(){return!!ask},
+export const app={get on(){return native||matchMedia('(display-mode:standalone)').matches||navigator.standalone===true},get can(){return!!ask},
   async add(){const e=ask;ask=null;if(!e)return false;await e.prompt();return(await e.userChoice).outcome=='accepted'}};
-const on=()=>{try{return'serviceWorker'in navigator&&'caches'in window&&(!location.port||localStorage.getItem('sw-test')=='1')}catch{return false}};
+// 앱은 파일을 이미 담고 있고, 새 버전은 플레이스토어에서 받는다
+const on=()=>{try{return!native&&'serviceWorker'in navigator&&'caches'in window&&(!location.port||localStorage.getItem('sw-test')=='1')}catch{return false}};
 // 지금 쓰는 저장본의 버전
 export const version=async()=>{try{return await(await(await caches.open(BOX)).match('/current'))?.text()||''}catch{return''}};
 const use=async v=>(await caches.open(BOX)).put('/current',new Response(v));

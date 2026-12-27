@@ -4,6 +4,7 @@
 
 - `js/games.js`: 게임 목록. 새 게임은 `games/<id>/game.js`와 `face.webp`(목록 캐릭터의 정지 그림)를 만들고, `js/chars.js`에 캐릭터를, 여기에 색, 종류(`kind`)와 함께 한 줄 추가합니다. 새 게임은 `fresh:true`(해보기 전까지 NEW 표시), 여럿이 하기 좋으면 `duo:true`, 아직 혼자서만 하면 `solo:true`(친구 방의 목록에 안 나옴)를 적습니다.
 - `js/home.js`: 첫 화면(홈에서 캐릭터를 넘겨 게임 고르기, 게임 탭의 그림 카드와 종류, 찾기), `home.css`. 홈은 스크롤 없는 한 화면이고 게임을 7개까지만 보여줍니다. 나머지는 게임 탭에 있습니다. 게임이 늘면 `js/games.js`를 보고 저절로 채웁니다. 아래쪽 탭은 `js/app.js`가 바꿉니다. `tests/home.js`가 확인합니다
+- 안드로이드 앱: `app/`와 `js/native.js`. 만드는 법, 스토어 글, 올리는 순서는 `APP.md`에 있습니다
 - 로그인: `js/account.js`(계정과 서버 저장), `js/login.js`(화면), `server/worker.js`(카카오 확인 서버). 켜는 순서와 구조는 `LOGIN.md`에 있습니다. `js/config.js`의 `login`이 `null`이면 꺼집니다
 - 농장: `js/farm/plan.js`(규칙과 저장. 값, 자라는 시간, 개수 한도는 여기 한 곳), `js/farm/models.js`(3D 모양), `js/farm/farm.js`(화면과 손가락), `farm.css`. 새 작물은 `CROPS`에 한 줄과 같은 이름의 모양을, 새 장식은 `THINGS`에 한 줄과 모양을 더하고 `farm.js`의 가방 목록에 이름을 적습니다. `farm` 칸에 저장하고, 로그인했으면 서버에도 올립니다. `tests/farm.mjs`와 `tests/farm.js`가 확인합니다
 - 심기는 밭마다 작물을 고르고 심기 단추를 눌러야 됩니다. 앞에서 고른 작물을 다음 밭에 이어 쓰지 않습니다

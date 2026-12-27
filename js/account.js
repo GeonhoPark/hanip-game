@@ -3,6 +3,7 @@
 // js/config.js의 login이 null이면 전부 꺼진다. 함께 하기의 방은 로그인과 상관없이 기기마다 따로 익명으로 들어간다(net.js).
 import {MODES,bestKey,allBoards} from './rules.js';
 import {socialDocs} from './social.js';
+import {native,googleToken} from './native.js';
 const json=s=>{try{return JSON.parse(s)||{}}catch{return{}}},say=m=>Object.assign(new Error(m),{say:m});
 const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export function createAccount({store,cfg,ids}){
@@ -57,6 +58,8 @@ export function createAccount({store,cfg,ids}){
   async function erase(){const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api);await api(root+':commit',{writes:[path(),...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
     // 카카오의 연결 끊기 소식을 받은 서버가 먼저 지웠을 수도 있다
     await u.deleteUser(auth.currentUser).catch(e=>{if(!/user-not-found|user-token-expired/.test(e.code))throw e});wipe();set('login-by','');tell('out')}
+  // 앱에서는 휴대폰의 계정 고르기 창이 준 표로 들어간다
+  const viaApp=async u=>{const t=await googleToken(L.googleClient);return t&&u.GoogleAuthProvider.credential(t)};
   const once=f=>async(...a)=>{if(working)return;working=true;try{return await f(...a)}finally{working=false}};
   const popup=e=>/popup-closed|cancelled-popup|user-cancelled/.test(e.code)?null:/popup-blocked|not-supported/.test(e.code)?say('로그인 창이 막혔어요. 크롬이나 사파리에서 열어 주세요.'):/user-mismatch/.test(e.code)?say('지금 로그인한 계정과 다른 계정이에요.'):(console.warn(e),say('로그인하지 못했어요. 잠시 뒤 다시 해주세요.'));
 
@@ -81,7 +84,7 @@ export function createAccount({store,cfg,ids}){
     // 연결이 안 되면 조금 뒤에 저절로 다시 맞춘다
     soon(){clearTimeout(timer);timer=setTimeout(flush,8000)},
     async start(){if(!me)return;const{auth}=await sdk();if(auth.currentUser?.uid!=me.uid)return lost();await sync()},
-    withGoogle:once(async()=>{const{u,auth}=await sdk();let r;try{r=await u.signInWithPopup(auth,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}await enter(r.user,'google');return true}),
+    withGoogle:once(async()=>{const{u,auth}=await sdk();let r;try{if(native){const c=await viaApp(u);if(!c)return false;r=await u.signInWithCredential(auth,c)}else r=await u.signInWithPopup(auth,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}await enter(r.user,'google');return true}),
     withKakao:()=>toKakao(),
     // 카카오에서 돌아온 주소면 로그인을 마친다. 아니면 null
     returning:()=>!!K&&/[?&]state=/.test(location.search)&&/[?&](code|error)=/.test(location.search),
@@ -96,6 +99,6 @@ export function createAccount({store,cfg,ids}){
     // 저장하지 못한 것이 있으면 로그아웃하지 않고 알려준다. 로그아웃하면 이 기기에서 내 기록을 치운다
     out:once(async()=>{if(state().dirty)try{await sync();if(state().dirty)await sync()}catch(e){console.warn(e);throw say('아직 저장하지 못한 것이 있어요. 인터넷 연결을 확인하고 다시 해주세요.')}await gone()}),
     // 탈퇴: 본인인지 한 번 더 확인한 다음 순위, 농장, 기록, 계정을 모두 지운다
-    leave:once(async()=>{if(me.by=='kakao'){toKakao(true);return false}const{u,auth}=await sdk();try{await u.reauthenticateWithPopup(auth.currentUser,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}
+    leave:once(async()=>{if(me.by=='kakao'){toKakao(true);return false}const{u,auth}=await sdk();try{if(native){const c=await viaApp(u);if(!c)return false;await u.reauthenticateWithCredential(auth.currentUser,c)}else await u.reauthenticateWithPopup(auth.currentUser,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}
       try{await erase()}catch(e){console.warn(e);throw say('탈퇴를 마치지 못했어요. 인터넷 연결을 확인하고 다시 해주세요.')}return true}),
     bests:()=>ids.flatMap(id=>Object.keys(MODES).map(m=>[id,m,+store.get(bestKey(id,m))||0])).filter(x=>x[2]>0)}}

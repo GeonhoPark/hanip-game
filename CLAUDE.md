@@ -10,3 +10,4 @@
 - 닉네임과 채팅은 다른 사람이 쓴 글이므로 `textContent`로만 화면에 넣는다. 나쁜 말은 `js/words.js`가 가린다.
 - 순위 점수의 한도는 `js/rules.js`의 `TOP`과 `firestore.rules`의 `top`이 같아야 한다. 신고는 `npm run errors`에 `report`로 나온다.
 - 화면 파일을 고쳤으면 커밋 전에 `tests`에서 `npm run pack`을 한다. 안 하면 `npm test`가 실패한다.
+- 안드로이드 앱은 `APP.md`를 따른다. 스토어용 파일을 새로 만들 때마다 `app/package.json`의 `build`를 1 올린다. 서명 열쇠(`~/projects/hanip-keys`)의 내용은 화면에 보이거나 저장소에 넣지 않는다.

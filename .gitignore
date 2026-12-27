@@ -4,3 +4,7 @@ tests/out/
 .DS_Store
 .firebase/
 .wrangler/
+app/www/
+*.jks
+*.keystore
+upload.properties
