@@ -8,7 +8,7 @@ import {createStage,TURN} from './stage.js';
 const WHO=[['tofu','#3f8cff','#fffdf6'],['kimbap','#ffc02e','#3f9b3f'],['shrimp','#17b890','#ff8a5c'],['pancake','#ff6fae','#ffdf9c'],['fridge','#7fcf2f','#ffd75c'],['mandu','#8f5cf2','#fff0d2'],['egg','#ff5a3c','#fff0d6']];
 const LONG=60,SWAP=.13,POP=.2,WAVE=.05,GRAV=62;
 export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡',bg:'#ffcf5c',ground:'#d98a3a',rich:true,endLen:3.4,camSpeed:7,
- how:['옆 친구와 자리를 바꿔 셋을 나란히 맞추면 팡! 60초 동안 계속해요.','쉬지 않고 이어 맞추면 콤보가 쌓여 점수가 커져요.','넷을 맞추면 칼, 다섯을 맞추면 젓가락이 생겨요.'],
+ how:['자리를 바꿔 셋을 나란히 맞추면 팡!','60초 동안 이어 맞추면 콤보가 쌓여요.','넷을 맞추면 칼, 다섯이면 젓가락!'],
  ranks:[[0,'한 입 간식'],[1500,'꼬마 도시락'],[4000,'든든한 도시락'],[8000,'삼단 도시락'],[14000,'잔칫상 도시락'],[24000,'전설의 도시락']]},G=>{
  const{S,add,group,box,rbox,cyl,sph,mat,glow,sfx,tone,hiss}=G,N=W*H*2,O=new T.Object3D(),Z=new T.Matrix4().makeScale(0,0,0),col=new T.Color(),calm=G.calm;
  const X=x=>x-(W-1)/2,Y=y=>y+.5;

@@ -5,7 +5,7 @@ const modeOf=(store,id)=>{const m=store.get(id=='tofu'?'tofu-mode':'mode-'+id);r
 export function createRanking({store,rank,games}){
   return function open(id,mode=modeOf(store,id)){
     document.getElementById('ranking')?.remove();const from=document.activeElement,off=new AbortController();
-    const el=h('div'),c=h('div','card'),h2=h('h2'),gs=h('div','rkgames'),ms=h('div','rkmodes'),me=h('p','rk'),box=h('div','rklist'),ol=h('ol'),foot=h('p','rkfoot'),x=h('button','go','닫기');
+    const el=h('div'),c=h('div','card'),h2=h('h2'),gs=h('div','rkgames'),ms=h('div','rkmodes'),me=h('p','rk'),box=h('div','rklist'),ol=h('ol'),face=h('img','rkface'),foot=h('p','rkfoot'),x=h('button','go','닫기');
     el.id='ranking';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','전체 순위');gs.setAttribute('role','group');gs.setAttribute('aria-label','게임');ms.setAttribute('role','group');ms.setAttribute('aria-label','난이도');box.tabIndex=0;box.setAttribute('role','region');box.setAttribute('aria-label','순위 목록');foot.setAttribute('role','status');x.type='button';
     let run=0,view=null,busy=false,place=0,prev=null,count=0;
     const close=()=>{run++;off.abort();el.remove();if(from?.isConnected)from.focus({preventScroll:true})};
@@ -20,12 +20,12 @@ export function createRanking({store,rank,games}){
       finally{if(my==run){busy=false;if(!view.done&&!foot.firstElementChild)near()}}}
     const near=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<300)more()};
     async function load(){const my=++run;view=null;busy=false;place=count=0;prev=null;ol.replaceChildren();box.scrollTop=0;const g=games.find(g=>g.id==id);
-      h2.textContent=g.title;[...gs.children].forEach((b,i)=>b.setAttribute('aria-pressed',games[i].id==id));[...ms.children].forEach((b,i)=>b.setAttribute('aria-pressed',Object.keys(MODES)[i]==mode));
+      h2.textContent=g.title;face.src=g.face;[...gs.children].forEach((b,i)=>b.setAttribute('aria-pressed',games[i].id==id));[...ms.children].forEach((b,i)=>b.setAttribute('aria-pressed',Object.keys(MODES)[i]==mode));
       me.textContent='순위 확인 중';foot.textContent='';
       try{const v=await rank.browse(id,mode);if(my!=run)return;view=v;
         me.textContent=v.mine?`내 순위 ${v.mine.rank.toLocaleString()}위`:v.guest?'로그인하면 내 순위도 나와요':'내 기록은 아직 없어요';me.append(h('small','',`${v.total.toLocaleString()}명${v.mine?' 중':' 참여'}${v.live?'':', 이 휴대폰 기준'}`));await more()}
       catch(e){console.warn(e);if(my==run){me.textContent='순위를 불러오지 못했어요';retry('')}}}
-    box.append(ol,foot);c.append(h2,gs,ms,me,box,x);el.append(c);x.onclick=close;el.onclick=e=>e.target==el&&close();box.addEventListener('scroll',near,{passive:true});
+    face.alt='';box.append(ol,face,foot);c.append(h2,gs,ms,me,box,x);el.append(c);x.onclick=close;el.onclick=e=>e.target==el&&close();box.addEventListener('scroll',near,{passive:true});
     // 뒤에 있는 게임이 키를 받지 않게 막는다
     el.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')return close();if(e.key=='Tab'){const f=[...el.querySelectorAll('button,[tabindex="0"]')],a=document.activeElement;if(e.shiftKey?a==f[0]:a==f.at(-1)){e.preventDefault();f.at(e.shiftKey?-1:0).focus()}}};
     addEventListener('hashchange',close,{signal:off.signal});document.body.append(el);x.focus({preventScroll:true});load();return close}}

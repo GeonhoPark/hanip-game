@@ -8,7 +8,7 @@ import {createStage,TOPY,GUN,BOX} from './stage.js';
 const WHO=[['kimbap','#ffc02e','#3f9b3f'],['shrimp','#17b890','#ff8a5c'],['tok','#ff4f3a','#fffdf6'],['tofu','#3f8cff','#fffdf6'],['fridge','#7fcf2f','#ffd75c'],['mandu','#9a62f5','#fff0d2']];
 const SPEED=27,POP=.22,WAVE=.045,MAXA=1.36,N=(LIMIT+5)*W+40,NEXT=[1.42,.98],OY=GUN-TOPY;
 export const mount=(root,env)=>createGame(root,env,{id:'tok',title:'한입 톡톡',bg:'#e87f8f',ground:'#b9705c',rich:true,endLen:3.4,camSpeed:7,
- how:['손가락을 대고 겨눈 뒤 떼면 친구가 날아가요. 같은 친구 셋이 붙으면 냠!','위쪽을 끊으면 매달린 친구들이 도시락으로 우수수 떨어져 점수가 커져요.','시간이 지나면 윗줄이 내려와요. 점선 아래까지 차면 끝나요.'],
+ how:['겨누고 손을 떼면 친구가 날아가요.','같은 친구 셋이 붙으면 냠!','위쪽을 끊으면 매달린 친구들도 우수수!','친구들이 점선 아래까지 차면 끝나요.'],
  ranks:[[0,'떡꼬치 한 개'],[2500,'야식 한 접시'],[7000,'야시장 단골'],[15000,'소문난 맛집'],[30000,'야시장의 별'],[60000,'전설의 국자']]},G=>{
  const{S,add,rbox,cyl,mat,glow,sfx,tone,hiss,calm}=G,O=new T.Object3D(),col=new T.Color(),stage=createStage(G);G.lift=5;
  const inst=(g,m,n=N,cast=true)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=cast;o.receiveShadow=cast;o.instanceMatrix.setUsage(T.DynamicDrawUsage);S.add(o);return o};
@@ -27,7 +27,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'tok',title:'한입 톡�
  const dots=inst(new T.CircleGeometry(.085,14),glow('#fff',{transparent:true,opacity:.95}),70,false),ghost=add(new T.RingGeometry(.37,.47,32),glow('#fff',{transparent:true}),0,0,.05,S,false);ghost.receiveShadow=false;ghost.visible=false;
  // ---- 다음 친구를 올려 두는 접시와 바꾸기 표시
  add(cyl(.46,.36,.12,28),'#fff6e6',NEXT[0],.4,.35);const swapT=(()=>{const c=document.createElement('canvas');c.width=192;c.height=64;const g=c.getContext('2d'),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const go=()=>{g.clearRect(0,0,192,64);g.font='40px "Black Han Sans",sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=10;g.strokeStyle='#4a1f14';g.strokeText('바꾸기',96,46);g.fillStyle='#fff';g.fillText('바꾸기',96,46);t.needsUpdate=true};go();document.fonts?.ready.then(go);return t})();
- const label=new T.Sprite(new T.SpriteMaterial({map:swapT,transparent:true,depthTest:false,toneMapped:false}));label.scale.set(1.62,.54,1);label.position.set(NEXT[0],.12,1.4);label.renderOrder=8;S.add(label);
+ const label=new T.Sprite(new T.SpriteMaterial({map:swapT,transparent:true,depthTest:false,toneMapped:false}));label.scale.set(2.3,.767,1);label.position.set(NEXT[0],.12,1.4);label.renderOrder=8;S.add(label);
  // 튀어 오르는 점수
  const notes=[...Array(5)].map(()=>{const c=document.createElement('canvas');c.width=320;c.height=160;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthTest:false,toneMapped:false}));m.scale.set(2.8,1.4,1);m.visible=false;m.renderOrder=9;S.add(m);return{c,t,m,l:0}});let ni=0;
  function note(x,y,a,b){const n=notes[ni=(ni+1)%notes.length],g=n.c.getContext('2d');g.clearRect(0,0,320,160);g.textAlign='center';g.lineJoin='round';g.strokeStyle='#5b2a10';for(const[s,h,f,c]of [[a,b?64:96,60,'#fff'],[b,126,44,'#ffe27a']])if(s){g.font=`${f}px "Black Han Sans",sans-serif`;g.lineWidth=14;g.strokeText(s,160,h);g.fillStyle=c;g.fillText(s,160,h)}n.t.needsUpdate=true;n.l=1;n.m.visible=true;n.m.position.set(cl(x,-2.9,2.9),cl(y,3,TOPY-.4),1.4)}

@@ -16,7 +16,7 @@ p,h1,h2{margin:0;font-weight:400}
 :is([data-game=pang],[data-game=tok]) .air{width:136px}:is([data-game=pang],[data-game=tok]) #power{display:none}
 @media(orientation:portrait){:is([data-game=pang],[data-game=tok]) #tip{top:132px;bottom:auto}:is([data-game=pang],[data-game=tok]) #msg{font-size:34px}}
 @media(orientation:landscape) and (max-height:600px){:is([data-game=pang],[data-game=tok]) #tcard{left:10px;transform:none;width:calc(50vw - 42vh - 24px)}:is([data-game=pang],[data-game=tok]) #tfoot{flex-wrap:wrap}:is([data-game=pang],[data-game=tok]) #tip{left:10px;transform:none;width:calc(50vw - 42vh - 24px)}}
-.how p{text-wrap:pretty}
+.how p,#ttext,#dtext,#stats,#tip{word-break:keep-all;text-wrap:pretty}
 /* 튜토리얼 */
 .tutoring #score,.tutoring #clock,.tutoring #lives{visibility:hidden}
 #tut{position:absolute;inset:0;pointer-events:none}
@@ -25,7 +25,8 @@ p,h1,h2{margin:0;font-weight:400}
 #tfoot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 #dots{display:flex;gap:7px}#dots i{width:13px;height:13px;border-radius:50%;background:#e3cfa9}#dots i.on{background:var(--red)}#dots i.ok{background:var(--ink)}
 #tskip{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:13px;background:#f0dfc0;font-size:17px}
-#hand{position:absolute;left:50%;bottom:17%;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:#fffaf0dd;border:5px solid var(--ink);display:none}
+/* side라는 이름은 홈 화면 단추도 쓰므로 위쪽 자리를 꼭 비워 둔다 */
+#hand{position:absolute;top:auto;left:50%;bottom:17%;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:#fffaf0dd;border:5px solid var(--ink);display:none}
 #hand.drag,#hand.side,#hand.tap,#hand.hold{display:block}
 #hand.drag{animation:hd 2s ease-in-out infinite}#hand.side{animation:hs 1.8s ease-in-out infinite}#hand.tap{animation:ht .8s ease-in-out infinite}#hand.hold{animation:hh 2s ease-in-out infinite}
 @keyframes hd{0%,100%{transform:translate(0,30px)}30%{transform:translate(0,-50px)}60%{transform:translate(60px,-20px)}}
