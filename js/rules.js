@@ -29,7 +29,7 @@ const TUNE={
     easy:{d:'셰프가 느긋하게 뒤돌아봐요.'},normal:{d:'가끔 속임수도 써요. 조심!'},hard:{d:'셰프가 눈치 백단이에요!'}},
   // flee: 두부가 칼을 피해 달아나는 빠르기, react: 알아차리는 데 걸리는 시간의 배수 (혼자 할 때만 쓴다)
   chef:{all:{bean:{first:7,life:7,last:5},rush:{first:18,every:30},glue:{life:7}},
-    easy:{d:'두부들이 느긋해요. 시원하게 썰어요.',flee:2.54,react:1.22},normal:{d:'두부들이 눈치가 빨라져요.',flee:3.1,react:1},hard:{d:'언두부가 많고 정말 빨라요!',flee:3,react:.95}},
+    easy:{d:'두부들이 느긋해요. 시원하게 썰어요.',flee:2.54,react:1.22},normal:{d:'두부들이 눈치가 빨라져요.',flee:3.1,react:1},hard:{d:'두부들이 정말 빠르고 날쌔요!',flee:3,react:.95}},
   // kinds: 나오는 친구 수, window: 콤보가 이어지는 시간(초), pts: 하나에 받는 점수
   pang:{all:{fire:{first:20,every:60,last:8}},
     easy:{d:'친구가 다섯만 나와서 맞추기 쉬워요.',kinds:5,window:3.4,pts:10},normal:{d:'친구가 여섯! 콤보를 조금 더 서둘러요.',kinds:6,window:2.8,pts:14},hard:{d:'친구가 일곱! 한눈에 찾아야 해요.',kinds:7,window:2.4,pts:20}},

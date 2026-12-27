@@ -5,7 +5,7 @@ import {createLiving} from '../../js/living.js';
 // 셰프는 바로 너! 혼자면 내가 셰프가 되어 두부를 썰고, 함께 하면 차례로 셰프가 된다
 const TURNS=n=>n<=2?4:n==3?6:n;
 const def={id:'chef',title:'셰프는 바로 너!',bg:'#7fcdd6',ground:'#b0764a',rich:true,multi:{limit:n=>TURNS(n)*15,free:true},stick:true,act:'썰기!',endLen:4.4,camSpeed:4,
- how:['끌어서 칼을 옮기고, 썰기!로 내리쳐요.','좌우로 끌면 세로, 위아래는 가로 썰기.','파란 언두부를 썰면 손이 찌릿!'],
+ how:['끌어서 칼을 옮기고, 썰기!로 내리쳐요.','좌우로 끌면 세로, 위아래는 가로 썰기.','파란 언두부는 두 번 쳐야 깨져요.'],
  ranks:[[0,'칼 잡은 초보'],[600,'보조 요리사'],[1500,'두부 요리사'],[3000,'수석 요리사'],[5000,'총주방장'],[8000,'전설의 칼잡이']]};
 const BX=5.2,BZ=3.6,ROUND=60;
 export const mount=(root,env)=>createGame(root,env,def,G=>{
@@ -31,7 +31,9 @@ V.towel(S,-3.2,TY,6.45,{c:'#2f7fbf'});V.scallion(S,3.15,TY,6.15,{s:.92});V.garli
 V.motes(S,2,5,-6,[13,9,8],22);K.bake(deco);
 const chef=createChef(G,K,{legs:false});chef.g.position.set(0,-1.1,-7.2);
 // ---- 두부: 두 쪽으로 갈라졌다가 다시 착 붙는다
-const milk=wet('#fffefb',.42,.35,{bumpMap:M.crumb,bumpScale:.25}),iceM=wet('#9fdcff',.08,1,{emissive:'#1f6fae',emissiveIntensity:.18}),goldM=wet('#ffd75a',.15,1,{emissive:'#a86a00',emissiveIntensity:.4}),halfG=rbox(.62,1.06,1.2,.13);
+const milk=wet('#fffefb',.42,.35,{bumpMap:M.crumb,bumpScale:.25}),iceM=wet('#9fdcff',.08,1,{emissive:'#1f6fae',emissiveIntensity:.18}),
+ // 한 번 맞아 금이 간 언두부
+ crackM=wet('#fff',.12,1,{emissive:'#1f6fae',emissiveIntensity:.12,map:G.tex(256,256,g=>{g.fillStyle='#9fdcff';g.fillRect(0,0,256,256);g.lineCap='round';for(const[c,w]of[['#3f8fc4',11],['#ffffff',6]]){g.strokeStyle=c;g.lineWidth=w;for(let i=0;i<7;i++){const a=i*.9+.3;let x=128,y=110;g.beginPath();g.moveTo(x,y);for(let k=1;k<5;k++){x+=Math.cos(a+(k%2?.45:-.45))*34;y+=Math.sin(a+(k%2?.45:-.45))*34;g.lineTo(x,y)}g.stroke()}}})}),goldM=wet('#ffd75a',.15,1,{emissive:'#a86a00',emissiveIntensity:.4}),halfG=rbox(.62,1.06,1.2,.13);
 function tofu(color,m=milk){const g=group(),b=group(0,0,0,g),h=[-1,1].map(s=>add(halfG,m,s*.3,.6,0,b)),f=G.face(b,.62,.88,.68);f.g.rotation.x=-.12;[-1,1].forEach(s=>{const k=add(sph(.15,12),m,s*.3,.08,.26,b);k.scale.y=.7});const r=add(new T.RingGeometry(.86,1.02,4,1,Math.PI/4),glow(color,{transparent:true,opacity:.85,depthWrite:false}),0,.03,0,g,false);r.rotation.x=-Math.PI/2;r.visible=!!color;return{g,b,h,f,r,sq:0,sv:0,cut:0}}
 const paint=(v,m)=>v.b.children.forEach(o=>{if(o.isMesh)o.material=m});
 function pose(v,b,dt){v.sv+=(-250*v.sq-12*v.sv)*dt;v.sq=cl(v.sq+v.sv*dt,-.4,.45);const c=b.stun>0?1:0;if(v.was&&!c){v.sv+=9;sfx.plop()}v.was=c;v.cut+=(c-v.cut)*Math.min(1,dt*18);v.h.forEach((m,i)=>{m.position.set((i?1:-1)*(.3+v.cut*.4),.6+v.cut*.1,0);m.rotation.z=(i?-1:1)*v.cut*.36});v.f.g.visible=v.cut<.4||b.dizzy;
@@ -55,8 +57,8 @@ function swing(){if(A.cool>0||A.stun>0||(MP&&(local()<1.8||local()>len-.9)))retu
 const now=()=>G.tut?G.clock:G.t;
 function land(c){c.done=.3;fl=1;linesOf(c).forEach(([ax,v],i)=>{const m=flash[i];m.scale.x=(ax?BX:BZ)*2+.4;m.rotation.y=ax?0:Math.PI/2;m.position.set(ax?0:v,1.32,ax?v:0);m.userData.on=!G.calm});if(!c.tw)flash[1].userData.on=false;sfx.thud();G.hiss(2600,500,.09,.6);G.shake=Math.max(G.shake,.22);for(const[ax,v]of linesOf(c)){lay(scars[scarI++%20],ax,v,.012+scarI%20*.0006);for(let i=0;i<4;i++)G.spray(ax?rnd(-BX,BX):v,.1,ax?v:rnd(-BZ,BZ),2,'#e8c088',2.5)}
  if(MP){if(isChef()||G.out)grab(c);else if(P.stun<=0&&P.inv<=0){const d=over(c,P);if(d<REACH){if(G.items.active('bean')){clang(P);G.say('탱! 막았다')}else{P.stun=1.5;P.inv=2.7;P.hn++;P.by=c.by;me.sv+=9;MP.push();sfx.bad();G.shake=.4;G.spray(P.x,.8,P.z,16,'#fffdf6',5);G.say('싹둑!')}}else if(d<1.35){G.score+=10;G.say('아슬아슬! +10');sfx.good()}}return}
- let n=0;for(const b of foes){if(b.stun>0||b.gone||over(c,b)>=REACH*(b.k=='mini'?.82:1))continue;if(b.k=='ice'){clang(b);A.stun=1.1;combo=0;G.say('꽁꽁! 손이 찌릿!');continue}
-  n++;b.stun=9;b.gone=.75;V.poof(b.x,.5,b.z,'#fffdf4',4,.8);b.v.sv+=9;combo++;sliced++;const p=Math.round((b.k=='mini'?100:50)*Math.min(3,1+Math.floor(combo/4)*.5))*(rush()?2:1);if(!G.tut)G.score+=p;G.spray(b.x,.8,b.z,14,'#fffdf6',5);sfx.good();G.say(n>1?`${n}모 한 번에! +${p}`:combo>3?`연속 ${combo}모! +${p}`:'+'+p)}
+ let n=0;for(const b of foes){if(b.stun>0||b.gone||over(c,b)>=REACH*(b.k=='mini'?.82:1))continue;if(b.k=='ice'&&!b.crack){b.crack=true;b.life=Math.max(b.life,6);paint(b.v,crackM);b.v.sv+=6;clang(b);A.stun=.7;combo=0;G.say('쩍! 한 번 더!');continue}
+  if(b.k=='ice'){clang(b);G.spray(b.x,.9,b.z,16,'#9fdcff',6)}n++;b.stun=9;b.gone=.75;V.poof(b.x,.5,b.z,'#fffdf4',4,.8);b.v.sv+=9;combo++;sliced++;const p=Math.round((b.k=='mini'?100:50)*Math.min(3,1+Math.floor(combo/4)*.5))*(rush()?2:1);if(!G.tut)G.score+=p;G.spray(b.x,.8,b.z,14,'#fffdf6',5);sfx.good();G.say(n>1?`${n}모 한 번에! +${p}`:combo>3?`연속 ${combo}모! +${p}`:'+'+p)}
  if(!n&&A.stun<=0)combo=0;grab(c)}
 const clang=b=>{G.tone(1900,1500,.3,.35,'triangle');G.tone(2700,2300,.2,.2);G.spray(b.x,1.1,b.z,14,'#bfe9ff',6);G.shake=.35};
 // ---- 아이템: 셰프는 썰고 두부는 먹는다
@@ -65,7 +67,7 @@ const got=o=>{G.spray(o.x,1,o.z,16,'#ffd447',5);G.items.take(o.k);S.remove(o.b);
 const grab=c=>{if(!G.out)items.forEach(o=>{if(o.t>0&&over(c,o)<REACH)got(o)});items=items.filter(o=>o.t>0)};
 function loot(dt){for(const o of items){o.t-=dt;o.b.position.set(o.x,.95+Math.sin(G.clock*4)*.12,o.z);o.b.visible=o.t>2||Math.sin(G.clock*18)>-.3;if(!isChef()&&!G.out&&P.stun<=0&&o.t>0&&Math.hypot(P.x-o.x,P.z-o.z)<1.15)got(o);else if(o.t<=0)S.remove(o.b)}items=items.filter(o=>o.t>0)}
 // ---- 혼자 할 때의 두부들
-function foe(k){made++;const r=Math.random(),s=G.D.sp;k??=made>5&&r<(s>1.1?.3:s<1?.13:.2)?'ice':made>8&&r>.84?'mini':'plain';let x,z,n=0;do{x=rnd(-BX+.8,BX-.8);z=rnd(-BZ+.7,BZ-.7)}while(n++<12&&foes.some(b=>Math.hypot(b.x-x,b.z-z)<1.5));const v=tofu(null,k=='ice'?iceM:k=='mini'?goldM:milk);v.g.scale.setScalar(.01);foes.push({k,x,z,vx:0,vz:0,dir:0,stun:0,roll:0,t:0,go:0,tx:x,tz:z,life:k=='ice'?rnd(6,9):99,react:rnd(.1,.34)*G.D.react,v})}
+function foe(k){made++;const r=Math.random(),s=G.D.sp;k??=made>7&&r<(s>1.1?.13:s<1?.05:.08)&&foes.filter(b=>b.k=='ice').length<(s>1.1?2:1)?'ice':made>8&&r>.84?'mini':'plain';let x,z,n=0;do{x=rnd(-BX+.8,BX-.8);z=rnd(-BZ+.7,BZ-.7)}while(n++<12&&foes.some(b=>Math.hypot(b.x-x,b.z-z)<1.5));const v=tofu(null,k=='ice'?iceM:k=='mini'?goldM:milk);v.g.scale.setScalar(.01);foes.push({k,x,z,vx:0,vz:0,dir:0,stun:0,roll:0,t:0,go:0,tx:x,tz:z,life:k=='ice'?rnd(6,9):99,react:rnd(.1,.34)*G.D.react,v})}
 function brain(b,dt){b.t+=dt;const z0=b.k=='mini'?.68:1;b.v.g.scale.setScalar(z0*(b.gone?1:cl(b.t*4,0.01,1)));if(b.gone){b.gone-=dt;if(b.gone<.25)b.v.g.scale.setScalar(Math.max(.01,z0*b.gone*4));pose(b.v,b,dt);return b.gone>0}
  b.life-=dt;if(b.life<0){b.gone=.25;return true}
  const c=cuts.find(c=>!c.done&&over(c,b)<1.05);let ax=0,az=0,sp=1.5*G.D.sp*(b.k=='mini'?1.7:1);if(c&&!G.tut&&b.k!='ice'){b.w=(b.w||0)+dt;if(b.w>b.react){const l=linesOf(c).sort((p,q)=>Math.abs((p[0]?b.z:b.x)-p[1])-Math.abs((q[0]?b.z:b.x)-q[1]))[0],e=l[0]?b.z-l[1]:b.x-l[1],lim=l[0]?BZ:BX,s=(l[0]?b.z:b.x)*Math.sign(e||1)>lim-1?-Math.sign(e||1):Math.sign(e||1);l[0]?az=s:ax=s;sp=G.D.flee;b.fear=.3}}else{b.w=0;b.go-=dt;if(b.go<=0){b.go=rnd(.8,2.6);b.tx=rnd(-BX+.7,BX-.7);b.tz=rnd(-BZ+.6,BZ-.6)}const dx=b.tx-b.x,dz=b.tz-b.z,l=Math.hypot(dx,dz);if(l>.2&&!G.tut){ax=dx/l;az=dz/l}}
