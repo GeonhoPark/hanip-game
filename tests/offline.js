@@ -11,7 +11,7 @@ const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];hits.push(u);if(
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const U=`http://127.0.0.1:${srv.address().port}/`,// 바깥 인터넷은 주소를 못 찾게 해서 막는다. 시험 도구의 route로 막으면 새 버전이 없어도 있다고 잘못 알린다
   b=await chromium.launch({args:['--mute-audio','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
-  await c.addInitScript(()=>{localStorage.nick||=('배고픈두부');localStorage['sw-test']='1';sessionStorage.n=+(sessionStorage.n||0)+1});
+  await c.addInitScript(()=>{localStorage.nick||=('배고픈두부');localStorage['all-games']='1';localStorage['sw-test']='1';sessionStorage.n=+(sessionStorage.n||0)+1});
   const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));const loads=()=>p.evaluate(()=>+sessionStorage.n),home=()=>p.waitForSelector('#home .hero h2:not(:empty)');
   // 저절로 다시 여는 때와 겹치면 브라우저가 앞의 것을 취소한다
   const again=()=>p.reload().catch(e=>{if(!/ABORTED|interrupted/.test(e.message))throw e});

@@ -12,7 +12,7 @@ const M={viewport:{width:390,height:780},hasTouch:true,isMobile:true};
 // LOOK=rich,basic은 첫 사람만 고화질로 연다
 let opened=0;
 async function open(b,nick,hash='',opt=M){const c=await b.newContext(opt),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.stack));p.on('console',m=>['error','warning'].includes(m.type())&&!/GPU|GL Driver|fonts|ERR_|WebAuth|emulator/i.test(m.text())&&p.errs.push(m.text()));
- await p.route(u=>!u.host.startsWith('127'),r=>r.fulfill({contentType:'text/css',body:''}));await p.addInitScript(n=>localStorage.nick||localStorage.setItem('nick',n),nick);{const k=(process.env.LOOK||'').split(','),v=k[Math.min(opened++,k.length-1)];if(v)await p.addInitScript(k=>localStorage.setItem('look',k),v)}await p.goto(U+hash);return p}
+ await p.route(u=>!u.host.startsWith('127'),r=>r.fulfill({contentType:'text/css',body:''}));await p.addInitScript(n=>localStorage.nick||localStorage.setItem('nick',n),nick);if(!process.env.REAL)await p.addInitScript(()=>localStorage.setItem('all-games','1'));/* 숨긴 게임도 계속 시험한다 */{const k=(process.env.LOOK||'').split(','),v=k[Math.min(opened++,k.length-1)];if(v)await p.addInitScript(k=>localStorage.setItem('look',k),v)}await p.goto(U+hash);return p}
 // 자동 조종. idle이면 가만히 있는다
 const auto=(p,idle)=>p.evaluate(idle=>{window.log={};const h=window.mini,t=window.tofuGame;
  if(h&&!idle){const f=h.g.step;h.g.step=function(dt){if(!h.G.out){const b=h.g.bot();h.G.ax=b.x||0;h.G.az=b.z||0;if('hold'in b)h.G.hold=b.hold;if(b.tap)h.g.tap()}return f.call(h.g,dt)}}

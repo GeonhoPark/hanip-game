@@ -4,7 +4,7 @@ const W=path.join(__dirname,'..'),mt={'.webp':'image/webp','.html':'text/html','
 async function open(b,opt,hash=''){const c=await b.newContext(opt),p=await c.newPage();p.errs=[];
  p.on('pageerror',e=>p.errs.push(e.stack));p.on('console',m=>m.type()=='error'&&p.errs.push(m.text()));
  await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.host!='t')return r.fulfill({contentType:'text/css',body:''});const f=W+(u.pathname=='/'?'/index.html':u.pathname);if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({contentType:mt[path.extname(f)]||'text/plain',body:fs.readFileSync(f)})});
- if(!opt.nonick)await p.addInitScript(()=>localStorage.nick||localStorage.setItem('nick','테스터'));if(!opt.fresh)await p.addInitScript(()=>['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge','chef','pang'].forEach(i=>localStorage.setItem('tut-'+i,'1')));await p.goto('http://t/'+hash);if(hash)await p.waitForFunction(()=>window.tofuGame||window.mini);return p}
+ await p.addInitScript(()=>localStorage.setItem('all-games','1'));if(!opt.nonick)await p.addInitScript(()=>localStorage.nick||localStorage.setItem('nick','테스터'));if(!opt.fresh)await p.addInitScript(()=>['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge','chef','pang'].forEach(i=>localStorage.setItem('tut-'+i,'1')));await p.goto('http://t/'+hash);if(hash)await p.waitForFunction(()=>window.tofuGame||window.mini);return p}
 const M={viewport:{width:390,height:780},hasTouch:true,isMobile:true},L={viewport:{width:900,height:620}};
 const shot=(p,n)=>p.screenshot({path:D+n+'.png'});
 const jobs={

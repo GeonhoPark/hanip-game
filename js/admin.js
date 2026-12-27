@@ -3,7 +3,8 @@
 // 물음표(?a)를 붙여 부르면 휴대폰에 저장해 둔 예전 버전이 아니라 늘 지금 버전을 읽는다
 import {firebase as cfg} from './config.js?a';
 import {rules,numbers,board,TOP,MODES} from './rules.js?a';
-import {games} from './games.js?a';
+import {all} from './games.js?a';
+const games=all.map(g=>g.off?{...g,title:g.title+' (숨김)'}:g);
 import {ITEMS,KINDS} from './items.js?a';
 import {CROPS,CATS,THINGS,LANDS,GIFT,FIELDS,MAX} from './farm/plan.js?a';
 import {tester} from './testers.js?a';

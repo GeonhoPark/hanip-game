@@ -1,5 +1,5 @@
 // 카카오 확인 서버(server/worker.js): 맞는 로그인만 통과하고, 비밀값이나 회원번호가 새지 않는지
-import worker,{userId,GAMES} from '../server/worker.js';import {games} from '../js/games.js';import {firebase} from '../js/config.js';import {readFileSync} from 'node:fs';import {generateKeyPairSync,createVerify,createSign} from 'node:crypto';
+import worker,{userId,GAMES} from '../server/worker.js';import {all as games} from '../js/games.js';import {firebase} from '../js/config.js';import {readFileSync} from 'node:fs';import {generateKeyPairSync,createVerify,createSign} from 'node:crypto';
 const t=(l,c,...x)=>console.log(c?'ok  ':'FAIL',l,...x),{privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048,privateKeyEncoding:{type:'pkcs8',format:'pem'},publicKeyEncoding:{type:'spki',format:'pem'}});
 const O='https://mini-bddfc.web.app',N='n'.repeat(32),env={KAKAO_KEY:'appkey',KAKAO_SECRET:'top-secret',ID_SALT:'salt',ORIGINS:O,FIREBASE_WEB_KEY:'web',FIREBASE_PROJECT:'demo',FIREBASE_KEY:JSON.stringify({client_email:'svc@demo',private_key:privateKey})};
 const good={iss:'https://kauth.kakao.com',aud:'appkey',sub:'12345678',nonce:N,exp:Date.now()/1000+600};let claims=good,status=200,calls=[],unlink=200;

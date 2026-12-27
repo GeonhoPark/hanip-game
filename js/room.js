@@ -6,7 +6,7 @@ import {createYard} from './yard.js';
 import {MODES} from './rules.js';
 import {openGuide} from './guide.js';
 import {itemsOf} from './items.js';
-export function createRoomUI({el,games,nick,launch,setHash,goHome,below,sheet,ask,shutSheet,report}){
+export function createRoomUI({el,games,all,nick,launch,setHash,goHome,below,sheet,ask,shutSheet,report}){
   let room=null,busy=false,played=0,inGame=false,draft='',seen=0;
   const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
@@ -23,7 +23,7 @@ export function createRoomUI({el,games,nick,launch,setHash,goHome,below,sheet,as
     catch(e){console.warn(e);if(my==seen){setHash('multi');entry(e.say||'연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}finally{busy=false}}
   async function leave(){seen++;shut?.();const r=room;room=null;inGame=false;el.hidden=true;goHome();await r?.leave()}
   function change(r,why){if(!room||r!=room)return;if(r.closed){shut?.();room=null;inGame=false;setHash('multi');launch(null);entry(why);return}
-    const m=r.meta;if(!m)return;const g=games.find(x=>x.id==m.game);g.load().catch(()=>{});
+    const m=r.meta;if(!m)return;const g=all.find(x=>x.id==m.game);g.load().catch(()=>{});
     if(m.state=='play'&&m.round!=played&&m.roster?.[r.slot]!=null&&r.now()-m.startAt<8000){played=m.round;inGame=true;shut?.();shutSheet();view?.yard.stop();el.hidden=true;r.ready(false);launch(g,mk=>createMatch(r,mk.limit,mk.byTime));return}
     if(!inGame){if(m.state=='play'&&r.host)r.setup({state:'lobby'}).catch(()=>{});lobby()}}
   // 게임 고르기 창. 방장만 연다
@@ -54,7 +54,7 @@ export function createRoomUI({el,games,nick,launch,setHash,goHome,below,sheet,as
   function lobby(){const r=room,m=r.meta,ps=r.players,ids=Object.keys(ps),others=ids.filter(i=>ps[i].uid!=m.host),me=ps[r.slot],playing=m.state=='play',can=r.host&&!playing;el.hidden=false;if(!can)shut?.();
     const v=shell(r);v.yard.update();v.count.replaceChildren('방 번호 ',h('u','',`${ids.length}/${SEATS}명`));v.count.parentNode.setAttribute('aria-label',`방 번호 ${r.code}, ${ids.length}명. 함께 있는 사람 보기`);
     // 고른 게임 하나만 보여준다. 방장은 눌러서 바꾼다
-    const g=games.find(x=>x.id==m.game),row=h('div','rrow'),now=can?btn('rnow','',()=>pick(r)):h('div','rnow'),pic=h('img'),txt=h('span');pic.src=g.face;pic.alt='';pic.style.background=g.colors[0];txt.append(h('small','',can?'게임 고르기':'이번 게임, '+MODES[m.mode].n),h('b','',g.title));now.id='rpick';now.append(pic,txt);row.append(now);
+    const g=all.find(x=>x.id==m.game),row=h('div','rrow'),now=can?btn('rnow','',()=>pick(r)):h('div','rnow'),pic=h('img'),txt=h('span');pic.src=g.face;pic.alt='';pic.style.background=g.colors[0];txt.append(h('small','',can?'게임 고르기':'이번 게임, '+MODES[m.mode].n),h('b','',g.title));now.id='rpick';now.append(pic,txt);row.append(now);
     if(itemsOf(m.game,true).length){const b=btn('ritem','아이템',()=>openGuide(m.game,true));b.id='ritem';b.setAttribute('aria-label','아이템 설명 보기');row.append(b)}
     const ds=can?h('div','rmode'):'';if(can)for(const k in MODES){const b=btn('',MODES[k].n,()=>r.setup({mode:k}));b.id='rm-'+k;b.setAttribute('aria-pressed',k==m.mode);ds.append(b)}
     let act;if(playing){act=h('p','rwait2','친구들이 게임 중이에요. 이번 판이 끝나면 함께 해요.')}
