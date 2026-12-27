@@ -29,13 +29,16 @@ const MAKE={
   // 도시락 통: 칸마다 밥, 계란말이, 브로콜리, 소시지가 담겨 있다
   pang(){const g=grp(0,-.22,0),red=mat('#e2432c',{roughness:.28}),gold=mat('#ffcf4a',{roughness:.3});add(rbox(2.05,1.25,1.5,.24),red,0,-.1,0,g);add(rbox(2.13,.13,1.58,.06),gold,0,.5,0,g);add(rbox(1.86,.1,1.32,.04),'#5a2a18',0,.54,0,g);
     add(rbox(.86,.42,1.12,.17),mat('#fffdf6',{roughness:.7}),-.46,.64,0,g);add(sph(.15),mat('#d9203a',{roughness:.2}),-.46,.86,.1,g);for(const z of[-.32,.02,.36]){const r=add(cyl(.2,.2,.36),'#ffd84a',.24,.7,z,g);r.rotation.z=Math.PI/2;add(cyl(.09,.09,.38),'#fff3b8',.24,.7,z,g).rotation.z=Math.PI/2}
-    for(const[x,z,r]of[[.72,-.35,.2],[.62,-.12,.17],[.82,-.08,.17]])add(sph(r),mat('#4fae3c',{roughness:.8}),x,.78,z,g);const w=add(new T.CapsuleGeometry(.15,.26,8,18),mat('#ff7a55',{roughness:.3}),.72,.74,.34,g);w.rotation.z=.25;for(const s of[-1,1])add(sph(.2),red,s*.55,-.72,.35,g).scale.y=.6;g.rotation.set(.2,-.24,.03);return face(g,0,-.1,.77,1.15)}};
+    for(const[x,z,r]of[[.72,-.35,.2],[.62,-.12,.17],[.82,-.08,.17]])add(sph(r),mat('#4fae3c',{roughness:.8}),x,.78,z,g);const w=add(new T.CapsuleGeometry(.15,.26,8,18),mat('#ff7a55',{roughness:.3}),.72,.74,.34,g);w.rotation.z=.25;for(const s of[-1,1])add(sph(.2),red,s*.55,-.72,.35,g).scale.y=.6;g.rotation.set(.2,-.24,.03);return face(g,0,-.1,.77,1.15)},
+  // 동글동글한 주먹밥: 김 띠를 두르고 깨를 뿌렸다
+  tok(){const g=grp(0,-.05,0),r=mat('#fffdf6',{roughness:.6}),n=mat('#1d3527',{roughness:.45});add(sph(1.08),r,0,0,0,g).scale.set(1.04,.98,.95);const b=add(new T.SphereGeometry(1.1,40,14,0,6.29,1.98,.72),n,0,0,0,g);b.scale.set(1.04,.98,.95);for(const[x,y,z,a]of[[-.42,.78,.55,.5],[.1,.92,.42,-.4],[.5,.72,.58,.9],[-.1,.7,.76,1.3],[.3,.99,.05,.2],[-.4,.95,.1,-.8]]){const s=add(sph(.07),'#c98a3a',x,y,z,g);s.scale.set(.7,1.2,.6);s.rotation.z=a}
+    add(sph(.2),mat('#e2304a',{roughness:.2}),0,1.08,-.02,g).scale.y=.8;for(const s of[-1,1])add(sph(.22),r,s*.42,-.95,.35,g).scale.y=.6;g.rotation.set(.12,-.25,.04);return face(g,0,.1,1.0,1.1,-.04)}};
 // 농장에서도 같은 재료와 캐릭터를 쓴다. f 안에서 add한 것을 한 묶음으로 돌려준다. 멀리서 작게 보여서 덜 촘촘하게 만든다
 export{add,grp,rbox};
 export function model(f,fine=false){const was=S,g=S=new T.Group();low=!fine;try{return[g,f()]}finally{S=was;low=false}}
 export const character=(id,fine)=>model(MAKE[id],fine);
 // 캐릭터마다 다른 몸짓: 말랑함, 뒤뚱거림, 도는 정도, 점프 높이
-const WAY={tofu:{sq:1.35,wob:0,spin:0,hop:1},egg:{sq:.5,wob:1,spin:0,hop:.8},kimbap:{sq:.7,wob:.2,spin:1,hop:.9},pancake:{sq:1.2,wob:.35,spin:0,hop:.7},tteok:{sq:1.1,wob:.3,spin:0,hop:1.25},shrimp:{sq:.6,wob:.5,spin:0,hop:1.1,flap:1},mandu:{sq:1.4,wob:.45,spin:0,hop:1},fridge:{sq:1.9,wob:.25,spin:0,hop:.8},chef:{sq:1.1,wob:.2,spin:0,hop:1},pang:{sq:1,wob:.4,spin:0,hop:.95}};
+const WAY={tofu:{sq:1.35,wob:0,spin:0,hop:1},egg:{sq:.5,wob:1,spin:0,hop:.8},kimbap:{sq:.7,wob:.2,spin:1,hop:.9},pancake:{sq:1.2,wob:.35,spin:0,hop:.7},tteok:{sq:1.1,wob:.3,spin:0,hop:1.25},shrimp:{sq:.6,wob:.5,spin:0,hop:1.1,flap:1},mandu:{sq:1.4,wob:.45,spin:0,hop:1},fridge:{sq:1.9,wob:.25,spin:0,hop:.8},chef:{sq:1.1,wob:.2,spin:0,hop:1},pang:{sq:1,wob:.4,spin:0,hop:.95},tok:{sq:1.5,wob:.3,spin:0,hop:1.15}};
 let R,cam,MAX=600,raf=0,last=0;const all=new Set(),seen=new Map();
 const io=new IntersectionObserver(es=>{for(const e of es){const a=seen.get(e.target);if(a)a.on=e.isIntersecting}wake()});
 function boot(){if(R)return;const c=document.createElement('canvas');R=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});R.setSize(MAX,MAX,false);R.setClearColor(0,0);cam=new T.PerspectiveCamera(30,1,.1,60);cam.position.set(0,.5,5.9);cam.lookAt(0,0,0)}

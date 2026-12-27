@@ -28,14 +28,17 @@ const TUNE={
     easy:{d:'두부들이 느긋해요. 시원하게 썰어요.'},normal:{d:'두부들이 눈치가 빨라져요.'},hard:{d:'언두부가 많고 정말 빨라요!'}},
   // kinds: 나오는 친구 수, window: 콤보가 이어지는 시간(초), pts: 하나에 받는 점수
   pang:{all:{fire:{first:20,every:60,last:8}},
-    easy:{d:'친구가 다섯만 나와서 맞추기 쉬워요.',kinds:5,window:3.4,pts:10},normal:{d:'친구가 여섯! 콤보를 조금 더 서둘러요.',kinds:6,window:2.8,pts:14},hard:{d:'친구가 일곱! 한눈에 찾아야 해요.',kinds:7,window:2.4,pts:20}}};
+    easy:{d:'친구가 다섯만 나와서 맞추기 쉬워요.',kinds:5,window:3.4,pts:10},normal:{d:'친구가 여섯! 콤보를 조금 더 서둘러요.',kinds:6,window:2.8,pts:14},hard:{d:'친구가 일곱! 한눈에 찾아야 해요.',kinds:7,window:2.4,pts:20}},
+  // kinds: 나오는 친구 수, start: 처음 줄 수, row: 새 줄이 내려오는 간격(초), quick: 줄마다 간격이 줄어드는 비율, guide: 겨누는 점선의 길이, pts: 하나에 받는 점수
+  tok:{all:{fever:{first:25,every:45,last:9}},
+    easy:{d:'친구가 넷만 나오고 점선이 끝까지 보여요.',kinds:4,start:4,row:14,quick:.955,guide:99,pts:10},normal:{d:'친구가 다섯! 줄이 더 자주 내려와요.',kinds:5,start:5,row:11.5,quick:.95,guide:99,pts:14},hard:{d:'친구가 여섯! 점선이 짧아서 눈대중이 필요해요.',kinds:6,start:5,row:10,quick:.945,guide:5.5,pts:20}}};
 export const MODES=BASE;
 const over=(a,b)=>{const r={...a};for(const k in b||{})r[k]=b[k]&&typeof b[k]=='object'?{...a[k],...b[k]}:b[k];return r};
 export const rules=id=>Object.fromEntries(Object.entries(BASE).map(([k,b])=>[k,{k,...over(over(b,TUNE[id]?.all),TUNE[id]?.[k])}]));
 // 아이템 하나의 숫자: 종류 기본값에 아이템별 값을 덮어쓴다
 export const numbers=(D,item)=>{const r={life:0,last:0,uses:0,cap:0,...D[item.kind],...D[item.id]};return{spread:r.every*.15,first:r.every*.6,...r}};
 // 순위에 올릴 수 있는 가장 큰 점수. firestore.rules의 top과 같아야 한다 (tests/rank-rules.mjs가 확인)
-export const TOP={tofu:100000,egg:40000,kimbap:100000,pancake:30000,tteok:40000,shrimp:30000,mandu:40000,fridge:60000,chef:60000,pang:200000};
+export const TOP={tofu:100000,egg:40000,kimbap:100000,pancake:30000,tteok:40000,shrimp:30000,mandu:40000,fridge:60000,chef:60000,pang:200000,tok:200000};
 // 규칙이 크게 바뀌면 시즌을 올려 순위와 최고 기록을 새로 시작한다. 예전 기록은 지우지 않는다. firestore.rules에도 시즌을 추가해야 한다
 const SEASON='s2';
 export const board=(id,k)=>`${id}-${k}-${SEASON}`,bestKey=(id,k)=>`${id}-best-${k}-${SEASON}`;

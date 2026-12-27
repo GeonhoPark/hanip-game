@@ -1,0 +1,23 @@
+// 한입 톡톡: 손가락으로 겨누고 던지기, 아래로 내려 취소, 바꾸기, 자판, 튕기기, 새 줄, 야식 타임, 고추와 비빔밥, 끝
+const{open,srv,launch}=require('./helper.js');(async()=>{const b=await launch();let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...ok?[]:a)};
+await Promise.all([[390,780],[844,390]].map(async([w,h])=>{const p=await open(b,'두부왕','',{viewport:{width:w,height:h},hasTouch:true,isMobile:true}),N=w+' ';await p.evaluate(()=>{localStorage['tut-tok']=1;location.hash='tok'});await p.waitForFunction(()=>window.mini);await p.tap('#play');await p.waitForTimeout(900);
+ const px=(x,y)=>p.evaluate(([x,y])=>{const c=mini.G.cam;c.updateMatrixWorld();const v=new mini.G.T.Vector3(x,y,.3).project(c);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},[x,y]),kinds=()=>p.evaluate(()=>[mini.g.load.k,mini.g.next.k].join()),count=()=>p.evaluate(()=>mini.g.board.cells().length);
+ const a=await px(-4.4,12),z=await px(4.4,-.1);o(N+'가게가 화면 안에 있음',a[0]>=0&&a[1]>=0&&z[0]<=w&&z[1]<=h,a,z);
+ // 서로 다른 두 친구를 손에 쥐고, 판에는 같은 친구 둘을 걸어 둔다
+ const set=()=>p.evaluate(()=>{const{g}=mini;g.lab(['.....00.','..11..1.','.1.1....','1.1.....','.1......'],0,1)});
+ await set();let n=await count();const[gx,gy]=await px(0,1.25),[tx,ty]=await px(1.6,8);
+ await p.mouse.move(gx,gy-60*h/780);await p.mouse.down();await p.mouse.move(tx,ty,{steps:3});await p.mouse.move(gx+30,Math.min(h-3,gy+40),{steps:2});await p.mouse.up();await p.waitForTimeout(500);o(N+'아래로 내려서 떼면 안 던짐',await count()==n&&await kinds()=='0,1');
+ const[nx,ny]=await px(1.42,.98);await p.touchscreen.tap(nx,ny);await p.waitForTimeout(100);o(N+'작은 접시를 누르면 바뀜',await kinds()=='1,0',await kinds());await p.touchscreen.tap(nx,ny);await p.waitForTimeout(100);
+ // 셋이 붙는 각도를 찾아 그쪽을 눌렀다 뗀다
+ const best=()=>p.evaluate(()=>{const B=mini.g.board;let l=[];for(let a=-1.2;a<1.2;a+=.01){const t=B.trace(0,1.25-10.6,a);if(!t.bounce&&B.hit(t.cell,mini.g.load.k)?.pop.size)l.push(a)}return l[l.length>>1]}),ang=await best(),[ax,ay]=await px(Math.sin(ang)*4,1.25+Math.cos(ang)*4);
+ await p.mouse.move(ax,ay);await p.mouse.down();await p.waitForTimeout(80);await p.mouse.up();await p.waitForFunction(()=>mini.G.score>0,null,{timeout:6000}).then(()=>o(N+'겨누고 떼면 날아가 터짐',true),()=>o(N+'겨누고 떼면 날아가 터짐',false,ang));
+ if(w==390){await set();n=await count();await p.keyboard.down('ArrowLeft');await p.waitForTimeout(250);await p.keyboard.up('ArrowLeft');await p.keyboard.press('Space');await p.waitForFunction(n=>mini.g.board.cells().length!=n,n,{timeout:6000}).then(()=>o('자판으로 던지기',true),()=>o('자판으로 던지기',false));await p.waitForTimeout(400);const k=(await kinds()).split(',').reverse().join();await p.keyboard.press('ArrowDown');await p.waitForTimeout(80);o('자판으로 바꾸기',await kinds()==k);
+  const r=await p.evaluate(()=>{const{G,g,step,pick,play}=mini,o={},run=(n,f)=>{for(let i=0;i<n;i++){f?.();step(1/60)}},side=(...r)=>['.......3','......2','.......3','......2','.......3'].map((q,i)=>[...q].map((c,j)=>r[i]?.[j]&&r[i][j]!='.'?r[i][j]:c).join('')),shoot=(rows,k,a)=>{g.lab(side(...rows),k,k);if(a==null)for(a=-1.2;a<1.2;a+=.01){const t=g.board.trace(0,1.25-10.6,a);if(!t.bounce&&g.board.hit(t.cell,k).pop.size)break}g.aim=a;const s=G.score;g.fire();run(60);return G.score-s};
+   pick('easy');play();G.items.set('fever',999);o.plain=shoot(['...00...'],0);G.items.set('fever',.01);run(130);G.items.set('fever',999);const c=g.combo;o.fever=shoot(['...00...'],0)/(1+Math.min(c,10)*.15);
+   play();G.items.set('fever',999);const s0=G.score;o.none=shoot(['...12...'],0,0);play();G.items.set('fever',999);o.bounce=(()=>{g.lab(side('11......'),0,0);g.aim=-1;const n=g.board.cells().length,t=g.board.trace(0,1.25-10.6,-1);g.fire();run(70);return t.bounce>0&&g.board.cells().length==n+1&&!!g.board.at(...t.cell)})();
+   play();for(let i=0;i<3;i++)shoot(['...00...'],0);o.hot=[g.load.k,g.next.k].includes('hot');play();shoot(['.00.....','12.....','121.....','12.....','121.....'],0);o.mix=[g.load.k,g.next.k].includes('mix');
+   play();const m=g.rows;run(60*15);o.row=g.rows-m;
+   pick('hard');play();run(60*200);o.idle=[G.mode,Math.round(G.t),G.score];play();let i=0;while(G.mode=='play'&&i++<60*150){if(i%4==0)g.bot();step(1/60)}o.play=[G.mode,Math.round(G.t),G.score];return o});
+  o('야식 타임은 두 배',r.plain==30&&Math.round(r.fever)==60,r);o('안 맞으면 0점',r.none===0,r);o('벽에서 튕겨 붙음',r.bounce);o('세 번 이어 맞추면 고추',r.hot);o('열 넘게 먹으면 비빔밥',r.mix);o('시간이 지나면 새 줄',r.row==1,r.row);o('가만히 있으면 0점으로 끝',r.idle[0]!='play'&&r.idle[1]<90&&!r.idle[2],r.idle);o('잘하면 점수가 쌓이고 한도 안',r.play[2]>2000&&r.play[2]<200000,r.play)}
+ const e=p.errs.filter(x=>!/Failed to load|online rank/.test(x));o(N+'오류 없음',!e.length,e);await p.context().close()}));
+await b.close();srv.close();process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

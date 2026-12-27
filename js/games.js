@@ -18,6 +18,7 @@ export const all=[
   g('fridge','달리기','냉장고 습격','셰프 몰래 살금살금, 멈춰!',['#6a4fc4','#8a72dc','#9fe0e6','#5a3bb8','#3b2680'],{duo:true,fresh:true}),
   g('chef','대결','셰프는 바로 너!','이번엔 내가 셰프, 두부를 썰어라',['#1f8fa8','#3fb0c4','#ffe0a0','#0f6d84','#0a4c5e'],{duo:true,fresh:true}),
   g('pang','맞추기','한입 팡','셋을 나란히 맞추면 팡팡 터져요',['#ffc22e','#ffd668','#8ed66a','#d2451e','#8a2f12'],{solo:true,fresh:true}),
+  g('tok','맞추기','한입 톡톡','국자로 톡 던져 셋을 붙이면 냠냠',['#ff8f7a','#ffa98a','#9ad672','#c8354f','#7d1f3c'],{solo:true,fresh:true}),
 ];
 // 화면에 나오는 게임. 시험할 때만 all-games를 켜서 숨긴 게임도 연다
 const every=()=>{try{return typeof document!='undefined'&&localStorage.getItem('all-games')=='1'}catch{return false}};

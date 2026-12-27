@@ -83,7 +83,14 @@ export const ITEMS={
     {id:'sticks',kind:'power',made:'다섯을 맞추면',name:'젓가락',text:'다섯을 맞추면 생겨요. 옆 친구와 자리를 바꾸면 그 친구와 같은 친구를 모두 먹어요.',
       icon:svg(`<circle cx="24" cy="24" r="19" fill="#ffd23a" ${K}/><path d="M14 10l17 28M34 10L17 38" stroke="#5b2a10" stroke-width="8" stroke-linecap="round"/><path d="M14 10l17 28M34 10L17 38" stroke="#e4472f" stroke-width="4" stroke-linecap="round"/>`)},
     {id:'fire',kind:'event',name:'불판 타임',shout:'불판 타임! 점수 2배!',text:'통이 달아오르는 동안 점수가 두 배! 서둘러 맞추세요.',
-      icon:svg(`<path d="M24 4q3 9 9 14 6 6 6 13 0 13-15 13T9 31q0-7 5-12 1 5 5 6 0-12 5-21z" fill="#ff7a2e" ${K}/><path d="M24 24q7 6 7 11t-7 5-7-5 7-11z" fill="#ffe27a"/>`)}]};
+      icon:svg(`<path d="M24 4q3 9 9 14 6 6 6 13 0 13-15 13T9 31q0-7 5-12 1 5 5 6 0-12 5-21z" fill="#ff7a2e" ${K}/><path d="M24 24q7 6 7 11t-7 5-7-5 7-11z" fill="#ffe27a"/>`)}],
+  tok:[
+    {id:'hot',kind:'power',made:'세 번 이어 맞추면',name:'고추',text:'세 번 이어서 맞추면 나와요. 던져서 붙은 자리의 둘레를 화르르 터뜨려요.',
+      icon:svg(`<path d="M33 13q6 14-6 22-9 6-20 5 13-5 15-14 1-9 11-13z" fill="#f0402a" ${K}/><path d="M33 14q0-6 6-8" fill="none" stroke="#3f9b3f" stroke-width="5" stroke-linecap="round"/><path d="M16 37q9-3 11-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)},
+    {id:'mix',kind:'power',made:'한 번에 열 넘게 먹으면',name:'비빔밥',text:'한 번에 열 넘게 먹으면 나와요. 닿은 친구들을 종류마다 한 무리씩 모두 먹어요.',
+      icon:svg(`<path d="M5 22h38q0 19-19 19T5 22z" fill="#4a3a36" ${K}/><ellipse cx="24" cy="21" rx="19" ry="9" fill="#fff" ${K}/><path d="M9 21q4-7 12-7l3 7zM39 21q-4-7-12-7l-3 7z" fill="#3f9b3f"/><path d="M13 25l11-4 11 4q-11 6-22 0z" fill="#ff8a2b"/><circle cx="24" cy="20" r="5" fill="#ffc42e" stroke="#5b2a10" stroke-width="2.5"/>`)},
+    {id:'fever',kind:'event',name:'야식 타임',shout:'야식 타임! 점수 2배!',text:'등불이 환해지는 동안 받는 점수가 두 배예요. 많이 떨어뜨리세요!',
+      icon:svg(`<path d="M24 3v6M24 39v6" ${K}/><ellipse cx="24" cy="24" rx="16" ry="15" fill="#ff6a3d" ${K}/><path d="M18 10q-5 14 0 28M30 10q5 14 0 28" fill="none" stroke="#5b2a10" stroke-width="2.5"/><path d="M16 9h16M16 39h16" ${K}/><path d="M13 19q2-5 5-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)}]};
 export const itemsOf=(id,multi)=>(ITEMS[id]||[]).filter(x=>multi||!x.multi);
 
 // 한 판의 진행. 나오는 순간은 따로 둔 난수로만 정하고 내가 먹었는지에 영향받지 않아서, 함께 하기에서도 모두 같은 순간에 나온다.

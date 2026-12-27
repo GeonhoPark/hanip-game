@@ -38,6 +38,12 @@ const B={
   const cs=['#3f8cff','#ffc02e','#17b890','#ff6fae','#7fcf2f','#8f5cf2','#ff5a3c'];for(let r=0;r<2;r++)for(let c=0;c<5;c++){const x=(c-2)*.68,y=2.56+r*.68;add(box(.58,.58,.14,.12),cs[(c*3+r*2)%7],x,y,1.32);add(sp(.17,18,12),rice,x,y,1.4).scale.z=.5}
   for(const[x,z,k]of[[-1.2,-.3,'#4fae3c'],[-.8,.35,'#4fae3c'],[1.25,.3,'#ff7a55']])add(sp(.42,20,14),m(k,{roughness:.7}),x,4.15,z);add(sp(.3),wet('#d9203a'),.1,4.1,.5);
   for(const q of[-1,1]){const k=grp(.35,4.72,q*.22-.2);k.rotation.set(0,q*.09,.16);rot(add(cy(.13,.08,4.9,18),wet('#b8322a',.3),0,0,0,k),0,0,-Math.PI/2);rot(add(cy(.135,.125,.7,18),gold,-2,0,0,k),0,0,-Math.PI/2)}},
+ // 야시장 가게. 줄무늬 차양 밑에 동그란 접시 친구들이 매달려 있고, 양쪽에 등불이 켜져 있다
+ tok(){const w=wet('#a9532c',.35),st=['#ea4a37','#fff6e6'];add(box(5,.26,3.6,.1),'#c9c2b2',0,.12,.1);add(box(4.3,3.6,1.6,.12),m('#7b3f38',{roughness:.7}),0,2.05,-.55);add(box(4.5,1.15,.7,.1),w,0,.8,1.15);add(box(4.7,.16,.95,.07),gold,0,1.42,1.15);for(const s of[-1,1])add(cy(.11,.11,4.1,16),w,s*2.15,2.15,1.4);
+  const cs=['#ffc02e','#17b890','#ff4f3a','#3f8cff','#7fcf2f','#9a62f5'];for(let r=0;r<3;r++)for(let c=0;c<5-(r&1)-(r>1?2:0);c++){const x=(c-(r>1?1:2)+(r&1)*.5)*.76,y=3.42-r*.66,p=cs[(c*2+r*3)%6];rot(add(cy(.35,.35,.16,28),p,x,y,.42),Math.PI/2);add(sp(.22,18,12),'#fffaf0',x,y,.52).scale.z=.55}
+  for(let i=0;i<9;i++){const c=st[i%2],x=(i-4)*.56;rot(add(box(.56,.1,2.6,.02),c,x,4.35,.85),.34);rot(add(cy(.28,.28,.1,20),c,x,3.9,2.07),Math.PI/2)}add(box(5.2,.2,.3,.08),w,0,4.86,-.4);
+  for(const s of[-1,1]){add(cy(.02,.02,.4,8),'#5a2f3a',s*2.5,3.55,2.0);add(sp(.34),wet('#ff7a3c',.3),s*2.5,3.1,2.0).scale.y=1.12;for(const q of[-1,1])add(cy(.16,.16,.09,16),'#5a2f3a',s*2.5,3.1+q*.38,2.0)}
+  const l=grp(-.2,5.3,-.1);l.rotation.z=.3;rot(add(cy(.09,.09,2.6,14),steel,0,0,0,l),0,0,Math.PI/2);sc(add(sp(.62,28,18),steel,1.6,.1,0,l),1,.72,1);sc(add(sp(.5,20,14),'#fffaf0',1.6,.42,0,l),1,.8,1)},
  rank(){add(cy(1.35,1.5,.3,8),'#cfc8b8',0,.15,0);add(cy(1.05,1.15,.3,8),'#e2dccd',0,.45,0);add(box(1.05,.8,1.05,.1),'#b8432c',0,.98,0);add(box(.7,.36,.06,.06),gold,0,1,.55);add(la([[0,0],[.42,0],[.42,.1],[.14,.22],[.12,.5],[.3,.66],[.62,.95],[.72,1.55],[.78,1.58],[.7,1.62],[.6,1.5],[.5,1.05],[0,.8]]),gold,0,1.38,0);for(const s of[-1,1])rot(add(new T.TorusGeometry(.32,.075,10,24,3.6),gold,s*.72,2.55,0),0,0,s>0?-1.75:1.35)},
 };
 return{glow,B,m,wet,lit,cy,sp,cap,la,box,rot,sc,wood,woodD,bam,bamD,gold}}
