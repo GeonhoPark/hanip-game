@@ -2,6 +2,7 @@
 // 닉네임은 다른 사람이 쓴 글이므로 textContent로만 넣는다.
 import {cleanNick} from './rank.js';
 import {friendLink} from './site.js';
+import {dayOf} from './farm/sea.js';
 import {FRIENDS,newCode,cleanCode,goodCode,showCode,pairOf,pairsOf,faceOf,faceTint} from './social.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
 const say=m=>Object.assign(new Error(m),{say:m}),str=s=>({stringValue:s});
@@ -9,7 +10,7 @@ const say=m=>Object.assign(new Error(m),{say:m}),str=s=>({stringValue:s});
 // 서버와 주고받는 부분
 export function createFriends({account,nick}){
   const {api,root}=account,me=()=>account.user?.uid,doc=p=>`${root}/${p}`,commit=writes=>api(root+':commit',{writes});
-  const read=d=>{const f=d.fields||{},u=(f.users?.arrayValue?.values||[]).map(x=>x.stringValue),id=u.find(x=>x!=me()),n=f.nicks?.mapValue?.fields||{};return{name:d.name,id,ok:!!f.ok?.booleanValue,mine:f.by?.stringValue==me(),nick:cleanNick(n[id]?.stringValue)||'이름 없음',my:n[me()]?.stringValue||''}};
+  const read=d=>{const f=d.fields||{},u=(f.users?.arrayValue?.values||[]).map(x=>x.stringValue),id=u.find(x=>x!=me()),n=f.nicks?.mapValue?.fields||{};return{name:d.name,id,ok:!!f.ok?.booleanValue,mine:f.by?.stringValue==me(),nick:cleanNick(n[id]?.stringValue)||'이름 없음',wave:+f.waves?.mapValue?.fields?.[id]?.integerValue||0,my:n[me()]?.stringValue||''}};
   // 목록. 내 닉네임이 바뀌었으면 친구에게 보이는 이름도 고친다
   async function list(){const uid=me(),l=(await api(root+':runQuery',pairsOf(uid))).filter(x=>x.document).map(x=>read(x.document)).filter(x=>x.id),old=l.filter(x=>x.ok&&x.my!=nick());
     if(old.length&&nick())commit(old.map(x=>({update:{name:x.name,fields:{nicks:{mapValue:{fields:{[uid]:str(nick())}}}}},updateMask:{fieldPaths:['nicks.`'+uid+'`']},currentDocument:{exists:true}}))).catch(e=>console.warn('nick',e));
@@ -19,6 +20,8 @@ export function createFriends({account,nick}){
   // 새 코드를 만들면 예전 코드로는 더 신청할 수 없다
   async function makeCode(old){const code=newCode();await commit([...old?[{delete:doc('codes/'+old)}]:[],{update:{name:doc('codes/'+code),fields:{uid:str(me()),nick:str(nick())}},currentDocument:{exists:false}},{update:{name:doc('cards/'+me()),fields:{code:str(code)}}}]);return code}
   const accept=x=>commit([{update:{name:x.name,fields:{ok:{booleanValue:true},nicks:{mapValue:{fields:{[me()]:str(nick())}}}}},updateMask:{fieldPaths:['ok','nicks.`'+me()+'`']},currentDocument:{exists:true}}]);
+  // 친구 항구에 손 흔들기. 오늘이 며칠째인지만 둘의 자료에 적는다. 친구는 농장을 열 때 보고 동전을 받는다
+  const wave=id=>commit([{update:{name:doc('pairs/'+pairOf(me(),id)),fields:{waves:{mapValue:{fields:{[me()]:{integerValue:String(dayOf(account.now()))}}}}}},updateMask:{fieldPaths:['waves.`'+me()+'`']},currentDocument:{exists:true}}]);
   const drop=x=>commit([{delete:x.name}]);
   async function add(text){const code=cleanCode(text);if(!goodCode(code))throw say('친구 코드 8자리를 확인해 주세요.');const f=await found('codes/'+code),id=f?.uid?.stringValue;if(!id)throw say('이 코드를 쓰는 친구가 없어요. 다시 확인해 주세요.');if(id==me())throw say('내 코드예요. 친구의 코드를 적어 주세요.');
     const l=await list(),had=l.find(x=>x.id==id);if(had){if(had.ok)throw say(`${had.nick} 님과는 이미 친구예요.`);if(had.mine)throw say(`${had.nick} 님의 대답을 기다리고 있어요.`);await accept(had);return`${had.nick} 님과 친구가 됐어요!`}
@@ -26,7 +29,7 @@ export function createFriends({account,nick}){
     await commit([{update:{name:doc('pairs/'+pairOf(me(),id)),fields:{users:{arrayValue:{values:[me(),id].sort().map(str)}},by:str(me()),ok:{booleanValue:false},nicks:{mapValue:{fields:{[me()]:str(nick()),[id]:str(n)}}},code:str(code)}},currentDocument:{exists:false}}]);return`${n} 님에게 친구 신청을 보냈어요.`}
   // 친구 농장. 친구가 아니면 서버가 거절한다
   async function farmOf(id){const r=(await api(root+':batchGet',{documents:[doc('users/'+id)],mask:{fieldPaths:['nick','farm']}}))[0];if(!r.found)throw say('친구의 농장을 찾지 못했어요.');const f=r.found.fields||{};account.saw(r.readTime);return{nick:cleanNick(f.nick?.stringValue)||'친구',farm:f.farm?.stringValue||''}}
-  return{list,myCode,makeCode,accept,drop,add,farmOf}}
+  return{list,myCode,makeCode,accept,drop,add,farmOf,wave}}
 
 // 친구 탭에 들어가는 화면
 export function createFriendsUI({account,net,login,ask,visit,waiting}){

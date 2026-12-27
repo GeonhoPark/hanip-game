@@ -1,7 +1,7 @@
 // 친구 자료의 모양. 화면(friends.js), 탈퇴(account.js), 확인 서버(server/worker.js)가 함께 쓴다.
 //  codes/<친구 코드>  {uid, nick}           코드를 아는 사람이 신청할 때 본다
 //  cards/<사용자>     {code}                내 코드. 나만 본다
-//  pairs/<둘의 번호>  {users, by, ok, nicks, code}  신청(ok:false)이거나 친구(ok:true). 둘만 본다
+//  pairs/<둘의 번호>  {users, by, ok, nicks, code, waves}  신청(ok:false)이거나 친구(ok:true). 둘만 본다. waves는 서로의 항구에 손을 흔든 날
 export const FRIENDS=50;
 // 헷갈리는 글자(0, 1, I, O)는 뺐다
 const ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';

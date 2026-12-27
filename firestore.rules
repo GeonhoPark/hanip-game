@@ -23,7 +23,9 @@ service cloud.firestore {
         && request.resource.data.best is map && request.resource.data.best.size() <= 200
         && request.resource.data.farm is string && request.resource.data.farm.size() <= 30000
         // 새 농장을 예전 화면이 덮어써서 물건을 잃지 않게 한다
-        && (resource == null || !resource.data.farm.matches('^[{]"v":2,.*') || request.resource.data.farm.matches('^[{]"v":2,.*'));
+        && (resource == null || !resource.data.farm.matches('^[{]"v":2,.*') || request.resource.data.farm.matches('^[{]"v":2,.*'))
+        // 항구가 생긴 농장을 예전 화면이 덮어써서 항구를 잃지 않게 한다
+        && (resource == null || !resource.data.farm.matches('^[{]"v":2,"sea":.*') || request.resource.data.farm.matches('^[{]"v":2,"sea":.*'));
     }
     // 친구 코드. 코드를 아는 사람만 하나씩 볼 수 있고 목록은 볼 수 없다. 한 사람에 하나
     match /codes/{code} {
@@ -44,11 +46,17 @@ service cloud.firestore {
       allow get, list: if signed() && my() in resource.data.users;
       allow create: if signed() && asks(id, request.resource.data);
       allow update: if signed() && my() in resource.data.users
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 'nicks'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 'nicks', 'waves'])
         && request.resource.data.ok == true && (resource.data.ok == true || resource.data.by != my())
         && request.resource.data.nicks.diff(resource.data.nicks).affectedKeys().hasOnly([my()])
-        && name(request.resource.data.nicks[my()]);
+        && name(request.resource.data.nicks[my()])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['waves']) || waving(request.resource.data.waves, resource.data.get('waves', {})));
       allow delete: if signed() && my() in resource.data.users;
+      // 친구 항구에 손을 흔든 날(1970년부터 며칠째인지, 서울 날짜). 내 것만, 오늘 날짜로만 적을 수 있다
+      function waving(w, old) {
+        return resource.data.ok == true && w is map && w.diff(old).affectedKeys().hasOnly([my()]) && w[my()] is int
+          && w[my()] * 86400000 <= request.time.toMillis() + 86400000 && w[my()] * 86400000 >= request.time.toMillis() - 172800000;
+      }
       function asks(id, d) {
         return d.keys().hasOnly(['users', 'by', 'ok', 'nicks', 'code']) && d.users is list && d.users.size() == 2
           && d.users[0] < d.users[1] && id == d.users[0] + '_' + d.users[1]
