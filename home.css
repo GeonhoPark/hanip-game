@@ -42,3 +42,5 @@ body:has(#hub:not([hidden])) #tabs,body:has(#room.entry:not([hidden])) #tabs{dis
  .hero{left:auto;right:max(76px,env(safe-area-inset-right));width:min(330px,46vw);bottom:calc(var(--tab) + 14px)}.arr{top:calc(50% - 20px)}.arr.prev{left:16px}.arr.next{right:16px}.post{left:28%;bottom:calc(var(--tab) + 40px)}#bar{left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right))}.side.l{left:12px}.side.r{right:12px}#list{grid-template-columns:repeat(3,minmax(0,1fr))}.game.big{height:176px;background:var(--d)}.big .ga{width:64%;margin-left:36%;object-position:50% 45%;-webkit-mask:linear-gradient(90deg,#0000,#000 24%);mask:linear-gradient(90deg,#0000,#000 24%)}.game.big::after{display:none}.big .gt{right:62%}.big .gt b{font-size:29px}#games{--g:max(16px,calc(50% - 360px))}}
 @media(min-width:700px) and (min-height:481px){.game.big{height:290px}.gt b{font-size:25px}}
 html.calm .name,html.calm #tabs img{transition:none}
+/* 아이폰 사파리는 화면 위아래의 주소창 자리에 이 바탕색을 보여준다. 보고 있는 화면에 맞춘다 */
+body:has(#hub:not([hidden])),body:has(#room.entry:not([hidden])){background:#e9e2e4}body:has(#room:not(.entry):not([hidden])){background:#fffaf0}
