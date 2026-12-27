@@ -1,0 +1,58 @@
+<!DOCTYPE html><meta charset="utf-8"><title>시안 그림 만들기</title>
+<!-- 시안에 쓸 3D 아이콘, 게임 카드 그림, 캐릭터 얼굴을 그린다. node mock/art.js가 열어서 mock/art/에 저장한다 -->
+<script type="module">
+import * as T from '../../vendor/three.module.min.js';
+import {createLook} from '../../js/look.js';
+import {add,grp,model,character} from '../../js/chars.js';
+import {shapes,woods} from '../../js/farm/models.js';
+import {games} from '../../js/games.js';
+import {parts} from './parts.js';
+const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setClearColor(0,0);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const{B,m,cy,sp,cap,la,box,rot,sc}=parts(false),G=shapes(),W=woods(),vm=new T.MeshStandardMaterial({vertexColors:true,roughness:.6});
+const g3=(c,r=.24)=>new T.MeshPhysicalMaterial({color:c,roughness:r,clearcoat:1,clearcoatRoughness:.12}),tor=(a,b,arc=Math.PI*2)=>new T.TorusGeometry(a,b,20,56,arc);
+// 모서리를 둥글린 납작한 모양
+function ext(p,d=.4,r=.12,b=.1){const s=new T.Shape(),n=p.length;p.forEach((q,i)=>{const a=p[(i+n-1)%n],c=p[(i+1)%n],to=(u,v)=>{const l=Math.hypot(v[0]-u[0],v[1]-u[1]),k=Math.min(r/l,.48);return[u[0]+(v[0]-u[0])*k,u[1]+(v[1]-u[1])*k]},A=to(q,a),C=to(q,c);i?s.lineTo(...A):s.moveTo(...A);s.quadraticCurveTo(...q,...C)});s.closePath();const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:6,curveSegments:10});g.translate(0,0,-d/2);return g}
+const star=(R1,R2,n=5)=>Array.from({length:n*2},(_,i)=>{const a=Math.PI/2+i*Math.PI/n,r=i%2?R2:R1;return[Math.cos(a)*r,Math.sin(a)*r]}),Y=g3('#ffc21f'),YD=g3('#f09a12'),RD=g3('#f0402c'),BL=g3('#2f7df0'),GR=g3('#5cc43a'),WH=g3('#fffdf6'),BR=g3('#a9652f'),DK=g3('#4a2a1a');
+const face=(id,x,y,z,s,r=0,mood='happy')=>{const[g,look]=character(id);look(mood,false);const b=new T.Box3().setFromObject(g),h=Math.max(b.max.y-b.min.y,(b.max.x-b.min.x)*.8);const o=new T.Group();g.position.y-=b.min.y;o.add(g);o.scale.setScalar(s/h);o.position.set(x,y,z);o.rotation.y=r;return o};
+const I={
+ home(p){add(box(1.9,1.35,1.5,.2),WH,0,.7,0);const r=add(ext([[-1.45,0],[0,1.3],[1.45,0]],1.6,.25,.12),RD,0,1.3,0);add(box(.36,.8,.36,.1),g3('#c96a3a'),.72,2.25,-.2);add(box(.6,.95,.16,.28),BL,0,.5,.78);add(sp(.06),Y,.15,.5,.9);for(const x of[-.66,.66])add(box(.36,.4,.12,.1),g3('#8fdcff'),x,.8,.76)},
+ game(){const b=g3('#ff6a3d');for(const s of[-1,1])sc(rot(add(cap(.52,.55),b,s*.95,-.12,0),0,0,s*.42),1,1,.72);add(box(1.9,1.05,.76,.4),b,0,.14,0);add(box(.58,.2,.14,.08),WH,-.78,.2,.42);add(box(.2,.58,.14,.08),WH,-.78,.2,.42);for(const[x,y,c]of[[.78,.42,Y],[.78,-.04,GR],[.54,.19,BL],[1.02,.19,WH]])sc(add(sp(.13),c,x,y,.43),1,1,.6);for(const x of[-.28,.28]){rot(add(cy(.21,.24,.14),DK,x,-.16,.42),Math.PI/2);sc(add(sp(.18),g3('#6b4433'),x,-.16,.52),1,1,.5)}},
+ friends(p){p.add(face('egg',.52,.3,-.7,1.8,-.12),face('tofu',-.42,0,.35,1.45,.15))},
+ farm(){add(la([[0,0],[.62,0],[.86,.95],[1,.95],[1,1.22],[.82,1.22],[.78,1.05],[0,1.05]]),g3('#e8703a'),0,0,0);add(cy(.78,.78,.1),m('#7a4a2c'),0,1.08,0);add(cap(.09,.9),GR,0,1.6,0);for(const s of[-1,1]){const l=sc(add(sp(.62,32,24),g3(s>0?'#57c23a':'#74d548'),s*.62,2.2,0),1,.5,.62);l.rotation.z=s*.5}},
+ trophy(){add(la([[0,0],[.34,0],[.42,.1],[.78,.7],[.88,1.5],[.98,1.56],[.98,1.7],[.8,1.7],[.72,1.5],[0,1.3]],64),Y,0,1,0);for(const s of[-1,1])rot(add(tor(.42,.1),Y,s*.95,2.1,0),0,0,0);add(cy(.16,.24,.5),YD,0,.85,0);add(box(1.15,.3,.85,.1),YD,0,.55,0);add(box(1.45,.42,1.05,.12),g3('#8a4b2a'),0,.2,0);add(ext(star(.4,.19),.08,.05,.04),WH,0,1.95,.84)},
+ star(){add(ext(star(1.35,.72),.42,.3,.2),Y);for(const s of[-1,1]){sc(add(sp(.13),DK,s*.34,.08,.42),1,1.25,.5);add(sp(.045),WH,s*.34+.04,.14,.48);sc(add(sp(.13),g3('#ff8d6b'),s*.6,-.14,.38),1.2,.7,.4)}rot(add(tor(.13,.04,Math.PI),DK,0,-.12,.43),0,0,Math.PI)},
+ harvest(p){add(la([[0,0],[.95,0],[1.25,.95],[1.36,.95],[1.36,1.12],[1.1,1.12],[1,.8],[0,.8]]),g3('#d08a45',.5),0,0,0);for(const y of[.28,.6])rot(add(tor(1.02+y*.29,.05),g3('#a9652f'),0,y,0),Math.PI/2);for(const[x,y,z,r]of[[-.55,1.15,.3,.48],[.5,1.12,.42,.44],[.02,1.2,-.45,.46]]){add(sp(r),RD,x,y,z);add(ext(star(.22,.08),.02,.03,.02),GR,x,y+r*.98,z).rotation.x=-Math.PI/2}for(const[x,z,a]of[[.72,-.3,-.45],[-.7,-.35,.4]]){const c=grp(x,1.35,z);c.rotation.z=a;rot(add(new T.ConeGeometry(.26,1.2,24),g3('#ff8a1f'),0,0,0,c),Math.PI);for(const k of[-.14,0,.14])add(cap(.05,.42),GR,k,.8,0,c).rotation.z=-k*2}rot(add(tor(1.15,.08,Math.PI),g3('#a9652f'),0,1.05,-.1),0,0,0)},
+ gear(){const c=g3('#8fa3b8',.3);const s=new T.Shape(),n=8;for(let i=0;i<n;i++){const a=i*Math.PI*2/n,q=(r,d)=>[Math.cos(a+d)*r,Math.sin(a+d)*r];const P=[q(.95,-.28),q(1.28,-.17),q(1.28,.17),q(.95,.28)];P.forEach((v,k)=>i||k?s.lineTo(...v):s.moveTo(...v))}s.closePath();const h=new T.Path();h.absarc(0,0,.42,0,Math.PI*2,true);s.holes.push(h);const g=new T.ExtrudeGeometry(s,{depth:.3,bevelEnabled:true,bevelSize:.09,bevelThickness:.1,bevelSegments:5,curveSegments:24});g.translate(0,0,-.15);add(g,c);add(tor(.52,.1),g3('#5c728a'),0,0,.2)},
+ coin(){rot(add(cy(1.2,1.2,.3,64),YD),Math.PI/2);add(tor(1.08,.15),Y,0,0,.1);rot(add(cy(1,1,.36,64),g3('#ffd34a')),Math.PI/2);add(ext(star(.62,.32),.08,.12,.06),g3('#f7a818'),0,0,.2)},
+ bolt(){add(ext([[.3,1.4],[-.85,-.1],[-.1,-.1],[-.4,-1.4],[.85,.3],[.08,.3]],.36,.14,.14),Y)},
+ stack(){for(const[y,w,c,x]of[[0,1.9,RD,0],[.72,1.5,Y,.08],[1.44,1.1,BL,-.06]])add(box(w,.62,1.2,.2),c,x,y+.31,0)},
+ fight(){for(const s of[-1,1]){const g=grp(s*.62,0,s*.1);g.rotation.z=s*-.32;const c=s<0?RD:BL;sc(add(sp(.72,36,26),c,0,.75,0,g),1,1.05,.9);sc(add(sp(.34),c,-s*.58,.55,.25,g),.9,1.2,.9);add(cy(.46,.52,.5),WH,0,-.1,0,g);add(cy(.54,.54,.14),c,0,-.36,0,g)}},
+ shield(){add(ext([[0,1.35],[1.15,1],[1.05,-.2],[0,-1.35],[-1.05,-.2],[-1.15,1]],.3,.45,.16),WH);add(ext([[0,1.1],[.92,.82],[.84,-.12],[0,-1.05],[-.84,-.12],[-.92,.82]],.62,.38,.12),BL);add(ext(star(.5,.25),.08,.08,.06),Y,0,.12,.42)},
+ all(){for(const[x,y,c]of[[-.62,.62,RD],[.62,.62,Y],[-.62,-.62,BL],[.62,-.62,GR]])add(box(1.05,1.05,.6,.3),c,x,y,0)},
+ mail(){add(box(2.4,1.6,.4,.24),WH);add(ext([[-1.05,.68],[1.05,.68],[0,-.22]],.06,.16,.05),g3('#ffd9a8'),0,.02,.24);const h=new T.Shape();h.moveTo(0,-.36);h.bezierCurveTo(-.75,.12,-.35,.62,0,.24);h.bezierCurveTo(.35,.62,.75,.12,0,-.36);const e=new T.ExtrudeGeometry(h,{depth:.1,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:5,curveSegments:20});add(e,RD,0,-.12,.34)},
+ room(){add(box(1.9,2.6,.4,.3),g3('#ff9a2e'),0,1.3,-.1);add(box(1.45,2.15,.3,.24),g3('#5a2f1c'),0,1.12,.05);const d=grp(-.7,0,.2);d.rotation.y=-.75;add(box(1.35,2.05,.16,.2),RD,.68,1.1,0,d);add(sp(.11),Y,1.12,1.05,.14,d);add(ext(star(.3,.15),.05,.05,.03),Y,.68,1.6,.1,d)},
+ key(){const g=grp(0,0,0);g.rotation.z=-.7;add(tor(.55,.2),Y,0,.8,0,g);add(cap(.17,1.5),Y,0,-.5,0,g);add(box(.55,.24,.3,.08),Y,.3,-1.1,0,g);add(box(.42,.24,.3,.08),Y,.24,-.7,0,g)},
+ search(){add(tor(.78,.18),BL,-.2,.3,0);rot(add(cy(.72,.72,.08,48),new T.MeshPhysicalMaterial({color:'#c8f0ff',roughness:.05,clearcoat:1})),Math.PI/2).position.set(-.2,.3,0);rot(add(cap(.2,.85),YD,.78,-.68,0),0,0,.78)},
+ sparkle(){add(ext(star(1.3,.42,4),.3,.16,.16),Y);sc(add(ext(star(1.3,.42,4),.3,.16,.16),WH,1.05,1,.1),.36)}
+};
+function light(S,id){const sun=new T.DirectionalLight('#fff',2.2),hemi=new T.HemisphereLight('#fff6e8','#cfe6b0',1);sun.castShadow=true;S.add(sun,sun.target,hemi);const L=createLook(R,S,sun,hemi,id);sun.position.set(-5,11,9);return L}
+const save=(w,h,q=.92)=>R.domElement.toDataURL('image/webp',q);
+// 물체가 그림에 꽉 차도록 카메라를 맞춘다
+function shoot(o,size,{ry=-.42,rx=.3,pad=1.06}={}){const S=new T.Scene();light(S,'icon');const p=new T.Group();p.rotation.set(rx,ry,0);p.add(o);S.add(p);p.updateMatrixWorld(true);o.traverse(x=>{if(x.isMesh)x.castShadow=x.receiveShadow=true});const c=new T.PerspectiveCamera(20,1,.1,100),b=new T.Box3().setFromObject(p,true),k=b.getCenter(new T.Vector3());p.position.sub(k);p.updateMatrixWorld(true);
+  const v=new T.Vector3();let D=8;const pts=[];p.traverseVisible(x=>{if(!x.isMesh)return;const a=x.geometry.attributes.position;for(let i=0;i<a.count;i+=3)pts.push(v.fromBufferAttribute(a,i).applyMatrix4(x.matrixWorld).clone())});let mx=0;for(const q of pts)mx=Math.max(mx,Math.max(Math.abs(q.x),Math.abs(q.y))/Math.tan(Math.PI/18)+q.z);D=mx*pad;c.position.z=D;R.setPixelRatio(1);R.setSize(size,size,false);R.render(S,c);return save()}
+const out={};
+for(const[k,f]of Object.entries(I)){const g=new T.Group(),[q]=model(()=>f(g));g.add(q);out['i_'+k]=shoot(g,192,{gear:{ry:-.3,rx:.12},coin:{ry:-.45,rx:.1},star:{ry:-.22,rx:.08},friends:{ry:0,rx:.12},all:{ry:-.4,rx:.35},room:{ry:.12,rx:.12}}[k])}
+for(const g of games)out['f_'+g.id]=shoot(face(g.id,0,0,0,2,0,'idle'),256,{ry:.18,rx:.1,pad:1.02});
+// 게임 카드: 그 게임의 건물 앞에 캐릭터가 서 있는 한 장면
+function scene(w,h,cols,f,cam,q=.9){const S=new T.Scene(),L=light(S,'card'),c=document.createElement('canvas');c.width=8;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);cols.forEach((k,i)=>gr.addColorStop(i/(cols.length-1),k));x.fillStyle=gr;x.fillRect(0,0,8,256);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;S.background=t;L.reach(1);
+  const put=(g,x,z,s=1,r=0)=>{const o=new T.Mesh(g,vm);o.position.set(x,0,z);o.scale.setScalar(s);o.rotation.y=r;S.add(o);return o};f(S,L,put);S.traverse(o=>{if(o.isMesh&&!o.userData.flat){o.castShadow=!o.material.transparent;o.receiveShadow=true}});const C=new T.PerspectiveCamera(30,w/h,.5,120);C.position.set(...cam[0]);C.lookAt(...cam[1]);R.setSize(w,h,false);R.render(S,C);return save(w,h,q)}
+const mixc=(a,b,t)=>'#'+new T.Color(a).lerp(new T.Color(b),t).getHexString();
+function yard(S,L,ground,hill){const o=new T.Mesh(new T.CircleGeometry(60,48).rotateX(-Math.PI/2),m(ground,{roughness:.95}));o.receiveShadow=true;S.add(o);for(const[x,z,r]of[[-13,-20,8],[2,-25,10],[15,-21,8.5]]){const h=new T.Mesh(sp(r),m(hill,{roughness:1}));h.position.set(x,-r*.45,z);S.add(h)}}
+for(const g of games){const[sky,far,near]=g.colors,make=(w,h,cam,cx,s,bx)=>scene(w,h,[sky,mixc(sky,'#ffffff',.35),mixc(far,'#ffffff',.6)],(S,L,put)=>{yard(S,L,mixc(near,'#ffffff',.12),mixc(far,near,.35));const[b]=model(B[g.id]);b.position.set(bx,0,-3.8);b.scale.setScalar(1.2);S.add(b);L.shade(bx,.03,-3.8,3.8,.35);S.add(face(g.id,cx,0,2.2,s,.16,'happy'));L.shade(cx,.03,2.2,s*.62,.5);put(G.bush,bx-4.1,-1.6,1.3);put(G.bush,bx+4.2,-1.8,1.3);put(W.pine,bx-5.4,-8,2.6);put(G.pine,bx+5.4,-8,2)},cam);
+  out['c_'+g.id]=make(480,560,[[0,3.6,16.2],[0,.95,0]],0,2.7,0);if(g.duo||g.id=='egg')out['w_'+g.id]=make(960,560,[[0,3.3,15.4],[0,.75,0]],-2.3,3.1,1.5)}
+// 친구 탭: 다 같이 모인 소풍
+out.party=scene(1080,720,['#4fb4ee','#a5e0f8','#eefaf6'],(S,L,put)=>{yard(S,L,'#a9dc62','#8fce5b');for(const[k,x,z,s]of[['cherry',-6.4,-3.5,2.2],['orange',6.4,-3.6,2.1],['tree',-3.6,-7,2.1],['maple',3.7,-7,2.1]])put(G[k],x,z,s,x);for(const[k,x,z]of[['tulip',-5,1.8],['rose',5,1.7],['flower',-6.2,.4],['lavender',6.3,.3]])put(G[k],x,z,1.3);
+  const mat=new T.Mesh(box(8.6,.1,3.8,.4),m('#fff6e4'));mat.position.set(0,.05,.6);S.add(mat);for(let i=-3;i<=3;i++){const s=new T.Mesh(box(.5,.02,3.7,.01),m('#ff6a55'));s.position.set(i*1.2,.17,.6);S.add(s)}
+  [['shrimp',-3.75,.1,2.05,.3],['mandu',-1.95,-.3,2.1,.15],['tofu',0,.7,1.95,0],['egg',1.8,-.3,2.15,-.15],['pancake',3.6,.1,2.05,-.3]].forEach(([id,x,z,s,r])=>{S.add(face(id,x,.18,z,s,r));L.shade(x,.2,z,s*.6,.42)})},[[0,4.2,15],[0,1.35,0]]);
+window.out=out;
+</script>
