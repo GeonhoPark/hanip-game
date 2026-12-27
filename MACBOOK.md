@@ -55,7 +55,7 @@ npm run deploy
 
 예전 주소 https://geonhopark.github.io/hanip-game/ 는 저장소가 공개인 동안 `main`에 푸시하면 함께 바뀝니다.
 
-`firestore.rules`나 `database.rules.json`을 고쳤다면 [Firebase 콘솔](https://console.firebase.google.com/project/mini-bddfc)에 붙여넣고 **게시**해야 적용됩니다.
+`firestore.rules`나 `database.rules.json`을 고쳤다면 [Firebase 콘솔](https://console.firebase.google.com/project/mini-bddfc)에 붙여넣고 **게시**해야 적용됩니다. 로그인된 맥북에서는 `tests/node_modules/.bin/firebase deploy --only firestore:rules,database --project mini-bddfc`로도 올릴 수 있습니다.
 
 ## 5. 앱으로 출시할 때
 

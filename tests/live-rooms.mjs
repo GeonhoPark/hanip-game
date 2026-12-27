@@ -12,7 +12,7 @@ try{for(let i=0;i<9;i++){const u=await post('signUp',{returnSecureToken:true});i
   const seats=[];for(let i=0;i<8;i++)seats.push((await q('PUT',`${R}/players/${i}`,us[i].t,{uid:us[i].id,nick:'점검'+i,ready:false})).s);o('8명이 들어옴',seats.every(s=>s==200),seats.join(' '));
   const nine=(await q('PUT',R+'/players/8',us[8].t,{uid:us[8].id,nick:'점검8',ready:false})).s;o('9번째는 막힘',nine==401,nine);
   const l=[(await q('PUT',R+'/live/7',us[7].t,'1,2')).s,(await q('PUT',R+'/lock/7',us[7].t,'1,2')).s];o('8번째 사람의 움직임',l.every(s=>s==200),l.join(' '));const other=(await q('PUT',R+'/live/0',us[7].t,'1,2')).s;o('남의 자리는 못 움직임',other==401,other);
-  for(const g of games){const s=(await q('PATCH',R+'/meta',h.t,{game:g.id})).s;o(g.title+' 고르기',s==200,s)}const x=(await q('PATCH',R+'/meta',h.t,{game:'nogame'})).s;o('없는 게임은 막힘',x==401,x)
+  for(const g of games){const s=(await q('PATCH',R+'/meta',h.t,{game:g.id})).s;o(g.title+(g.solo?' 막힘(아직 혼자하기만)':' 고르기'),s==(g.solo?401:200),s)}const x=(await q('PATCH',R+'/meta',h.t,{game:'nogame'})).s;o('없는 게임은 막힘',x==401,x)
   const st=(await q('PATCH',R+'/meta',h.t,{state:'play',seed:5,startAt:9,roster:Object.fromEntries(us.slice(0,8).map((_,i)=>[i,'점검'+i]))})).s;o('8명으로 시작',st==200,st)
 }catch(e){o(e.message,false)}
 finally{if(R){const d=await q('DELETE',R,us[0].t);o('확인용 방 지움',d.s==200&&(await q('GET',R,us[0].t)).b===null)}let left=0;for(const u of us)if((await post('delete',{idToken:u.t})).error)left++;o('확인용 계정 지움',!left,left)}
