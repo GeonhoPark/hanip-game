@@ -41,7 +41,7 @@ export function createRoomUI({el,games,all,nick,launch,setHash,goHome,below,shee
     const inv=btn('rinv','초대',async()=>{const d={title:'한입 게임',text:`한입 게임 같이 하자! 방 번호 ${r.code}`,url:inviteLink(r.code)};
       try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e.name=='AbortError')return}
       try{await navigator.clipboard.writeText(d.text+' '+d.url);yard.note('초대 링크를 복사했어요. 카톡에 붙여넣어 주세요!')}catch{yard.note('친구에게 방 번호 '+r.code+' 를 알려주세요')}});inv.id='rinv';inv.setAttribute('aria-label','초대 링크 보내기');
-    bar.append(btn('rback','나가기',leave),code,inv);c.append(yard.el,rest);el.replaceChildren(bar,c);return view={room:r,card:c,count,yard,rest}}
+    bar.append(btn('rback','나가기',leave),code,inv);c.append(yard.el,rest);el.replaceChildren(yard.bg,bar,c);return view={room:r,card:c,count,yard,rest}}
   // 방에 있는 사람 보기: 가리기, 신고하기, 방장은 내보내기. 닉네임은 textContent로만 넣는다
   async function people(r){const yard=view.yard,can=r.host&&Object.keys(r.players).length>1&&await r.canKick();if(room!=r||inGame)return;
     sheet('방에 있는 사람',(c,close)=>{const list=h('div','rpeople'),note=h('p','lnote');note.setAttribute('role','status');
