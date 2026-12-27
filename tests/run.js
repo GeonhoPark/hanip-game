@@ -1,8 +1,8 @@
 // 시험을 두 개씩 나란히 돌리고 실패를 모아 보여준다. node run.js solo|multi
 // 앞에 LOOK=rich나 LOOK=basic을 붙이면 그래픽을 고정한다
-const {spawn}=require('child_process');const G='tofu egg kimbap pancake tteok shrimp mandu fridge chef'.split(' ');
+const {spawn}=require('child_process');const G='tofu egg kimbap pancake tteok shrimp mandu fridge chef'.split(' '),ALL=[...G,'pang'];
 const SETS={
- solo:[['site.mjs'],['words.mjs'],['watch.mjs'],['back.js'],['pack.js','--check'],['login.mjs'],['farm.mjs'],['items.mjs'],['look.mjs'],['effects.js'],['settings.js'],['fit.js',...G.slice(0,3)],['fit.js',...G.slice(3,6)],['fit.js',...G.slice(6)],['ranking.js'],['sync.js',...G.slice(0,3)],['sync.js',...G.slice(3,6)],['sync.js',...G.slice(6)],['solo.js','nav'],['solo.js','hub','logic'],['solo.js','nick'],['solo.js','online'],['solo.js','tut_tofu','tut_egg','tut_kimbap','tut_pancake'],['solo.js','tut_tteok','tut_shrimp','tut_mandu','tut_fridge','tut_chef'],['touch.js'],['moved.js'],['offline.js','a'],['offline.js','b'],['home.js'],['mid.js'],['farm.js']],
+ solo:[['site.mjs'],['words.mjs'],['watch.mjs'],['back.js'],['pack.js','--check'],['login.mjs'],['farm.mjs'],['items.mjs'],['look.mjs'],['pang.mjs'],['effects.js'],['settings.js'],['fit.js',...G.slice(0,3)],['fit.js',...G.slice(3,6)],['fit.js',...ALL.slice(6)],['ranking.js'],['sync.js',...G.slice(0,3)],['sync.js',...G.slice(3,6)],['sync.js',...G.slice(6)],['solo.js','nav'],['solo.js','hub','logic'],['solo.js','nick'],['solo.js','online'],['solo.js','tut_tofu','tut_egg','tut_kimbap','tut_pancake'],['solo.js','tut_tteok','tut_shrimp','tut_mandu','tut_fridge','tut_chef','tut_pang'],['touch.js'],['pang.js'],['moved.js'],['offline.js','a'],['offline.js','b'],['home.js'],['mid.js'],['farm.js']],
  multi:[['room-rules.mjs'],['error-rules.mjs'],['rank-rules.mjs'],['rank-list.mjs'],['friend-rules.mjs'],['friends.js'],['account.js'],['admin.js'],['lobby.js','lobby'],['lobby.js','drop'],['version.js'],['yard.js'],['roomfit.js'],['duel.js'],['guard.js'],...G.map(g=>['crowd.js',g])]};
 // ONLY=account,duel 처럼 주면 그 시험만 다시 돌린다
 // 방 시험은 그래픽과 상관없으니 가볍게 돌리고, 고화질 여러 명은 여는 시간을 넉넉히 준다

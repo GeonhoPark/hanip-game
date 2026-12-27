@@ -96,13 +96,13 @@ function menu(){clear();show('menu');pick(dk)}
 const keys=new Set();let jid=null,ox=0,oy=0,px=0,jx=0,jz=0;
 const pause=()=>{if(MP)drop();else if(G.mode=='play')show('pause')};
 const live=()=>G.mode=='play'&&!(MP&&(G.out||MP.time()<0));
-on('keydown',e=>{if(/^(Arrow|Space)/.test(e.code)&&G.mode=='play')e.preventDefault();if(e.repeat)return;keys.add(e.code);if(G.mode=='play'&&(e.code=='Space'||def.anyKey&&/^(Arrow|Key[WASD])/.test(e.code))){G.hold=true;if(live())def.act?e.code=='Space'&&g.act():g.tap?.()}
+on('keydown',e=>{if(/^(Arrow|Space)/.test(e.code)&&G.mode=='play')e.preventDefault();if(e.repeat)return;keys.add(e.code);if(live())g.key?.(e.code);if(G.mode=='play'&&(e.code=='Space'||def.anyKey&&/^(Arrow|Key[WASD])/.test(e.code))){G.hold=true;if(live())def.act?e.code=='Space'&&g.act():g.tap?.()}
  if(MP)return;if(e.code=='KeyP'||e.code=='Escape')G.mode=='play'?pause():G.mode=='pause'&&show('play');if(e.code=='Enter'&&e.target.tagName!='BUTTON'&&(G.mode=='menu'||G.mode=='over'))go()});
 on('keyup',e=>{keys.delete(e.code);if(e.code=='Space')G.hold=false});on('blur',pause);
 document.addEventListener('visibilitychange',()=>document.hidden&&pause(),{signal:off.signal});
-$('cv').addEventListener('pointerdown',e=>{if(G.mode=='end'){if(endT>1)endT=Math.max(endT,def.endLen);return}if(G.mode!='play')return;audio();if(jid!==null){if(def.act&&live())g.act();return}jid=e.pointerId;ox=e.clientX;oy=e.clientY;px=ox;G.hold=true;if(live())g.tap?.();if(def.stick&&!G.out){const s=$('stick');s.hidden=false;s.style.left=ox+'px';s.style.top=oy+'px';$('knob').style.transform=''}});
-on('pointermove',e=>{if(e.pointerId!==jid)return;G.mx+=(e.clientX-px)/Math.min(innerWidth,560);px=e.clientX;if(!def.stick)return;let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),k=l>48?48/l:1;x*=k;y*=k;jx=l<7?0:x/48;jz=l<7?0:y/48;$('knob').style.transform=`translate(${x}px,${y}px)`});
-for(const n of['pointerup','pointercancel'])on(n,e=>{if(e.pointerId===jid){jid=null;jx=jz=0;G.hold=false;$('stick').hidden=true}});
+$('cv').addEventListener('pointerdown',e=>{if(G.mode=='end'){if(endT>1)endT=Math.max(endT,def.endLen);return}if(G.mode!='play')return;audio();if(jid!==null){if(def.act&&live())g.act();return}jid=e.pointerId;ox=e.clientX;oy=e.clientY;px=ox;G.hold=true;if(live()){g.tap?.();g.down?.(e)}if(def.stick&&!G.out){const s=$('stick');s.hidden=false;s.style.left=ox+'px';s.style.top=oy+'px';$('knob').style.transform=''}});
+on('pointermove',e=>{if(e.pointerId!==jid)return;if(live())g.move?.(e);G.mx+=(e.clientX-px)/Math.min(innerWidth,560);px=e.clientX;if(!def.stick)return;let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),k=l>48?48/l:1;x*=k;y*=k;jx=l<7?0:x/48;jz=l<7?0:y/48;$('knob').style.transform=`translate(${x}px,${y}px)`});
+for(const n of['pointerup','pointercancel'])on(n,e=>{if(e.pointerId===jid){g.up?.(e);jid=null;jx=jz=0;G.hold=false;$('stick').hidden=true}});
 if(MP)multiUI(root,back,leave);attachGuide(root,def.id,!!MP);if(!MP){$('play').onclick=$('again').onclick=go;$('lesson').onclick=learn;$('pause').onclick=pause;$('resume').onclick=()=>{audio();show('play')};
 $('diff').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');$('diff').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
 root.querySelectorAll('[data-menu]').forEach(b=>b.onclick=menu);root.querySelectorAll('[data-home],#back').forEach(b=>b.onclick=home)}

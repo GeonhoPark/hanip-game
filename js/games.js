@@ -1,5 +1,5 @@
 // 미니게임 목록. 새 게임은 games/<id>/game.js(js/kit.js의 createGame 사용)와 face.webp를 만들고, js/chars.js에 캐릭터를, 여기에 한 줄을 추가하면 됩니다.
-// kind: 게임 탭에서 고르는 종류. 새 종류를 적으면 버튼이 저절로 생긴다. duo: 친구와 하기 좋은 게임, fresh: 해보기 전까지 NEW를 붙일 새 게임
+// kind: 게임 탭에서 고르는 종류. 새 종류를 적으면 버튼이 저절로 생긴다. duo: 친구와 하기 좋은 게임, fresh: 해보기 전까지 NEW를 붙일 새 게임, solo: 아직 혼자서만 하는 게임(친구 방의 게임 목록에 안 나온다)
 // colors: 하늘, 먼 언덕, 앞 언덕, 제목, 제목 그림자
 import {bestKey} from './rules.js';
 const g=(id,kind,title,tag,colors,more)=>({id,kind,title,tag,colors,...more,face:`games/${id}/face.webp`,load:()=>import(`../games/${id}/game.js`),
@@ -16,4 +16,5 @@ export const games=[
   g('mandu','대결','만두 밀치기','통통 부딪쳐 찜기 밖으로!',['#e8573a','#f07a55','#ffd08a','#c23318','#8a2413'],{duo:true,fresh:true}),
   g('fridge','달리기','냉장고 습격','셰프 몰래 살금살금, 멈춰!',['#6a4fc4','#8a72dc','#9fe0e6','#5a3bb8','#3b2680'],{duo:true,fresh:true}),
   g('chef','대결','셰프는 바로 너!','이번엔 내가 셰프, 두부를 썰어라',['#1f8fa8','#3fb0c4','#ffe0a0','#0f6d84','#0a4c5e'],{duo:true,fresh:true}),
+  g('pang','맞추기','한입 팡','셋을 나란히 맞추면 팡팡 터져요',['#ffc22e','#ffd668','#8ed66a','#d2451e','#8a2f12'],{solo:true,fresh:true}),
 ];

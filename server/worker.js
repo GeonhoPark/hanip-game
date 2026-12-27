@@ -4,7 +4,7 @@
 import {allBoards} from '../js/rules.js';
 import {socialDocs} from '../js/social.js';
 // js/games.js의 게임과 같아야 한다. tests/login.mjs가 확인한다
-export const GAMES=['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge','chef'];
+export const GAMES=['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge','chef','pang'];
 // 비밀값(KAKAO_SECRET, FIREBASE_KEY, ID_SALT)은 Cloudflare에만 있고 이 저장소에는 넣지 않는다.
 const enc=new TextEncoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),part=o=>b64(enc.encode(JSON.stringify(o)));
 const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),read=(t,i=1)=>JSON.parse(new TextDecoder().decode(bytes(t.split('.')[i])));

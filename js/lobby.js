@@ -29,7 +29,7 @@ export function createLobby(cv,{store,still,foot,moved}){
       const d=new T.Mesh(new T.CylinderGeometry(1.5,1.62,.24,64),m('#fffaf0',{roughness:.6})),r=new T.Mesh(new T.CylinderGeometry(1.32,1.32,.05,64),m('#ffc93d',{roughness:.5}));d.position.set(x,.13,4);r.position.set(x,.26,4);d.castShadow=d.receiveShadow=r.receiveShadow=true;S.add(d,r)}}
   // ---- 게임 하나: 건물과 캐릭터. 한 번 만들면 자리만 옮겨 쓴다
   const made=new Map();let ids=[],at=0,cx=0,to=0;
-  function build(id){let q=made.get(id);if(q)return q;const g=new T.Group(),[b]=model(H.B[id]);b.position.z=-6.4;b.scale.setScalar(id=='fridge'?1.05:id=='chef'?1.06:1.2);shine(b);g.add(b);L.shade(0,.03,-6.4,3.9,.35,g);
+  function build(id){let q=made.get(id);if(q)return q;const g=new T.Group(),[b]=model(H.B[id]);b.position.z=-6.4;b.scale.setScalar(id=='fridge'?1.05:id=='chef'?1.06:id=='pang'?1.02:1.2);shine(b);g.add(b);L.shade(0,.03,-6.4,3.9,.35,g);
     const[c,look]=character(id,rich);look('idle',false);const x=new T.Box3().setFromObject(c),h=x.max.y-x.min.y,o=new T.Group();c.position.y-=x.min.y;o.add(c);const s=2.15/Math.max(h,1.9);o.scale.setScalar(s);o.position.set(0,.29,4);shine(o);g.add(o);L.shade(0,.3,4,1.35,.5,g);S.add(g);made.set(id,q={g,o,look,s,h:-1,joy:0,wait:2,face:''});return q}
   let later=0;function fill(){clearTimeout(later);const i=ids.map((_,i)=>i).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at)).find(i=>!made.has(ids[i]));if(i==null)return;
     if(Math.abs(i-at)<2){seat(i);fill()}else later=setTimeout(()=>{seat(i);fill()},180)}

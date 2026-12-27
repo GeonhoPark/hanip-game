@@ -1,4 +1,5 @@
 // 게임마다 있는 아이템과 이벤트의 설명. 시작 화면, 일시정지, 대기실, 게임 중 안내가 모두 이 목록을 쓴다.
+// made: 저절로 나오지 않고 직접 만드는 아이템. 만드는 방법을 적는다
 // kind: power 필살 아이템, event 깜짝 이벤트, bonus 보너스, prank 방해 아이템. multi:true면 친구와 함께 할 때만 나온다.
 // 언제 얼마나 나오는지는 rules.js, 실제로 벌어지는 일은 각 게임의 items:{id:{spawn,start,end}}에 있다.
 import {numbers} from './rules.js';
@@ -75,7 +76,14 @@ export const ITEMS={
     {id:'gold',kind:'event',name:'황금 튀김',shout:'슝! 다섯 칸!',text:'반짝이는 황금 조각의 가운데에 앉으면 다섯 칸을 한 번에 날아가요.',
       icon:svg(`<path d="M24 4l6 12 13 2-9 10 2 14-12-6-12 6 2-14L5 18l13-2z" fill="#ffd23a" ${K}/><path d="M20 20l4-7" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)},
     {id:'salt',kind:'prank',multi:true,name:'왕소금',text:'먹으면 앞서가는 친구의 튀김 조각이 무거워져서 빨리 가라앉아요.',
-      icon:svg(`<path d="M11 16h26l3 24q0 3-3 3H11q-3 0-3-3z" fill="#eaf4ff" ${K}/><path d="M11 16q0-9 13-9t13 9z" fill="#4a7dff" ${K}/><path d="M24 23v13M18 31l6 6 6-6" fill="none" stroke="#4a7dff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`)}]};
+      icon:svg(`<path d="M11 16h26l3 24q0 3-3 3H11q-3 0-3-3z" fill="#eaf4ff" ${K}/><path d="M11 16q0-9 13-9t13 9z" fill="#4a7dff" ${K}/><path d="M24 23v13M18 31l6 6 6-6" fill="none" stroke="#4a7dff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`)}],
+  pang:[
+    {id:'knife',kind:'power',made:'넷을 맞추면',name:'칼',text:'넷을 나란히 맞추면 생겨요. 칼이 있는 친구를 맞추면 한 줄이 싹둑 잘려요.',
+      icon:svg(`<path d="M5 21h26q10 0 12 8H5z" fill="#dfe7ef" ${K}/><path d="M9 25h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="3" y="29" width="20" height="9" rx="4" fill="#a8451f" ${K}/>`)},
+    {id:'sticks',kind:'power',made:'다섯을 맞추면',name:'젓가락',text:'다섯을 맞추면 생겨요. 옆 친구와 자리를 바꾸면 그 친구와 같은 친구를 모두 먹어요.',
+      icon:svg(`<circle cx="24" cy="24" r="19" fill="#ffd23a" ${K}/><path d="M14 10l17 28M34 10L17 38" stroke="#5b2a10" stroke-width="8" stroke-linecap="round"/><path d="M14 10l17 28M34 10L17 38" stroke="#e4472f" stroke-width="4" stroke-linecap="round"/>`)},
+    {id:'fire',kind:'event',name:'불판 타임',shout:'불판 타임! 점수 2배!',text:'도시락 통이 달아오르는 동안 받는 점수가 두 배예요. 서둘러 맞추세요!',
+      icon:svg(`<path d="M24 4q3 9 9 14 6 6 6 13 0 13-15 13T9 31q0-7 5-12 1 5 5 6 0-12 5-21z" fill="#ff7a2e" ${K}/><path d="M24 24q7 6 7 11t-7 5-7-5 7-11z" fill="#ffe27a"/>`)}]};
 export const itemsOf=(id,multi)=>(ITEMS[id]||[]).filter(x=>multi||!x.multi);
 
 // 한 판의 진행. 나오는 순간은 따로 둔 난수로만 정하고 내가 먹었는지에 영향받지 않아서, 함께 하기에서도 모두 같은 순간에 나온다.
