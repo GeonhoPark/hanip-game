@@ -34,9 +34,12 @@ let entered=nickOf(store),after=null;
 const drawWho=()=>{$('who').querySelector('span').textContent=entered;$('who').setAttribute('aria-label',`내 정보, ${entered} 님`);$('who').querySelector('img').src=faceArt(account.user?.uid);drawCoins()};
 // 위쪽 동전. 농장에 저장된 값을 읽는다. 시험하는 계정은 동전이 줄지 않으니 끝없음으로 보여준다
 let rich='';const drawCoins=()=>{const id=account.user?.uid||'',n=createPlan(store,account.now).coins;$('coins').querySelector('b').textContent=rich&&rich==id?'∞':n>999999?Math.floor(n/1e4)+'만':n.toLocaleString();$('coins').setAttribute('aria-label',`농장 동전 ${n.toLocaleString()}개, 농장 가기`);if(id&&rich!=id)tester(id).then(y=>{if(y&&rich!=id&&account.user?.uid==id){rich=id;drawCoins()}})};$('coins').onclick=()=>open('farm');
-function ask(next,draft){after=next;$('gate').hidden=false;$('gate').classList.toggle('edit',!!entered);$('nick').value=draft??entered;$('nerr').textContent='';$('ncancel').parentNode.hidden=!entered;$('nlogin').hidden=!account.enabled||!!account.user||!!entered;$('ntitle').textContent=entered?'닉네임 바꾸기':'닉네임을 정해 주세요';$('nok').textContent=entered?'바꾸기':'이 이름으로 시작';if(entered)$('nick').focus()}
-$('nform').onsubmit=e=>{e.preventDefault();const n=cleanNick($('nick').value);if([...n].length<2){$('nerr').textContent='두 글자 이상 적어 주세요.';$('nick').focus();return}if(rude($('nick').value)){$('nerr').textContent='다른 이름으로 적어 주세요.';$('nick').focus();return}
-  const first=!entered;entered=n;store.set('nick',n);
+function ask(next,draft){after=next;$('gate').hidden=false;$('gate').classList.toggle('edit',!!entered);$('nick').value=draft??entered;const t=account.taken;$('nerr').textContent=t?`'${t}'은(는) 다른 사람이 쓰고 있어요. 새 닉네임을 정해 주세요.`:'';$('ncancel').parentNode.hidden=!entered;$('nlogin').hidden=!account.enabled||!!account.user||!!entered;$('ntitle').textContent=entered?'닉네임 바꾸기':'닉네임을 정해 주세요';$('nok').textContent=entered?'바꾸기':'이 이름으로 시작';if(entered)$('nick').focus()}
+let naming=false;$('nform').onsubmit=async e=>{e.preventDefault();if(naming)return;const n=cleanNick($('nick').value);if([...n].length<2){$('nerr').textContent='두 글자 이상 적어 주세요.';$('nick').focus();return}if(rude($('nick').value)){$('nerr').textContent='다른 이름으로 적어 주세요.';$('nick').focus();return}
+  // 로그인한 사람끼리는 닉네임이 겹칠 수 없다. 서버가 받아 준 다음에 바꾼다
+  if(n!=entered){naming=true;$('nok').disabled=true;let ok=false,why='이미 다른 사람이 쓰는 닉네임이에요.'+(account.enabled&&!account.user?' 내 닉네임이면 로그인해 주세요.':'');try{ok=await account.rename(n)}catch(x){why=x.say||'닉네임을 바꾸지 못했어요. 다시 해주세요.'}finally{naming=false;$('nok').disabled=false}
+    if($('gate').hidden)return;if(!ok){$('nerr').textContent=why;$('nick').focus();return}if(entered&&account.user)rank.carry(ids,account.bests()).catch(x=>console.warn('carry',x))}
+  const first=!entered;entered=n;
   if(first)for(const g of all)for(const m of['easy','normal','hard']){const s=+store.get(bestKey(g.id,m))||0;if(s)rank.saveLocal(board(g.id,m),n,s)}
   $('nick').blur();$('gate').hidden=true;drawWho();const f=after;after=null;f?.()};
 $('ncancel').onclick=()=>{$('gate').hidden=true;after=null};
@@ -69,7 +72,7 @@ let peeked='';function peek(){const id=account.user?.uid||'';if(!friends||peeked
 // ---- 로그인이 바뀌었을 때 화면을 맞춘다
 const again=()=>{if(!$('gate').hidden||cur||!entered)return;peek();if(farm){const id=visiting;closeFarm();openFarm(id)}else if(!$('hub').hidden)view.show(tab);else if(/^#multi$/.test(location.hash))pals?.draw();drawWho();dot()};
 account.listen((what,x)=>{const n=nickOf(store);
-  if(what=='sync'){document.querySelector('.fnet')?.remove();if(x.nick){entered=n;drawWho()}if(x.farm&&farm&&!visiting)again();peek();if(x.lost&&!cur&&!rooms.room&&$('gate').hidden)login.swap();return}
+  if(what=='sync'){document.querySelector('.fnet')?.remove();if(x.nick&&!naming){entered=n;if(!n){if(!x.entering)ask(()=>route());return}drawWho()}if(x.farm&&farm&&!visiting)again();peek();if(x.lost&&!cur&&!rooms.room&&$('gate').hidden)login.swap();return}
   if(what=='out'){login.close();entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
   // 처음 로그인한 사람은 닉네임을 정한 다음에 순위로 옮긴다
   entered=n;const go=()=>{rank.carry(ids,account.bests()).then(()=>{for(const b of document.querySelectorAll('.rkin')){b.disabled=true;b.textContent='순위에 올렸어요'}}).catch(e=>console.warn('carry',e));again()};if(!n){const f=after;ask(()=>{(f||(()=>route()))();go()});return}

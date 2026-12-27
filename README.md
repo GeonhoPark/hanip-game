@@ -37,6 +37,7 @@
 - `js/square.js`: 대기실의 3D 연말 광장(트리, 오두막, 눈, 불꽃놀이)과 그 위를 걷는 캐릭터
 - `js/ranking.js`: 게임과 난이도별 전체 순위 화면
 - `js/rank.js`: 닉네임과 순위. `js/config.js`의 Firebase 프로젝트에 점수를 저장합니다.
+- `js/names.js`: 닉네임 겹침 막기. 로그인한 사람의 닉네임은 Firestore의 `names/<이름표>`에 주인이 하나씩 적힙니다. 겹치는지 보기는 `tests`에서 `npm run names`
 - `firestore.rules`: 점수 저장소 보안 규칙. 새 게임을 추가하면 게임 id도 여기에 추가해 콘솔에 다시 게시해야 합니다.
 - 함께 하기(방 번호, 최대 8명): `js/net.js`(방), `js/match.js`(동기화), `js/rival.js`(상대 표시), `js/room.js`(대기실. 스크롤 없이 화면 하나에 들어가야 하고 `tests/roomfit.js`가 확인합니다). `js/config.js`의 `databaseURL`에 Realtime Database 주소를 넣으면 켜집니다.
   모든 기기가 같은 난수(`G.rnd`, `G.rand`)와 시각으로 똑같이 진행하므로, 공격이나 지형을 정할 때는 `Math.random()`이나 플레이어 위치를 쓰면 안 됩니다.

@@ -7,7 +7,7 @@ for(const g of['mandu','fridge','chef'])await t(board(g,'hard'),()=>a.submit(boa
 
 await t('must deny anonymous',()=>anon.submit(board('egg','easy'),'익명',5));
 // users: 본인만 읽고 쓴다. 정해진 모양이 아니면 거절한다
-const R='http://127.0.0.1:8080/v1/projects/demo-game/databases/(default)/documents/users',tk=async n=>(await as(n).token()),A=await tk('rule-a'),B=await tk('rule-b'),F=(x={})=>({fields:{nick:{stringValue:'가나'},farm:{stringValue:'{}'},best:{mapValue:{fields:{}}},...x}});
+const R='http://127.0.0.1:8080/v1/projects/demo-game/databases/(default)/documents/users',tk=async n=>(await as(n).token()),A=await tk('rule-a'),B=await tk('rule-b'),F=(x={})=>({fields:{nick:{stringValue:''},farm:{stringValue:'{}'},best:{mapValue:{fields:{}}},...x}});
 const u=async(l,want,method,id,who,body)=>{const r=await f0(R+(id[0]=='?'?id:'/'+id),{method,headers:{'content-type':'application/json',...who&&{authorization:'Bearer '+who.token}},...body&&{body:JSON.stringify(body)}});console.log((r.status==200)==want?'ok  ':'FAIL',l,r.status)};
 await u('내 것 쓰기',true,'PATCH',A.uid,A,F());await u('내 것 읽기',true,'GET',A.uid,A);await u('남의 것 읽기 거절',false,'GET',A.uid,B);await u('로그인 없이 읽기 거절',false,'GET',A.uid);await u('남의 것 쓰기 거절',false,'PATCH',A.uid,B,F());await u('목록 보기 거절',false,'GET','?pageSize=5',A);
 await u('모르는 칸 거절',false,'PATCH',A.uid,A,F({x:{stringValue:'a'}}));await u('너무 큰 농장 거절',false,'PATCH',A.uid,A,F({farm:{stringValue:'a'.repeat(30001)}}));await u('남의 것 지우기 거절',false,'DELETE',A.uid,B);await u('내 것 지우기',true,'DELETE',A.uid,A);

@@ -1,5 +1,6 @@
 // 방: Firebase Realtime Database의 rooms/<코드>. 자리는 0~7번이라서 최대 8명이다.
 //  meta(방장이 씀), players/<자리>, live/<자리>(경기 중에는 위치를 초당 10회, 대기실에서는 yard.js의 글), lock/<자리>(셰프가 노린 자리 확정)
+import {apart} from './names.js';
 import {firstRound,versionNote} from './site.js';
 import {firebase as cfg} from './config.js';
 import {cleanNick} from './rank.js';
@@ -48,7 +49,7 @@ async function enter({code,nick,game='tofu',onChange}){
     // 다시 연결됨: 자리를 되찾는다
     if(busy)return;busy=true;try{const v=(await late(d.get(at()))).val();if(!v?.meta)close('방이 사라졌어요.');else{if(v.players?.[room.slot]?.uid!=uid&&!await claim())close('자리가 다 찼어요.');arm(true)}}catch(e){console.warn(e)}busy=false});
   listen(at('meta'),s=>{const v=s.val();if(!v){if(room.meta&&room.connected)close('방이 닫혔어요.');return}if(v.roster)for(const s in v.roster)v.roster[s]=cleanNick(v.roster[s])||'이름 없음';room.meta=v;arm();change()});
-  listen(at('players'),s=>{room.players=s.val()||{};if(Array.isArray(room.players))room.players=Object.fromEntries(Object.entries(room.players).filter(x=>x[1]));for(const p of Object.values(room.players))p.nick=cleanNick(p.nick)||'이름 없음';arm();
+  listen(at('players'),s=>{room.players=s.val()||{};if(Array.isArray(room.players))room.players=Object.fromEntries(Object.entries(room.players).filter(x=>x[1]));for(const p of Object.values(room.players))p.nick=cleanNick(p.nick)||'이름 없음';apart(room.players);arm();
     clearTimeout(heir);heir=setTimeout(()=>{const p=room.players,ids=Object.keys(p).sort();if(!room.closed&&room.meta&&!ids.some(i=>p[i].uid==room.meta.host)&&+ids[0]==room.slot&&p[room.slot]?.uid==uid)d.set(at('meta/host'),uid).catch(()=>{})},1500);change()});
   for(const[n,cb]of[['live','onLive'],['lock','onLock']]){const f=s=>{const v=s.val();if(typeof v=='string'&&+s.key!=room.slot){if(n=='live')room.last[s.key]=v;room[cb]?.(+s.key,v)}};subs.push(d.onChildAdded(at(n),f),d.onChildChanged(at(n),f))}
   subs.push(d.onChildRemoved(at('live'),s=>{delete room.last[s.key]}));

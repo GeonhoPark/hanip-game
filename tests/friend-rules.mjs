@@ -1,9 +1,9 @@
 // 친구 보안 규칙: 코드, 신청, 받아들이기, 농장 보기, 남이 끼어드는 경우. 시험용 Firebase에 직접 물어본다
-import {as} from './signed.mjs';import {createFriends} from '../js/friends.js';import {pairOf,pairsOf,socialDocs} from '../js/social.js';
+import {as} from './signed.mjs';import {nameKey} from '../js/names.js';import {createFriends} from '../js/friends.js';import {pairOf,pairsOf,socialDocs} from '../js/social.js';
 let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)},root='projects/demo-game/databases/(default)/documents',B='http://127.0.0.1:8080/v1/',tag='q'+process.pid;
 const person=async(id,nick)=>{const a=as(tag+id),t=await a.token(),api=async(p,b)=>{const r=await fetch(B+p,{method:'POST',headers:{authorization:'Bearer '+t.token,'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw Object.assign(new Error(r.status+(await r.text()).slice(0,300)),{status:r.status});return r.json()};const me={uid:tag+id,nick,api,commit:w=>api(root+':commit',{writes:w})};me.f=createFriends({account:{user:{uid:me.uid},api,root,saw(){},now:Date.now},nick:()=>me.nick});return me};
 const no=async p=>{try{await p;return false}catch(e){return e.status==403||e.status==409||e.status==400||!!e.say}},s=v=>({stringValue:v}),D=p=>root+'/'+p;
-const farm=(u,f)=>u.commit([{update:{name:D('users/'+u.uid),fields:{nick:s(u.nick),farm:s(f),best:{mapValue:{fields:{}}}}}}]);
+const farm=(u,f)=>u.commit([{update:{name:D('names/'+nameKey(u.nick)),fields:{uid:s(u.uid)}}},{update:{name:D('users/'+u.uid),fields:{nick:s(u.nick),farm:s(f),best:{mapValue:{fields:{}}}}}}]);
 const[a,b,c]=await Promise.all([person('a','가나'),person('b','다라'),person('c','마바')]);await Promise.all([farm(a,'{"v":2,"coins":7}'),farm(b,'')]);
 const A=await a.f.myCode(),B1=await b.f.myCode();o('코드 만들기',/^[2-9A-HJ-NP-Z]{8}$/.test(A)&&A==await a.f.myCode()&&A!=B1);
 o('친구가 아니면 농장을 못 봄',await no(b.f.farmOf(a.uid)));o('내 코드, 없는 코드, 틀린 코드',await no(a.f.add(A))&&await no(a.f.add('22222222'))&&await no(a.f.add('abc')));

@@ -3,19 +3,20 @@
 // js/config.js의 login이 null이면 전부 꺼진다. 함께 하기의 방은 로그인과 상관없이 기기마다 따로 익명으로 들어간다(net.js).
 import {MODES,bestKey,allBoards} from './rules.js';
 import {socialDocs} from './social.js';
+import {nameKey} from './names.js';
 import {native,googleToken} from './native.js';
 const json=s=>{try{return JSON.parse(s)||{}}catch{return{}}},say=m=>Object.assign(new Error(m),{say:m});
 const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export function createAccount({store,cfg,ids}){
   const L=cfg?.login,K=L?.kakao,on=!!(L&&(K||L.google)),root=on&&`projects/${cfg.projectId}/databases/(default)/documents`,base=on&&`${cfg.firestore||'https://firestore.googleapis.com'}/v1/`;
   const BEST=ids.flatMap(id=>Object.keys(MODES).map(m=>bestKey(id,m))),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
-  let me=on?json(store.get('me')):{},quiet=false,rev=0,timer=0,clock=null,last=0,syncing=null,cached=null,working=false,entering=false;if(!me.uid)me=null;
+  let me=on?json(store.get('me')):{},quiet=false,rev=0,timer=0,clock=null,last=0,syncing=null,cached=null,working=false,entering=false,srv=null,taken='';if(!me.uid)me=null;
   const state=()=>json(store.get('sync')),keep=o=>set('sync',JSON.stringify({...state(),...o})),set=store.set;
   // 게임과 농장은 지금처럼 store에 적기만 하면 된다. 계정에 속한 것이 바뀌면 여기서 알아채고 올린다
   if(on)store.set=(k,v)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v))mark()};
   function mark(){rev++;keep({dirty:true});clearTimeout(timer);timer=setTimeout(flush,2500)}
   const flush=()=>sync().catch(e=>{console.warn('save',e);clearTimeout(timer);timer=setTimeout(flush,30000)});
-  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','sync','me','rank-token'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0}
+  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','sync','me','rank-token'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
 
   // ---- Firebase 계정
   let boot=null;const sdk=()=>boot??=(async()=>{const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);
@@ -31,9 +32,15 @@ export function createAccount({store,cfg,ids}){
   // 마지막으로 서버와 맞춘 농장의 표시. 이 휴대폰에서 그 뒤에 농장을 바꿨는지 안다
   const mark2=s=>{let h=5381;for(let i=0;i<s.length;i++)h=Math.imul(h,33)^s.charCodeAt(i);return(h>>>0).toString(36)};
   const path=()=>`${root}/users/${me.uid}`;
-  async function push(o){const s=state(),at=rev,farm=store.get('farm')||'',best={};for(const k of BEST){const n=Math.floor(+store.get(k)||0);if(n>0)best[k]={integerValue:String(n)}}
-    const r=await api(root+':commit',{writes:[{update:{name:path(),fields:{nick:{stringValue:store.get('nick')||''},farm:{stringValue:farm},best:{mapValue:{fields:best}}}},currentDocument:s.at?{updateTime:s.at}:{exists:false}}]},'POST',o);
-    if(me)keep({at:r.writeResults[0].updateTime,dirty:rev!=at,f:mark2(farm)})}
+  // 닉네임의 주인을 적는 일. srv는 서버에 적힌 내 닉네임(모르면 null). 같은 닉네임을 다른 사람이 쓰고 있으면 taken 오류가 난다
+  const nameDoc=n=>`${root}/names/${nameKey(n)}`,owners=async l=>new Map((await api(root+':batchGet',{documents:l})).filter(x=>x.found).map(x=>[x.found.name,x.found.fields?.uid?.stringValue]));
+  async function naming(nick){if(nick===srv)return[];const a=nick&&nameDoc(nick),b=srv&&nameDoc(srv),l=[...new Set([a,b].filter(Boolean))];let own;try{own=l.length?await owners(l):new Map()}catch(e){if(e.status==403)return[];throw e}
+    return[...a&&own.get(a)!=me.uid?[{update:{name:a,fields:{uid:{stringValue:me.uid}}}}]:[],...b&&b!=a&&own.get(b)==me.uid?[{delete:b}]:[]]}
+  async function push(o){const s=state(),at=rev,name=store.get('nick')||'',farm=store.get('farm')||'',best={};for(const k of BEST){const n=Math.floor(+store.get(k)||0);if(n>0)best[k]={integerValue:String(n)}}
+    if(o?.keepalive&&name!==srv)throw new Error('nick');const names=await naming(name);let r;
+    try{r=await api(root+':commit',{writes:[...names,{update:{name:path(),fields:{nick:{stringValue:name},farm:{stringValue:farm},best:{mapValue:{fields:best}}}},currentDocument:s.at?{updateTime:s.at}:{exists:false}}]},'POST',o)}
+    catch(e){if(e.status==403&&me&&names.some(w=>w.update)){const w=(await owners([nameDoc(name)])).get(nameDoc(name));if(w!=me?.uid)e.taken=name}throw e}
+    srv=name;if(me)keep({at:r.writeResults.at(-1).updateTime,dirty:rev!=at,f:mark2(farm)})}
   function take(d){const f=d.fields||{},s=state(),had=store.get('farm')||'',farm=f.farm?.stringValue||'',nick=f.nick?.stringValue||'',best=f.best?.mapValue?.fields||{};let more=!!had&&!farm||!nick&&!!store.get('nick');const x={farm:!!farm&&farm!=had,nick:!!nick&&nick!=store.get('nick')};x.lost=x.farm&&!!had&&!!s.at&&!!s.f&&mark2(had)!=s.f;quiet=true;
     // 농장은 서버 것이 이긴다. 올리지 못한 이 기기의 농장은 버리지 않고 옆에 남겨 둔다
     if(x.farm){if(had&&(s.dirty||!s.at))set('farm-old',had);set('farm',farm)}if(x.nick)set('nick',nick);
@@ -42,12 +49,15 @@ export function createAccount({store,cfg,ids}){
   // 신호가 잠깐 끊긴 것이면 한 번 더 읽어 본다
   const pull=async()=>{const go=()=>api(root+':batchGet',{documents:[path()]});try{return await go()}catch(e){if(!me||e.say||e.status<500)throw e;await new Promise(r=>setTimeout(r,700));if(!me)throw e;return await go()}};
   const sync=()=>syncing??=(async()=>{if(!me)return;let x={};
-    for(let i=0;;i++){const s=state(),r=(await pull())[0];if(!me)return;saw(r.readTime);
+    for(let i=0;;i++){const s=state(),r=(await pull())[0];if(!me)return;saw(r.readTime);srv=r.found?.fields?.nick?.stringValue||'';
       if(!r.found){if(s.at){if(!entering){await gone();return}
         // 지워진 계정으로 다시 가입했다. 휴대폰에 남은 예전 것은 되살리지 않고 새로 시작한다
         const was=me;wipe();begin(was)}}else if(r.found.updateTime!=s.at)x=take(r.found);
-      if(r.found&&!state().dirty)break;try{await push();break}catch(e){if(i>1||![400,404,409,412].includes(e.status))throw e}}
-    last=performance.now();tell('sync',x);if(state().dirty){clearTimeout(timer);timer=setTimeout(flush,2500)}})().finally(()=>{syncing=null});
+      if(r.found&&!state().dirty)break;try{await push();break}catch(e){
+        // 다른 사람이 쓰는 닉네임이면 전에 쓰던 것으로 돌아간다. 없으면 새로 묻는다
+        if(e.taken&&i<3){taken=e.taken;x.nick=true;quiet=true;set('nick',srv||'');quiet=false;continue}
+        if(i>1||![400,404,409,412].includes(e.status))throw e}}
+    last=performance.now();x.entering=entering;tell('sync',x);if(state().dirty){clearTimeout(timer);timer=setTimeout(flush,2500)}})().finally(()=>{syncing=null});
   // 다른 기기에서 탈퇴했거나 로그인이 풀렸다
   async function gone(){const{u,auth}=await sdk();await u.signOut(auth).catch(()=>{});wipe();tell('out')}
   // 로그인이 저절로 풀렸다(대개 다른 곳에서 탈퇴). 서버에 다 올린 것이면 이 휴대폰에서도 치우고, 못 올린 것이 있으면 남겨 둔다
@@ -55,7 +65,7 @@ export function createAccount({store,cfg,ids}){
   function begin(m){me=m;set('me',JSON.stringify(m));set('login-by',m.by);if(state().uid!=m.uid)set('sync',JSON.stringify({uid:m.uid,at:'',dirty:true}))}
   async function enter(user,by){const s=state();if(s.uid&&s.uid!=user.uid)wipe();begin({uid:user.uid,by});entering=true;
     await sync().catch(e=>{console.warn('first sync',e);clearTimeout(timer);timer=setTimeout(flush,30000)}).finally(()=>{entering=false});tell('in')}
-  async function erase(){const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api);await api(root+':commit',{writes:[path(),...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
+  async function erase(){const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api),n=srv??((await pull())[0].found?.fields?.nick?.stringValue||''),mine=n&&(await owners([nameDoc(n)]).catch(()=>new Map())).get(nameDoc(n))==me.uid;await api(root+':commit',{writes:[path(),...mine?[nameDoc(n)]:[],...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
     // 카카오의 연결 끊기 소식을 받은 서버가 먼저 지웠을 수도 있다
     await u.deleteUser(auth.currentUser).catch(e=>{if(!/user-not-found|user-token-expired/.test(e.code))throw e});wipe();set('login-by','');tell('out')}
   // 앱에서는 휴대폰의 계정 고르기 창이 준 표로 들어간다
@@ -73,6 +83,14 @@ export function createAccount({store,cfg,ids}){
     now:()=>clock?clock.t+performance.now()-clock.p:Date.now(),
     // 단추를 누르자마자 창을 띄울 수 있게 미리 불러 둔다
     prepare:()=>sdk().then(()=>true,e=>(console.warn(e),false)),sync,
+    // 방금 겹쳐서 쓰지 못한 닉네임. 한 번 읽으면 지운다
+    get taken(){const t=taken;taken='';return t},
+    // 닉네임 바꾸기. 다른 사람이 쓰고 있으면 false. 로그인하지 않았으면 겹치는지만 보고, 인터넷이 안 되면 그냥 쓰게 한다
+    async rename(n){if(!on)return true;const was=store.get('nick')||'';
+      if(!me){try{const r=await fetch(`${base}${root}/names/${encodeURIComponent(nameKey(n))}?key=${cfg.apiKey}`,{signal:AbortSignal.timeout?.(2500)});if(r.ok)return false}catch{/* 확인하지 못했다 */}store.set('nick',n);return true}
+      const net=say('연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.');try{await sync()}catch(e){console.warn(e);throw net}if(!me)throw net;
+      store.set('nick',n);try{await sync();if(me&&srv!==n&&store.get('nick')===n)await sync()}catch(e){console.warn(e);if(me)store.set('nick',was);throw net}
+      taken='';return store.get('nick')===n},
     // 농장을 열기 전에 서버와 한 번은 맞춘다
     fresh:()=>clock&&!slept()&&performance.now()-last<60000?Promise.resolve():sync(),
     // 이 휴대폰의 농장이 지금 계정의 것이고, 서버와 한 번이라도 맞춘 적이 있다
