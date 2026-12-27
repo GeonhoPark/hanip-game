@@ -74,9 +74,11 @@ function chop(dt){C.tm-=dt;const busy=G.items.active('sticks'),a=1-cl(C.tm/C.len
  for(const b of[P,...foes])if(b.held){b.x=C.x;b.z=C.z;b.y=Math.max(b.y,ch.position.y-.6)}}
 // ---- 컴퓨터 만두 (혼자 할 때)
 function foe(){made++;const king=made%8==0,k=1+(made%7),q=rnd(0,6.283),r=rnd(.4,.75)*R,s=G.D.sp,o=body({x:Math.cos(q)*r,z:Math.sin(q)*r,y:9,vy:-2,dir:q,king,kind:k,think:rnd(.6,1.4),sp:Math.min(4.6,(2.5+made*.035)*s),cd:rnd(1.2,1.9)/s,pow:G.D.push*(king?1.4:1),m:king?2.3:1,r:king?1.16:.78,inv:.5});o.v=mandu(k,king?'#ffb400':'#e8573a');o.v.g.scale.setScalar(king?1.5:1);o.v.c.visible=king;foes.push(o);if(king)G.say('왕만두 등장!')}
-function brain(b,dt){if(b.fall||b.y>.5)return[0,0];b.think-=dt;if(b.think<=0||!b.tg||b.tg.fall){b.think=rnd(.5,1.3)/G.D.sp;const L1=[P,...foes].filter(o=>o!=b&&!o.fall);b.tg=rnd(0,1)<G.D.chase||L1.length<2?P:L1[Math.floor(rnd(0,L1.length))];b.side=rnd(-.7,.7)}
+function brain(b,dt){if(b.fall||b.y>.5||b.knock>0){b.wind=0;return[0,0]}
+ // 돌진하기 전에 잠깐 움츠린다. 방향은 이때 정해지므로 보고 피할 수 있다
+ if(b.wind>0){b.wind-=dt;if(b.wind<=0)dash(b,b.wx,b.wz);return[0,0]}b.think-=dt;if(b.think<=0||!b.tg||b.tg.fall){b.think=rnd(.5,1.3)/G.D.sp;const L1=[P,...foes].filter(o=>o!=b&&!o.fall);b.tg=rnd(0,1)<G.D.chase||L1.length<2?P:L1[Math.floor(rnd(0,L1.length))];b.side=rnd(-.7,.7)}
  const d=Math.hypot(b.x,b.z);if(C.ph=='warn'&&Math.hypot(b.x-C.x,b.z-C.z)<1.7&&b.side>-.3){const l=Math.hypot(b.x-C.x,b.z-C.z)||1;return[(b.x-C.x)/l,(b.z-C.z)/l]}
- if(d>R-1.05)return[-b.x/d,-b.z/d];const t=b.tg;if(t.fall)return[0,0];const dx=t.x-b.x,dz=t.z-b.z,l=Math.hypot(dx,dz)||1;if(l<2.9&&b.cool<=0&&t.y<.5&&t.inv<=0&&rnd(0,1)<dt*G.D.rush){const e=.16;dash(b,dx/l+rnd(-e,e),dz/l+rnd(-e,e));return[0,0]}
+ if(d>R-1.05)return[-b.x/d,-b.z/d];const t=b.tg;if(t.fall)return[0,0];const dx=t.x-b.x,dz=t.z-b.z,l=Math.hypot(dx,dz)||1;if(l<2.9&&b.cool<=0&&t.y<.5&&t.inv<=0&&rnd(0,1)<dt*G.D.rush){const e=.16;b.wx=dx/l+rnd(-e,e);b.wz=dz/l+rnd(-e,e);b.wind=G.D.wind;b.dir=turn(b.dir,Math.atan2(b.wx,b.wz),1);return[0,0]}
  return[dx/l-dz/l*b.side*.6,dz/l+dx/l*b.side*.6]}
 // ---- 아이템
 function put(k){const a=G.items.rand()*6.283,r=Math.sqrt(G.items.rand())*2.7,o={k,x:Math.cos(a)*r,z:Math.sin(a)*r,t:8,b:G.badge(k,1.5)};S.add(o.b);items.push(o)}
@@ -84,7 +86,7 @@ function loot(dt){items=items.filter(o=>{o.t-=dt;o.b.position.set(o.x,1+Math.sin
 // ---- 보이는 모습
 function pose(v,b,dt,size=1){v.sv+=(-260*v.sq-13*v.sv)*dt;v.sq=cl(v.sq+v.sv*dt,-.45,.5);if(b.land){b.land=0;v.sv+=7;if(b.y<=0&&Math.abs(b.vy)<1&&b.x!=null)sfx.plop()}if(b.jolt){b.jolt=0;v.sv-=8}
  const sp=Math.hypot(b.vx||0,b.vz||0),run=b.dash>0||b.fall?0:Math.min(1,sp/4),w=G.clock*13;v.g.position.set(b.x,b.y+Math.abs(Math.sin(w))*.16*run,b.z);const k=Math.min(1,dt*14),t=b.dash>0?.5:.16*run;v.lx+=(Math.cos(b.dir)*t-v.lx)*k;v.lz+=(-Math.sin(b.dir)*t-v.lz)*k;v.w.rotation.set(v.lx,0,v.lz);v.b.rotation.set(b.fall||b.knock>0?Math.sin(G.clock*16)*.35:0,Math.sin(b.dir)*1.05,Math.sin(w)*.11*run);
- const s=1-v.sq*.5;v.b.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));v.r.visible=b.y<.6&&!b.fall;v.f.mood(b.fall||b.knock>0?1:b.dash>0?2:0)}
+ const s=1-v.sq*.5-(b.wind>0?.24:0);if(b.wind>0)v.b.rotation.z+=Math.sin(G.clock*55)*.07;v.b.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));v.r.visible=b.y<.6&&!b.fall;v.f.mood(b.fall||b.knock>0||b.wind>0?1:b.dash>0?2:0)}
 const all=dt=>{const big=G.items.active('king'),g=P.m>1.5?1.42:1;P.m=big?2.3:1;P.pow=big?1.5:1;P.r=big?1.1:.78;me.g.scale.setScalar(me.g.scale.x+(g-me.g.scale.x)*Math.min(1,dt*10));me.c.visible=big;pose(me,P,dt);me.g.visible=!G.out&&(P.y>-9)&&!(P.inv>0&&!P.fall&&P.y<=.1&&Math.sin(G.clock*36)<-.2);for(const b of foes)pose(b.v,b,dt)};
 const haze=()=>{steam.forEach((m,i)=>{const q=m.userData,k=(q.k+G.clock*.09)%1,r=6.7+Math.sin(q.a*3)*.5+k;m.position.set(Math.cos(q.a)*r,TY+2.4+k*7,Math.sin(q.a)*r);m.scale.setScalar(.5+k*1.5);m.material.opacity=.2*Math.sin(k*3.14)});water.position.y=TY+2.1+Math.sin(G.clock*2)*.03};
 // 엔딩: 접시 위 만두 한 판

@@ -2,7 +2,7 @@ import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
 import {createChef} from '../../js/chef.js';
 // 냉장고 습격. 녹기 전에 냉장고로 돌아가려는 푸딩이 셰프 몰래 부엌을 건넌다
-const def={id:'fridge',title:'냉장고 습격',bg:'#3d3478',ground:'#5b4b96',rich:true,multi:{limit:90,free:true},lives:3,life:['#ffe07a','#e9a92a','45% 45% 20% 20%'],stick:true,endLen:4.4,camSpeed:6,
+const def={id:'fridge',title:'냉장고 습격',bg:'#3d3478',ground:'#5b4b96',rich:true,multi:{limit:90,free:true},lives:3,life:['#ffe07a','#e9a92a','45% 45% 20% 20%'],stick:true,endLen:4.4,camSpeed:6,tipLift:.1,
  how:['위로 끌면 달리고, 손을 떼면 멈춰요.','셰프가 돌아보면 꼼짝 마세요!','큰 상자 뒤 초록 자리에 숨으면 안 들켜요.'],
  ranks:[[0,'말랑 푸딩'],[500,'우유 푸딩'],[1300,'커스터드 푸딩'],[2600,'캐러멜 푸딩'],[4500,'황금 푸딩'],[7500,'냉장고의 주인']]};
 const LEN=32,HW=3.3;

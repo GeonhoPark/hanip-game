@@ -1,6 +1,6 @@
 // 닉네임과 순위표. 순위는 게임별, 난이도별이고 한 사람은 최고 점수 하나로 겨룬다.
 import {firebase} from './config.js';
-import {board,bestKey,allBoards} from './rules.js';
+import {board,bestKey,allBoards,TOP} from './rules.js';
 import {tidy} from './words.js';
 const json=(s,d)=>{try{return JSON.parse(s)??d}catch{return d}};
 export const cleanNick=s=>tidy([...String(s??'').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,'').replace(/\s+/g,' ').trim()].slice(0,10).join('').trim());
@@ -40,8 +40,9 @@ export function online(store,{apiKey,projectId,firestore='https://firestore.goog
     return{total:+n[0].result.aggregateFields.n.integerValue,get done(){return done},async next(){
       const r=(await post(parent+':runQuery',{structuredQuery:{from,orderBy:[desc('score'),desc('__name__')],limit:PAGE,...last&&{startAt:{values:[last.fields.score,{referenceValue:last.name}],before:false}}}})).filter(x=>x.document);
       done=r.length<PAGE;last=r.at(-1)?.document??last;return r.map(x=>{const p=parse(x.document);return{nick:p.nick,score:p.score,me:p.id==(account?.enabled?account.user?.uid:session?.uid)}})}}}
+  // 한도를 넘는 점수는 서버가 받지 않으므로 한도로 맞춰 올린다
   // 내 점수가 더 높거나 닉네임이 바뀌었을 때만 고친다
-  async function raise(b,nick,score){const s=await auth(),h={authorization:'Bearer '+s.token},doc=`${root}/boards/${b}/scores/${s.uid}`;
+  async function raise(b,nick,score){score=Math.min(score,TOP[b.split('-')[0]]??score);const s=await auth(),h={authorization:'Bearer '+s.token},doc=`${root}/boards/${b}/scores/${s.uid}`;
     const had=await call(doc,{headers:h}),old=had&&parse(had),best=Math.max(score,old?.score??0);
     if(!old||old.nick!=nick||best>old.score)await call(doc,{method:'PATCH',headers:{'content-type':'application/json',...h},body:JSON.stringify({fields:{nick:{stringValue:nick},score:{integerValue:String(best)}}})});return{s,h,best}}
   // 로그인하기 전에 이 기기의 익명 계정으로 올린 순위를 지운다. 같은 사람이 순위에 두 번 나오지 않게 한다

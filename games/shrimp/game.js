@@ -27,7 +27,7 @@ const me=shrimp(S);me.b.rotation.y=Math.PI;const fh=group(0,0,0,me.g);
 const eyes=[-1,1].map(s=>{const e=add(sph(.14,20),wet('#fff',.15),s*.2,.76,-.42,fh,false);const p=add(sph(.08,14),wet('#2b1512',.1),0,.06,.085,e,false);add(sph(.025,8),G.glow('#fff'),.025,.05,.055,p,false);return e});
 let ps=[],idx=0,nextI=0,J=null,stand=0,combo=0,hops=0,inv=0,pit=null,sq=0;const P={x:0,z:0,y:0};
 const flagG=(()=>{const g=new T.PlaneGeometry(.78,.46,8,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+.39;p.setXYZ(i,x,p.getY(i),Math.sin(x*7)*.05)}g.computeVertexNormals();return g})(),flagM=food('#d93a26',{side:2,roughness:.6});
-const LIM=()=>Math.max(3.4,6.8-hops*.04)/Math.sqrt(G.D.sp)/(G.items?.active('salt')?1.9:1);
+const LIM=()=>Math.max(2.2,Math.max(3.4,6.8-hops*.04)-Math.max(0,hops-G.D.late.from)*.006)/Math.sqrt(G.D.sp)/(G.items?.active('salt')?1.9:1);
 // 앞쪽 조각에 아이템 방울을 올린다. 황금 조각은 조각 자체가 금색이 된다
 const goldM=wet('#ffcf33',.18,1,{emissive:'#a86a00',emissiveIntensity:.55,});
 function seat1(k){let i=idx+3;while(get(i)?.it)i++;const p=get(i);if(!p)return;p.it=k;p.b=G.badge(k,k=='gold'?1.5:1.7);p.b.position.y=k=='gold'?2.1:1.6;p.g.add(p.b);if(k=='gold')p.g.traverse(m=>{if(m.material==crust)m.material=goldM})}
@@ -36,7 +36,7 @@ const coats=()=>{const c=G.items.active('coat');me.coat[0].visible=c||G.lives<=2
 const chipT=[0,1,2,3].map(v=>proto(g=>{const q=lathe([[0,-.16],[.5,-.17],[.86,-.15],[1,-.03],[.98,.08],[.88,.16],[.6,.185],[.3,.19],[0,.19]],40),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),d=Math.hypot(x,z),k=1+(Math.sin(a*3+v*2)*.035+Math.sin(a*7+v)*.03)*d;p.setXYZ(i,x*k,p.getY(i)+Math.sin(x*9+v)*Math.cos(z*8)*.022,z*k)}q.computeVertexNormals();K.flat(q,.45);add(q,crust,0,.05,0,g);
  for(let i=0;i<30;i++){const a=i*2.4,e=i<18,d=e?.9:.2+(i*.618%1)*.6,m=add(crumbG,crust,Math.cos(a)*d,e?.08+Math.sin(i*5)*.06:.2,Math.sin(a)*d,g);m.rotation.set(i,i*2,i*3);m.scale.setScalar(e?1.05+i%3*.2:.42+i%3*.14)}
  for(let i=0;i<22;i++){const a=i*.2856+v,d=1.09+Math.sin(i*4)*.05;add(sph(.055+i%3*.02,8),bubB,Math.cos(a)*d,0,Math.sin(a)*d,g,false)}}));
-function make(i){const w=i==0?1.5:Math.max(.72,1.2-i*.008)*(G.D.sp>1?.92:1),g=group(0,0,-i*GAP),amp=i==0?0:G.rnd(1.2,Math.min(3.6,1.8+i*.06)),sp=G.rnd(.9,1.3)*Math.min(2.2,1+i*.014)*G.D.sp*(G.tut?.7:1);
+function make(i){const Q=G.D.late,more=Math.max(0,i-Q.from),w=i==0?1.5:Math.max(.42,Math.max(.72,1.2-i*.008)-more*Q.thin)*(G.D.sp>1?.92:1),g=group(0,0,-i*GAP),amp=i==0?0:G.rnd(1.2,Math.min(3.6,1.8+i*.06)),sp=G.rnd(.9,1.3)*Math.min(3.6,Math.min(2.2,1+i*.014)+more*Q.fast)*G.D.sp*(G.tut?.7:1);
  const m=chipT[i%4]();m.scale.set(w,1,w);g.add(m);if(L)L.shade(0,.012,0,w*1.5,.42,g);
  if(i&&i%10==0){const f=add(flagG,flagM,w*.64,1.15,0,g);f.rotation.y=-i;add(cyl(.035,.035,1.35,8),'#fff3dc',w*.62,.8,0,g)}
  ps.push({i,g,w,amp,sp,ph:G.rnd(0,6),x:0,sink:0})}

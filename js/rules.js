@@ -16,16 +16,20 @@ const TUNE={
   // 한 판이 짧은 게임은 조금 일찍 나온다
   egg:{all:{butter:{first:7},stomp:{first:18,last:5.4}}},
   kimbap:{all:{rain:{last:5}}},
-  pancake:{all:{syrup:{first:7,uses:3},choco:{every:15,first:4},berry:{every:18,first:11},wind:{first:16,every:26,last:6}}},
+  // slide: 처음 빠르기(from)와 한 장마다 빨라지는 정도(grow)
+  pancake:{all:{syrup:{first:7,uses:3},choco:{every:15,first:4},berry:{every:18,first:11},wind:{first:16,every:26,last:6}},
+    easy:{slide:{from:2.46,grow:.09}},normal:{slide:{from:2.7,grow:.075}},hard:{slide:{from:3.1,grow:.09}}},
   tteok:{all:{cheese:{last:5}}},
-  shrimp:{all:{coat:{uses:1},gold:{every:22,first:11}}},
-  // foes: 처음 만두 수(from), 가장 많을 때(most), 하나씩 느는 간격 초(every), chase: 나를 노리는 정도, rush: 돌진하는 정도, push: 미는 힘 (모두 혼자 할 때만 쓴다)
+  // late: 이 칸부터(from) 발판이 한 칸마다 더 작아지고(thin) 더 빨라진다(fast)
+  shrimp:{all:{coat:{uses:1},gold:{every:22,first:11},late:{from:90,thin:.0015,fast:.006}},easy:{late:{from:60,thin:.002,fast:.01}}},
+  // foes: 처음 만두 수(from), 가장 많을 때(most), 하나씩 느는 간격 초(every), chase: 나를 노리는 정도, rush: 돌진하는 정도, push: 미는 힘, wind: 돌진하기 전에 움츠리는 시간(초) (모두 혼자 할 때만 쓴다)
   mandu:{all:{king:{first:6,life:8},sticks:{first:18,every:30},oil:{life:8}},
-    easy:{d:'만두가 한둘만 나와요. 밀치기를 익히기 좋아요.',foes:{from:1,most:2,every:40},chase:.45,rush:.8,push:.6},normal:{d:'만두가 셋까지 늘어나요.',foes:{from:1,most:3,every:30},chase:.55,rush:1.3,push:.72},hard:{d:'젓가락도 만두도 정신없이 빨라요!',foes:{from:2,most:4,every:25},chase:.65,rush:2,push:.85}},
+    easy:{d:'만두가 한둘만 나와요. 밀치기를 익히기 좋아요.',foes:{from:1,most:2,every:40},chase:.45,rush:.8,push:.6,wind:.55},normal:{d:'만두가 셋까지 늘어나요.',foes:{from:1,most:3,every:30},chase:.55,rush:1.3,push:.72,wind:.45},hard:{d:'젓가락도 만두도 정신없이 빨라요!',foes:{from:1,most:4,every:18},chase:.6,rush:1.4,push:.74,wind:.42}},
   fridge:{all:{foil:{first:7,last:5},berry:{every:9,first:3},rage:{first:20,every:32}},
     easy:{d:'셰프가 느긋하게 뒤돌아봐요.'},normal:{d:'가끔 속임수도 써요. 조심!'},hard:{d:'셰프가 눈치 백단이에요!'}},
+  // flee: 두부가 칼을 피해 달아나는 빠르기, react: 알아차리는 데 걸리는 시간의 배수 (혼자 할 때만 쓴다)
   chef:{all:{bean:{first:7,life:7,last:5},rush:{first:18,every:30},glue:{life:7}},
-    easy:{d:'두부들이 느긋해요. 시원하게 썰어요.'},normal:{d:'두부들이 눈치가 빨라져요.'},hard:{d:'언두부가 많고 정말 빨라요!'}},
+    easy:{d:'두부들이 느긋해요. 시원하게 썰어요.',flee:2.54,react:1.22},normal:{d:'두부들이 눈치가 빨라져요.',flee:3.1,react:1},hard:{d:'언두부가 많고 정말 빨라요!',flee:3,react:.95}},
   // kinds: 나오는 친구 수, window: 콤보가 이어지는 시간(초), pts: 하나에 받는 점수
   pang:{all:{fire:{first:20,every:60,last:8}},
     easy:{d:'친구가 다섯만 나와서 맞추기 쉬워요.',kinds:5,window:3.4,pts:10},normal:{d:'친구가 여섯! 콤보를 조금 더 서둘러요.',kinds:6,window:2.8,pts:14},hard:{d:'친구가 일곱! 한눈에 찾아야 해요.',kinds:7,window:2.4,pts:20}},
@@ -37,6 +41,9 @@ const over=(a,b)=>{const r={...a};for(const k in b||{})r[k]=b[k]&&typeof b[k]=='
 export const rules=id=>Object.fromEntries(Object.entries(BASE).map(([k,b])=>[k,{k,...over(over(b,TUNE[id]?.all),TUNE[id]?.[k])}]));
 // 아이템 하나의 숫자: 종류 기본값에 아이템별 값을 덮어쓴다
 export const numbers=(D,item)=>{const r={life:0,last:0,uses:0,cap:0,...D[item.kind],...D[item.id]};return{spread:r.every*.15,first:r.every*.6,...r}};
+// 결과 화면의 칭호. 게임마다 적어 둔 점수 기준에 난이도별 배수(easy, normal, hard)를 곱한다. 어느 난이도든 비슷한 실력이면 비슷한 칭호를 받는다
+const GRADE={tofu:[1,1,.6],kimbap:[2,1.3,.8],pancake:[1.3,1,.7],shrimp:[3,2.4,1.6],mandu:[4,1.6,.9],fridge:[2.6,2,1.2],chef:[1.2,.65,.55],pang:[1,1,.85],tok:[1,.85,.7]};
+export const titleOf=(id,k,ranks,s)=>{const q=GRADE[id]?.[Object.keys(BASE).indexOf(k)]??1;return ranks.filter(r=>s>=Math.round(r[0]*q/10)*10).pop()[1]};
 // 순위에 올릴 수 있는 가장 큰 점수. firestore.rules의 top과 같아야 한다 (tests/rank-rules.mjs가 확인)
 export const TOP={tofu:100000,egg:40000,kimbap:100000,pancake:30000,tteok:40000,shrimp:30000,mandu:40000,fridge:60000,chef:60000,pang:200000,tok:200000};
 // 규칙이 크게 바뀌면 시즌을 올려 순위와 최고 기록을 새로 시작한다. 예전 기록은 지우지 않는다. firestore.rules에도 시즌을 추가해야 한다

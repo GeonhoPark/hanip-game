@@ -3,7 +3,7 @@ import * as T from '../vendor/three.module.min.js';
 import {tutorial,firstTime} from './tutorial.js';
 import {createRivals} from './rival.js';
 import {cheer} from './cheer.js';
-import {rules,bestKey} from './rules.js';
+import {rules,bestKey,titleOf} from './rules.js';
 import {createLook,createQuality,wants} from './look.js';
 import {createBadges} from './badge.js';
 import {createItems} from './items.js';
@@ -89,7 +89,7 @@ function clear(){tut?.close();tut=null;G.tut=G.failed=false;G.t=G.score=0;G.live
 function play(){audio();clear();show('play');hud();G.say('시작!');document.activeElement?.blur()}
 function learn(){audio();clear();G.tut=true;show('play');hud();const touch=matchMedia('(pointer:coarse)').matches;document.activeElement?.blur();tut=tutorial(root,store,def.id,g.tut.map(s=>({...s,text:touch?s.text.replace(/\(또는[^)]*\)/g,''):s.text,begin(){G.failed=false;s.begin?.call(this)}})),play)}
 const go=()=>firstTime(store,def.id)?learn():play();
-function finish(){if(MP){show('over');cheer(root,def.id,MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(G.score),b=+store.get(bk())||0,rec=s>b;if(rec)store.set(bk(),s);$('dish').textContent=def.ranks.filter(r=>s>=r[0]).pop()[1];$('final').textContent=s.toLocaleString();$('stats').textContent=`${G.D.n}, ${g.stat()}. `+(rec?'최고 기록!':`최고 ${b.toLocaleString()}점`);rank.show($('rank'),def.id,dk,s);root.classList.toggle('record',rec);show('over');cheer(root,def.id,{party:rec});$('again').focus({preventScroll:true})}
+function finish(){if(MP){show('over');cheer(root,def.id,MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(G.score),b=+store.get(bk())||0,rec=s>b;if(rec)store.set(bk(),s);$('dish').textContent=titleOf(def.id,dk,def.ranks,s);$('final').textContent=s.toLocaleString();$('stats').textContent=`${G.D.n}, ${g.stat()}. `+(rec?'최고 기록!':`최고 ${b.toLocaleString()}점`);rank.show($('rank'),def.id,dk,s);root.classList.toggle('record',rec);show('over');cheer(root,def.id,{party:rec});$('again').focus({preventScroll:true})}
 function pick(k){dk=k;G.D={k,...MODES[k]};store.set('mode-'+def.id,k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=+store.get(bk())||0;$('dtext').textContent=G.D.d+(b?` 최고 ${b.toLocaleString()}점`:'')}
 function menu(){clear();show('menu');pick(dk)}
 // ---- 입력
@@ -115,10 +115,12 @@ function step(dt){G.clock+=dt;
  else if(G.mode=='menu')g.idle?.(dt);
  else if(G.mode=='end'||G.mode=='over'){endT+=dt;g.ending(endT,dt);if(G.mode=='end'&&endT>=def.endLen)finish()}
  crumbs(dt)}
-const cp=new T.Vector3(),look=new T.Vector3(),v=new T.Vector3();
+let lift=0;const cp=new T.Vector3(),look=new T.Vector3(),v=new T.Vector3();
 function camera(dt){const c=g.camera(G.mode),f=G.snap?1:1-Math.exp(-dt*(def.camSpeed||6));G.snap=false;cp.lerp(v.set(c[0],c[1],c[2]),f);look.lerp(v.set(c[3],c[4],c[5]),f);cam.position.copy(cp);if(G.shake>0&&!calm){cam.position.x+=rnd(-1,1)*G.shake*.3;cam.position.y+=rnd(-1,1)*G.shake*.3}G.shake=Math.max(0,G.shake-dt*1.6);cam.lookAt(look);
  // 결과 카드가 가리지 않게 요리를 옆이나 위로 옮긴다
- const w=innerWidth,h=innerHeight;if(G.mode=='over')w>=800?cam.setViewOffset(w,h,w*.23,0,w,h):cam.setViewOffset(w,h,0,h*.28,w,h);else if(G.mode=='menu'&&w<800)cam.setViewOffset(w,h,0,h*.13,w,h);else cam.clearViewOffset();
+ const w=innerWidth,h=innerHeight;
+ // 아래쪽 안내 카드가 캐릭터를 가리는 게임(tipLift)은 카드가 떠 있는 동안 장면을 살짝 올린다
+ if(def.tipLift)lift+=((G.mode=='play'&&G.tall&&$('tip')&&!$('tip').hidden?1:0)-lift)*(1-Math.exp(-dt*7));if(G.mode=='over')w>=800?cam.setViewOffset(w,h,w*.23,0,w,h):cam.setViewOffset(w,h,0,h*.28,w,h);else if(G.mode=='menu'&&w<800)cam.setViewOffset(w,h,0,h*.13,w,h);else if(lift>.002)cam.setViewOffset(w,h,0,h*def.tipLift*lift,w,h);else cam.clearViewOffset();
  const z=g.focus?.()||0;L?sun.position.set(-8*L.k,G.lift+13*L.k,z+5.5*L.k):sun.position.set(-6,15,z+8);sun.target.position.set(0,L?G.lift:0,z)}
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;G.wide=cl(1.15/cam.aspect,1,1.8);G.tall=cam.aspect<.8;cam.updateProjectionMatrix();G.snap=true}
 on('resize',size);size();

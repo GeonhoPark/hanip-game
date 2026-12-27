@@ -10,7 +10,7 @@ const kakao=http.createServer(async(q,r)=>{const u=new URL(q.url,'http://x'),b=a
  if(u.pathname=='/.well-known/jwks.json')return J({keys:[{...KK.publicKey.export({format:'jwk'}),kid:'k1'}]});
  if(u.pathname=='/v1/user/unlink'){unlinked.push(q.headers.authorization);return J({id:1})}
  const w=await worker.fetch(new Request('http://x'+q.url,{method:q.method,headers:q.headers,...b&&{body:b}}),env);r.writeHead(w.status,Object.fromEntries(w.headers));r.end(Buffer.from(await w.arrayBuffer()))}).listen(K,'127.0.0.1');
-const b=await launch();let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)},until=async f=>{for(let i=0;i<60;i++){if(await f())return true;await new Promise(r=>setTimeout(r,150))}return false},errs=p=>p.errs.filter(e=>!/Failed to load|로그인이 끝나지 않았어요|다른 카카오 계정이에요|로그인이 필요해요/.test(e)); // 뒤의 셋은 시험이 일부러 낸 거절이다
+const b=await launch();let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)},until=async f=>{for(let i=0;i<60;i++){if(await f())return true;await new Promise(r=>setTimeout(r,150))}return false},errs=p=>p.errs.filter(e=>!/Failed to load|로그인이 끝나지 않았어|다른 화면에서 열렸어요|다른 카카오 계정이에요|로그인이 필요해요/.test(e)); // 뒤의 셋은 시험이 일부러 낸 거절이다
 const ls=(p,k)=>p.evaluate(k=>localStorage.getItem(k),k),me=async p=>JSON.parse(await ls(p,'me')||'{}').uid,farmAt=async p=>{await p.tap('#myfarm');await p.waitForFunction(()=>window.myFarm,null,{timeout:30000})},kko=async p=>{await p.click('.kko');await p.waitForFunction(()=>JSON.parse(localStorage.me||'{}').uid&&JSON.parse(localStorage.sync||'{}').at,null,{timeout:15000})};
 const V={viewport:{width:390,height:844},hasTouch:true,isMobile:true},at=p=>p.waitForSelector('#home .play'),clean=()=>p.evaluate(()=>!localStorage.farm&&!localStorage.nick&&!localStorage['egg-best-easy-s2']);
 // 손님
@@ -20,11 +20,13 @@ await p.evaluate(()=>location.hash='egg');await p.waitForFunction(()=>window.min
 await p.click('.rkin');await p.waitForSelector('#login .kko');await p.waitForTimeout(500);await p.screenshot({path:OUT+'l_sheet.png'});
 // 취소, 엉터리 주소
 mode='cancel';await p.click('.kko');await p.waitForFunction(()=>!location.search&&document.readyState=='complete'&&!document.querySelector('#login .kko'));await p.waitForTimeout(500);o('취소하면 하던 곳으로',!await me(p)&&await p.evaluate(()=>location.hash)=='#egg'&&!await p.$('#login'));mode='ok';
-await p.goto(`http://127.0.0.1:${PORT}/?code=x&state=abc`);await p.waitForSelector('#login');o('남이 만든 로그인 주소는 거절',/다시 해주세요/.test(await p.textContent('#login'))&&!await me(p)&&await p.evaluate(()=>!location.search));await p.click('.rclose');
+await p.goto(`http://127.0.0.1:${PORT}/?code=x&state=abc`);await p.waitForSelector('#login');o('남이 만든 로그인 주소는 거절',/다른 화면에서 열렸어요/.test(await p.textContent('#login'))&&!await me(p)&&await p.evaluate(()=>!location.search));await p.click('.rclose');
 // 로그인: 기록과 농장이 계정으로 옮겨진다
 await at(p);await p.tap('#who');await kko(p);await at(p);const id=await me(p);let d=await get('users/'+id);o('카카오 로그인',/^k[0-9a-f]{32}$/.test(id)&&d.nick.stringValue=='손님두부'&&d.best.mapValue.fields['egg-best-easy-s2'].integerValue=='700'&&JSON.parse(d.farm.stringValue).coins==177);
 o('기록이 순위로 옮겨짐',await until(async()=>(await get('boards/egg-easy-s2/scores/'+id))?.score.integerValue=='700'));await farmAt(p);o('가꾸던 농장 그대로',await p.isHidden('.fsafe')&&await p.textContent('.fcoin b')=='177');
 await p.click('.fedit');await p.click('.fdeco [data-k=tree]');await p.click('.fpok');await p.click('.fdone');o('바뀐 농장이 저절로 저장됨',await until(async()=>JSON.parse((await get('users/'+id)).farm.stringValue).coins==157));
+// 로그인한 뒤에 카카오에서 돌아온 주소가 한 번 더 열려도 놀라게 하지 않는다
+await p.goto(`http://127.0.0.1:${PORT}/?code=x&state=abc#farm`);await at(p);await p.waitForTimeout(700);o('로그인한 뒤 같은 주소를 또 열면 그대로',await me(p)==id&&!await p.locator('#login').count()&&await p.evaluate(()=>!location.search));await farmAt(p);
 // 시계를 앞당겨도 자라지 않는다
 const grow=await p.evaluate(()=>{const f=myFarm.plan;f.add('field',12,12);const q=f.items.at(-1);f.plant(q.id,'bean');const D=Date.now;Date.now=()=>D()+9e8;const l=f.left(q),got=f.harvest(q.id);Date.now=D;return[l,got]});o('휴대폰 시계를 앞당겨도 안 자람',grow[0]>17e4&&grow[1]===0,grow);
 await until(async()=>JSON.parse((await get('users/'+id)).farm.stringValue).items.some(x=>x.c=='bean'));

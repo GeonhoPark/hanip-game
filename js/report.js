@@ -6,7 +6,7 @@ const LIMIT=5,json=s=>{try{const a=JSON.parse(s);return Array.isArray(a)?a:[]}ca
 export const clean=s=>String(s??'').replace(/https?:\/\/[^\s/)]+/g,'').replace(/[?#][^\s:)]*/g,'').replace(/[\w.+-]+@[\w.-]+/g,'(메일)').replace(/visit-\w+|add-\w+/g,'').replace(/[\w-]{24,}/g,'(긴 글자)');
 export const place=h=>/^#?(r\d+|multi)$/.test(h)?'room':h.replace(/^#/,'').split('-')[0].replace(/[^a-z]/g,'').slice(0,12)||'home';
 export const slot=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return((h^h>>>12^h>>>24)&4095).toString(16).padStart(3,'0')};
-export const browser=ua=>[/(iPhone|iPad|Android|Mac|Windows)/.exec(ua)?.[1],/(?:iPhone OS|CPU OS|Android) ([\d_.]+)/.exec(ua)?.[1],/(KAKAOTALK|NAVER|SamsungBrowser|CriOS|Chrome|Version)\/?[ ]?([\d]+)?/i.exec(ua)?.slice(1,3).join(' ')].filter(Boolean).join(' ').slice(0,60);
+export const browser=ua=>[/(iPhone|iPad|Android|Mac|Windows)/.exec(ua)?.[1],/(?:iPhone OS|CPU OS|Android) ([\d_.]+)/.exec(ua)?.[1],(/(KAKAOTALK|NAVER|SamsungBrowser)\/?[ ]?([\d]+)?/i.exec(ua)||/(CriOS|Chrome|Version)\/?[ ]?([\d]+)?/i.exec(ua))?.slice(1,3).join(' ')].filter(Boolean).join(' ').slice(0,60);
 const NOISE=/ResizeObserver loop|^Script error|AbortError|NotAllowedError|popup-closed|cancelled-popup/;
 export function createReport({store,url,at=()=>location.hash}){
   const seen=new Set();let sending=null;const read=()=>json(store.get('errs')).slice(0,LIMIT);

@@ -20,8 +20,8 @@ export function createRoomUI({el,games,all,nick,launch,setHash,goHome,below,shee
   async function open(code){if(busy||room&&room.code==code)return;if(room)drop();busy=true;el.hidden=false;el.classList.remove('entry');el.replaceChildren(top('친구와 함께'),h('p','rwait',code?'방에 들어가는 중':'방을 만드는 중'));
     const my=++seen;try{const r=await openRoom({code,nick:nick(),onChange:change});if(my!=seen){r.leave();return}room=r;draft='';played=r.meta?.round??0;if(r.meta?.state!='play')played=0;// 초대 링크로 바로 들어왔으면 앞에 친구 화면을 하나 끼운다. 뒤로 가기 한 번에 사이트를 나가지 않는다
       if(location.hash=='#r'+r.code){setHash('multi');history.pushState(null,'','#r'+r.code)}else setHash('r'+r.code);change(r)}
-    catch(e){console.warn(e);if(my==seen){setHash('multi');entry(e.say||'연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}finally{busy=false}}
-  async function leave(){seen++;shut?.();const r=room;room=null;inGame=false;el.hidden=true;goHome();await r?.leave()}
+    catch(e){console.warn(e);if(my==seen){setHash('multi');entry(e.say||'연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}finally{if(my==seen)busy=false}}
+  async function leave(){seen++;busy=false;shut?.();const r=room;room=null;inGame=false;el.hidden=true;goHome();await r?.leave()}
   function change(r,why){if(!room||r!=room)return;if(r.closed){shut?.();room=null;inGame=false;setHash('multi');launch(null);entry(why);return}
     const m=r.meta;if(!m)return;const g=all.find(x=>x.id==m.game);g.load().catch(()=>{});
     if(m.state=='play'&&m.round!=played&&m.roster?.[r.slot]!=null&&r.now()-m.startAt<8000){played=m.round;inGame=true;shut?.();shutSheet();view?.yard.stop();el.hidden=true;r.ready(false);launch(g,mk=>createMatch(r,mk.limit,mk.byTime));return}
@@ -70,5 +70,5 @@ export function createRoomUI({el,games,all,nick,launch,setHash,goHome,below,shee
     back(){inGame=false;launch(null);if(room)change(room);else entry()},
     drop};
   return api;
-  function drop(){shut?.();if(room||busy){seen++;const r=room;room=null;inGame=false;r?.leave()}el.hidden=true}
+  function drop(){shut?.();if(room||busy){seen++;busy=false;const r=room;room=null;inGame=false;r?.leave()}el.hidden=true}
 }

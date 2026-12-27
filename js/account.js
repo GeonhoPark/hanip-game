@@ -86,7 +86,10 @@ export function createAccount({store,cfg,ids}){
     // 카카오에서 돌아온 주소면 로그인을 마친다. 아니면 null
     returning:()=>!!K&&/[?&]state=/.test(location.search)&&/[?&](code|error)=/.test(location.search),
     async finish(){const q=new URLSearchParams(location.search),w=json(store.get('kakao'));set('kakao','');history.replaceState(null,'',location.pathname+(/^#[\w-]*$/.test(w.hash)?w.hash:''));
-      if(q.get('error')=='access_denied')return'cancel';if(!w.state||w.state!=q.get('state')||Date.now()-w.t>6e5||!q.get('code'))throw say('로그인이 끝나지 않았어요. 다시 해주세요.');
+      if(q.get('error')=='access_denied')return'cancel';
+      // 이미 로그인했는데 돌아온 주소가 한 번 더 열린 것이면 그냥 둔다. 다른 브라우저(카카오톡 안 등)에서 열렸으면 까닭을 알려준다
+      if(!w.state){if(me){this.start().catch(e=>console.warn('account',e));return'in'}throw say('로그인을 시작한 곳과 다른 화면에서 열렸어요. 여기서 카카오 로그인을 한 번 더 누르거나, 크롬이나 사파리에서 열어 주세요.')}
+      if(w.state!=q.get('state')||Date.now()-w.t>6e5||!q.get('code'))throw say('로그인이 끝나지 않았어요. 다시 해주세요.');
       let r;try{r=await fetch(K.server+'/kakao',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:q.get('code'),nonce:w.nonce,...w.leave&&{leave:w.leave}}),signal:AbortSignal.timeout?.(15000)})}catch{throw say('카카오 로그인 서버에 연결하지 못했어요. 다시 해주세요.')}
       const d=await r.json().catch(()=>({}));if(!r.ok||!d.token)throw say(d.error=='other-account'?'지금 로그인한 계정과 다른 카카오 계정이에요.':'카카오 로그인을 마치지 못했어요. 다시 해주세요.');
       const{u,auth}=await sdk(),c=await u.signInWithCustomToken(auth,d.token);if(w.leave){if(me?.uid!=c.user.uid)throw say('지금 로그인한 계정과 다른 카카오 계정이에요.');await erase();return'left'}await enter(c.user,'kakao');return'in'},
