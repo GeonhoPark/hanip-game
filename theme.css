@@ -1,10 +1,10 @@
 /* 테마: 말랑한 스티커 + 분식집. 큰 글자는 Black Han Sans, 읽는 글은 Noto Sans KR 굵은 글씨 */
 :root{--sun:#ffc93d;--red:#ff5a45;--brown:#5b2a10;--pop:"Black Han Sans","Noto Sans KR","Apple SD Gothic Neo",sans-serif;--paper:#fffef8}
-.sticker,#start h1,#gate h2,.rtop h2{font-family:var(--pop);font-weight:400;-webkit-text-stroke:10px #fff;paint-order:stroke fill;color:var(--t,#e3301d);text-shadow:none;filter:drop-shadow(0 6px 0 var(--d,#a92a1b))}
+.sticker,#start h1,#gate h2,.rtop h2{font-family:var(--pop);font-weight:400;-webkit-text-stroke:10px #fff;paint-order:stroke fill;stroke-linejoin:round;color:var(--t,#e3301d);text-shadow:none;filter:drop-shadow(0 6px 0 var(--d,#a92a1b))}
 /* 젤리 버튼 */
 .go,.sub button,#btns button,#back,.rback,#who,#diff button,.rmode button,#tskip,#jump{transition:transform .22s cubic-bezier(.3,2.2,.5,1)}
 .go:active,.sub button:active,#btns button:active,#back:active,.rback:active,#who:active,#diff button:active,.rmode button:active,.rgames button:active,.rnow:is(button):active,#rinv:active,.ritem:active{transform:translateY(4px) scale(1.04,.88)}
-.go{min-height:66px;border-radius:99px;padding:0 20px 6px;font-family:var(--pop);font-size:28px;background:var(--red);color:#fff;-webkit-text-stroke:5px var(--ol,#9a2413);paint-order:stroke fill;box-shadow:inset 0 -8px 0 #dd3522,inset 0 4px 0 #ffa596,0 7px 0 #0003}
+.go{min-height:66px;border-radius:99px;padding:0 20px 6px;font-family:var(--pop);font-size:28px;background:var(--red);color:#fff;-webkit-text-stroke:5px var(--ol,#9a2413);paint-order:stroke fill;stroke-linejoin:round;box-shadow:inset 0 -8px 0 #dd3522,inset 0 4px 0 #ffa596,0 7px 0 #0003}
 .go:active{box-shadow:inset 0 -8px 0 #dd3522,inset 0 4px 0 #ffa596,0 2px 0 #0003}
 .go.sec{--ol:#17409e;background:#3f6ff0;color:#fff;box-shadow:inset 0 -7px 0 #2b52c4,inset 0 4px 0 #a9c3ff,0 6px 0 #0003}
 .go:disabled{-webkit-text-stroke:0;background:#d9cdbb;color:#5f5145;box-shadow:inset 0 -7px 0 #c4b59f,0 6px 0 #0002}
@@ -21,9 +21,9 @@ canvas.live{background-image:none!important}
 #gate{flex-direction:column;align-items:center;justify-content:flex-start;padding-top:max(16px,7vh);background:#ff5a45}#gate .roll{flex:none;width:120px;margin-bottom:6px}#gate .card{flex:none}
 #gate h2{font-size:29px;-webkit-text-stroke-width:0;filter:none;color:#d9321f}#nick,#rcode{border-radius:99px;border-color:var(--brown);text-align:center}
 /* 게임 중 화면 */
-#clock{-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:none}#score{font:46px/1 var(--pop);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:none;filter:drop-shadow(0 3px 0 var(--ink))}
+#clock{-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;stroke-linejoin:round;text-shadow:none}#score{font:46px/1 var(--pop);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;stroke-linejoin:round;text-shadow:none;filter:drop-shadow(0 3px 0 var(--ink))}
 #btns button{border-radius:50%;background:#fff;box-shadow:inset 0 -5px 0 #eadfce,0 4px 0 #0005;padding-bottom:3px}#btns svg{stroke:var(--brown);stroke-width:3}
-#msg,#count b{font-family:var(--pop);font-weight:400;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:none}#msg{font-size:42px;color:#ffe27a}#count b{color:#ffe27a;-webkit-text-stroke-width:18px;animation:breath .5s ease-in-out infinite}
+#msg,#count b{font-family:var(--pop);font-weight:400;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;stroke-linejoin:round;text-shadow:none}#msg{font-size:42px;color:#ffe27a}#count b{color:#ffe27a;-webkit-text-stroke-width:18px;animation:breath .5s ease-in-out infinite}
 #jump{font-family:var(--pop);background:#3f6ff0;box-shadow:inset 0 -9px 0 #2b52c4,inset 0 5px 0 #a9c3ff,0 7px 0 #0005}
 #knob{background:#ffcf33;box-shadow:inset 0 -6px 0 #f2a51f}#stick{background:#2b151244}
 #tcard{border-radius:30px;box-shadow:0 7px 0 #0003;padding:16px 20px}#tskip{border-radius:99px;background:#fff0c9;color:var(--brown)}#dots i{background:#f0d79a}
