@@ -27,7 +27,8 @@ canvas.live{background-image:none!important}
 #tcard{border-radius:30px;box-shadow:0 7px 0 #0003;padding:16px 20px}#tskip{border-radius:99px;background:#fff0c9;color:var(--brown)}#dots i{background:#f0d79a}
 #riv div,#count div{border-radius:99px}#count div{border-radius:26px}
 /* 게임 시작 화면 */
-#start h1{-webkit-text-stroke-width:12px}#back,.rback{border-radius:99px;background:#fff;color:var(--brown);box-shadow:inset 0 -5px 0 #eadfce,0 4px 0 #0003;padding:0 18px 4px}
+/* 사파리는 글자 테두리가 상자 밖으로 나가면 잘라 버려서, 자리는 그대로 두고 상자만 넓힌다 */
+#start h1{-webkit-text-stroke-width:12px;padding:12px;margin:-12px;pointer-events:none}.rtop h2{padding:8px;margin:-8px}#back,.rback{border-radius:99px;background:#fff;color:var(--brown);box-shadow:inset 0 -5px 0 #eadfce,0 4px 0 #0003;padding:0 18px 4px}
 #diff button,.rmode button{border-radius:99px;background:#fff0c9;color:var(--brown);box-shadow:inset 0 -5px 0 #f0d79a;padding-bottom:4px}
 #diff button[aria-pressed=true],.rmode button[aria-pressed=true]{background:#ffcf33;color:var(--brown);box-shadow:inset 0 0 0 4px var(--brown),0 4px 0 #0003}
 .panel h2{font-family:var(--pop)}
