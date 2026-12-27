@@ -7,7 +7,7 @@
 .fhint{position:absolute;left:20px;top:calc(max(14px,env(safe-area-inset-top)) + 56px);max-width:min(300px,calc(100% - 108px));padding:8px 16px;border-radius:20px;background:#fffef8;font-size:16px;line-height:1.35;pointer-events:none}
 #farm nav{position:absolute;right:20px;top:calc(max(14px,env(safe-area-inset-top)) + 56px);display:grid;gap:8px}#farm nav button{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}#farm nav .on{background:var(--sun)}#farm nav img{width:26px;height:26px}
 .fbar{position:absolute;left:max(20px,calc(50% - 220px));right:max(20px,calc(50% - 220px));bottom:calc(var(--tab) + 16px);display:flex;justify-content:flex-end;gap:10px;pointer-events:none}.fbar .go,.fdone,.fsow,.fpok{-webkit-text-stroke:0;min-height:54px;font-size:21px;padding:0 24px 5px;color:var(--brown);pointer-events:auto}
-.fedit{width:auto;background:#fffef8;box-shadow:inset 0 -6px 0 #ecdcb4,0 4px 0 #0003}.freap,.fdone,.fsow,.fpok{flex:1;background:var(--sun);box-shadow:inset 0 -6px 0 #e0a21a,inset 0 4px 0 #fff2a8,0 4px 0 #0002}
+.fedit{width:auto;background:#fffef8;box-shadow:inset 0 -6px 0 #ecdcb4,0 4px 0 #0003}.freap,.fplant,.fdone,.fsow,.fpok{flex:1;background:var(--sun);box-shadow:inset 0 -6px 0 #e0a21a,inset 0 4px 0 #fff2a8,0 4px 0 #0002}
 :is(.fsow,.fpok):disabled{background:#efe4c8;color:#6b4d33;box-shadow:none}
 #farm section{position:absolute;left:max(0px,calc(50% - 240px));right:max(0px,calc(50% - 240px));bottom:0;padding:14px 20px calc(16px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#fffef8;box-shadow:0 -4px 0 #0000001a;display:grid;gap:10px}#farm section[hidden]{display:none}#farm .fseeds{bottom:var(--tab);padding-bottom:16px}
 .frow{display:flex;align-items:center;gap:8px;min-height:44px}.frow strong{flex:1;font-weight:400;font-size:19px}.mini2{flex:none;height:44px;padding:0 16px;border-radius:99px;background:#fff0c9;color:var(--brown);font-size:16px}
@@ -17,6 +17,8 @@
 body:has(#farm:not([hidden]):not(.deco)) #tabs{display:flex}
 /* 자라는 밭 위의 남은 시간 */
 .ftimes{position:absolute;inset:0;overflow:hidden;pointer-events:none}.ftimes[hidden]{display:none}.ftimes span{position:absolute;left:0;top:0;padding:3px 10px;border-radius:99px;background:#2b151299;color:#fffef8;font-size:15px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 심으려고 고른 밭 */
+.ftimes .pick{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;background:#4c9124;box-shadow:0 0 0 3px #fffef8;font-size:20px;font-weight:900}
 /* 꾸미기의 종류 단추, 땅 넓히기 */
 .fcats{display:flex;gap:6px;margin:0 -20px;padding:0 20px;overflow-x:auto;scrollbar-width:none}.fcats::-webkit-scrollbar{display:none}.fcats button{flex:none;min-height:44px;padding:0 15px;border-radius:99px;background:#fff0c9;color:var(--brown);font-size:16px}.fcats [aria-pressed=true]{background:var(--brown);color:#fffef8}
 .fnote{align-items:center;min-height:98px;gap:14px}.fnote p{flex:1;line-height:1.45}.ftray .fwiden{flex:none;width:auto;min-height:50px;padding:0 20px;background:var(--sun);color:var(--brown);font-size:18px;display:block}.ftray .fwiden.poor{opacity:.55}
