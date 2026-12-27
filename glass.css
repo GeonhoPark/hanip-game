@@ -21,3 +21,14 @@
 #tabs{background:#fffef8bf;box-shadow:inset 0 1px 0 #ffffffb3,0 -2px 12px #0b17331f;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}#tabs button{color:#54301d}#tabs [aria-current]::before{background:#ffc51fb8;box-shadow:var(--soft)}
 /* 투명한 화면이 불편해서 휴대폰에서 꺼 둔 사람 */
 @media(prefers-reduced-transparency:reduce){:root{--g-red:#f5432d;--g-blue:#2f6cee;--g-green:#3a9a25;--g-orange:#ff9a1c;--g-sun:#ffcf33;--g-tint:#fff0c9;--glass:#2b3c60}#tabs{background:#fffef8}#back,#btns button{background:#2b3c60}}
+/* 글자를 단추 가운데로. 큰 글자(Black Han Sans)는 글꼴이 위로 치우쳐 있어 그만큼 내린다. 확인: tests/mid.js */
+.go:not(.two .go){padding-top:.2em!important;padding-bottom:0!important}
+#back,.rback,.sub button,#diff button,.rmode button,.rkmodes button,.rkfoot button,.items button,.ritem,.rclose,.mini2,.pals2 .mini2,#tskip,#rinv,.say button,#rsay,.rkall,#jump,#btns button,.setadd,.lbtns button{padding-top:0!important;padding-bottom:0!important}
+/* 눌리는 움직임. js/press.js가 손이 닿은 단추에 press를 붙인다. 빨리 들어가고 통통 튀며 나온다 */
+button{transition:transform .32s cubic-bezier(.3,2.4,.5,1),box-shadow .2s}
+button img{-webkit-user-drag:none}
+button.press{transform:translateY(3px) scale(.94);transition:transform .07s ease-out,box-shadow .07s}
+.press:is(.go,.arr,.look,.rback,.ritem,.rclose,.mini2,.fpal,.fsafe,.rkall,.setadd,.pill,#who,#coins,#back,#jump,#rinv,#rsay,#tskip,.chips *,#btns *,#farm nav *,.sub *,#diff *,.rmode *,.rkmodes *,.fcats *,.ftray *,.lbtns *){box-shadow:inset 0 0 0 1px #ffffff2e,inset 0 4px 9px #00000047!important}
+.game.press{transform:scale(.965);filter:brightness(.93)}.side .press,#gear.press{transform:scale(.86)}#jump.press{transform:translateY(5px) scale(.93)}
+#tabs .press{transform:none}#tabs .press img{transform:translateY(2px) scale(.84);transition-duration:.07s}
+html.calm button,html.calm button.press{transition:none}html.calm button.press{transform:none}

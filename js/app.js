@@ -1,3 +1,4 @@
+import './press.js';
 import {board,bestKey} from './rules.js';
 import {games} from './games.js';
 import {createRank,cleanNick,nickOf} from './rank.js';

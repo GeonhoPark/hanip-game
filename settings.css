@@ -7,7 +7,7 @@
 html.calm #gift{animation:none}
 html.calm #hand{animation:none!important}
 html.calm .roll,html.calm .pals img,html.calm #count b,html.calm #buddy svg,html.calm #over:not([hidden]) .card{animation:none}
-html.calm .go,html.calm .go:active{transition:none}
+
 html.calm #tip,html.calm #rim,html.calm #rim.ending,html.calm #power.ending{animation:none}
 html.calm #power .ending,html.calm #feed div{animation:none}
 html.calm .bubble{animation:none}
