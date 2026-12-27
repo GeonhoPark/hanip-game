@@ -70,6 +70,11 @@ export function createPlan(store,clock=Date.now,endless=false){
     move(id,x,y){const o=get(id);if(!o||!free(o.k,x,y,id))return'그 자리에는 이미 다른 것이 있어요';o.x=x;o.y=y;paint();return done()},
     turn(id){const o=get(id);if(o)o.r=(o.r+1)%4;return done()},
     keep(id){const o=get(id);if(!o||!THINGS[o.k].cost)return'집은 가방에 넣을 수 없어요. 옮기기만 돼요';if(o.c)return'작물이 있어요. 거둔 다음에 넣어 주세요';S.items=S.items.filter(q=>q!=o);S.bag[o.k]=(S.bag[o.k]||0)+1;paint();return done()},
+    // 팔면 가게 값을 그대로 돌려받는다. 놓인 것은 sell, 가방에 있는 것은 vend
+    sell(id){const o=get(id);if(!o||!THINGS[o.k].cost)return'집은 팔 수 없어요';if(o.c)return'작물이 있어요. 거둔 다음에 팔아 주세요';S.items=S.items.filter(q=>q!=o);spend(-THINGS[o.k].cost);paint();return done()},
+    vend(k){if(!S.bag[k])return'가방에 없어요';if(!--S.bag[k])delete S.bag[k];spend(-THINGS[k].cost);return done()},
+    // 누른 칸(cx,cy)을 덮으면서 놓을 수 있는 자리 가운데, 누른 곳(fx,fy)이 물건 가운데에 가장 가까운 자리
+    seat(id,cx,cy,fx=cx+.5,fy=cy+.5){const o=get(id);if(!o)return null;const n=THINGS[o.k].n;let b=null;for(let y=cy-n+1;y<=cy;y++)for(let x=cx-n+1;x<=cx;x++)if(free(o.k,x,y,id)){const d=Math.hypot(x+n/2-fx,y+n/2-fy);if(!b||d<b[0])b=[d,x,y]}return b&&[b[1],b[2]]},
     // 게임마다 하루 첫 판을 끝내면 동전을 준다. 받은 만큼 돌려준다
     gift(game){const d=new Date(now()+SEOUL),day=[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()].join('-');if(S.day!=day){S.day=day;S.done=[]}if(S.done.includes(game))return 0;S.done.push(game);S.coins+=GIFT;done();return GIFT}};
   return P}

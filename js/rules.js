@@ -19,8 +19,9 @@ const TUNE={
   pancake:{all:{syrup:{first:7,uses:3},choco:{every:15,first:4},berry:{every:18,first:11},wind:{first:16,every:26,last:6}}},
   tteok:{all:{cheese:{last:5}}},
   shrimp:{all:{coat:{uses:1},gold:{every:22,first:11}}},
+  // foes: 처음 만두 수(from), 가장 많을 때(most), 하나씩 느는 간격 초(every), chase: 나를 노리는 정도, rush: 돌진하는 정도, push: 미는 힘 (모두 혼자 할 때만 쓴다)
   mandu:{all:{king:{first:6,life:8},sticks:{first:18,every:30},oil:{life:8}},
-    easy:{d:'만두들이 순해요. 밀치기를 익히기 좋아요.'},normal:{d:'만두들이 자주 돌진해요.'},hard:{d:'젓가락도 만두도 정신없이 빨라요!'}},
+    easy:{d:'만두가 한둘만 나와요. 밀치기를 익히기 좋아요.',foes:{from:1,most:2,every:40},chase:.45,rush:.8,push:.6},normal:{d:'만두가 셋까지 늘어나요.',foes:{from:1,most:3,every:30},chase:.55,rush:1.3,push:.72},hard:{d:'젓가락도 만두도 정신없이 빨라요!',foes:{from:2,most:4,every:25},chase:.65,rush:2,push:.85}},
   fridge:{all:{foil:{first:7,last:5},berry:{every:9,first:3},rage:{first:20,every:32}},
     easy:{d:'셰프가 느긋하게 뒤돌아봐요.'},normal:{d:'가끔 속임수도 써요. 조심!'},hard:{d:'셰프가 눈치 백단이에요!'}},
   chef:{all:{bean:{first:7,life:7,last:5},rush:{first:18,every:30},glue:{life:7}},

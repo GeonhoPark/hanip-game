@@ -1,6 +1,6 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
-// 만두 밀치기. 찜기는 시간이 지나면 바깥 고리부터 무너지고, 젓가락이 만두를 집어 간다
+// 만두 밀치기. 찜기 크기는 끝까지 그대로고, 젓가락이 만두를 집어 간다
 const def={id:'mandu',title:'만두 밀치기',bg:'#f3a765',ground:'#b5532c',rich:true,multi:{limit:90,byTime:true},lives:3,life:['#fff3df','#eccfa0','50% 50% 42% 42%'],stick:true,act:'돌진!',endLen:4.4,camSpeed:4,bass:[110,0,110,131,0,147,131,0],
  how:['끌어서 움직이고, 돌진!으로 부딪쳐요.','다른 만두를 찜기 밖으로 미세요.','빨간 원은 젓가락! 얼른 피하세요.'],
  ranks:[[0,'물만두'],[300,'찐만두'],[800,'군만두'],[1600,'갈비만두'],[2800,'왕만두'],[4500,'만두계의 천하장사']]};
@@ -20,10 +20,10 @@ K.bake(deco);
 const steam=[...Array(G.calm?0:8)].map((_,i)=>{const m=add(sph(1,12),new T.MeshBasicMaterial({color:'#fff7ea',transparent:true,opacity:.2,depthWrite:false}),0,0,0,S,false);m.receiveShadow=false;m.userData={a:i*2.4,k:i/8};return m});
 // 찜기 바닥: 대나무 고리 네 겹 위에 젖은 면포와 배춧잎
 const slat=K.pic(256,256,(u,v)=>{const k=.82+K.n1(u*2,v,3)*.3-(Math.abs((u*12)%1-.5)>.46?.35:0);return blend([0,0,0],rgb('#e9bf7a'),Math.min(1,k))}),slatB=K.bump(256,256,(u,v)=>Math.abs((u*12)%1-.5)>.45?0:.8);
-const slats=food('#fff',{map:slat,bumpMap:slatB,bumpScale:2,roughness:.6}),edge=M.wood('#c98d4b',.5),clothM=food('#fff6e2',{roughness:.95,bumpMap:M.crumb,bumpScale:.5}),warnM=glow('#ff2a12',{transparent:true,opacity:.5,depthWrite:false});
+const slats=food('#fff',{map:slat,bumpMap:slatB,bumpScale:2,roughness:.6}),edge=M.wood('#c98d4b',.5),clothM=food('#fff6e2',{roughness:.95,bumpMap:M.crumb,bumpScale:.5});
 const rings=RINGS.map((r,i)=>{const g=group(),a=RINGS[i+1]||0;add(K.flat(lathe([[a,-.42],[r,-.42],[r,0],[a,0]].reverse(),72),.09),slats,0,0,0,g);
- const e=add(new T.TorusGeometry(r-.06,.1,8,80),edge,0,-.06,0,g);e.rotation.x=Math.PI/2;const w=add(new T.RingGeometry(a,r,72),warnM,0,.05,0,g,false);w.rotation.x=-Math.PI/2;w.visible=false;return{g,w,r,vy:0,off:false}});
-{const q=K.flat(lathe([[0,.03],[2.35,.03],[2.4,.015],[2.42,0]].reverse(),60),.2),p=q.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=1+Math.sin(a*9)*.025;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}add(q,clothM,0,0,0,rings[3].g,false)}
+ const e=add(new T.TorusGeometry(r-.06,.1,8,80),edge,0,-.06,0,g);e.rotation.x=Math.PI/2;return g});
+{const q=K.flat(lathe([[0,.03],[2.35,.03],[2.4,.015],[2.42,0]].reverse(),60),.2),p=q.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=1+Math.sin(a*9)*.025;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}add(q,clothM,0,0,0,rings[3],false)}
 // 만두: 주름을 모아 꼭지를 틀어 올린 모양
 const doughB=K.bump(128,128,(u,v)=>K.n1(u,v,4)),doughG=(()=>{const g=new T.SphereGeometry(.78,L?56:36,L?34:22),p=g.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const y=v.y/.78,a=Math.atan2(v.z,v.x),h=st(.05,.95,y),tw=a+h*1.3,f=1+Math.cos(tw*11)*.085*h*(1-h*.35),r=Math.hypot(v.x,v.z)*f*(y<0?1.06:1-h*.16);p.setXYZ(i,Math.cos(a)*r,y<0?v.y*.72:v.y*.82+st(.72,1,y)*.2,Math.sin(a)*r)}g.computeVertexNormals();return g})();
 const dough=c=>wet(c,.36,.65,{bumpMap:doughB,bumpScale:.5}),doughs=KIND.map(k=>null),skin=i=>doughs[i]??=dough(KIND[i][1]),crown=proto(g=>{const m=wet('#ffc62e',.2);add(cyl(.3,.26,.14,20),m,0,0,0,g);for(let i=0;i<5;i++){const a=i*1.257;const c=add(new T.ConeGeometry(.09,.24,8),m,Math.cos(a)*.26,.16,Math.sin(a)*.26,g);c.rotation.set(Math.sin(a)*.2,0,-Math.cos(a)*.2)}});
@@ -33,7 +33,7 @@ function mandu(kind,color){const g=group(),w=group(0,0,0,g),b=group(0,.55,0,w);a
 const me=mandu(MP?MP.slot:0,MP?'#ffffff':'#1f4fd8');me.g.name='me';
 // ---- 몸: 나와 컴퓨터 만두가 같은 규칙으로 움직인다
 const body=o=>({x:0,z:0,y:0,vx:0,vz:0,vy:0,dir:0,dash:0,cool:0,knock:0,inv:0,fall:0,by:-1,byT:-9,m:1,r:.78,pow:1,sp:4.5,...o});
-const P=body({fn:0,hn:0,to:-1,hx:0,hz:0});let foes=[],R=RINGS[0],kos=0,chain=0,chainT=0,wait=0,made=0,items=[];
+const P=body({fn:0,hn:0,to:-1,hx:0,hz:0});const R=RINGS[0];let foes=[],kos=0,chain=0,chainT=0,wait=0,made=0,items=[];
 const slip=b=>b==P&&G.items.active('oil');
 function dash(b,x,z){if(b.cool>0||b.fall||b.knock>.2||b.y>.4)return false;const l=Math.hypot(x,z);if(l<.1){x=Math.sin(b.dir);z=Math.cos(b.dir)}else{x/=l;z/=l}b.vx=x*12.5;b.vz=z*12.5;b.dash=.24;b.cool=b.cd||.85;b.dir=turn(b.dir,Math.atan2(x,z),1);b.hop=.2;return true}
 // 각도를 끊기지 않게 이어 붙인다. 친구 화면에서 휙 돌지 않는다
@@ -64,7 +64,7 @@ function rivals(){for(const o of MP.others){if(MP.isOut(o.slot))continue;const v
 const stickT=proto(g=>{add(cyl(.17,.1,4.6,16),M.wood('#d29a58',.4),0,2.3,0,g);add(cyl(.26,.17,6,16),wet('#1f3f9e',.2),0,7.6,0,g);[4.7,8.8,9.1].forEach(y=>add(cyl(.2+(y-4)*.015,.2+(y-4)*.015,.1,18),wet('#ffcf4a',.2),0,y,0,g))});
 const ch=group(3,11,0),st2=[-1,1].map(s=>{const g=group(s*.5,0,0,ch);g.add(stickT());return g}),aim=group(0,.07,0);
 {const a=add(new T.RingGeometry(1.12,1.36,44),glow('#ff1f0f',{transparent:true,opacity:.95,depthWrite:false}),0,0,0,aim,false),b=add(new T.CircleGeometry(1.12,40),glow('#ff1f0f',{transparent:true,opacity:.25,depthWrite:false}),0,0,0,aim,false),c=add(new T.RingGeometry(1.36,1.44,44),glow('#fffaf0'),0,0,0,aim,false);[a,b,c].forEach(m=>m.rotation.x=-Math.PI/2);aim.userData.b=b}
-const C={ph:'rest',tm:3,x:0,z:0,len:1};let step1=0;
+const C={ph:'rest',tm:3,x:0,z:0,len:1};
 function chop(dt){C.tm-=dt;const busy=G.items.active('sticks'),a=1-cl(C.tm/C.len,0,1);let y=9.5,open=.62;aim.visible=C.ph=='warn';
  if(C.ph=='rest'){if(C.tm<=0&&!G.tut){const q=G.rnd(0,6.283),r=Math.sqrt(G.rand())*(R-.5);C.x=Math.cos(q)*r;C.z=Math.sin(q)*r;C.ph='warn';C.len=C.tm=(busy?.95:1.35)/Math.sqrt(G.D.sp)}}
  else if(C.ph=='warn'){aim.position.set(C.x,.07,C.z);aim.scale.setScalar(1.5-a*.5);aim.userData.b.material.opacity=.15+a*.3;y=9-a*2.6+Math.sin(G.clock*24)*.08;if(C.tm<=0){C.ph='go';C.tm=C.len=.13;G.hiss(500,2200,.2,.4)}}
@@ -72,15 +72,11 @@ function chop(dt){C.tm-=dt;const busy=G.items.active('sticks'),a=1-cl(C.tm/C.len
  else{y=.35+a*a*9;open=.42;if(C.tm<=0){C.ph='rest';C.tm=(busy?.25:Math.max(1.6,4.2-G.t*.03))/G.D.sp}}
  const f=C.ph=='go'||C.ph=='up'?1:Math.min(1,dt*7);if(C.ph!='rest'){ch.position.x+=(C.x-ch.position.x)*f;ch.position.z+=(C.z-ch.position.z)*f}ch.position.y+=(y-ch.position.y)*(C.ph=='go'||C.ph=='up'?1:Math.min(1,dt*7));ch.rotation.set(-.3,0,-.16);st2.forEach((g,i)=>{const s=i?1:-1;g.position.x+=(s*open-g.position.x)*Math.min(1,dt*18);g.rotation.z=-s*.045});
  for(const b of[P,...foes])if(b.held){b.x=C.x;b.z=C.z;b.y=Math.max(b.y,ch.position.y-.6)}}
-// ---- 무너지는 찜기
-const FALL=[24,44,64];
-function shrink(dt){const n=G.tut?0:FALL.filter(t=>G.t>=t).length,w=G.tut?-1:FALL.findIndex(t=>G.t>=t-3&&G.t<t),stop=MP?3:2,k=Math.min(n,stop);if(k!=step1){step1=k;rings[k-1].off=true;sfx.hit();G.hiss(700,150,.6,.8,'lowpass');G.shake=.5;G.say('찜기가 무너져요!')}R=RINGS[k];
- rings.forEach((r,i)=>{r.w.visible=i==w&&i<stop&&(G.calm||Math.sin(G.clock*12)>-.2);if(r.off){r.vy+=20*dt;r.g.position.y-=r.vy*dt;r.g.rotation.z+=dt*.25;r.g.visible=r.g.position.y>-9}});if(w>=0&&w<stop&&Math.floor(FALL[w]-G.t)!=Math.floor(FALL[w]-G.t+dt))G.tone(520,500,.1,.25,'square')}
 // ---- 컴퓨터 만두 (혼자 할 때)
-function foe(){made++;const king=made%8==0,k=1+(made%7),q=rnd(0,6.283),r=rnd(.4,.75)*R,s=G.D.sp,o=body({x:Math.cos(q)*r,z:Math.sin(q)*r,y:9,vy:-2,dir:q,king,kind:k,think:rnd(.6,1.4),sp:Math.min(4.6,(2.5+made*.035)*s),cd:rnd(1.2,1.9)/s,pow:king?1.35:.92,m:king?2.3:1,r:king?1.16:.78,inv:.5});o.v=mandu(k,king?'#ffb400':'#e8573a');o.v.g.scale.setScalar(king?1.5:1);o.v.c.visible=king;foes.push(o);if(king)G.say('왕만두 등장!')}
-function brain(b,dt){if(b.fall||b.y>.5)return[0,0];b.think-=dt;if(b.think<=0||!b.tg||b.tg.fall){b.think=rnd(.5,1.3)/G.D.sp;const L1=[P,...foes].filter(o=>o!=b&&!o.fall);b.tg=rnd(0,1)<.72||L1.length<2?P:L1[Math.floor(rnd(0,L1.length))];b.side=rnd(-.7,.7)}
+function foe(){made++;const king=made%8==0,k=1+(made%7),q=rnd(0,6.283),r=rnd(.4,.75)*R,s=G.D.sp,o=body({x:Math.cos(q)*r,z:Math.sin(q)*r,y:9,vy:-2,dir:q,king,kind:k,think:rnd(.6,1.4),sp:Math.min(4.6,(2.5+made*.035)*s),cd:rnd(1.2,1.9)/s,pow:G.D.push*(king?1.4:1),m:king?2.3:1,r:king?1.16:.78,inv:.5});o.v=mandu(k,king?'#ffb400':'#e8573a');o.v.g.scale.setScalar(king?1.5:1);o.v.c.visible=king;foes.push(o);if(king)G.say('왕만두 등장!')}
+function brain(b,dt){if(b.fall||b.y>.5)return[0,0];b.think-=dt;if(b.think<=0||!b.tg||b.tg.fall){b.think=rnd(.5,1.3)/G.D.sp;const L1=[P,...foes].filter(o=>o!=b&&!o.fall);b.tg=rnd(0,1)<G.D.chase||L1.length<2?P:L1[Math.floor(rnd(0,L1.length))];b.side=rnd(-.7,.7)}
  const d=Math.hypot(b.x,b.z);if(C.ph=='warn'&&Math.hypot(b.x-C.x,b.z-C.z)<1.7&&b.side>-.3){const l=Math.hypot(b.x-C.x,b.z-C.z)||1;return[(b.x-C.x)/l,(b.z-C.z)/l]}
- if(d>R-1.05)return[-b.x/d,-b.z/d];const t=b.tg;if(t.fall)return[0,0];const dx=t.x-b.x,dz=t.z-b.z,l=Math.hypot(dx,dz)||1;if(l<2.9&&b.cool<=0&&t.y<.5&&t.inv<=0&&rnd(0,1)<dt*2.6*G.D.sp){const e=.16;dash(b,dx/l+rnd(-e,e),dz/l+rnd(-e,e));return[0,0]}
+ if(d>R-1.05)return[-b.x/d,-b.z/d];const t=b.tg;if(t.fall)return[0,0];const dx=t.x-b.x,dz=t.z-b.z,l=Math.hypot(dx,dz)||1;if(l<2.9&&b.cool<=0&&t.y<.5&&t.inv<=0&&rnd(0,1)<dt*G.D.rush){const e=.16;dash(b,dx/l+rnd(-e,e),dz/l+rnd(-e,e));return[0,0]}
  return[dx/l-dz/l*b.side*.6,dz/l+dx/l*b.side*.6]}
 // ---- 아이템
 function put(k){const a=G.items.rand()*6.283,r=Math.sqrt(G.items.rand())*2.7,o={k,x:Math.cos(a)*r,z:Math.sin(a)*r,t:8,b:G.badge(k,1.5)};S.add(o.b);items.push(o)}
@@ -96,21 +92,21 @@ const din=group(0,0,0);{K.dish(3.4,din,'#2f5fe0');for(let i=0;i<6;i++){const a=i
 G.ghosts(p=>{const m=mandu(p.slot,p.color),b={x:0,z:0,y:0,dir:0};return{g:m.g,m,solid:true,top:2,v0:spot(p.slot).concat(0,0,0),draw(v,dt){b.vx=(v[0]-b.x)/Math.max(dt,.005);b.vz=(v[1]-b.z)/Math.max(dt,.005);b.x=v[0];b.z=v[1];if(b.y>.5&&v[2]<=.05)b.land=1;b.y=v[2]||0;b.dir=v[3]||0;b.dash=v[4]>.5?1:0;b.fall=b.y<-.2?1:0;b.knock=0;const s=v[11]||1;m.g.scale.setScalar(m.g.scale.x+(s-m.g.scale.x)*Math.min(1,dt*10));m.c.visible=s>1.2;pose(m,b,dt)}}},.8);
 function spot(s){const i=MP?MP.roster.findIndex(p=>p.slot==s):0,n=MP?MP.roster.length:1,a=1.57+i/n*6.283,r=MP?3.6:0;return[Math.cos(a)*r,Math.sin(a)*r]}
 const clearAll=()=>{foes.forEach(b=>S.remove(b.v.g));foes=[];items.forEach(o=>S.remove(o.b));items=[]};
-return{P,C,get foes(){return foes},get R(){return R},
+return{P,C,R,get foes(){return foes},
  net:()=>[P.x,P.z,Math.max(P.y,-20),P.dir,P.dash>0?1:0,P.fn,P.by,P.hn,P.to,P.hx,P.hz,P.m>1.5?1.42:1],
  act(){if(dash(P,G.ax,G.az)){sfx.hop();G.spray(P.x,.2,P.z,5,'#fff1d2',2.5)}},
  items:{king:{spawn:()=>put('king'),start(){},end(){}},sticks:{start(){},end(){}},oil:{spawn:()=>put('oil'),start(){G.spray(P.x,.4,P.z,18,'#e0a22a',4)}}},
- reset(){clearAll();const[x,z]=spot(MP?.slot);Object.assign(P,body({x,z,dir:Math.atan2(-x,-z)||0,fn:0,hn:0,to:-1,hx:0,hz:0}));Object.assign(C,{ph:'rest',tm:3,x:0,z:0,len:1});kos=chain=made=step1=0;wait=.4;R=RINGS[0];rings.forEach(r=>{r.off=false;r.vy=0;r.g.position.y=0;r.g.rotation.z=0;r.g.visible=true;r.w.visible=false});din.visible=false;ch.visible=me.g.visible=true;ch.position.set(3,11,0);aim.visible=false;me.g.scale.setScalar(1);all(.01)},
+ reset(){clearAll();const[x,z]=spot(MP?.slot);Object.assign(P,body({x,z,dir:Math.atan2(-x,-z)||0,fn:0,hn:0,to:-1,hx:0,hz:0}));Object.assign(C,{ph:'rest',tm:3,x:0,z:0,len:1});kos=chain=made=0;wait=.4;rings.forEach(g=>g.visible=true);din.visible=false;ch.visible=me.g.visible=true;ch.position.set(3,11,0);aim.visible=false;me.g.scale.setScalar(1);all(.01)},
  idle(dt){haze();P.dir=Math.sin(G.clock*.8)*.5;if(G.clock%2.4<dt){P.vy=6;P.y=.01}if(P.y>0){P.vy-=22*dt;P.y+=P.vy*dt;if(P.y<=0){P.y=0;P.vy=0;P.land=1}}pose(me,P,dt)},
  pose(){haze();pose(me,P,.016)},
  status:()=>`만두 ${kos}개`,
- step(dt){haze();shrink(dt);chop(dt);
+ step(dt){haze();chop(dt);
   if(!G.out){move(P,dt,P.held?0:G.ax,P.held?0:G.az);if(!G.tut&&!P.fall)G.score+=dt*(MP?10:6)*G.D.sp}
   if(MP){if(!G.out)rivals()}else{for(const b of foes){const[x,z]=G.tut?[0,0]:brain(b,dt);move(b,dt,x,z)}const A=[P,...foes];for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++)touch(A[i],A[j],i?j:0,j);
-   foes=foes.filter(b=>{if(b.fall>1.3){S.remove(b.v.g);return false}return true});if(!G.tut){wait-=dt;const n=Math.min(5,2+Math.floor(G.t/16)+(G.D.sp>1.1?1:0));if(foes.length<n&&wait<=0){foe();wait=rnd(.7,1.5)/G.D.sp}}}
+   foes=foes.filter(b=>{if(b.fall>1.3){S.remove(b.v.g);return false}return true});if(!G.tut){wait-=dt;const F=G.D.foes,n=Math.min(F.most,F.from+Math.floor(G.t/F.every));if(foes.length<n&&wait<=0){foe();wait=rnd(1.4,2.4)/G.D.sp}}}
   loot(dt);all(dt);
   if(P.fall>.95&&!G.out){const by=P.by;if(G.hurt(P.held?'집혔다!':MP&&by>=0?nick(by)+'에게 밀렸다!':'떨어졌다!'))return;const a=rnd(0,6.283),r=MP?rnd(.5,2):.1;Object.assign(P,{x:Math.cos(a)*r,z:Math.sin(a)*r,y:8,vx:0,vz:0,vy:0,fall:0,held:false,knock:0,dash:0,cool:.3,inv:2.2,by:-1})}},
- endStart(){items.forEach(o=>S.remove(o.b));items=[];aim.visible=false;foes.forEach(b=>b.v.g.visible=false);G.rivals?.list.forEach(x=>x.g.visible=false);me.g.visible=true;me.c.visible=false;me.g.scale.setScalar(1);me.b.rotation.set(0,0,0);rings.forEach(r=>r.g.visible=false);G.say('잘 먹겠습니다!')},
+ endStart(){items.forEach(o=>S.remove(o.b));items=[];aim.visible=false;foes.forEach(b=>b.v.g.visible=false);G.rivals?.list.forEach(x=>x.g.visible=false);me.g.visible=true;me.c.visible=false;me.g.scale.setScalar(1);me.b.rotation.set(0,0,0);rings.forEach(g=>g.visible=false);G.say('잘 먹겠습니다!')},
  ending(t,dt){haze();din.visible=true;const u=ease(seg(t,0,.9));din.position.set(0,(1-u)*-7,0);const d=ease(seg(t,1,1.7));me.g.position.set(0,8.5-d*8.15,0);me.g.rotation.y=(1-d)*5;ch.visible=t<2.3;ch.position.set(0,me.g.position.y+.55+seg(t,1.8,2.3)*9,0);ch.rotation.set(-.3,0,-.16);st2.forEach((g,i)=>g.position.x=(i?1:-1)*(t>1.7?.95:.72));me.r.visible=false;if(t>1.7&&!this.w){this.w=1;me.sv+=8;sfx.thud()}if(t<.5)this.w=0;pose(me,{x:0,z:0,y:me.g.position.y,dir:me.g.rotation.y,vy:9},dt);me.r.visible=false;me.f.mood(t>1.7?2:1);if(t>2.6&&this.w==1){this.w=2;sfx.win();G.say('만두 한 접시 완성!')}},
  camera(m){const w=G.wide;if(m=='end'||m=='over'){const k=Math.min(w,1.65);return[0,1+5.4*k,1.2+7*k,0,.8,.3]}if(m=='menu')return[0,5.4*w,9.6*w,0,-2.4*(w-.6),0];return[P.fall?0:P.x*.12,12.6*w,9.4*w,P.fall?0:P.x*.12,0,.7]},
  stat:()=>`만두 ${kos}개를 밀어냄`,
