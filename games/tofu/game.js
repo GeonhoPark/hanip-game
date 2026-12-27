@@ -163,7 +163,7 @@ if(L){L.shade(8.2,-.69,-3.2,3,.65);L.shade(-7.6,-.69,-3.4,1.6,.6)}
 const steam=[...Array(6)].map((_,i)=>{const m=add(sph(.4),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.3,depthWrite:false}),0,2,0,pot,false);m.receiveShadow=false;m.userData.k=i/6;return m});
 const bottle=new T.Group();bottle.position.set(-7.6,-.7,-3.4);bottle.rotation.y=-.85;S.add(bottle);
 add(cyl(.75,.75,2.3),wet('#3b1a12'),0,1.15,0,bottle);add(cyl(.3,.7,.7),wet('#3b1a12'),0,2.6,0,bottle);add(cyl(.33,.33,.45),'#1f4fd8',0,3.1,0,bottle);
-add(cyl(.77,.77,1),mat('#fffaf0',{map:tex(512,128,g=>{g.fillStyle='#fffaf0';g.fillRect(0,0,512,128);g.fillStyle='#d93a26';g.font='76px Jua,sans-serif';g.textAlign='center';g.fillText('간장',128,92);g.fillText('간장',384,92)})}),0,1.1,0,bottle);
+add(cyl(.77,.77,1),mat('#fffaf0',{map:tex(512,128,g=>{g.fillStyle='#fffaf0';g.fillRect(0,0,512,128);g.fillStyle='#d93a26';g.font='76px "Black Han Sans",sans-serif';g.textAlign='center';g.fillText('간장',128,92);g.fillText('간장',384,92)})}),0,1.1,0,bottle);
 // 송송 썬 파 접시와 대파 한 단
 {const g=new T.Group();g.position.set(-7.05,-.7,1.0);S.add(g);add(lathe([[0,0],[.8,0],[.9,.05],[1.35,.22],[1.42,.3],[1.32,.27],[.85,.13],[0,.12]],48),wet('#fffaf2',.2,1,{side:2}),0,0,0,g);const rg=add(new T.TorusGeometry(1.24,.022,6,60),wet('#2f5fe0'),0,.262,0,g,false);rg.rotation.x=Math.PI/2;
  const at=[];for(let i=0;i<46;i++){const a=i*2.4,q=Math.sqrt(i/46)*.98,h=.16+(1-q)*.42+((i*7)%5)*.03;at.push([Math.cos(a)*q,h,Math.sin(a)*q,.8+((i*13)%7)*.06,Math.sin(i*3.1)*.75,Math.cos(i*2.3)*.75])}[[1.7,.02,.5],[1.55,.02,-.65],[-.4,.02,1.62],[.7,.02,1.6]].forEach(p=>at.push([...p,.95,0,0]));rings(at,g);if(L)L.shade(-7.05,-.69,1.0,2,.65);

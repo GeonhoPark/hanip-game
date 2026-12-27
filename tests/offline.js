@@ -12,7 +12,7 @@ const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];hits.push(u);if(
   b=await chromium.launch({args:['--mute-audio','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await c.addInitScript(()=>{localStorage.nick||=('배고픈두부');localStorage['sw-test']='1';sessionStorage.n=+(sessionStorage.n||0)+1});
-  const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));const loads=()=>p.evaluate(()=>+sessionStorage.n),home=()=>p.waitForSelector('#home .hero h2');
+  const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));const loads=()=>p.evaluate(()=>+sessionStorage.n),home=()=>p.waitForSelector('#home .hero h2:not(:empty)');
   // 저절로 다시 여는 때와 겹치면 브라우저가 앞의 것을 취소한다
   const again=()=>p.reload().catch(e=>{if(!/ABORTED|interrupted/.test(e.message))throw e});
   // 저장을 마쳤는지, 새 버전을 받아 두었는지, 다른 앱에 갔다가 2분 뒤에 돌아온 것처럼 하기
@@ -46,5 +46,5 @@ const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];hits.push(u);if(
   o('공유 그림',/og:image" content="https:\/\/mini-bddfc\.web\.app\/icons\/share\.jpg/.test(P.html)&&fs.statSync(W+'/icons/share.jpg').size<3e5);
   await p.goto(U+'#');await p.waitForTimeout(3500);await p.goto(U+'#games');await p.waitForTimeout(3000);const n0=await loads();await p.goto(U+'#games');await p.goto(U+'#');await p.waitForTimeout(2000);o('저절로 계속 다시 열지 않음',await loads()==n0);
   // 해와 달은 단추에 가리지 않는다
-  for(const[n,w]of[['검토',390],['배고픈두부',390],['배고픈두부맛있는두부',390],['배고픈두부',320],['배고픈두부',740]]){await p.setViewportSize({width:w,height:844});for(const h of['','games']){await p.evaluate(n=>{localStorage.nick=n},n);await p.goto(U+'#'+h);await again();await p.waitForTimeout(700);const r=await p.evaluate(()=>{const s=document.querySelector('.sun'),a=s.getBoundingClientRect();const t=[...document.querySelectorAll('#hub header')].find(x=>x.offsetParent);return[...t.children].slice(1).every(x=>x.getBoundingClientRect().left>=a.right+5||x.getBoundingClientRect().bottom<=a.top+2)&&a.left>t.getBoundingClientRect().left?'보임':'가림'});o(`달 ${n} ${w} ${h||'home'}`,r!='가림',r)}}
+  for(const[n,w]of[['검토',390],['배고픈두부',390],['배고픈두부맛있는두부',390],['배고픈두부',320],['배고픈두부',740]]){await p.setViewportSize({width:w,height:844});for(const h of['']){await p.evaluate(n=>{localStorage.nick=n},n);await p.goto(U+'#'+h);await again();await p.waitForTimeout(700);const r=await p.evaluate(()=>{const s=document.querySelector('.sun'),a=s.getBoundingClientRect();return[...document.querySelectorAll('#bar button,.side button')].filter(x=>x.offsetParent).every(x=>{const r=x.getBoundingClientRect();return r.left>=a.right||r.right<=a.left||r.bottom<=a.top+2||r.top>=a.bottom})&&a.right<innerWidth?'보임':'가림'});o(`달 ${n} ${w} ${h||'home'}`,r!='가림',r)}}
   }o('마지막까지 오류 없음',!errs.filter(e=>!/이건|Unexpected|Invalid|펑|그만/.test(e)).length,errs.join(' | '));await b.close();srv.close();process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message.slice(0,700),e.stack.split('\n').slice(-3).join());process.exit(1)});

@@ -161,5 +161,7 @@ const WOOD={
 let wild=null;export const woods=()=>wild??=Object.fromEntries(Object.entries(WOOD).map(([k,f])=>[k,merge(model(f)[0],!['bulb','lit','coin'].includes(k))]));
 let made=null;const pals={};
 export const shapes=()=>made??=Object.fromEntries(Object.entries(SHAPE).map(([k,f])=>[k,merge(model(f)[0],!['bulb','lit','coin'].includes(k))]));
+// 이름을 적은 것만 만든다. 홈 화면처럼 몇 가지만 쓸 때
+const few={};export const some=(names,forest)=>Object.fromEntries(names.map(k=>[k,(forest?wild:made)?.[k]||(few[k+!!forest]??=merge(model((forest?WOOD:SHAPE)[k])[0],k!='bulb'))]));
 // 만든 모양은 농장을 다시 열 때 또 쓴다. 캐릭터는 표정마다 하나씩: 보통, 눈 감음, 웃음
 export function friend(id){if(pals[id])return pals[id];const[g,look]=character(id);g.scale.setScalar(.36);const at=(m,s)=>{look(m,s);return merge(g)},r=[at('idle',false),at('idle',true),at('happy',false)];let low=0;const p=r[0].attributes.position;for(let i=0;i<p.count;i++)low=Math.min(low,p.getY(i));for(const q of r)q.translate(0,-low,0);return pals[id]=r}

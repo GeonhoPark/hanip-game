@@ -28,8 +28,8 @@ const MAKE={
   chef(){const g=grp(0,-.32,0),w=mat('#ffffff',{roughness:.7});add(rbox(1.6,1.35,1.5,.2),mat('#fffdf6',{roughness:.45}),0,0,0,g);for(const s of[-1,1])add(sph(.2),'#fffdf6',s*.45,-.72,.42,g).scale.y=.7;add(cyl(.56,.52,.42),w,0,.85,0,g);for(const[x,z,r,y]of[[0,0,.52,1.3],[.4,.1,.36,1.18],[-.4,.1,.36,1.2],[0,-.38,.36,1.18],[.1,.4,.34,1.16]])add(sph(r),w,x,y,z,g);const k=grp(1,.02,.6,g);k.scale.setScalar(.82);g.scale.setScalar(.93);add(rbox(.5,.85,.07,.03),mat('#d5dde6',{roughness:.25,metalness:.3}),0,.38,0,k);add(cyl(.085,.085,.5),'#3a1a10',-.12,-.26,0,k);k.rotation.z=-.22;g.rotation.set(.1,-.3,.03);return face(g,0,.05,.77,1.08)}};
 // 농장에서도 같은 재료와 캐릭터를 쓴다. f 안에서 add한 것을 한 묶음으로 돌려준다. 멀리서 작게 보여서 덜 촘촘하게 만든다
 export{add,grp,rbox};
-export function model(f){const was=S,g=S=new T.Group();low=true;try{return[g,f()]}finally{S=was;low=false}}
-export const character=id=>model(MAKE[id]);
+export function model(f,fine=false){const was=S,g=S=new T.Group();low=!fine;try{return[g,f()]}finally{S=was;low=false}}
+export const character=(id,fine)=>model(MAKE[id],fine);
 // 캐릭터마다 다른 몸짓: 말랑함, 뒤뚱거림, 도는 정도, 점프 높이
 const WAY={tofu:{sq:1.35,wob:0,spin:0,hop:1},egg:{sq:.5,wob:1,spin:0,hop:.8},kimbap:{sq:.7,wob:.2,spin:1,hop:.9},pancake:{sq:1.2,wob:.35,spin:0,hop:.7},tteok:{sq:1.1,wob:.3,spin:0,hop:1.25},shrimp:{sq:.6,wob:.5,spin:0,hop:1.1,flap:1},mandu:{sq:1.4,wob:.45,spin:0,hop:1},fridge:{sq:1.9,wob:.25,spin:0,hop:.8},chef:{sq:1.1,wob:.2,spin:0,hop:1}};
 let R,cam,MAX=600,raf=0,last=0;const all=new Set(),seen=new Map();

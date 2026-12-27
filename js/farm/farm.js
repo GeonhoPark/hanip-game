@@ -13,10 +13,10 @@ const DARK=['#1d3a52','#9db8ff',.95,.33,.15,1,[-15,20,8]],SKY=[[0,...DARK],[5,..
 // 불이 켜지는 물건과 전구 높이
 const BULB={lamp:0,post:-.58},pics={};
 const STAGE=o=>o.k!='field'?o.k:['soil','sprout','young',o.c][o.st||0];
-const SVG=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const ART=n=>`<img src="art/i_${n}.webp" alt="">`;
 const HTML=`<canvas id="fview" aria-label="내 농장. 끌어서 둘러보고 두 손가락으로 확대하거나 돌려요"></canvas>
 <div class="ftimes" aria-hidden="true"></div><header><h1></h1><p class="fcoin" aria-label="동전"><i></i><b></b></p></header><p class="fhint" role="status"></p>
-<nav aria-label="보기"><button class="fwhole" aria-label="전체 보기">${SVG('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')}</button><button class="fturn" aria-label="농장 돌리기">${SVG('M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5')}</button><button class="fnight" aria-label="밤 풍경 보기">${SVG('M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z')}</button></nav>
+<nav aria-label="보기"><button class="fwhole" aria-label="전체 보기">${ART('map')}</button><button class="fturn" aria-label="농장 돌리기">${ART('turn')}</button><button class="fnight" aria-label="밤 풍경 보기">${ART('moon')}</button></nav>
 <div class="fbar"><button class="fsafe" hidden>이 휴대폰에만 저장돼요. <b>로그인하고 보관하기</b></button><button class="fpal" hidden></button><button class="go fback" hidden>돌아가기</button><button class="go freap" hidden></button><button class="go fedit">꾸미기</button></div>
 <section class="fseeds" aria-label="씨앗 고르기" hidden><div class="frow"><strong>이 밭에 무엇을 심을까요?</strong><button class="mini2 fclose">닫기</button></div><div class="ftray"></div><button class="go fsow"></button></section>
 <section class="fdeco" aria-label="꾸미기" hidden><div class="frow"><strong></strong><button class="mini2 fspin">돌리기</button><button class="mini2 fkeep" aria-label="가방에 넣기">가방에</button><button class="mini2 fsell"></button></div><div class="fcats" role="group" aria-label="종류"></div><div class="ftray"></div><button class="go fdone">다 꾸몄어요</button></section>

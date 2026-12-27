@@ -26,7 +26,7 @@ import * as T from '../../vendor/three.module.min.js';
 import {createLook} from '../../js/look.js';
 import {add,grp,model,character} from '../../js/chars.js';
 import {shapes,woods} from '../../js/farm/models.js';
-import {parts} from './parts.js';
+import {parts} from '../../js/houses.js';
 const night=location.search.includes('night');document.body.classList.toggle('night',night);
 for(const[x,y,w]of[[-24,92,120],[250,64,96],[318,128,120],[120,120,74]]){document.body.insertAdjacentHTML('afterbegin',`<svg class="cl" style="left:${x}px;top:${y}px;width:${w}px" viewBox="0 0 94 44"><circle cx="22" cy="26" r="16"/><circle cx="46" cy="21" r="21"/><circle cx="72" cy="26" r="16"/><rect x="6" y="24" width="82" height="18" rx="9"/></svg>`)}
 const C=document.getElementById('v'),R=new T.WebGLRenderer({canvas:C,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,3));R.setClearColor(0,0);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;

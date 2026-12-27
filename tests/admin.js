@@ -32,7 +32,7 @@ o('게임의 로그인과 따로임',await p.evaluate(()=>!localStorage.me));awa
 // 게임이 방문과 한 판을 센다
 // 같이 도는 다른 시험도 세므로, 이 화면이 보낸 것만 본다
 const q=await open(b,''),sent=[];q.on('request',r=>/\/stats\//.test(r.url())&&sent.push(r.postData()));const n0=(await own('GET','stats/'+day)||{});await q.evaluate(()=>localStorage.clear());await q.reload();const until=async f=>{for(let i=0;i<50;i++){if(await f())return true;await new Promise(r=>setTimeout(r,150))}return false},st=async()=>await own('GET','stats/'+day)||{};
-o('처음 온 기기를 셈',await until(async()=>sent.some(x=>/visit.*new/.test(x))&&(await st()).visit>n0.visit&&await q.evaluate(()=>!!localStorage['seen-day'])),await st());sent.length=0;await q.evaluate(()=>{localStorage.nick='두부'});await q.reload();await q.waitForSelector('.strip');await q.waitForTimeout(500);o('하루에 한 번만 셈',!sent.length,sent);
+o('처음 온 기기를 셈',await until(async()=>sent.some(x=>/visit.*new/.test(x))&&(await st()).visit>n0.visit&&await q.evaluate(()=>!!localStorage['seen-day'])),await st());sent.length=0;await q.evaluate(()=>{localStorage.nick='두부'});await q.reload();await q.waitForSelector('#home .play');await q.waitForTimeout(500);o('하루에 한 번만 셈',!sent.length,sent);
 await q.evaluate(()=>{localStorage['tut-egg']=1;location.hash='egg'});await q.waitForFunction(()=>window.mini);await q.evaluate(()=>{mini.play();mini.G.hurt('',true);for(let i=0;i<400;i++)mini.step(1/60)});o('한 판을 셈',await until(async()=>sent.length==1&&/p-egg/.test(sent[0])&&(await st())['p-egg']>=1),sent);
 o('오류 없음',!p.errs.filter(e=>!/admin 401|Failed to load|invalid-credential|wrong-password/.test(e)).length,p.errs);
 // 다른 시험에 남지 않게 치운다

@@ -8,8 +8,8 @@ async function open(b,opt,hash=''){const c=await b.newContext(opt),p=await c.new
 const M={viewport:{width:390,height:780},hasTouch:true,isMobile:true},L={viewport:{width:900,height:620}};
 const shot=(p,n)=>p.screenshot({path:D+n+'.png'});
 const jobs={
- async nav(b){const p=await open(b,M);await p.waitForSelector('.hero');await shot(p,'hub');await p.tap('#allgames');await p.waitForSelector('#open-tofu');await p.tap('#open-tofu',{force:true});await p.waitForFunction(()=>window.tofuGame);await p.tap('[data-k=hard]');await p.waitForTimeout(1200);await shot(p,'menu');
-  await p.tap('#back');await p.waitForSelector('#open-tofu');const gone=await p.evaluate(()=>!window.tofuGame&&!document.querySelector('canvas'));
+ async nav(b){const p=await open(b,M);await p.waitForSelector('#home .play');await shot(p,'hub');await p.tap('#allgames');await p.waitForSelector('#open-tofu');await p.tap('#open-tofu',{force:true});await p.waitForFunction(()=>window.tofuGame);await p.tap('[data-k=hard]');await p.waitForTimeout(1200);await shot(p,'menu');
+  await p.tap('#back');await p.waitForSelector('#open-tofu');const gone=await p.evaluate(()=>!window.tofuGame&&!document.querySelector('#stage canvas,#farm canvas'));
   await p.tap('#open-tofu',{force:true});await p.waitForFunction(()=>window.tofuGame);const kept=await p.getAttribute('[data-k=hard]','aria-pressed');await p.tap('#play');await p.waitForTimeout(400);await p.tap('#pause');const paused=await p.isVisible('#pausebox');await p.tap('#pausebox [data-home]');await p.waitForSelector('#open-tofu');console.log('nav',{gone,kept,paused},p.errs)},
  async logic(b){const p=await open(b,L,'#tofu');console.log('logic',await p.evaluate(()=>{const g=tofuGame,o={},run=n=>{for(let i=0;i<n*60;i++)g.step(1/60)};
    const S=(m,q)=>{g.pick(m);g.play();g.strike(q)},z=(c,x)=>({ty:'chop',ax:'z',c,o:0,h:0,aim:.3,track:false,...x});
@@ -58,8 +58,8 @@ const jobs={
   const guest=await p.locator('.rkin').count()>0,right=guest?!log.length&&/이 휴대폰 기준/.test(o.back):log.join()=='700'&&!/이 휴대폰/.test(o.back);console.log(right?'ok':'FAIL','online',o,'sent',log,'tags',await p.evaluate(()=>document.querySelectorAll('#rank span i').length))},
  async nick(b){const p=await open(b,{...M,nonick:1});await p.waitForSelector('#nform');await p.waitForTimeout(300);await shot(p,'gate');const o={};
   await p.fill('#nick',' 가 ');await p.tap('#nok');o.short=await p.textContent('#nerr');await p.evaluate(()=>localStorage.setItem('egg-best-easy-s2','777'));
-  await p.fill('#nick','<b>두부왕</b>임');await p.tap('#nok');await p.waitForSelector('.hero');o.who=await p.textContent('#who');
-  await p.reload();await p.waitForSelector('.hero');o.kept=await p.isHidden('#gate')&&await p.textContent('#who');
+  await p.fill('#nick','<b>두부왕</b>임');await p.tap('#nok');await p.waitForSelector('#home .play');o.who=await p.textContent('#who');
+  await p.reload();await p.waitForSelector('#home .play');o.kept=await p.isHidden('#gate')&&await p.textContent('#who');
   await p.evaluate(()=>localStorage.setItem('rank-shrimp-easy-s2',JSON.stringify([{nick:'튀김장인',score:900},{nick:'바삭이',score:500},{nick:'새우깡깡깡',score:300},{nick:'꼴찌',score:0}])));
   await p.goto('http://t/#shrimp');await p.reload();await p.waitForFunction(()=>window.mini);o.deep=await p.isHidden('#gate');
   const end=async s=>{await p.evaluate(s=>{mini.play();mini.G.score=s;mini.G.hurt('',true);for(let i=0;i<400;i++)mini.step(1/60)},s);await p.waitForTimeout(1500);return p.innerText('#rank')};

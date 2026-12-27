@@ -3,12 +3,15 @@
 음식이 주인공인 3D 미니게임 모음. 빌드 없이 그대로 실행되는 정적 웹사이트입니다. 맥북에서 개발하는 방법은 [MACBOOK.md](MACBOOK.md)에 있습니다.
 
 - `js/games.js`: 게임 목록. 새 게임은 `games/<id>/game.js`와 `face.webp`(목록 캐릭터의 정지 그림)를 만들고, `js/chars.js`에 캐릭터를, 여기에 색, 종류(`kind`)와 함께 한 줄 추가합니다. 새 게임은 `fresh:true`(해보기 전까지 NEW 표시), 여럿이 하기 좋으면 `duo:true`를 적습니다.
-- `js/home.js`: 첫 화면(홈의 오늘의 추천과 최근에 한 게임, 게임 탭의 종류와 찾기). 게임이 늘면 `js/games.js`를 보고 저절로 채웁니다. 아래쪽 탭은 `js/app.js`가 바꿉니다. `tests/home.js`가 확인합니다
+- `js/home.js`: 첫 화면(홈에서 캐릭터를 넘겨 게임 고르기, 게임 탭의 그림 카드와 종류, 찾기), `home.css`. 홈은 스크롤 없는 한 화면이고 게임을 7개까지만 보여줍니다. 나머지는 게임 탭에 있습니다. 게임이 늘면 `js/games.js`를 보고 저절로 채웁니다. 아래쪽 탭은 `js/app.js`가 바꿉니다. `tests/home.js`가 확인합니다
 - 로그인: `js/account.js`(계정과 서버 저장), `js/login.js`(화면), `server/worker.js`(카카오 확인 서버). 켜는 순서와 구조는 `LOGIN.md`에 있습니다. `js/config.js`의 `login`이 `null`이면 꺼집니다
 - 농장: `js/farm/plan.js`(규칙과 저장. 값, 자라는 시간, 개수 한도는 여기 한 곳), `js/farm/models.js`(3D 모양), `js/farm/farm.js`(화면과 손가락), `farm.css`. 새 작물은 `CROPS`에 한 줄과 같은 이름의 모양을, 새 장식은 `THINGS`에 한 줄과 모양을 더하고 `farm.js`의 가방 목록에 이름을 적습니다. `farm` 칸에 저장하고, 로그인했으면 서버에도 올립니다. `tests/farm.mjs`와 `tests/farm.js`가 확인합니다
 - 심기는 밭마다 작물을 고르고 심기 단추를 눌러야 됩니다. 앞에서 고른 작물을 다음 밭에 이어 쓰지 않습니다
 - 농장 땅은 `LANDS`, 물건 종류는 `CATS`, 숲 모양은 `models.js`의 `WOOD`, 시각별 빛은 `farm.js`의 `SKY`(서울 시각)에 있습니다. 로그인하지 않은 사람의 농장은 그 기기에만 저장됩니다
-- 홈 배경: `js/scene.js`(언덕 그림, 시각에 맞는 하늘), `scene.css`(낮·새벽·노을·밤 색)
+- 홈의 3D 거리: `js/lobby.js`(카메라, 넘기기, 화질), `js/houses.js`(게임마다 하나씩 있는 건물. 새 게임을 만들면 `B`에 건물을 더합니다). 3D가 안 되면 `art/f_*.webp` 그림으로 바뀝니다
+- 그림: `art/`(`i_` 단추 아이콘, `f_` 얼굴, `c_` 카드, `w_` 넓은 카드). 손으로 그리지 않고 `tests/mock/art.html`의 3D 모양을 `node tests/mock/art.js`로 찍습니다
+- 글꼴: 큰 글자는 Black Han Sans(흰 글자에 짙은 테두리, `.out`), 읽는 글은 Noto Sans KR
+- 게임 탭 배경: `js/scene.js`(언덕 그림, 시각에 맞는 하늘), `scene.css`(낮·새벽·노을·밤 색)
 - 설정: `js/prefs.js`(기기마다 저장하는 값), `js/settings.js`(화면), `settings.css`. 새 설정은 `settings.js`의 `ROWS`에 한 줄을 더합니다
 - 빨리 열기: `js/update.js`(파일을 휴대폰에 저장, 새 버전으로 바꾸는 때, 홈 화면에 추가), `sw.js`(저장한 파일을 내줌), `files.json`(파일 목록과 버전). 파일을 하나라도 고치면 `tests`에서 `npm run pack`을 해야 목록이 맞습니다(`npm run deploy`는 저절로 합니다). 미리보기(포트가 있는 주소)에서는 켜지지 않습니다. `tests/offline.js`가 확인합니다
 - 앱 정보: `manifest.webmanifest`, `icons/`. 그림은 `tests`에서 `node art.js`로 다시 그립니다

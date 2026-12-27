@@ -14,3 +14,9 @@ export const pairsOf=uid=>({structuredQuery:{from:[{collectionId:'pairs'}],where
 // 탈퇴할 때 함께 지울 친구 자료의 이름들. ask(끝 주소, 보낼 것)은 Firestore에 물어보는 함수다
 export async function socialDocs(uid,root,ask){const[p,c]=await Promise.all([ask(root+':runQuery',pairsOf(uid)),ask(root+':batchGet',{documents:[`${root}/cards/${uid}`]})]),code=c[0]?.found?.fields?.code?.stringValue;
   return[...p.filter(x=>x.document).map(x=>x.document.name),`${root}/cards/${uid}`,...code?[`${root}/codes/${code}`]:[]]}
+
+// 사람마다 정해지는 캐릭터 얼굴. 번호로 고르기 때문에 어느 휴대폰에서 봐도 같다. 로그인하지 않았으면 두부
+const PALS=['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge'];
+export const faceOf=uid=>{if(!uid)return'tofu';let n=7;for(const c of String(uid))n=(n*31+c.charCodeAt(0))>>>0;return PALS[n%PALS.length]};
+export const faceArt=uid=>`art/f_${faceOf(uid)}.webp`;
+export const faceTint=uid=>({tofu:'#ffd0c4',egg:'#ffdf8f',kimbap:'#cdeec4',pancake:'#ffc9d8',tteok:'#ffd2a8',shrimp:'#c3cdff',mandu:'#ffc2ad',fridge:'#d9ccff'})[faceOf(uid)];

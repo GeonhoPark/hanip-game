@@ -39,23 +39,23 @@ canvas#v{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 @media(min-width:700px){.party{height:440px}.party img{object-position:50% 52%}.sheet{margin-top:-70px}.gt b{font-size:25px}}
 </style></head><body data-view="home">
 <canvas id="v" aria-hidden="true"></canvas>
-<main id="games" class="view" aria-label="게임"><div class="chips"></div><button class="feature" style="--d:#8a2413" data-say="시안이라 게임은 시작되지 않아요"><img class="ga" src="./art/w_mandu.webp" alt=""><span class="chip"><img src="./art/i_star.webp" alt="">오늘의 추천</span><span class="ft"><span><h2 class="out">만두 밀치기</h2><p>통통 부딪쳐 찜기 밖으로!</p></span><span class="pill out">플레이!</span></span></button><div class="grid"></div></main>
-<main id="friends" class="view" aria-label="친구"><div class="party"><img src="./art/party.webp" alt=""></div><div class="sheet"><div class="two"><button class="a out" data-say="방을 만들고 친구를 기다려요"><img src="./art/i_room.webp" alt="">방 만들기</button><button class="b out" data-say="방 번호 4자리를 적어요"><img src="./art/i_key.webp" alt="">번호로 입장</button></div>
+<main id="games" class="view" aria-label="게임"><div class="chips"></div><button class="feature" style="--d:#8a2413" data-say="시안이라 게임은 시작되지 않아요"><img class="ga" src="../../art/w_mandu.webp" alt=""><span class="chip"><img src="../../art/i_star.webp" alt="">오늘의 추천</span><span class="ft"><span><h2 class="out">만두 밀치기</h2><p>통통 부딪쳐 찜기 밖으로!</p></span><span class="pill out">플레이!</span></span></button><div class="grid"></div></main>
+<main id="friends" class="view" aria-label="친구"><div class="party"><img src="../../art/party.webp" alt=""></div><div class="sheet"><div class="two"><button class="a out" data-say="방을 만들고 친구를 기다려요"><img src="../../art/i_room.webp" alt="">방 만들기</button><button class="b out" data-say="방 번호 4자리를 적어요"><img src="../../art/i_key.webp" alt="">번호로 입장</button></div>
 <section class="card" id="asks"><h2>친구 신청이 왔어요</h2><div class="rows"></div></section>
 <section class="card" id="pals"><h2>내 친구 <small class="q" id="cnt"></small></h2><div class="rows"></div></section>
-<section class="card"><h2>친구 추가</h2><div class="code"><b aria-label="내 친구 코드">K7MD 3WQX</b><button class="sb send" data-say="내 코드를 카톡으로 보내요"><img src="./art/i_mail.webp" alt="">보내기</button></div><div class="add"><input id="fcode" placeholder="친구 코드 8자리" aria-label="친구 코드 8자리" maxlength="9" autocomplete="off"><button class="sb" data-say="친구 신청을 보냈어요">신청</button></div></section></div></main>
-<div class="top"><div class="me"><img src="./art/f_tofu.webp" alt="">배고픈두부</div><div class="coin"><img src="./art/i_coin.webp" alt="동전">1,240</div><button class="ic" aria-label="설정" data-say="설정을 열어요"><img src="./art/i_gear.webp" alt=""></button></div>
-<div class="side l"><button data-say="순위를 열어요"><img src="./art/i_trophy.webp" alt=""><span class="out">순위</span></button><button id="today" class="dot"><img src="./art/i_star.webp" alt=""><span class="out">추천</span></button></div>
-<div class="side r"><button class="dot" data-say="농장에 거둘 작물이 있을 때만 나와요"><img src="./art/i_harvest.webp" alt=""><span class="out">거두기</span></button></div>
+<section class="card"><h2>친구 추가</h2><div class="code"><b aria-label="내 친구 코드">K7MD 3WQX</b><button class="sb send" data-say="내 코드를 카톡으로 보내요"><img src="../../art/i_mail.webp" alt="">보내기</button></div><div class="add"><input id="fcode" placeholder="친구 코드 8자리" aria-label="친구 코드 8자리" maxlength="9" autocomplete="off"><button class="sb" data-say="친구 신청을 보냈어요">신청</button></div></section></div></main>
+<div class="top"><div class="me"><img src="../../art/f_tofu.webp" alt="">배고픈두부</div><div class="coin"><img src="../../art/i_coin.webp" alt="동전">1,240</div><button class="ic" aria-label="설정" data-say="설정을 열어요"><img src="../../art/i_gear.webp" alt=""></button></div>
+<div class="side l"><button data-say="순위를 열어요"><img src="../../art/i_trophy.webp" alt=""><span class="out">순위</span></button><button id="today" class="dot"><img src="../../art/i_star.webp" alt=""><span class="out">추천</span></button></div>
+<div class="side r"><button class="dot" data-say="농장에 거둘 작물이 있을 때만 나와요"><img src="../../art/i_harvest.webp" alt=""><span class="out">거두기</span></button></div>
 <button class="arr p" aria-label="앞 게임"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arr n" aria-label="다음 게임"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-<div class="foot"><div class="name" aria-live="polite"><span class="chip"></span><h1 class="out"></h1><p></p></div><div class="dots" aria-hidden="true"></div><div class="go"><button class="play out">플레이!</button><button class="duo out"><img src="./art/i_friends.webp" alt="">함께</button></div></div>
-<nav class="tabs"><button data-v="home" aria-current="page"><img src="./art/i_home.webp" alt=""><span>홈</span></button><button data-v="games"><img src="./art/i_game.webp" alt=""><span>게임</span></button><button data-v="friends"><img src="./art/i_friends.webp" alt=""><span>친구</span></button><button data-v="farm"><img src="./art/i_farm.webp" alt=""><span>농장</span></button></nav><div id="toast" role="status"></div>
+<div class="foot"><div class="name" aria-live="polite"><span class="chip"></span><h1 class="out"></h1><p></p></div><div class="dots" aria-hidden="true"></div><div class="go"><button class="play out">플레이!</button><button class="duo out"><img src="../../art/i_friends.webp" alt="">함께</button></div></div>
+<nav class="tabs"><button data-v="home" aria-current="page"><img src="../../art/i_home.webp" alt=""><span>홈</span></button><button data-v="games"><img src="../../art/i_game.webp" alt=""><span>게임</span></button><button data-v="friends"><img src="../../art/i_friends.webp" alt=""><span>친구</span></button><button data-v="farm"><img src="../../art/i_farm.webp" alt=""><span>농장</span></button></nav><div id="toast" role="status"></div>
 <script type="module">
 import * as T from '../../vendor/three.module.min.js';
 import {createLook} from '../../js/look.js';
 import {model,character} from '../../js/chars.js';
 import {shapes,woods} from '../../js/farm/models.js';
-import {parts} from './parts.js';
+import {parts} from '../../js/houses.js';
 import {games} from '../../js/games.js';
 let view='home';const $=q=>document.querySelector(q),night=location.search.includes('night'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;document.body.classList.toggle('night',night);
 // 보여줄 게임만 고른다: 최근에 한 게임, 오늘의 추천, 새 게임. 나머지는 게임 탭에 있다
@@ -93,7 +93,7 @@ const place=()=>{const p=.25;cam.position.set(cx,1.55+Math.sin(p)*D,4+Math.cos(p
 let last=0;function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(view!='home')return;cx+=(to-cx)*(1-Math.exp(-dt*9));sun.position.set(cx-7,17,13);sun.target.position.set(cx,0,0);place();
   pals.forEach((q,i)=>{if(Math.abs(i*GAP-cx)>GAP)return;q.happy-=dt;let up=0,sq=calm?0:Math.sin(now/260+i)*.018;if(q.h>=0){q.h+=dt/.6;up=Math.sin(Math.min(1,q.h)*Math.PI)*1.1;sq+=up*.06;if(q.h>=1){q.h=-1}}q.o.position.y=.29+up;const y=1+sq;q.o.scale.set(q.s/Math.sqrt(y),q.s*y,q.s/Math.sqrt(y));q.o.rotation.y=calm?0:Math.sin(now/900+i)*.16;q.look(q.happy>0?'happy':'idle',!calm&&(now/1000+i)%3.4<.12)});R.render(S,cam);window.ready=true}
 // ---- 게임 탭과 친구 탭
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},pic=(n,c)=>{const i=el('img',c);i.src='./art/'+n+'.webp';i.alt='';return i};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},pic=(n,c)=>{const i=el('img',c);i.src='../../art/'+n+'.webp';i.alt='';return i};
 let tm=0;function toast(t){const o=$('#toast');o.textContent=t;o.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>o.classList.remove('on'),2200)}
 function tab(v){if(v=='farm')return toast('농장은 지금 화면 그대로예요');view=v;document.body.dataset.view=v;for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-current',b.dataset.v==v?'page':'false');document.body.classList.remove('down');if(v!='home')$('#'+v).scrollTop=0}window.tab=tab;
 for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>tab(b.dataset.v);for(const b of document.querySelectorAll('[data-say]'))b.onclick=()=>toast(b.dataset.say);

@@ -45,7 +45,7 @@ const green=wet('#4f9f35',.45,.4),pale=wet('#dcecaa',.45,.4);
 const RG=[[.2,.155,.13],[.125,.085,.14]].map(([a,b,h])=>lathe([[b,0],[a,0],[a+.008,h/2],[a,h],[b,h],[b,0]],14));
 const rings=(at,p)=>RG.forEach((g,k)=>many(g,k?pale:green,at,p,!k));
 const seedG=sph(.055,6),seedM=wet('#fbe6b4',.45,.3),sesame=(at,p)=>many(seedG,seedM,at.map((a,i)=>[a[0],a[1],a[2],0,i*1.7,1.35,a[3]??1,1.9]),p,false);
-const label=(s,c,bg='#fff6df',w=256,h=128,px=54)=>tex(w,h,g=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=c;g.lineWidth=5;g.strokeRect(-9,9,w+18,h-18);g.fillStyle=c;g.font=px+'px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,w/2,h/2+2)});
+const label=(s,c,bg='#fff6df',w=256,h=128,px=54)=>tex(w,h,g=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=c;g.lineWidth=5;g.strokeRect(-9,9,w+18,h-18);g.fillStyle=c;g.font=px+'px "Black Han Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,w/2,h/2+2)});
 // 테두리에 색 줄이 있는 접시
 function dish(r,p,line='#2f5fe0',c='#fffaf2'){add(lathe([[0,0],[r*.6,0],[r*.68,.05],[r*.95,.27],[r,.33],[r*.98,.37],[r*.93,.35],[r*.7,.15],[r*.62,.11],[0,.11]],56),wet(c,.22,1,{side:2}),0,0,0,p);const l=add(new T.TorusGeometry(r*.87,.02,6,64),wet(line),0,.302,0,p,false);l.rotation.x=Math.PI/2}
 const bowl=(r,h,c,p,y=0)=>add(lathe([[0,0],[r*.45,0],[r*.48,h*.1],[r*.78,h*.4],[r*.97,h*.86],[r,h],[r*.94,h],[r*.72,h*.48],[r*.4,h*.2],[0,h*.18]],48),wet(c,.22,1,{side:2}),0,y,0,p);

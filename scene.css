@@ -3,13 +3,13 @@
 #hub[data-sky=dawn]{--s1:#ffc9c2;--s2:#ffe0cf;--s3:#fff3d6;--g1:#dbe6a6;--g2:#c3da86;--g3:#a9c96a;--t1:#8fbb5c;--t2:#9dc768;--sunc:#ffb37a;--cl:#fff3ec;--bird:#a8707c}
 #hub[data-sky=eve]{--s1:#ffb98a;--s2:#ffcfa0;--s3:#ffe6b8;--g1:#dcd98a;--g2:#c0cd6c;--g3:#a3bd56;--t1:#93ac49;--t2:#a2b852;--sunc:#ff8a4d;--cl:#ffe9da;--title:#a01c0d;--bird:#a35a3c;--pet:#f08a3c;--m1:#ffeccb}
 #hub[data-sky=night]{--s1:#27386e;--s2:#3b5092;--s3:#5468a6;--g1:#467569;--g2:#3a665a;--g3:#2f574b;--t1:#4f8370;--t2:#5b9079;--sunc:#fff2b8;--cl:#50639f;--wood:#6b4a35;--title:#ffe08a;--text:#fffef8;--star:1;--p1:#b0708e;--p2:#8fa3b8;--m1:#8f97b8;--m2:#8a4350;--m3:#aab3d0;--dim:.6;--halo:#1f3345b3}
-#hub header h1{color:var(--title)}#hub .shelf h2,#hub .none{color:var(--text)}#hub .shelf h2{-webkit-text-stroke:5px var(--halo);paint-order:stroke fill}
+#hub .none{color:var(--text)}
 .scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(var(--s1),var(--s2) 34%,var(--s3) 60%)}
 .scene svg,.scene i{position:absolute;display:block}.scene i{pointer-events:none}
 .heaven,.land,.l1,.l2,.l3,.walk,.flies{position:absolute;inset:0}.land,.flies{top:auto;height:44%}
 /* 해와 달, 별 */
 .stars{left:0;top:0;width:100%;height:55%;fill:#fff6cf;opacity:var(--star)}
-.sun{left:40.5%;top:calc(max(14px,env(safe-area-inset-top)) + 22px);width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--sunc)}
+.sun{left:64%;top:calc(max(12px,env(safe-area-inset-top)) + 84px);width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--sunc)}
 .sun::before,.sun::after{content:"";position:absolute;border-radius:50%;background:var(--sunc)}.sun::before{inset:-6px;opacity:.3;animation:glow 3.6s ease-in-out infinite}
 .sun::after{inset:-10px;opacity:.85;background:repeating-conic-gradient(var(--sunc) 0 14deg,#0000 14deg 45deg);-webkit-mask:radial-gradient(#0000 16.5px,#000 17px 22px,#0000 22.5px);mask:radial-gradient(#0000 16.5px,#000 17px 22px,#0000 22.5px);animation:spin 24s linear infinite}
 #hub[data-sky=night] .sun::after{display:none}

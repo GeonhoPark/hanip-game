@@ -1,4 +1,4 @@
-// 첫 화면. 홈(오늘의 추천, 최근에 한 게임, 함께 하기 좋은 게임)과 게임 탭(전체 목록, 종류, 찾기).
+// 첫 화면. 홈(3D 거리에서 캐릭터를 넘겨 게임 고르기, js/lobby.js)과 게임 탭(그림 카드 목록, 종류, 찾기).
 // 게임이 늘어도 고칠 것이 없다. js/games.js에 적힌 종류와 표시를 보고 저절로 채운다.
 import {rankButton} from './ranking.js';
 import {calm} from './prefs.js';
@@ -7,49 +7,49 @@ const btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=
 const plain=s=>s.normalize('NFC').toLowerCase().replace(/[\s!?.,]/g,'');
 // 날마다 다음 게임을 추천한다. 모든 사람에게 같은 게임이 나온다
 export const todays=(games,now=new Date())=>games[Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5)%games.length];
-const LEAF='<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 31V15" stroke="#3b7a1e" stroke-width="3.5" stroke-linecap="round"/><path d="M17 20C17 12 12 8 4 8c0 8 5 12 13 12z" fill="#58a02c"/><path d="M17 16c0-7 4-11 13-11 0 8-5 11-13 11z" fill="#7cc143"/></svg>';
-const RECENT=8,CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v4M8 20h8"/></svg>';
+const SHOW=7,pic=(name,cls)=>{const i=h('img',cls);i.src=`art/${name}.webp`;i.alt='';i.decoding='async';return i};
+const ARROW=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,KIND={대결:'fight',피하기:'shield',달리기:'bolt',쌓기:'stack'};
+// 홈에서 넘겨 볼 게임. 마지막에 한 게임, 오늘의 추천, 최근에 한 게임, 새 게임 차례로 몇 개만 고른다. 나머지는 게임 탭에 있다
+export function shown(games,seen,pick,n=SHOW){const fresh=games.filter(g=>g.fresh&&!seen.includes(g.id)).map(g=>g.id),rest=games.filter(g=>!seen.includes(g.id)).map(g=>g.id);return[...new Set([...seen.slice(0,1),pick,...seen.slice(1,3),...fresh,...rest,...seen])].slice(0,n)}
 
-export function createHome({home,all,store,games,canMulti,go,rank,news}){
+export function createHome({home,all,store,games,canMulti,go,rank,news,sky}){
   // ---- 최근에 한 게임
   const seen=()=>(store.get('recent')||'').split(',').filter(id=>games.some(g=>g.id==id));
   // 이 기능이 생기기 전에 하던 사람은 기록이 있는 게임으로 시작한다
   if(store.get('recent')==null){const p=store.get('page');store.set('recent',games.filter(g=>g.top(store)).sort((a,b)=>(b.id==p)-(a.id==p)).map(g=>g.id).join())}
-  const played=id=>store.set('recent',[id,...seen().filter(x=>x!=id)].join());
-  const isNew=(g,s)=>g.fresh&&!s.includes(g.id);
-  function tile(g,s,wide){const b=btn('game',null,()=>go(g.id)),i=h('img'),t=g.top(store);b.style.setProperty('--c',g.colors[1]);i.src=g.face;i.alt='';i.loading='lazy';b.append(i,h('b','',g.title));
-    if(wide)b.append(h('small','',t?`${t[0]} 최고 ${t[1].toLocaleString()}`:s.includes(g.id)?'기록 없음':'아직 안 해봤어요'));if(isNew(g,s))b.append(h('em','','NEW'));return b}
-  const cup=()=>{const b=rankButton('rkbtn','','전체 순위 보기',()=>rank(seen()[0]||todays(games).id));b.innerHTML=CUP;return b};
-  home.querySelector('header').insertBefore(cup(),home.querySelector('#who'));
+  const played=id=>store.set('recent',[id,...seen().filter(x=>x!=id)].join()),by=id=>games.find(g=>g.id==id);
+  const isNew=(g,s)=>g.fresh&&!s.includes(g.id),best=t=>`${t[0]} 최고 ${t[1].toLocaleString()}`;
 
-  // ---- 홈
-  const hero=h('section','hero'),strip=btn('strip',null,()=>go('farm')),rows=h('div');home.append(hero,strip,rows);
-  let tale=null;function drawStrip(){tale=news();strip.innerHTML=LEAF;strip.append(h('span','',tale.text),h('b','',tale.go))}
-  // 다 자랄 때까지 남은 시간은 1초마다 줄어든다
-  setInterval(()=>{if(!tale?.left||document.hidden||!strip.offsetParent)return;const ms=tale.left();if(ms<=0)drawStrip();else{const e=strip.querySelector('span'),t=tale.say(ms);if(e.textContent!=t)e.textContent=t}},250);
-  let star=null,act=null,chars=null;
-  function drawHero(){const g=todays(games);if(g==star)return;star=g;act=null;hero.setAttribute('aria-label','오늘의 추천');const c=g.colors;hero.style.cssText=`--a:${c[0]};--b:${c[1]};--c:${c[2]};--d:${c[4]}`;
-    hero.innerHTML='<svg viewBox="0 0 350 222" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C80 20 140 90 220 50S320 40 350 56V222H0z"/><path d="M0 160C80 120 150 190 230 152S320 150 350 162V222H0z"/></svg>';
-    const t=h('div','htext'),p=btn('go play','플레이!',()=>{act?.hop();setTimeout(()=>go(g.id),act&&!calm.matches?240:0)}),k=btn('poke',null,()=>act?.poke()),cv=h('canvas');p.setAttribute('aria-label',g.title+' 플레이');k.setAttribute('aria-label',g.title.split(' ')[0]+' 콕 누르기');cv.style.backgroundImage=`url(${g.face})`;k.append(cv);
-    t.append(h('span','','오늘의 추천'),h('h2','',g.title),h('p','',g.tag),p);hero.append(k,t);
-    (chars??=import('./chars.js')).then(m=>{if(star==g)act=m.actor(cv,g.id)}).catch(e=>console.warn('chars',e))}
-  function row(title,list,s,more){if(!list.length)return;const e=h('section','shelf'),d=h('div'),r=h('div','rail');d.append(h('h2','',title));if(more)d.append(more);r.append(...list.map(g=>tile(g,s)));e.append(d,r);rows.append(e)}
-  function drawHome(){drawHero();drawStrip();const s=seen(),by=id=>games.find(g=>g.id==id),duo=canMulti?games.filter(g=>g.duo):[];rows.replaceChildren();
-    row('최근에 한 게임',s.slice(0,RECENT).map(by),s);
-    row('친구와 하기 좋은 게임',duo,s,canMulti&&btn('mini','방 만들기',()=>go('multi')));
-    row(s.length?'아직 안 해본 게임':'이 게임은 어때요?',games.filter(g=>!s.includes(g.id)&&!duo.includes(g)).slice(0,RECENT),s)}
+  // ---- 홈: 스크롤 없이 한 화면. 가운데 캐릭터를 옆으로 밀어 게임을 고른다
+  const side=(cls,name,text,f)=>{const b=btn(cls,null,f);b.append(pic('i_'+name),h('span','out',text));return b};
+  const cv=h('canvas'),still=h('img','post'),cup=rankButton('rkbtn','','전체 순위 보기',()=>rank(list[at])),tip=side('tip2 dot','star','추천',()=>turn(list.indexOf(todays(games).id))),reap=side('reap dot','harvest','거두기',()=>go('farm')),left=btn('arr prev',null,()=>turn(at-1)),right=btn('arr next',null,()=>turn(at+1));
+  cv.id='lobby';cv.setAttribute('aria-hidden','true');still.alt='';cup.replaceChildren(pic('i_trophy'),h('span','out','순위'));left.innerHTML=ARROW('M15 5l-7 7 7 7');right.innerHTML=ARROW('M9 5l7 7-7 7');left.setAttribute('aria-label','앞 게임');right.setAttribute('aria-label','다음 게임');
+  const l=h('div','side l'),r=h('div','side r'),foot=h('section','hero'),name=h('div','name'),chip=h('span','chip'),title=h('h2','out'),line=h('p'),dots=h('div','dots'),acts=h('div','acts'),play=btn('go play','플레이!',()=>{const id=list[at];lobby?.hop();setTimeout(()=>go(id),lobby&&!calm.matches?260:0)}),duo=btn('go sec duo',null,()=>go('multi'));
+  l.append(cup,tip);r.append(reap);reap.hidden=true;foot.setAttribute('aria-label','게임 고르기');name.setAttribute('aria-live','polite');dots.setAttribute('aria-hidden','true');duo.append(pic('i_friends'),'함께');duo.setAttribute('aria-label','친구와 함께 하기');duo.hidden=!canMulti;name.append(chip,title,line);acts.append(play,duo);foot.append(name,dots,acts);home.append(cv,still,l,r,left,right,foot);
+  let list=[],at=0,lobby=null,asked=false,fade=0,star='';
+  function label(){const g=by(list[at]),s=seen(),t=g.top(store);chip.textContent=g.id==star?'오늘의 추천':isNew(g,s)?'새 게임':s.includes(g.id)?'최근에 한 게임':'이 게임은 어때요?';chip.classList.toggle('hot',g.id==star||!!isNew(g,s));title.textContent=g.title;line.textContent=t?best(t):g.tag;play.setAttribute('aria-label',g.title+' 플레이');[...dots.children].forEach((d,i)=>d.classList.toggle('on',i==at));still.src=`art/f_${g.id}.webp`;left.classList.toggle('off',!at);right.classList.toggle('off',at==list.length-1);left.disabled=!at;right.disabled=at==list.length-1}
+  function turn(i){if(i<0||i>=list.length||i==at)return;at=i;lobby?.go(i);clearTimeout(fade);if(calm.matches){label();return}name.classList.add('off');fade=setTimeout(()=>{label();name.classList.remove('off');lobby?.hop(.8)},170)}
+  home.addEventListener('keydown',e=>{if(e.key=='ArrowLeft')turn(at-1);else if(e.key=='ArrowRight')turn(at+1)});
+  let tale=null;function drawStrip(){tale=news();reap.hidden=!tale.ripe;if(star!=todays(games).id&&!home.hidden)drawHome()}
+  function drawHome(){const s=seen();star=todays(games).id;const next=shown(games,s,star);if(next.join()!=list.join()){list=next;at=0;dots.replaceChildren(...list.map(()=>h('i')));lobby?.set(list,0)}clearTimeout(fade);name.classList.remove('off');label();tale=news();reap.hidden=!tale.ripe;
+    // 3D 거리는 뒤에서 불러온다. 못 불러오거나 3D가 안 되는 기기에서는 캐릭터 그림으로 고른다
+    if(!asked){asked=true;import('./lobby.js').then(m=>{lobby=m.createLobby(cv,{store,still:()=>calm.matches,foot:()=>{const a=home.getBoundingClientRect(),b=foot.getBoundingClientRect(),lie=a.width>a.height&&a.height<=480;return lie?[(b.left-a.left)/2/a.width,b.bottom-a.top]:[.5,b.top-a.top]},moved:turn});lobby.sky(sky());lobby.set(list,at)}).catch(e=>{console.warn('lobby',e);lobby=null})}}
 
   // ---- 게임 탭: 종류를 고르거나 이름으로 찾는다
-  let kind='',find='';const chips=h('div','chips'),grid=h('div'),none=h('p','none'),box=h('input'),look=btn('look',null,()=>{const on=box.hidden;box.hidden=!on;look.setAttribute('aria-expanded',on);if(on)box.focus();else{box.value=find='';drawAll()}});
+  let kind='',find='';const chips=h('div','chips'),grid=h('div'),none=h('p','none'),box=h('input'),bar=h('div','pickbar'),look=btn('look',null,()=>{const on=box.hidden;box.hidden=!on;look.setAttribute('aria-expanded',on);if(on)box.focus();else{box.value=find='';drawAll()}});
   grid.id='list';grid.setAttribute('role','group');grid.setAttribute('aria-label','게임 목록');none.setAttribute('role','status');chips.setAttribute('role','group');chips.setAttribute('aria-label','게임 종류');
-  look.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg>';look.setAttribute('aria-label','게임 찾기');look.setAttribute('aria-expanded','false');
+  look.append(pic('i_search'));look.setAttribute('aria-label','게임 찾기');look.setAttribute('aria-expanded','false');
   box.type='search';box.id='find';box.hidden=true;box.placeholder='게임 이름을 적어 주세요';box.setAttribute('aria-label','게임 이름으로 찾기');box.autocomplete='off';box.oninput=()=>{find=plain(box.value);drawAll()};
-  for(const k of['',...new Set(games.map(g=>g.kind))]){const b=btn('',k||'전체',()=>{kind=k;drawAll()});b.dataset.k=k;chips.append(b)}
-  all.querySelector('header').append(cup(),look);all.append(box,chips,grid,none);
-  function drawAll(){const s=seen(),l=games.filter(g=>(!kind||g.kind==kind)&&(!find||plain(g.title+g.tag+g.kind).includes(find)));for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.k==kind);
-    grid.replaceChildren(...l.map(g=>{const b=tile(g,s,true);b.id='open-'+g.id;return b}));none.textContent=l.length?'':'찾는 게임이 없어요. 다른 이름으로 찾아보세요.'}
+  for(const k of['',...new Set(games.map(g=>g.kind))]){const b=btn('',k||'전체',()=>{kind=k;drawAll()});b.dataset.k=k;b.prepend(pic('i_'+(k?KIND[k]||'star':'all')));chips.append(b)}
+  bar.append(chips,look);all.append(bar,box,grid,none);
+  // big은 맨 위의 넓은 추천 카드
+  function card(g,s,big){const b=btn('game'+(big?' big':''),null,()=>go(g.id)),t=h('span','gt'),n=g.top(store),p=h('small','',n?best(n):g.tag),i=pic((big?'w_':'c_')+g.id,'ga');b.id='open-'+g.id;b.style.setProperty('--d',g.colors[4]);b.style.setProperty('--c',g.colors[1]);i.loading='lazy';if(n)p.prepend(pic('i_trophy'));t.append(h('b','',g.title),p);b.append(i);
+    if(big){const e=h('span','chip hot','오늘의 추천');e.prepend(pic('i_star'));b.append(e,t,h('span','pill out','플레이!'));return b}
+    if(isNew(g,s))b.append(h('em','','NEW'));if(g.duo&&canMulti){const d=h('i','with','함께');d.prepend(pic('i_friends'));b.append(d)}b.append(t);return b}
+  function drawAll(){const s=seen(),top=!kind&&!find?todays(games):null,l=games.filter(g=>g!=top&&(!kind||g.kind==kind)&&(!find||plain(g.title+g.tag+g.kind).includes(find)));for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.k==kind);
+    grid.replaceChildren(...top?[card(top,s,true)]:[],...l.map(g=>card(g,s)));none.textContent=grid.children.length?'':'찾는 게임이 없어요. 다른 이름으로 찾아보세요.'}
 
   // ---- 탭을 바꾸거나 게임에서 돌아와도 보던 자리를 지킨다
-  const at={home:0,games:0};for(const[k,e]of[['home',home],['games',all]])e.addEventListener('scroll',()=>{if(!e.hidden&&e.clientHeight)at[k]=e.scrollTop},{passive:true});
-  return{played,seen,strip:drawStrip,show(tab){const y=at[tab];home.hidden=tab!='home';all.hidden=tab!='games';const e=tab=='home'?home:all;tab=='home'?drawHome():drawAll();e.scrollTop=y}};
+  let y=0;all.addEventListener('scroll',()=>{if(!all.hidden&&all.clientHeight)y=all.scrollTop},{passive:true});
+  return{played,seen,strip:drawStrip,sky:()=>lobby?.sky(sky()),show(tab){const was=y;home.hidden=tab!='home';all.hidden=tab!='games';if(tab=='home')drawHome();else{drawAll();all.scrollTop=was}}};
 }
