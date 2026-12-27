@@ -1,26 +1,31 @@
-/* 모든 단추의 반투명 색. 모양과 크기는 각 화면의 css에 있고, 색만 여기서 정한다. 맨 마지막에 불러온다
-   풍경 위의 단추는 뒤를 흐리게 비추고, 흰 카드 안의 단추는 옅은 색을 깐다. 게임 중 단추는 느려지지 않게 흐림 없이 비추기만 한다
+/* 모든 단추는 색 없이 투명하다. 모양과 크기는 각 화면의 css에 있고, 비치는 정도만 여기서 정한다. 맨 마지막에 불러온다
+   풍경 위의 단추는 맑은 유리에 흰 글자와 짙은 테두리를 써서 뒤가 밝든 어둡든 읽힌다. 흰 카드 안의 단추는 옅은 그늘만 깐다
+   고른 단추는 색 대신 짙은 테두리로 알린다. 게임 중 단추는 느려지지 않게 흐림 없이 비추기만 한다
    카카오와 구글 단추는 두 회사가 정한 색을 지켜야 해서 바꾸지 않는다 */
-:root{--edge:inset 0 0 0 1px #ffffff4d,inset 0 2px 0 #ffffff73,inset 0 -5px 0 #0000001f,0 4px 12px #0b173326;--soft:inset 0 0 0 1px #7a4a1024,inset 0 1px 0 #ffffff80;
- --g-red:#f5321ac2;--g-blue:#2a58ffbd;--g-green:#2f9f1abd;--g-orange:#ff7600bd;--g-sun:#ffc51fb8;--g-tint:#a8650f24}
-.go,.acts .play,.pill{background:var(--g-red);box-shadow:var(--edge);-webkit-backdrop-filter:blur(8px) brightness(1.18);backdrop-filter:blur(8px) brightness(1.18)}
-.acts .play,.pill{background:var(--g-orange)}.go.sec,.acts .duo,#room .two .go{background:var(--g-blue);box-shadow:var(--edge)}#room .two #rnum{background:var(--g-green);box-shadow:var(--edge)}
-.go:disabled,.go.sec:disabled{background:#7a5f4733;color:#5f5145;box-shadow:var(--soft)}
-.freap,.fdone,.fsow,.fpok,.fback{background:var(--g-sun);box-shadow:var(--edge)}:is(.fsow,.fpok):disabled{background:#7a5f4733;color:#5a4030;box-shadow:var(--soft)}
-/* 풍경 위의 남색 유리 */
-.fbar .fedit,.fpal,.fsafe,.rback{background:var(--glass);color:#fff;box-shadow:var(--rim);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3)}
-#btns svg{stroke:#fff}#back,#btns button{background:#12234a99;color:#fff;box-shadow:var(--rim)}#jump{background:var(--g-blue);box-shadow:var(--edge)}
-.chips [aria-pressed=true],.look[aria-expanded=true],#farm nav .on{background:#ffc51fd1}
-/* 흰 카드 안의 단추 */
-.rnow:is(button),.sub button,#diff button,.rmode button,.rkmodes button,.items button,.ritem,.rclose,#tskip,.mini2,.pals2 .mini2,.fcats button{background:var(--g-tint);box-shadow:var(--soft)}
-#diff button[aria-pressed=true],.rmode button[aria-pressed=true],.rkmodes [aria-pressed=true]{background:var(--g-sun);box-shadow:inset 0 0 0 3px var(--brown)}
-.seg{background:var(--g-tint)}.seg button[aria-pressed=true],.setadd,.rkfoot button,.pals2 .pcode .mini2,.ftray .fwiden{background:var(--g-sun);box-shadow:var(--soft)}
-.ftray button{background:#8fcb3a4d}.fcats [aria-pressed=true]{background:#43200fd1}.pals2 .pgo{background:#6fc4304d}
-.pals2 .pyes:not(.pgo){background:#1f7a10d1}.pals2 .padd .mini2{background:#12234ad1}.pout{background:#c01f0ed9!important}#rinv,.say button,.rkall{background:#1c4fd0d1;box-shadow:var(--soft)}#rsay{background:#ffffff8c}
+:root{--line:#2b1a14;--clear:#ffffff2e;--tint:#2b1a1412;--glass:var(--clear);
+ --edge:inset 0 0 0 1.5px #ffffff9e,inset 0 3px 0 #ffffff66,inset 0 -5px 0 #00000014,0 3px 10px #0b173333;--rim:inset 0 0 0 1.5px #ffffff9e,inset 0 2px 0 #ffffff59,0 2px 8px #0b17332e;
+ --soft:inset 0 0 0 1.5px #2b1a1429,inset 0 1px 0 #ffffff80;--pick:inset 0 0 0 3px var(--brown)}
+/* 풍경 위 */
+.go,.acts .play,.pill,.go.sec,.acts .duo,#room .two .go,#room .two #rnum,.freap,.fdone,.fsow,.fpok,.fback,#jump,#knob{--ol:var(--line);background:var(--clear);color:#fff;box-shadow:var(--edge)}
+.go,.pill,.freap,.fdone,.fsow,.fpok,.fback{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.fbar .fedit,.fpal,.fsafe,.rback,#back,#btns button{background:var(--clear);color:#fff;box-shadow:var(--rim)}
+.fbar .fedit,.fpal,.fsafe,.rback{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+#who,#coins,.name p,.chips button,.look,.fcoin,.fbar .go,.pill,.freap,.fdone,.fsow,.fpok,.fback,.fpal,.fsafe,.rback,#back,#jump{color:#fff;-webkit-text-stroke:4px var(--line);paint-order:stroke fill;stroke-linejoin:round}
+#btns svg{stroke:#fff}#btns svg,.arr svg{filter:drop-shadow(0 0 1px var(--line)) drop-shadow(0 0 1px var(--line)) drop-shadow(0 1px 1px var(--line))}
+.chips [aria-pressed=true],.look[aria-expanded=true],#farm nav .on{background:#ffffff8c;box-shadow:inset 0 0 0 3px #fff,0 2px 8px #0b17332e}
+#room .two .go,.fbar .go,.freap,.fsow,.fpok,.fback,#jump{-webkit-text-stroke-width:3.5px}.chips [aria-pressed=true]{color:var(--dark);-webkit-text-stroke:0}
+/* 흰 카드 안. 큰 단추만 그늘이 조금 더 짙다 */
+.card .go,#login .go,#farm section .go{background:#2b1a1424;color:var(--brown);-webkit-text-stroke:0;box-shadow:var(--soft),inset 0 -5px 0 #2b1a1414;-webkit-backdrop-filter:none;backdrop-filter:none}
+.go:disabled:disabled,#login .go:disabled,#farm section .go:disabled{-webkit-text-stroke:0;background:#7a5f4714;color:#76675b;box-shadow:inset 0 0 0 1.5px #2b1a141f}
+.rnow:is(button),.sub button,#diff button,.rmode button,.rkmodes button,.items button,.ritem,.rclose,#tskip,.mini2,.pals2 .mini2,.fcats button,.setadd,.rkfoot button,.pals2 .pcode .mini2,.pals2 .padd .mini2,.pals2 .pyes,.pals2 .pgo,.ftray button,.ftray .fwiden,.pout,#rinv,.say button,.rkall{background:var(--tint)!important;color:var(--brown);box-shadow:var(--soft)}
+#diff button[aria-pressed=true],.rmode button[aria-pressed=true],.rkmodes [aria-pressed=true],.fcats [aria-pressed=true],.ftray [aria-pressed=true]{background:#2b1a1429!important;color:var(--brown);box-shadow:var(--pick)}
+.seg{background:var(--tint)}.seg button[aria-pressed=true]{background:#ffffffd9;box-shadow:var(--pick)}.pout{color:#b3240f!important}.ftray img{border-radius:14px}#rsay{background:#ffffff8c}
+/* 노란 대기실 위 */
+#room .rback,#room #rinv{background:#ffffff59!important;color:var(--brown);-webkit-text-stroke:0;box-shadow:var(--rim)}
 /* 아래쪽 메뉴 */
-#tabs{background:#fffef8bf;box-shadow:inset 0 1px 0 #ffffffb3,0 -2px 12px #0b17331f;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}#tabs button{color:#54301d}#tabs [aria-current]::before{background:#ffc51fb8;box-shadow:var(--soft)}
+#tabs{background:#fffef8bf;box-shadow:inset 0 1px 0 #ffffffb3,0 -2px 12px #0b17331f;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}#tabs button{color:#54301d}#tabs [aria-current]::before{background:#2b1a141f;box-shadow:var(--soft)}
 /* 투명한 화면이 불편해서 휴대폰에서 꺼 둔 사람 */
-@media(prefers-reduced-transparency:reduce){:root{--g-red:#f5432d;--g-blue:#2f6cee;--g-green:#3a9a25;--g-orange:#ff9a1c;--g-sun:#ffcf33;--g-tint:#fff0c9;--glass:#2b3c60}#tabs{background:#fffef8}#back,#btns button{background:#2b3c60}}
+@media(prefers-reduced-transparency:reduce){:root{--clear:#6d625b;--tint:#ece6df}#tabs{background:#fffef8}.card .go,#login .go,#farm section .go{background:#d5cdc5}}
 /* 글자를 단추 가운데로. 큰 글자(Black Han Sans)는 글꼴이 위로 치우쳐 있어 그만큼 내린다. 확인: tests/mid.js */
 .go:not(.two .go){padding-top:.2em!important;padding-bottom:0!important}
 #back,.rback,.sub button,#diff button,.rmode button,.rkmodes button,.rkfoot button,.items button,.ritem,.rclose,.mini2,.pals2 .mini2,#tskip,#rinv,.say button,#rsay,.rkall,#jump,#btns button,.setadd,.lbtns button{padding-top:0!important;padding-bottom:0!important}
