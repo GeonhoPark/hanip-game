@@ -86,4 +86,4 @@ https://hanip-login.hanipgame.workers.dev/kakao/events
 2. Authentication → Users → **사용자 추가**에서 `아이디@mini-bddfc.web.app`과 비밀번호를 적습니다. 관리자 페이지에서는 앞의 아이디만 적으면 됩니다.
 3. 만든 계정의 번호(UID)를 Firestore의 `admins/<번호>` 문서와 Realtime Database의 `admins/<번호>`=`true`에 적습니다. 적지 않은 계정은 로그인해도 아무것도 볼 수 없습니다.
 
-비밀번호를 잊으면 콘솔에서 계정을 지우고 새로 만든 다음 3번을 다시 합니다. 관리자를 빼려면 `admins`의 두 곳에서 지웁니다.
+비밀번호를 잊었거나 바꾸려면 `tests`에서 `npm run admin:password -- 아이디`를 하고 새 비밀번호를 두 번 적습니다. 계정은 그대로라 3번을 다시 하지 않아도 됩니다. (비밀번호 칸은 한글을 받지 않으므로 영어, 숫자, 기호만 씁니다) 관리자를 빼려면 `admins`의 두 곳에서 지웁니다.
