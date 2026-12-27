@@ -18,6 +18,7 @@ body:has(#farm:not([hidden]):not(.deco)) #tabs{display:flex}
 /* 자라는 밭 위의 남은 시간 */
 .ftimes{position:absolute;inset:0;overflow:hidden;pointer-events:none}.ftimes[hidden]{display:none}.ftimes span{position:absolute;left:0;top:0;padding:3px 10px;border-radius:99px;background:#2b151299;color:#fffef8;font-size:15px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* 심으려고 고른 밭 */
+.ftimes .fsail{text-align:center;border-radius:14px;padding:4px 12px 5px;font-weight:800}.ftimes .fsail small{display:block;font-size:12px;font-weight:600;opacity:.9}
 .ftimes .pick{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;background:#4c9124;box-shadow:0 0 0 3px #fffef8;font-size:20px;font-weight:900}
 /* 꾸미기의 종류 단추, 땅 넓히기 */
 .fcats{display:flex;gap:6px;margin:0 -20px;padding:0 20px;overflow-x:auto;scrollbar-width:none}.fcats::-webkit-scrollbar{display:none}.fcats button{flex:none;min-height:44px;padding:0 15px;border-radius:99px;background:#fff0c9;color:var(--brown);font-size:16px}.fcats [aria-pressed=true]{background:var(--brown);color:#fffef8}

@@ -4,17 +4,17 @@ import * as T from '../../vendor/three.module.min.js';
 import {createLook,createQuality} from '../look.js';
 import {calm as still,skyHour} from '../prefs.js';
 import {shapes,friend,woods} from './models.js';
-import {createPlan,CROPS,THINGS,CATS,SIZE,MAX,FIELDS,span,josa,seoulHour} from './plan.js';
+import {createPlan,CROPS,THINGS,CATS,SIZE,WIDE,DEEP,LEFT,MAX,FIELDS,span,josa,seoulHour} from './plan.js';
 import {createCoast,noWood,woodTall} from './coast.js';
 import {createDock} from './dock.js';
-import {NORTH,SAND,WATER,WAVE} from './sea.js';
+import {NORTH,SAND,WATER,WAVE,TRIPS} from './sea.js';
 const H=SIZE/2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),PITCH=.68,FOV=30,TAN=Math.tan(FOV*Math.PI/360);
 const PAL={tofu:'두부',egg:'계란',kimbap:'김밥',pancake:'팬케이크',tteok:'떡',shrimp:'새우',mandu:'만두',fridge:'푸딩',chef:'셰프 두부',pang:'도시락',tok:'주먹밥'};
 // 서울 시각에 따른 빛. [시각, 안개 색, 해 색, 해 세기, 하늘빛, 주변빛, 밤 정도, 해 위치]. 사이 시각은 앞뒤를 섞는다
 // 해는 아침에 왼쪽, 한낮에 머리 위, 저녁에 오른쪽에 있다. 보는 사람 등 뒤로 지나가면 그림자가 물건 뒤에 숨는다
 const DARK=['#1d3a52','#9db8ff',.95,.33,.15,1,[-15,20,8]],SKY=[[0,...DARK],[5,...DARK],[6.2,'#e8bfa8','#ffc2a0',1.9,.32,.26,.35,[-18,14,8]],[8,'#b0dcbc','#ffeccc',3.2,.28,.33,0,[-17,17,8]],[11,'#a8dab4','#fff0da',3.5,.28,.34,0,[-14,22,7]],[14.5,'#a8dab4','#fff0da',3.5,.28,.34,0,[14,22,-3]],[16,'#b4d9a8','#ffe9c4',3.4,.28,.33,0,[17,19,-3]],[18.3,'#f5c396','#ffb272',3.1,.34,.32,.2,[19,15,-3]],[19.3,'#5a5a86','#b79be0',1.3,.33,.19,.8,[16,17,2]],[20.3,...DARK],[24,...DARK]];
 // 불이 켜지는 물건과 전구 높이
-const BULB={lamp:0,post:-.58},pics={};
+const BULB={lamp:0,post:-.58,float:-.8},pics={};
 const STAGE=o=>o.k!='field'?o.k:['soil','sprout','young',o.c][o.st||0];
 const ART=n=>`<img src="art/i_${n}.webp" alt="">`;
 const HTML=`<canvas id="fview" aria-label="내 농장. 끌어서 둘러보고 두 손가락으로 확대하거나 돌려요"></canvas>
@@ -44,14 +44,14 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   const wood=woods(),woodMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),wildM=[],Z=new T.Object3D();let leafShade=true;
   function plantWoods(){let seed=77;const R=()=>(seed=seed*16807%2147483647)/2147483647,c=new Map(),CELL=24;for(const m of wildM.splice(0)){S.remove(m);m.dispose()}const half=plan.land/2+.35,
       put=(k,x,z,s)=>{const id=k+Math.floor(x/CELL)+','+Math.floor(z/CELL);if(!c.has(id))c.set(id,{k,l:[]});Z.position.set(x,-.05,z);Z.rotation.set(0,R()*6.28,0);Z.scale.set(s*(.9+R()*.25),s*(.9+R()*.3),s*(.9+R()*.25));Z.updateMatrix();c.get(id).l.push(Z.matrix.clone())};
-    // [안쪽 끝, 바깥 끝, 간격, 덩어리인지]
-    for(const[a,b,g,far]of[[0,17,1.25],[17,34,2.3],[34,96,5.2,true]])for(let z=-b+g/2;z<b;z+=g)for(let x=-b+g/2;x<b;x+=g){const r1=R(),r2=R(),r3=R(),X=x+(r1-.5)*g*.7,Y=z+(r2-.5)*g*.7,d=Math.max(Math.abs(X),Math.abs(Y));if(Math.max(Math.abs(x),Math.abs(z))<a)continue;const e=d-half;if(e<.45||noWood(X,Y,far))continue;
-      if(far){put('grove',X,Y,6.4+r3*2);continue}const tall=Math.min(a?3.5:2.7,.3+e*.62,woodTall(X,Y));if(tall<1.05)put(r3<.3?'bloom':'bush',X,Y,Math.max(.75,tall));else put(r3<.45?'pine':'leafy',X,Y,tall*(.8+r3*.45))}
+    // ed: 농장 끝에서 떨어진 거리. [안쪽 끝, 바깥 끝, 간격, 덩어리인지]
+    const w2=plan.land/2+.35,h2=plan.deep/2+.35,o1=Math.max(6,17-w2),ed=(x,z)=>Math.max(Math.abs(x)-w2,Math.abs(z-plan.cz)-h2);for(const[a,b,g,far]of[[-99,o1,1.25],[o1,o1+17,2.3],[o1+17,o1+79,5.2,true]]){const E=w2+b+Math.abs(plan.cz);for(let z=-E+g/2;z<E;z+=g)for(let x=-E+g/2;x<E;x+=g){const r1=R(),r2=R(),r3=R(),X=x+(r1-.5)*g*.7,Y=z+(r2-.5)*g*.7,q=ed(x,z);if(q<a||q>=b)continue;const e=ed(X,Y);if(e<.45||noWood(X,Y,far))continue;
+      if(far){put('grove',X,Y,6.4+r3*2);continue}const tall=Math.min(a>0?3.5:2.7,.3+e*.62,woodTall(X,Y));if(tall<1.05)put(r3<.3?'bloom':'bush',X,Y,Math.max(.75,tall));else put(r3<.45?'pine':'leafy',X,Y,tall*(.8+r3*.45))}}
     // 구역으로 나눠 두면 화면과 그림자 범위에 없는 숲은 그리지 않는다
     for(const{k,l}of c.values()){const m=new T.InstancedMesh(wood[k],woodMat,l.length);l.forEach((x,i)=>m.setMatrixAt(i,x));m.computeBoundingSphere();m.castShadow=leafShade&&k!='grove';m.receiveShadow=k!='grove';S.add(m);wildM.push(m)}}
   // 가진 땅의 크기에 맞춰 잔디, 테두리, 숲을 다시 놓는다
-  function lay(){const n=plan.land;lawn.scale.set(n,n,1);lawn.material.map.repeat.set(n/2,n/2);rim.scale.set(n+.7,n+.7,1);const on=grid?.visible;if(grid){S.remove(grid);grid.dispose()}grid=new T.GridHelper(n,n,'#fffef8','#fffef8');grid.position.y=.02;grid.material.transparent=true;grid.material.opacity=.55;grid.visible=!!on;S.add(grid);plantWoods();coast?.lay()}
-  let coast=null;lay();
+  function lay(){const n=plan.land,D=plan.deep,cz=plan.cz;lawn.position.z=rim.position.z=cz;lawn.scale.set(n,D,1);lawn.material.map.repeat.set(n/2,D/2);rim.scale.set(n+.7,D+.7,1);const on=grid?.visible;if(grid){S.remove(grid);grid.geometry.dispose()}const l=[];for(let i=0;i<=n;i++)l.push(i-n/2,0,-D/2,i-n/2,0,D/2);for(let i=0;i<=D;i++)l.push(-n/2,0,i-D/2,n/2,0,i-D/2);grid=new T.LineSegments(new T.BufferGeometry(),lineM);grid.geometry.setAttribute('position',new T.Float32BufferAttribute(l,3));grid.position.set(0,.02,cz);grid.visible=!!on;S.add(grid);plantWoods();coast?.lay()}
+  let coast=null;const lineM=new T.LineBasicMaterial({color:'#fffef8',transparent:true,opacity:.55});lay();
   const mark=flat(1,new T.MeshBasicMaterial({color:'#ffc93d',transparent:true,opacity:.6,depthWrite:false,depthTest:false}));mark.renderOrder=3;mark.visible=false;
   // 심을 수 있는 밭(하얀색)과 고른 밭(노란색) 표시
   const spots=new T.InstancedMesh(new T.PlaneGeometry(1.9,1.9).rotateX(-Math.PI/2),new T.MeshBasicMaterial({transparent:true,opacity:.5,depthWrite:false,depthTest:false}),FIELDS);spots.count=0;spots.renderOrder=3;spots.frustumCulled=false;S.add(spots);const YES=new T.Color('#ffc21a'),MAY=new T.Color('#fffef8');
@@ -72,7 +72,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
       Q.position.set(x,y,z);Q.rotation.set(0,o.r*Math.PI/2,0);Q.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));Q.updateMatrix();const k=STAGE(o),m=M[k];m.list[c[k]]=o.id;m.setMatrixAt(c[k]++,Q.matrix);if(k=='house')M.lit.setMatrixAt(c.lit++,Q.matrix);
       if(o.k in BULB){Q.position.y=y+BULB[o.k];Q.updateMatrix();M.bulb.setMatrixAt(c.bulb,Q.matrix);Q.position.y=.06;Q.scale.setScalar(1);Q.updateMatrix();glow.setMatrixAt(c.bulb++,Q.matrix)}}
     // 빈 잔디에는 풀과 들꽃이 듬성듬성 난다
-    Q.rotation.set(0,0,0);for(let y=plan.lo;y<plan.lo+plan.land;y++)for(let x=plan.lo;x<plan.lo+plan.land;x++){const h=Math.sin(x*12.9898+y*78.233)*43758.5453,f=h-Math.floor(h);if(f>.42||!plan.free('path',x,y))continue;const k=f<.07?'daisy':'tuft';Q.position.set(x+.5-H+(f*9%1-.5)*.6,0,y+.5-H+(f*23%1-.5)*.6);Q.rotation.y=f*40;Q.scale.setScalar(.8+f);Q.updateMatrix();M[k].setMatrixAt(c[k]++,Q.matrix)}
+    Q.rotation.set(0,0,0);for(let y=plan.ly;y<plan.ly+plan.deep;y++)for(let x=plan.lo;x<plan.lo+plan.land;x++){const h=Math.sin(x*12.9898+y*78.233)*43758.5453,f=h-Math.floor(h);if(f>.42||!plan.free('path',x,y))continue;const k=f<.07?'daisy':'tuft';Q.position.set(x+.5-H+(f*9%1-.5)*.6,0,y+.5-H+(f*23%1-.5)*.6);Q.rotation.y=f*40;Q.scale.setScalar(.8+f);Q.updateMatrix();M[k].setMatrixAt(c[k]++,Q.matrix)}
     for(const k in M){if(k=='blades'||k=='coin')continue;M[k].count=c[k];M[k].instanceMatrix.needsUpdate=true;if(c[k])M[k].computeBoundingSphere()}
     glow.count=c.bulb;glow.instanceMatrix.needsUpdate=true;if(c.bulb)glow.computeBoundingSphere();dirty=again}
   // 늘 움직이는 것: 풍차 날개, 거둘 밭 위의 동전
@@ -105,7 +105,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   function panel(){const o=trial||plan.get(quick),box=$('.fput');box.hidden=!o;$('.fdeco').hidden=!editing||!!trial;if(!editing){$('.fbar').hidden=!!o;grid.visible=!!o}coast.grid.visible=grid.visible&&plan.sea.on;if(!o)return;
     const n=plan.bag[o.k],price=trial?n?` · 가방에 ${n}개`:` · 동전 ${THINGS[o.k].cost}`:'',why=trial&&plan.can(o.k),ok=!trial||!why&&plan.free(o.k,o.x,o.y);$('.fput strong').textContent=THINGS[o.k].name+price;$('.fpkeep').hidden=!!trial||!THINGS[o.k].cost;$('.fpno').hidden=!trial;$('.fpsell').hidden=!THINGS[o.k].cost||!!trial&&!n;$('.fpsell').textContent=`팔기 +${THINGS[o.k].cost}`;
     const b=$('.fpok');b.disabled=!ok;b.textContent=!trial?'다 됐어요':ok?'여기에 놓기':why||'여기에는 놓을 수 없어요'}
-  const nearest=(k,cx,cy)=>{let b=null;const n=THINGS[k].n;for(let y=-NORTH;y<SIZE;y++)for(let x=0;x<SIZE;x++)if(plan.free(k,x,y)){const d=Math.hypot(x+n/2-cx,y+n/2-cy);if(!b||d<b[0])b=[d,x,y]}return b};
+  const nearest=(k,cx,cy)=>{let b=null;const n=THINGS[k].n;for(let y=-NORTH;y<DEEP;y++)for(let x=-LEFT;x<WIDE-LEFT;x++)if(plan.free(k,x,y)){const d=Math.hypot(x+n/2-cx,y+n/2-cy);if(!b||d<b[0])b=[d,x,y]}return b};
   // 물건을 고르면 화면 가운데에서 가까운 빈 자리에 반투명하게 보여준다. 아직 사지 않는다
   function add(k){const why=plan.can(k),b=why?null:THINGS[k].wet&&W.z>-9?nearest(k,5,-7):nearest(k,W.x+H,W.z+H);if(why||!b)return say(why||'빈 땅이 없어요. 땅을 넓히거나 다른 것을 치워 주세요');
     trial={id:-1,k,x:b[1],y:b[2],r:last1?.k==k?last1.r:0};if(b[2]<0&&W.z>-9){wide=false;Object.assign(W,near(),{x:b[1]+.5-H,z:b[2]+3-H})}choose(0);shade();panel();say('끌거나 땅을 눌러 자리를 정하고, 마음에 들면 놓기를 누르세요',7000)}
@@ -116,7 +116,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
     if(b){W.x+=b[1]-t.x;W.z+=b[2]-t.y;bound();trial={...t,x:b[1],y:b[2]};panel();say(`놓았어요. 이어서 놓거나 그만하려면 취소를 누르세요`);return}
     stop();choose(o.id);if(cat=='bag')shelf(cat);say(`${josa(THINGS[t.k].name,'을','를')} 놓았어요`)}
   // 손가락이 가리키는 곳이 물건의 가운데가 되게 옮긴다. 땅 밖으로는 나가지 않는다
-  const fit=(k,x,y)=>{const t=THINGS[k];x=Math.round(x);y=Math.round(y);if(plan.sea.on&&t.cost&&(t.wet||y+t.n<=0)&&k!='field')return[cl(x,0,SIZE-t.n),t.wet?cl(y,WATER[0],WATER[1]+1-t.n):cl(y,SAND[0],SAND[1]+1-t.n)];const a=plan.lo,m=a+plan.land-t.n;return[cl(Math.round(x),a,m),cl(Math.round(y),a,m)]};
+  const fit=(k,x,y)=>{const t=THINGS[k];x=Math.round(x);y=Math.round(y);if(plan.sea.on&&t.cost&&(t.wet||y+t.n<=0)&&k!='field')return[cl(x,plan.shore[0],plan.shore[1]-t.n),t.wet?cl(y,WATER[0],WATER[1]+1-t.n):cl(y,SAND[0],SAND[1]+1-t.n)];return[cl(x,plan.lo,plan.lo+plan.land-t.n),cl(y,plan.ly,plan.ly+plan.deep-t.n)]};
   // 꾹 누르면 물건을 든다. 끌어서 놓으면 끝나고, 끌지 않고 손을 떼면 돌리기와 가방에 넣기가 나온다
   function grab(){const o=g&&!g.two&&!g.moved&&plan.get(g.h.id);if(!o)return;dock.close();seeds(false);if(who)lead(null);quick=o.id;$('.fput').hidden=true;$('.fbar').hidden=true;grid.visible=true;coast.grid.visible=plan.sea.on;drag={id:o.id,x:o.x,y:o.y,ok:true};dirty=true;try{navigator.vibrate?.(20)}catch{}say('끌어서 놓거나, 손을 떼고 옮길 칸을 누르세요')}
   function drop(){quick=0;panel()}
@@ -134,7 +134,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   $('.fwhole').onclick=()=>{dock.close();port=false;wide=!wide;Object.assign(W,wide?far():near())};$('.fturn').onclick=()=>{W.a+=Math.PI/2};$('.fnight').onclick=()=>{flip=!flip;light(myHour)};
   $('.fpal').onclick=()=>lead(null);$('.fback').onclick=()=>visit?.();$('.fsafe').onclick=()=>guest?.();
   // ---- 항구. 배 단추를 누르면 바다로 가고, 창을 닫은 뒤 다시 누르면 농장으로 돌아온다
-  let port=false;const coastal=(z=-16.6)=>({x:3.2,z,d:cl(25/Math.min(1,W0/H0*1.45),25,42),a:Math.round((W.a-.4)/6.2832)*6.2832+.4});
+  let port=false;const coastal=z=>{const out=plan.sea.on&&plan.sea.boats.some(b=>b.st=='out')&&z==null;return{x:out?1.4:3.2,z:z??(out?-22.2:-16.6),d:out?cl(36/Math.min(1,W0/H0*1.75),36,46):cl(25/Math.min(1,W0/H0*1.45),25,42),a:Math.round((W.a-.4)/6.2832)*6.2832+.4}};
   function toSea(k){if(!plan.sea.on||k=='grow')k='';wide=false;port=true;if(who)lead(null);Object.assign(W,coastal(k=='fish'?coast.tip()+1.2:undefined));if(!$('.fsea').hidden){const s=W0>H0?.02:.13;if(H0<=480){W.x+=Math.cos(W.a)*5.5;W.z-=Math.sin(W.a)*5.5}W.x+=Math.sin(W.a)*W.d*s;W.z+=Math.cos(W.a)*W.d*s}}
   const dock=createDock({el,plan,coast,say,changed:()=>changed(),view:k=>{say('');seeds(false);$('.fbar').hidden=true;toSea(k)},shut:()=>{$('.fbar').hidden=editing;if(port)toSea()},pic:k=>{shoot([k]);return pics[k]}});
   $('.fport').onclick=()=>{if(editing){port=!port;wide=false;Object.assign(W,port?coastal():near());return}if(port&&!dock.open){port=false;Object.assign(W,near());return}if(dock.open)return dock.close();if(visit){if(plan.sea.on)toSea();else say('친구는 아직 항구를 열지 않았어요');return}dock.show()};
@@ -161,27 +161,28 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   let cat=CATS[0][0];function shelf(k){const same=k==cat,box=$('.fdeco .ftray'),y=box.scrollLeft;cat=k;for(const b of $('.fcats').children){const on=b.dataset.cat==k;b.setAttribute('aria-pressed',on);if(on)$('.fcats').scrollLeft=b.offsetLeft-$('.fcats').clientWidth/2+b.offsetWidth/2}
     box.replaceChildren();deck=[];box.classList.toggle('fnote',k=='land'||k=='bag'&&!Object.keys(plan.bag).length);
     const note=(t,b)=>{const p=document.createElement('p');p.textContent=t;box.append(p);if(b)box.append(b)};
-    if(k=='land'){const n=plan.next;if(!n)return note(`땅을 끝까지 넓혔어요! 지금 ${plan.land}×${plan.land}칸이에요.`);const b=document.createElement('button');b.type='button';b.className='fwiden';b.draw=()=>{b.textContent=`동전 ${n[1].toLocaleString()}`;b.classList.toggle('poor',plan.coins<n[1])};b.setAttribute('aria-label',`동전 ${n[1]}개로 땅 넓히기`);b.onclick=widen;deck=[b];b.draw();return note(`${plan.land}×${plan.land}칸 → ${n[0]}×${n[0]}칸. 숲을 치우고 땅을 넓혀요.`,b)}
+    if(k=='land'){const n=plan.next;if(!n)return note(`땅을 끝까지 넓혔어요! 지금 ${plan.land}×${plan.deep}칸이에요.`);const b=document.createElement('button');b.type='button';b.className='fwiden';b.draw=()=>{b.textContent=`동전 ${n[1].toLocaleString()}`;b.classList.toggle('poor',plan.coins<n[1])};b.setAttribute('aria-label',`동전 ${n[1]}개로 땅 넓히기`);b.onclick=widen;deck=[b];b.draw();return note(`${plan.land}×${plan.deep}칸 → ${n[0]}×${n[2]}칸. ${n[0]>SIZE?'바닷가를 따라 땅이 길어져요.':'숲을 치우고 땅을 넓혀요.'}`,b)}
     const L=Object.keys(THINGS).filter(t=>k=='bag'?plan.bag[t]:THINGS[t].c==k);if(!L.length)return note('가방이 비어 있어요. 농장의 물건을 고르고 "가방에"를 눌러 보세요.');shoot(L);
     deck=L.map(k=>tile(box,k,THINGS[k].name,()=>add(k),(b,q)=>{const n=plan.bag[k]||0;q.textContent=n?`가방에 ${n}개`:`동전 ${THINGS[k].cost}`;q.classList.toggle('own',!!n);b.classList.toggle('poor',!n&&plan.coins<THINGS[k].cost)}));for(const b of deck)b.draw();box.scrollLeft=same?y:0}
-  function widen(){const why=plan.widen();if(why)return say(why);lay();changed();shelf('land');wide=true;Object.assign(W,far());say(`땅이 ${plan.land}×${plan.land}칸으로 넓어졌어요!`)}
+  function widen(){const why=plan.widen();if(why)return say(why);lay();changed();shelf('land');wide=true;Object.assign(W,far());say(`땅이 ${plan.land}×${plan.deep}칸으로 넓어졌어요!`)}
 
   // ---- 자라는 밭 위에 남은 시간을 반투명하게 띄운다
   const tags=new Map(),tagBox=$('.ftimes'),tp=new T.Vector3();
   // 누른 밭의 남은 시간. 안내가 떠 있는 동안에도 함께 줄어든다. 화면 읽어주기는 처음 한 번만 읽는다
   const growing=o=>()=>{const n=josa(CROPS[o.c]?.name||'작물','이','가'),l=o.c?plan.left(o):0;return l?`${n} 자라는 중이에요. ${span(l)} 남았어요`:`${n} 다 자랐어요`};
-  function times(){const on=new Set(),b=$('.fhint');if(live&&!b.hidden){const t=live();if(t!=b.textContent){b.setAttribute('aria-live','off');b.textContent=t}}const tag=(id,l)=>{on.add(id);let t=tags.get(id);if(!t){t=document.createElement('span');tags.set(id,t);tagBox.append(t)}const s=l<0?'✓':span(l);t.classList.toggle('pick',l<0);if(t.textContent!=s)t.textContent=s};for(const id of picked)tag(id,-1);for(const o of plan.items)if(o.k=='field'&&o.c&&o.st!=3)tag(o.id,plan.left(o));if(plan.sea.on)plan.sea.boats.forEach((b,i)=>{if(b.st=='out')tag('b'+i,b.left)});
+  function times(){const on=new Set(),b=$('.fhint');if(live&&!b.hidden){const t=live();if(t!=b.textContent){b.setAttribute('aria-live','off');b.textContent=t}}const tag=(id,l,nm)=>{on.add(id);let t=tags.get(id);if(!t){t=document.createElement('span');tags.set(id,t);tagBox.append(t)}const s=l<0?'✓':span(l);t.classList.toggle('pick',l<0);if(nm){if(!t.firstChild){t.className='fsail';t.append(document.createElement('small'),'')}t.firstChild.textContent=nm;t.lastChild.data=s}else if(t.textContent!=s)t.textContent=s};for(const id of picked)tag(id,-1);for(const o of plan.items)if(o.k=='field'&&o.c&&o.st!=3)tag(o.id,plan.left(o));if(plan.sea.on)plan.sea.boats.forEach((b,i)=>{if(b.st=='out')tag('b'+i,b.left,`${i+1}호 배 · ${TRIPS[b.way].name}`)});
     for(const[id,t]of tags)if(!on.has(id)){t.remove();tags.delete(id)}}
-  function float(){tagBox.hidden=editing||!!quick;if(editing)return;const s=cl(34/V.d,.62,1.1);for(const[id,t]of tags){const o=plan.get(id),q=!o&&coast.berth(+id.slice?.(1));if(!o&&!q)continue;if(o)tp.set(o.x+1-H,.95,o.y+1-H);else tp.set(q[0],.4,q[1]);tp.project(cam);t.style.transform=`translate(${((tp.x+1)/2*W0).toFixed(1)}px,${((1-tp.y)/2*H0).toFixed(1)}px) translate(-50%,-50%) scale(${s.toFixed(2)})`}}
+  // 멀리서 볼 때는 글자끼리 겹치므로 감춘다. 배의 글자는 화면 위쪽의 이름과 동전에 가리지 않게 배 아래에 적는다
+  function float(){tagBox.hidden=editing||!!quick||H0/(2*TAN*V.d)<17;if(tagBox.hidden)return;const s=cl(34/V.d,.62,1.1);for(const[id,t]of tags){const o=plan.get(id),q=!o&&coast.berth(+id.slice?.(1));if(!o&&!q)continue;if(o)tp.set(o.x+1-H,.95,o.y+1-H);else tp.set(q[0]+Math.sin(V.a)*2.5,0,q[1]+Math.cos(V.a)*2.5);tp.project(cam);t.style.transform=`translate(${((tp.x+1)/2*W0).toFixed(1)}px,${((1-tp.y)/2*H0).toFixed(1)}px) translate(-50%,-50%) scale(${s.toFixed(2)})`}}
 
   // ---- 캐릭터: 빈 칸과 돌길을 콩콩 뛰어다닌다. 최근에 한 게임의 친구들이 놀러 온다
   const pals=[...new Set(['tofu',...want,'egg','pancake','mandu'])].filter(k=>PAL[k]).slice(0,5).map((id,i)=>{const f=friend(id),m=new T.Mesh(f[0],mat);m.castShadow=m.receiveShadow=true;S.add(m);const[x,y]=[[9,9],[12,8],[8,12],[13,13],[11,7]][i];return{id,f,m,x,y,fx:x,fy:y,t:1,wait:1+i*.7,joy:0,a:.5,ph:i}});
   const walk=(x,y)=>{if(!plan.inside(x,y))return false;const o=plan.at(x,y);return!o||!!THINGS[o.k].walk},busy=(p,x,y)=>pals.some(q=>q!=p&&q.x==x&&q.y==y);
   // 서 있던 자리에 물건이 놓이면 가까운 빈 칸으로 비켜난다
-  function settle(){for(const p of pals){if(walk(p.x,p.y))continue;let b=null;for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++)if(walk(x,y)&&!busy(p,x,y)){const d=Math.hypot(x-p.x,y-p.y);if(!b||d<b[0])b=[d,x,y]}if(b){p.fx=p.x;p.fy=p.y;[,p.x,p.y]=b;p.t=0}}}
+  function settle(){for(const p of pals){if(walk(p.x,p.y))continue;let b=null;for(let y=plan.ly;y<plan.ly+plan.deep;y++)for(let x=plan.lo;x<plan.lo+plan.land;x++)if(walk(x,y)&&!busy(p,x,y)){const d=Math.hypot(x-p.x,y-p.y);if(!b||d<b[0])b=[d,x,y]}if(b){p.fx=p.x;p.fy=p.y;[,p.x,p.y]=b;p.t=0}}}
   // 고른 캐릭터를 누른 곳까지 보낸다. 막힌 곳이면 갈 수 있는 가장 가까운 칸까지 돌아서 간다
-  function route(p,x,y){const from=new Map([[p.y*SIZE+p.x,-1]]),q=[[p.x,p.y]];let b=null;for(let i=0;i<q.length;i++){const[a,c]=q[i],d=Math.hypot(a-x,c-y);if(!b||d<b[0]-1e-6)b=[d,a,c];if(!d)break;for(const[m,n]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(c+n)*SIZE+a+m;if(!walk(a+m,c+n)||busy(p,a+m,c+n)||from.has(k))continue;from.set(k,c*SIZE+a);q.push([a+m,c+n])}}
-    const r=[];for(let k=b[2]*SIZE+b[1];from.get(k)!=-1;k=from.get(k))r.unshift([k%SIZE,Math.floor(k/SIZE)]);return r}
+  function route(p,x,y){const no=(x,y)=>y*WIDE+x+LEFT,from=new Map([[no(p.x,p.y),-1]]),q=[[p.x,p.y]];let b=null;for(let i=0;i<q.length;i++){const[a,c]=q[i],d=Math.hypot(a-x,c-y);if(!b||d<b[0]-1e-6)b=[d,a,c];if(!d)break;for(const[m,n]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=no(a+m,c+n);if(!walk(a+m,c+n)||busy(p,a+m,c+n)||from.has(k))continue;from.set(k,no(a,c));q.push([a+m,c+n])}}
+    const r=[];for(let k=no(b[1],b[2]);from.get(k)!=-1;k=from.get(k))r.unshift([k%WIDE-LEFT,Math.floor(k/WIDE)]);return r}
   let who=null,follow=false;
   function lead(p){const had=who;who=p;follow=!!p;if(had&&had!=p){had.path=null;had.wait=1}$('.fpal').hidden=!p;$('.fpal').textContent=p?PAL[p.id]+' 그만 고르기':'';flag.visible=false;
     if(p){p.joy=1.6;wide=false;W.d=near().d*.7;say(`${josa(PAL[p.id],'을','를')} 골랐어요. 갈 곳을 눌러 보세요`)}else if(had)Object.assign(W,{d:near().d})}
@@ -195,7 +196,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
 
   // ---- 카메라
   let W0=1,H0=1,wide=false,sharp=3;const V={x:0,z:0,d:34,a:.7},W={...V};
-  const near=()=>({x:-.4,z:.8,d:cl((plan.land*.5+13)/Math.min(1,W0/H0*1.35),22,46),a:W.a}),far=()=>({x:0,z:0,d:cl((plan.land*.72+2)/TAN/1.12/Math.min(1,W0/H0),40,190),a:W.a}),bound=()=>{const b=plan.land/2+1,s=W.z<-b?SIZE/2:b;W.z=cl(W.z,-24,b);W.x=cl(W.x,-s,s);W.d=cl(W.d,12,far().d*1.05)};
+  const near=()=>({x:-.4,z:.8,d:cl((plan.land*.5+13)/Math.min(1,W0/H0*1.35),22,46),a:W.a}),far=()=>({x:0,z:plan.cz,d:cl((plan.land*.39+plan.deep*.33+2)/TAN/1.12/Math.min(1,W0/H0),40,190),a:W.a}),bound=()=>{const b=plan.ly-H-1,s=W.z<b?plan.shore[1]-H:plan.land/2+1;W.z=cl(W.z,-28,plan.cz+plan.deep/2+1);W.x=cl(W.x,-s,s);W.d=cl(W.d,12,far().d*1.05)};
   function size(){W0=innerWidth;H0=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(W0,H0,false);cam.aspect=W0/H0;cam.setViewOffset(W0,H0,0,H0*.08,W0,H0);cam.updateProjectionMatrix()}
   function camera(dt){const k=1-Math.exp(-dt*12);for(const i in V)V[i]+=(W[i]-V[i])*k;const h=Math.cos(PITCH)*V.d;cam.position.set(V.x+Math.sin(V.a)*h,Math.sin(PITCH)*V.d,V.z+Math.cos(V.a)*h);cam.near=V.d*.3;cam.far=V.d*2+30;S.fog.near=V.d*1.2;S.fog.far=V.d*1.95;cam.updateProjectionMatrix();cam.lookAt(V.x,0,V.z);cam.updateMatrixWorld()}
 

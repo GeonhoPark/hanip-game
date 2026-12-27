@@ -31,6 +31,8 @@ export function createAccount({store,cfg,ids}){
   const saw=t=>{clock={t:Date.parse(t),p:performance.now(),w:Date.now()}},slept=()=>!!clock&&Math.abs((Date.now()-clock.w)-(performance.now()-clock.p))>3000;
   // 마지막으로 서버와 맞춘 농장의 표시. 이 휴대폰에서 그 뒤에 농장을 바꿨는지 안다
   const mark2=s=>{let h=5381;for(let i=0;i<s.length;i++)h=Math.imul(h,33)^s.charCodeAt(i);return(h>>>0).toString(36)};
+  // 서버에는 긴 땅이나 항구 물건이 있는데 이 기기의 농장은 그것을 모르는 예전 화면이 줄여 놓은 것이면 서버 것을 받는다
+  const WIDE='{"v":2,"sea":{"w":1,',older=f=>!!f?.startsWith(WIDE)&&!!store.get('farm')&&!store.get('farm').startsWith(WIDE);
   const path=()=>`${root}/users/${me.uid}`;
   // 닉네임의 주인을 적는 일. srv는 서버에 적힌 내 닉네임(모르면 null). 같은 닉네임을 다른 사람이 쓰고 있으면 taken 오류가 난다
   const nameDoc=n=>`${root}/names/${nameKey(n)}`,owners=async l=>new Map((await api(root+':batchGet',{documents:l})).filter(x=>x.found).map(x=>[x.found.name,x.found.fields?.uid?.stringValue]));
@@ -52,7 +54,7 @@ export function createAccount({store,cfg,ids}){
     for(let i=0;;i++){const s=state(),r=(await pull())[0];if(!me)return;saw(r.readTime);srv=r.found?.fields?.nick?.stringValue||'';
       if(!r.found){if(s.at){if(!entering){await gone();return}
         // 지워진 계정으로 다시 가입했다. 휴대폰에 남은 예전 것은 되살리지 않고 새로 시작한다
-        const was=me;wipe();begin(was)}}else if(r.found.updateTime!=s.at)x=take(r.found);
+        const was=me;wipe();begin(was)}}else if(r.found.updateTime!=s.at||older(r.found.fields?.farm?.stringValue))x=take(r.found);
       if(r.found&&!state().dirty)break;try{await push();break}catch(e){
         // 다른 사람이 쓰는 닉네임이면 전에 쓰던 것으로 돌아간다. 없으면 새로 묻는다
         if(e.taken&&i<3){taken=e.taken;x.nick=true;quiet=true;set('nick',srv||'');quiet=false;continue}
@@ -98,7 +100,7 @@ export function createAccount({store,cfg,ids}){
     saw,
     // 두 휴대폰에서 엇갈려 밀려난 농장이 있으면 지금 농장과 맞바꾼다. 다시 하면 돌아온다
     get spare(){return!!me&&!!store.get('farm-old')},
-    swap(){const old=store.get('farm-old'),now=store.get('farm')||'';if(!me||!old)return;store.set('farm',old);set('farm-old',now)},
+    swap(){const old=store.get('farm-old'),now=store.get('farm')||'';if(!me||!old)return;store.set('farm',now.startsWith(WIDE)&&!old.startsWith(WIDE)?old.replace('{"v":2,"sea":{',WIDE):old);set('farm-old',now)},
     // 연결이 안 되면 조금 뒤에 저절로 다시 맞춘다
     soon(){clearTimeout(timer);timer=setTimeout(flush,8000)},
     async start(){if(!me)return;const{auth}=await sdk();if(auth.currentUser?.uid!=me.uid)return lost();await sync()},

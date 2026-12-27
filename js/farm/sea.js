@@ -61,4 +61,5 @@ export function createSea({get,now,poor,spend,earn,done,crops}){
 // y -4부터 -2까지는 모래사장, -11부터 -5까지는 물. 부두, 배, 가게, 등대, 무역선 자리에는 놓을 수 없다
 export const NORTH=11,SAND=[-4,-2],WATER=[-11,-5];
 const FULL=[[13,-4,14,-2],[11,-11,19,-5],[10,-4,12,-2],[19,-6,21,-2]];
-export const zone=(x,y)=>x<0||x>21||FULL.some(([a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d)?'':y>=SAND[0]&&y<=SAND[1]?'sand':y>=WATER[0]&&y<=WATER[1]?'water':'';
+// lo, hi: 바닷가의 왼쪽 끝과 오른쪽 끝(그 칸은 빼고). 땅이 22칸보다 길어지면 함께 길어진다
+export const zone=(x,y,lo=0,hi=22)=>x<lo||x>=hi||FULL.some(([a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d)?'':y>=SAND[0]&&y<=SAND[1]?'sand':y>=WATER[0]&&y<=WATER[1]?'water':'';

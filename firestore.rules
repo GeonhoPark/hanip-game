@@ -40,7 +40,9 @@ service cloud.firestore {
         // 새 농장을 예전 화면이 덮어써서 물건을 잃지 않게 한다
         && (resource == null || !resource.data.farm.matches('^[{]"v":2,.*') || request.resource.data.farm.matches('^[{]"v":2,.*'))
         // 항구가 생긴 농장을 예전 화면이 덮어써서 항구를 잃지 않게 한다
-        && (resource == null || !resource.data.farm.matches('^[{]"v":2,"sea":.*') || request.resource.data.farm.matches('^[{]"v":2,"sea":.*'));
+        && (resource == null || !resource.data.farm.matches('^[{]"v":2,"sea":.*') || request.resource.data.farm.matches('^[{]"v":2,"sea":.*'))
+        // 긴 땅과 항구 물건이 생긴 농장을 예전 화면이 덮어써서 잃지 않게 한다
+        && (resource == null || !resource.data.farm.matches('^[{]"v":2,"sea":[{]"w":1,.*') || request.resource.data.farm.matches('^[{]"v":2,"sea":[{]"w":1,.*'));
     }
     // 친구 코드. 코드를 아는 사람만 하나씩 볼 수 있고 목록은 볼 수 없다. 한 사람에 하나
     match /codes/{code} {

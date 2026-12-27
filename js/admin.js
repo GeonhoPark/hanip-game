@@ -69,7 +69,7 @@ const VIEW={
     return[note('지금 게임에 들어 있는 값이에요. 여기서는 보기만 돼요. 바꾸고 싶은 값은 Claude에게 말해 주세요.'),el('h2','','게임별 난이도와 아이템'),picker(),table([g.title,...R.map(r=>r.n)],[['설명',...R.map(r=>r.d)],['빠르기',...R.map(r=>r.sp+'배')],['점수 한도',...R.map(()=>n0(TOP[g.id]))],...(ITEMS[g.id]||[]).map(i=>[`${i.name} (${KINDS[i.kind]}${i.multi?', 함께 할 때만':''})`,...R.map(cell(i))])]),
       el('h2','','농장 작물'),table(['작물','씨앗 값','받는 동전','자라는 시간'],Object.values(CROPS).map(c=>[c.name,n0(c.cost),n0(c.pay),c.min<60?c.min+'분':c.min/60+'시간']),[1,2,3]),
       el('h2','','농장 물건 값'),table(['종류','물건과 값'],CATS.map(([k,t])=>[t,Object.values(THINGS).filter(x=>x.c==k).map(x=>`${x.name} ${x.cost}`).join(', ')])),
-      el('h2','','땅 넓히기'),table(['크기','값'],LANDS.map(([n,c])=>[`${n}×${n}칸`,n0(c)]),[1]),
+      el('h2','','땅 넓히기'),table(['크기','값'],LANDS.map(([n,c,d=n])=>[`${n}×${d}칸`,n0(c)]),[1]),
       el('h2','','그 밖의 값'),table(['이름','값'],[['게임마다 하루 첫 판 선물',`동전 ${GIFT}`],['밭 개수 한도',FIELDS],['농장 물건 한도',MAX],['함께 하기 버전',TOGETHER],['순위 시즌',board('x','easy').split('-').pop()],['로그인',[cfg.login?.kakao&&'카카오',cfg.login?.google&&'구글'].filter(Boolean).join(', ')||'꺼짐']],[1])]}};
 function picker(){const p=el('div','pick');p.setAttribute('role','group');p.setAttribute('aria-label','게임 고르기');for(const g of games){const b=el('button','',g.title);b.type='button';b.setAttribute('aria-pressed',g.id==game);b.onclick=()=>{game=g.id;draw()};p.append(b)}return p}
 

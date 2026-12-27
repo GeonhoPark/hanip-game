@@ -22,5 +22,6 @@ o('남의 코드는 못 만들고 못 지움',await no(c.commit([{update:{name:D
 const A2=await a.f.makeCode(A);o('새 코드를 만들면 예전 코드는 못 씀',A2!=A&&await no(c.f.add(A)));o('서로 신청하면 바로 친구',!!await c.f.add(A2)&&/친구가 됐어요/.test(await a.f.add(await c.f.myCode()))&&(await c.f.list())[0].ok);
 o('예전 화면은 새 농장을 못 덮어씀',await no(farm(a,'{"v":1,"coins":1}'))&&!await no(farm(a,'{"v":2,"coins":9}'))&&!await no(farm(b,'{"v":1}'))&&!await no(farm(b,'{"v":2,"x":1}')));
 o('예전 화면은 항구를 못 지움',!await no(farm(a,'{"v":2,"sea":{"on":1},"coins":9}'))&&await no(farm(a,'{"v":2,"coins":9}'))&&!await no(farm(a,'{"v":2,"sea":{"on":1},"coins":8}')));
+o('예전 화면은 긴 땅과 항구 물건을 못 지움',!await no(farm(a,'{"v":2,"sea":{"w":1,"on":1},"coins":9}'))&&await no(farm(a,'{"v":2,"sea":{"on":1},"coins":9}'))&&await no(farm(a,'{"v":2,"coins":9}'))&&!await no(farm(a,'{"v":2,"sea":{"w":1,"on":1},"coins":8}')));
 await a.f.drop((await a.f.list()).find(x=>x.id==b.uid));o('삭제하면 서로 못 봄',await no(b.f.farmOf(a.uid))&&!(await b.f.list()).length);
 const docs=await socialDocs(a.uid,root,a.api);o('탈퇴할 때 지울 것',docs.length==3);await a.commit(docs.map(d=>({delete:d})));o('지우면 상대 목록에서도 사라짐',!(await c.f.list()).length&&await no(c.f.add(A2)));process.exit(bad?1:0);

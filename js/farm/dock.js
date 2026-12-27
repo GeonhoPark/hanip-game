@@ -14,7 +14,7 @@ export function createDock({el,plan,coast,pic,say,changed,view,shut}){
   const DRAW={
     boats(){const tray=h('div','ftray ftrips');TRIPS.forEach((t,i)=>{const b=btn('',null,()=>{way=i;draw()});b.dataset.way=i;b.setAttribute('aria-pressed',way==i);b.append(h('span','',t.name),h('small','',LONG[t.min]+` · ${t.n}마리`),h('small','','미끼 '+t.bait));tray.append(afford(b,t.bait))});body.append(tray);
       S.boats.forEach((b,i)=>{const r=h('div','fboat'),t=h('span');r.append(img('boat'+i),t);t.append(h('b','',`${i+1}호 배`));const st=h('small');t.append(st);
-        if(b.st=='home'){st.textContent='부두에서 쉬는 중';const g=btn('mini2 fsend','보내기',()=>{const why=S.send(i,way);if(why)return say(why);got=null;say(`${i+1}호 배가 ${josa(TRIPS[way].name,'으로','로')} 떠났어요`);after()});r.append(g)}
+        if(b.st=='home'){st.textContent='부두에서 쉬는 중';const g=btn('mini2 fsend','보내기',()=>{const why=S.send(i,way);if(why)return say(why);got=null;after();view('boats');say(`${i+1}호 배가 ${josa(TRIPS[way].name,'으로','로')} 떠났어요`)});r.append(g)}
         else if(b.st=='back'){st.textContent='물고기를 싣고 돌아왔어요!';r.append(btn('mini2 fland','받기',()=>unload(i)))}
         else{const f=()=>{const l=S.boat(i);if(l.st=='back')return true;st.textContent=span(l.left)+' 뒤에 돌아와요'};f();ticks.push(f)}body.append(r)});
       if(got)body.append(haul(got))},

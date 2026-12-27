@@ -1,14 +1,18 @@
 // 항구 규칙: 열기, 배, 무역선, 낚시, 도감, 부두, 손 흔들기, 바다 칸, 저장, 망가진 저장
-import {createPlan,news,CROPS,THINGS,LANDS,SIZE} from '../js/farm/plan.js';import {OPEN,DOCKS,TRIPS,FISH,CASTS,WAVE,fishAt,orderOf,dayOf,zone,NORTH} from '../js/farm/sea.js';
+import {createPlan,news,CROPS,THINGS,LANDS,SIZE,WIDE,DEEP,LEFT} from '../js/farm/plan.js';import {OPEN,DOCKS,TRIPS,FISH,CASTS,WAVE,fishAt,orderOf,dayOf,zone,NORTH} from '../js/farm/sea.js';
 let bad=0,now=Date.UTC(2026,11,27,3);const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)},box=(m={})=>({m,get:k=>m[k]??null,set:(k,v)=>{m[k]=String(v)}}),T=()=>now,min=n=>{now+=n*60e3},rich=(coins,more={})=>box({farm:JSON.stringify({v:2,coins,land:0,items:[{k:'house',x:6,y:5}],...more})});
 {const s=box(),p=createPlan(s,T);o('처음에는 닫힘',!p.sea.on&&/500개/.test(p.sea.open())&&p.coins==30&&p.sea.cast()!=''&&p.sea.send(0,0)!=''&&p.sea.widen()!=''&&p.sea.trade()==0&&!p.free('tube',2,-8)&&!p.free('shell',2,-3)&&/항구/.test(p.can('tube')));
  p.harvest(p.items.find(x=>x.k=='field').id);o('열기 전에는 창고에 안 쌓임',!Object.keys(p.sea.crops).length);p.save();o('저장 앞머리',s.m.farm.startsWith('{"v":2,"sea":{'))}
-const s=rich(20000),p=createPlan(s,T);o('열기',p.sea.open()==''&&p.coins==20000-OPEN&&p.sea.on&&createPlan(s,T).sea.on&&p.sea.open()!=''&&p.sea.boats.length==1);
+const s=rich(60000),p=createPlan(s,T);o('열기',p.sea.open()==''&&p.coins==60000-OPEN&&p.sea.on&&createPlan(s,T).sea.on&&p.sea.open()!=''&&p.sea.boats.length==1);
 // 바다 칸
 o('물건 놓을 자리',p.free('tube',2,-8)&&!p.free('tube',2,-3)&&p.free('shell',2,-3)&&!p.free('shell',2,-8)&&p.free('palm',2,-3)&&!p.free('field',2,-3)&&!p.free('house',2,-4)&&!p.free('tube',14,-8)&&!p.free('shell',14,-3)&&!p.free('shell',2,-1)&&!p.free('sail',2,-5)&&p.free('sail',2,-6)&&!p.free('tube',8,8));
 {let n=0;for(let y=-NORTH;y<0;y++)for(let x=0;x<SIZE;x++)if(zone(x,y))n++;let land=0;for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++)if(zone(x,y))land++;o('땅과 겹치지 않음',land==0&&n>80,n)}
 o('바다에 놓고 옮기고 팔기',p.add('sail',2,-7)==''&&p.at(3,-6)?.k=='sail'&&p.move(p.items.at(-1).id,4,-8)==''&&p.move(p.items.at(-1).id,4,4)!=''&&createPlan(s,T).items.at(-1).y==-8&&createPlan(s,T).land==12&&p.sell(p.items.at(-1).id)==''&&!p.at(4,-8));p.add('shell',2,-3);
-{const c=p.coins;for(const l of LANDS.slice(1))p.widen();o('끝까지 넓혀도 바다 물건은 그대로',p.land==SIZE&&p.items.at(-1).k=='shell'&&createPlan(s,T).items.at(-1).y==-3&&p.coins<c)}
+{const c=p.coins;for(const l of LANDS.slice(1))p.widen();o('끝까지 넓혀도 바다 물건은 그대로',p.land==WIDE&&p.items.at(-1).k=='shell'&&createPlan(s,T).items.at(-1).y==-3&&p.coins<c)}
+{const n=(lo,hi)=>{let n=0;for(let y=-NORTH;y<0;y++)for(let x=-LEFT-2;x<WIDE;x++)if(zone(x,y,lo,hi))n++;return n};o('땅이 길어지면 바닷가도 길어짐',n(...p.shore)==n(0,22)+22*10&&p.free('tube',-LEFT,-8)&&p.free('hammock',WIDE-LEFT-2,-3)&&!p.free('tube',-LEFT-1,-8)&&!p.free('tube',WIDE-LEFT,-8));
+ p.add('tube',-LEFT,-8);o('먼 바닷가의 물건도 그대로 열림',createPlan(s,T).at(-LEFT,-8)?.k=='tube')}
+// 예전 화면이 모르는 것을 쓰면 표시가 붙고, 치워도 남는다
+{const s=rich(9000,{sea:{on:1}}),p=createPlan(s,T),w=()=>s.m.farm.startsWith('{"v":2,"sea":{"w":1,"on":1');p.add('tube',3,-8);const a=w();p.add('deck',4,-8);const b=w();p.sell(p.items.at(-1).id);o('새 농장 표시',!a&&b&&w(),s.m.farm.slice(0,40));const q=createPlan(s,T);q.save();o('다시 열어도 표시가 남음',w()&&q.sea.on)}
 // 배
 {const c=p.coins;o('배 보내기',p.sea.send(0,0)==''&&p.coins==c-TRIPS[0].bait&&p.sea.send(0,1)!=''&&p.sea.boat(0).st=='out'&&p.sea.unload(0)==null&&p.sea.send(1,0)!='');min(29);o('아직',p.sea.boat(0).st=='out');min(1);const had=p.coins,n=news(s,T);o('돌아온 소식',p.sea.boat(0).st=='back'&&n.ripe==1&&/고깃배/.test(n.text),n.text);
  const twin=createPlan(box({...s.m}),T).sea.unload(0),r=p.sea.unload(0);o('물고기 받기',Object.values(r.fish).reduce((a,b)=>a+b)==TRIPS[0].n&&p.coins==had+r.coins&&r.fresh.length&&JSON.stringify(r)==JSON.stringify(twin)&&p.sea.unload(0)==null&&p.sea.boat(0).st=='home',r)}
