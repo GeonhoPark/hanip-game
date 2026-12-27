@@ -10,6 +10,7 @@ import {createBadges,createCount} from '../../js/badge.js';
 import {createItems} from '../../js/items.js';
 import {itemUI,attachGuide} from '../../js/guide.js';
 import {calm as still,gameSharp} from '../../js/prefs.js';
+import {music as bgm} from '../../js/music.js';
 const $=i=>document.getElementById(i);
 const HTML=`<canvas id="cv" aria-label="두부 살려 게임 화면"></canvas>
 <div id="hud" hidden>
@@ -331,8 +332,7 @@ function audio(){if(AC){AC.resume?.().catch(()=>{});return}try{AC=new(window.Aud
 function tone(f,f2,d,v,type='sine',at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d)}
 function hiss(f,f2,d,v,type='bandpass'){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;q.type=type;q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(g).connect(master);s.start(t);s.stop(t+d)}
 const sfx={chop(){tone(170,45,.18,.9);hiss(2600,500,.09,.7)},cut(){hiss(900,200,.25,.9,'lowpass');tone(420,110,.25,.4,'triangle')},rage(){hiss(3000,5200,.5,.35);tone(90,190,.35,.35,'sawtooth')},jump(){tone(260,620,.16,.3)},land(){tone(130,70,.1,.35)},bean(){tone(660,660,.1,.3,'triangle');tone(990,990,.18,.3,'triangle',.08)},near(){tone(880,1320,.12,.22,'triangle')},whoosh(){hiss(400,2400,.45,.8)}};
-let beat=0,bi=0;const bass=[98,0,98,117,0,98,131,117];
-function music(dt){beat-=dt;if(beat>0)return;beat+=Math.max(.13,.21-level*.008);const f=bass[bi%8];if(f)tone(f,f*.98,.13,.2,'triangle');if(bi%4==2)hiss(6000,5000,.04,.1);bi++}
+const music=()=>bgm.drive(1+Math.min(.22,level*.045));
 
 // ---------- 게임 상태 ----------
 const MODES=rules('tofu');
@@ -361,7 +361,7 @@ function reset(){items.reset(D);clearDrops();stun=ult=dizzy=0;hunt=null;Object.a
  t=score=combo=nears=0;level=D.from;anger=rage=0;lives=5;P.inv=0;G.on=false;hideStew();slow=shake=0;bean.visible=halo.visible=false;Object.assign(K,{ph:'rest',tm:1.3,q:[],s:null,sweeps:0});hideMarks();
  bits.splice(0).forEach(b=>{S.remove(b.m);b.m.geometry.dispose()});scars.forEach(s=>s.visible=false);tofu.visible=true;feet.forEach(f=>f.visible=true)}
 function hideMarks(){marks.forEach(m=>m.visible=false);sheet.visible=false;arrows.forEach(a=>a.visible=false)}
-function show(m){mode=m;if(!MP)$('start').hidden=m!='menu';$('hud').hidden=m=='menu'||m=='over'||m=='cook';$('pausebox').hidden=m!='pause';$('over').hidden=m!='over';if($('tut'))$('tut').hidden=m!='play';dropInput()}
+function show(m){mode=m;bgm.level(m=='play'?1:m=='pause'?.3:.7);if(m!='play')bgm.drive(1);if(!MP)$('start').hidden=m!='menu';$('hud').hidden=m=='menu'||m=='over'||m=='cook';$('pausebox').hidden=m!='pause';$('over').hidden=m!='over';if($('tut'))$('tut').hidden=m!='play';dropInput()}
 let tut=null,failed=false;
 function stopTut(){tut?.close();tut=null}
 function play(){audio();stopTut();reset();show('play');hud();say(D.dual?'도망쳐!':'쌍칼 등장!');document.activeElement?.blur()}
@@ -480,7 +480,7 @@ function toMenu(){stopTut();reset();P.z=1;show('menu');pick(dk)}
 function pick(k){dk=k;D=MODES[k];store.set('tofu-mode',k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=bestOf();$('dtext').textContent=D.d+(b?` 최고 ${b.toLocaleString()}점`:'')}
 if(MP)multiUI(root,back,leave);attachGuide(root,'tofu',!!MP);if(!MP){$('play').onclick=$('again').onclick=go;$('lesson').onclick=learn;$('pause').onclick=()=>mode=='play'&&show('pause');$('resume').onclick=()=>{audio();show('play')};
 const paintMute=()=>$('wave').setAttribute('d',muted?'M17 9l5 6M22 9l-5 6':'M17 9q2 3 0 6M20 7q3 5 0 10');paintMute();
-$('mute').onclick=()=>{muted=!muted;store.set('tofu-mute',muted?1:0);if(master)master.gain.value=muted?0:.5;paintMute();$('mute').blur()};
+$('mute').onclick=()=>{muted=!muted;store.set('tofu-mute',muted?1:0);bgm.refresh();if(master)master.gain.value=muted?0:.5;paintMute();$('mute').blur()};
 $('diff').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');
 $('diff').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
 root.querySelectorAll('[data-menu]').forEach(b=>b.onclick=toMenu);root.querySelectorAll('[data-home],#back').forEach(b=>b.onclick=home)}

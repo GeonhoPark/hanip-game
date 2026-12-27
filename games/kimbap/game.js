@@ -1,6 +1,6 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
-const def={id:'kimbap',title:'김밥 말이 런',bg:'#0f6e63',ground:'#c9b070',rich:true,multi:{limit:90},lives:3,life:['#fffdf5','#d9e6cf','50%'],endLen:4.6,camSpeed:9,bass:[110,0,110,165,0,147,0,131],
+const def={id:'kimbap',title:'김밥 말이 런',bg:'#0f6e63',ground:'#c9b070',rich:true,multi:{limit:90},lives:3,life:['#fffdf5','#d9e6cf','50%'],endLen:4.6,camSpeed:9,
  how:['좌우로 움직여 재료를 모아요.','다섯 가지를 다 모으면 김밥 한 줄!','고추, 와사비, 칼은 피하세요.'],
  ranks:[[0,'꼬마김밥'],[800,'야채김밥'],[2200,'참치김밥'],[4500,'돈가스김밥'],[8000,'왕김밥'],[13000,'전설의 김밥 장인']]};
 const KIND=[['당근','#ff8a2b'],['단무지','#ffdc3a'],['시금치','#3f9b3f'],['햄','#ff9aa8'],['우엉','#a8703c']];

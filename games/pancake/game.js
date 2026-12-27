@@ -1,5 +1,5 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
-const def={id:'pancake',title:'팬케이크 탑',bg:'#f59bb0',ground:'#e0a070',rich:true,multi:{limit:75},endLen:4.4,anyKey:true,camSpeed:4,bass:[131,0,196,0,165,0,196,220],
+const def={id:'pancake',title:'팬케이크 탑',bg:'#f59bb0',ground:'#e0a070',rich:true,multi:{limit:75},endLen:4.4,anyKey:true,camSpeed:4,
  how:['화면을 톡 누르면 팬케이크가 쌓여요.','어긋난 만큼 잘려서 작아져요.','딱 맞추면 퍼펙트! 연속이면 다시 커져요.'],
  ranks:[[0,'한입 팬케이크'],[250,'아침 팬케이크'],[600,'카페 팬케이크'],[1200,'수플레 팬케이크'],[2100,'호텔 조식 팬케이크'],[3300,'하늘까지 팬케이크']]};
 export const mount=(root,env)=>createGame(root,env,def,G=>{

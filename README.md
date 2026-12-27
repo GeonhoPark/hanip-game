@@ -20,7 +20,8 @@
 - 관리자 페이지: `admin.html`과 `js/admin.js`. 보기만 하고 고치지 않습니다. 이상 징후의 기준은 `js/watch.js`의 `LIMITS`, 방문과 플레이 수는 `js/stats.js`가 셉니다. 카카오와 상관없는 비밀번호 계정으로 들어가고(`LOGIN.md`), 볼 수 있는 사람은 서버에만 적습니다: Firestore의 `admins/<사용자 번호>` 문서와 Realtime Database의 `admins/<사용자 번호>`=`true`. 번호를 저장소에 적지 않습니다. `tests/admin.js`와 `tests/watch.mjs`가 확인합니다.
 - 친구: `js/friends.js`(신청, 목록, 화면), `js/social.js`(자료 모양. 탈퇴와 확인 서버도 함께 씀), `friends.css`. 농장 저장 모양을 크게 바꾸면 `v`를 올리고 `firestore.rules`의 농장 줄도 맞춥니다
 - 게임이 끝나면 `js/cheer.js`가 `played` 소식을 보내고, `js/app.js`가 게임마다 하루 첫 판에 농장 동전을 줍니다
-- 한입 팡: 판 규칙은 `games/pang/board.js`(화면 없이 칸만 다룸), 화면과 손가락은 `games/pang/game.js`. `tests/pang.mjs`와 `tests/pang.js`가 확인합니다. 함께 하기를 붙일 때는 `js/games.js`의 `solo`를 지우고 `database.rules.json`의 방 게임 목록에 더합니다
+- 한입 팡: 판 규칙은 `games/pang/board.js`(화면 없이 칸만 다룸), 화면과 손가락은 `games/pang/game.js`, 풀밭과 응원단장은 `games/pang/stage.js`. `tests/pang.mjs`와 `tests/pang.js`가 확인합니다. 함께 하기를 붙일 때는 `js/games.js`의 `solo`를 지우고 `database.rules.json`의 방 게임 목록에 더합니다
+- 배경 음악: `js/music.js`. 소리 파일 없이 `SONGS`의 악보를 그 자리에서 연주합니다(홈과 농장, 달리기, 숨기, 겨루기, 맞추기 다섯 곡). 새 게임은 `OF`에 어떤 곡을 쓸지 한 칸 더합니다. `tests/music.js`가 확인합니다
 - `js/kit.js`: 게임 공통 엔진, `js/tutorial.js`: 첫 실행 튜토리얼
 - `theme.css`: 화면 디자인. `js/chars.js`: 목록, 대기실, 결과에서 움직이는 캐릭터. `js/cheer.js`: 결과 화면의 왕관과 색종이
 - `js/rules.js`: 난이도와 아이템의 숫자(간격, 지속 시간). 공통값과 게임별 조정값이 여기 한 곳에 있다

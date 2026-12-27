@@ -3,7 +3,7 @@ import {createParts,st,rgb,blend} from '../../js/parts.js';
 import {createChef,createKnife} from '../../js/chef.js';
 // 셰프는 바로 너! 혼자면 내가 셰프가 되어 두부를 썰고, 함께 하면 차례로 셰프가 된다
 const TURNS=n=>n<=2?4:n==3?6:n;
-const def={id:'chef',title:'셰프는 바로 너!',bg:'#7fcdd6',ground:'#b0764a',rich:true,multi:{limit:n=>TURNS(n)*15,free:true},stick:true,act:'썰기!',endLen:4.4,camSpeed:4,bass:[110,0,131,110,0,98,0,147],
+const def={id:'chef',title:'셰프는 바로 너!',bg:'#7fcdd6',ground:'#b0764a',rich:true,multi:{limit:n=>TURNS(n)*15,free:true},stick:true,act:'썰기!',endLen:4.4,camSpeed:4,
  how:['끌어서 칼을 옮기고, 썰기!로 내리쳐요.','좌우로 끌면 세로, 위아래는 가로 썰기.','파란 언두부를 썰면 손이 찌릿!'],
  ranks:[[0,'칼 잡은 초보'],[600,'보조 요리사'],[1500,'두부 요리사'],[3000,'수석 요리사'],[5000,'총주방장'],[8000,'전설의 칼잡이']]};
 const BX=5.2,BZ=3.6,ROUND=60;

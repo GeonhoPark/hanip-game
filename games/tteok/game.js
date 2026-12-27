@@ -1,6 +1,6 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
-const def={id:'tteok',title:'떡볶이 숨바꼭질',bg:'#ffb52b',ground:'#c9502a',rich:true,multi:{limit:120,byTime:true},lives:3,life:['#fffdf6','#f3e6cf','10px'],endLen:4.4,bass:[98,0,117,0,98,131,0,87],
+const def={id:'tteok',title:'떡볶이 숨바꼭질',bg:'#ffb52b',ground:'#c9502a',rich:true,multi:{limit:120,byTime:true},lives:3,life:['#fffdf6','#f3e6cf','10px'],endLen:4.4,
  how:['꾹 누르면 국물 속으로 숨어요.','젓가락이 오면 숨고, 국자가 오면 올라와요.','숨이 다 차면 저절로 떠올라요.'],
  ranks:[[0,'컵떡볶이'],[350,'국물떡볶이'],[850,'치즈떡볶이'],[1600,'로제떡볶이'],[2700,'즉석떡볶이'],[4200,'떡볶이계의 전설']]};
 export const mount=(root,env)=>createGame(root,env,def,G=>{

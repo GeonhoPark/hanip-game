@@ -1,6 +1,6 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,noise,st,rgb,blend} from '../../js/parts.js';
-const def={id:'egg',title:'계란 탈출',bg:'#6cc3e8',ground:'#d9a86a',rich:true,multi:{limit:90},lives:3,life:['#fffdf6','#ffe9b8','50%'],stick:true,endLen:4.2,bass:[131,0,165,0,147,0,196,165],
+const def={id:'egg',title:'계란 탈출',bg:'#6cc3e8',ground:'#d9a86a',rich:true,multi:{limit:90},lives:3,life:['#fffdf6','#ffe9b8','50%'],stick:true,endLen:4.2,
  how:['계란을 굴려 주방을 탈출해요.','세게 부딪히면 금이 가요.','뒤에서 프라이팬이 쫓아와요!'],
  ranks:[[0,'반숙 계란프라이'],[500,'서니사이드업'],[1100,'치즈 오믈렛'],[2000,'폭신한 계란찜'],[3200,'에그 베네딕트'],[5000,'탈출한 황금알']]};
 export const mount=(root,env)=>createGame(root,env,def,G=>{

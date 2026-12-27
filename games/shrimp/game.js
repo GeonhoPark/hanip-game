@@ -1,6 +1,6 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
-const def={id:'shrimp',title:'새우튀김 점프',bg:'#24386e',ground:'#d08a1c',rich:true,multi:{limit:90},lives:3,life:['#ff9a6b','#ff7a48','50%'],anyKey:true,endLen:4.2,camSpeed:5,bass:[123,0,0,147,0,185,0,147],
+const def={id:'shrimp',title:'새우튀김 점프',bg:'#24386e',ground:'#d08a1c',rich:true,multi:{limit:90},lives:3,life:['#ff9a6b','#ff7a48','50%'],anyKey:true,endLen:4.2,camSpeed:5,
  how:['톡 누르면 앞으로 폴짝 뛰어요.','움직이는 튀김 조각에 맞춰 착지하세요.','오래 서 있으면 기름에 가라앉아요!'],
  ranks:[[0,'새우깡'],[250,'분식집 새우튀김'],[650,'바삭한 새우튀김'],[1400,'왕새우튀김'],[2400,'일식집 텐동'],[3600,'바다로 돌아간 새우']]};
 export const mount=(root,env)=>createGame(root,env,def,G=>{

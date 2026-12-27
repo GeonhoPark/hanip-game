@@ -1,7 +1,7 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
 // 만두 밀치기. 찜기 크기는 끝까지 그대로고, 젓가락이 만두를 집어 간다
-const def={id:'mandu',title:'만두 밀치기',bg:'#f3a765',ground:'#b5532c',rich:true,multi:{limit:90,byTime:true},lives:3,life:['#fff3df','#eccfa0','50% 50% 42% 42%'],stick:true,act:'돌진!',endLen:4.4,camSpeed:4,bass:[110,0,110,131,0,147,131,0],
+const def={id:'mandu',title:'만두 밀치기',bg:'#f3a765',ground:'#b5532c',rich:true,multi:{limit:90,byTime:true},lives:3,life:['#fff3df','#eccfa0','50% 50% 42% 42%'],stick:true,act:'돌진!',endLen:4.4,camSpeed:4,
  how:['끌어서 움직이고, 돌진!으로 부딪쳐요.','다른 만두를 찜기 밖으로 미세요.','빨간 원은 젓가락! 얼른 피하세요.'],
  ranks:[[0,'물만두'],[300,'찐만두'],[800,'군만두'],[1600,'갈비만두'],[2800,'왕만두'],[4500,'만두계의 천하장사']]};
 const RINGS=[5.7,4.8,3.9,3.1],KIND=[['고기만두','#fff1da'],['김치만두','#f6a878'],['시금치만두','#c5de93'],['군만두','#e6b05c'],['새우만두','#ffc6bd'],['호박만두','#ffd45e'],['먹물만두','#77707c'],['자색고구마만두','#c69ade']];

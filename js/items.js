@@ -82,7 +82,7 @@ export const ITEMS={
       icon:svg(`<path d="M5 21h26q10 0 12 8H5z" fill="#dfe7ef" ${K}/><path d="M9 25h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="3" y="29" width="20" height="9" rx="4" fill="#a8451f" ${K}/>`)},
     {id:'sticks',kind:'power',made:'다섯을 맞추면',name:'젓가락',text:'다섯을 맞추면 생겨요. 옆 친구와 자리를 바꾸면 그 친구와 같은 친구를 모두 먹어요.',
       icon:svg(`<circle cx="24" cy="24" r="19" fill="#ffd23a" ${K}/><path d="M14 10l17 28M34 10L17 38" stroke="#5b2a10" stroke-width="8" stroke-linecap="round"/><path d="M14 10l17 28M34 10L17 38" stroke="#e4472f" stroke-width="4" stroke-linecap="round"/>`)},
-    {id:'fire',kind:'event',name:'불판 타임',shout:'불판 타임! 점수 2배!',text:'도시락 통이 달아오르는 동안 받는 점수가 두 배예요. 서둘러 맞추세요!',
+    {id:'fire',kind:'event',name:'불판 타임',shout:'불판 타임! 점수 2배!',text:'통이 달아오르는 동안 점수가 두 배! 서둘러 맞추세요.',
       icon:svg(`<path d="M24 4q3 9 9 14 6 6 6 13 0 13-15 13T9 31q0-7 5-12 1 5 5 6 0-12 5-21z" fill="#ff7a2e" ${K}/><path d="M24 24q7 6 7 11t-7 5-7-5 7-11z" fill="#ffe27a"/>`)}]};
 export const itemsOf=(id,multi)=>(ITEMS[id]||[]).filter(x=>multi||!x.multi);
 

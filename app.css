@@ -12,6 +12,10 @@ p,h1,h2{margin:0;font-weight:400}
 #extra:not(:empty){margin-top:10px}
 .slots{display:flex;flex-wrap:wrap;gap:5px}.slots b{font-weight:400;font-size:14px;line-height:1;padding:6px 8px;border-radius:10px;border:2px solid var(--ink);background:#2b151266;color:#fff}.slots b.on{background:var(--c);color:var(--ink)}
 .air{width:min(190px,48vw);height:18px;border-radius:9px;background:var(--ink);padding:3px}.air i{display:block;height:100%;border-radius:6px;background:#7fd6ff}.air i.low{background:#ff8a70}
+/* 한입 팡: 통 위에 선 응원단장과 판을 가리지 않게 한다 */
+[data-game=pang] .air{width:136px}[data-game=pang] #power{display:none}
+@media(orientation:portrait){[data-game=pang] #tip{top:132px;bottom:auto}[data-game=pang] #msg{font-size:34px}}
+@media(orientation:landscape) and (max-height:600px){[data-game=pang] #tcard{left:10px;transform:none;width:calc(50vw - 42vh - 24px)}[data-game=pang] #tfoot{flex-wrap:wrap}[data-game=pang] #tip{left:10px;transform:none;width:calc(50vw - 42vh - 24px)}}
 .how p{text-wrap:pretty}
 /* 튜토리얼 */
 .tutoring #score,.tutoring #clock,.tutoring #lives{visibility:hidden}
