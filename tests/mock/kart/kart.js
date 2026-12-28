@@ -61,7 +61,7 @@ function useItem(k){const it=k.item;if(!it||k.spin>0)return;k.item='';if(it=='ch
   if(it=='pea'){const o=new T.Mesh(sp(.75,16,12),peaM);o.castShadow=true;S.add(o);shots.push({o,by:k,i:k.i+3,d:k.d,l:3.2})}}
 function hit(k){if(k.guard>0){k.guard=0;puff(k.x,k.y+2,k.z,'#9fdcff',12,7);return}if(k.spin>0||k.safe>0)return;k.spin=1.1;k.boost=0;k.drift=0;k.charge=0;puff(k.x,k.y+1.5,k.z,'#ffd23f',14,8);if(k.me)say('빙글!',900)}
 // ---- 경주
-let K=[],me,mode='menu',time=0,wait=0,auto=false,mine='tofu',shown=0,rank=[],done=0;const keys={l:0,r:0,d:0};
+let K=[],me,mode='menu',time=0,wait=0,auto=false,mine='tofu',shown=0,rank=[],done=0;let axis=0;const keys={l:0,r:0,d:0};
 function say(t,ms=1300,big){const e=$('say');e.textContent=t;e.className='out'+(big?' count':'');clearTimeout(say.t);if(ms)say.t=setTimeout(()=>e.textContent='',ms)}
 function grid(){for(const k of K)S.remove(k.g);for(const t of traps)S.remove(t.o);for(const s of shots)S.remove(s.o);traps=[];shots=[];const l=CAST.filter(c=>c[0]!=mine);l.push(CAST.find(c=>c[0]==mine));
   K=l.map(([id,name,col],n)=>{const i=-(5+n*4.2),d=n%2?3.4:-3.4,j=Math.round(i),q=spot(j,d);return{...build(id,col),id,name,me:n==5,i:j,p:j,d,x:q.x,y:q.y,z:q.z,h:dir(j).h,v:0,steer:0,drift:0,charge:0,boost:0,spin:0,safe:0,guard:0,item:'',hold:0,lane:(n-2)*1.9,skill:.945+n*.011,end:0,yaw:0,hopY:0}});me=K[5];for(const b of BOX){b.wait=0;b.g.visible=true}K.forEach(k=>pose(k,0));rank=[...K]}
@@ -70,11 +70,11 @@ function pilot(k,dt){const a=k.i+9+k.v*.3,t=spot(Math.round(a),cl(k.lane,-5,5)),
   if(k.item&&(k.hold-=dt)<0){const n=rank.indexOf(k);if(k.item!='pea'||n>0)useItem(k);else k.hold=2}return cl(-w*3.2,-1,1)}
 function free(k){if(k.charge>1.5)k.boost=Math.max(k.boost,1.35);else if(k.charge>.65)k.boost=Math.max(k.boost,.75);k.drift=0;k.charge=0}
 function drive(k,dt){const human=k.me&&!auto&&!k.end;let s;
-  if(human){s=keys.r-keys.l;if(keys.d&&!k.drift&&s&&k.v>17){k.drift=s;k.hopY=.5}if(k.drift&&!keys.d)free(k)}else s=pilot(k,dt);
+  if(human){s=keys.r-keys.l||axis;if(keys.d&&!k.drift&&Math.abs(s)>.25&&k.v>17){k.drift=Math.sign(s);k.hopY=.5}if(k.drift&&!keys.d)free(k)}else s=pilot(k,dt);
   k.steer+=(s-k.steer)*Math.min(1,dt*9);const gap=me.p-k.p,rub=k.me?1:cl(1+gap*.0014,.9,1.1);let top=TOP*(k.me?1:k.skill*rub)*(k.end?.6:1),out=Math.abs(k.d)>HALF+.8;if(out&&k.boost<=0)top*=.55;if(k.boost>0){k.boost-=dt;top*=1.36}
   if(k.spin>0){k.spin-=dt;top=6;if(k.spin<=0)k.safe=1.5}k.safe-=dt;k.guard-=dt;k.v+=(top-k.v)*Math.min(1,dt*(k.v>top?2.6:k.boost>0?3.4:1.15));
   let turn=k.drift?k.drift*1.12+k.steer*.72:k.steer*1.5;if(k.spin>0)turn=0;k.h-=turn*Math.min(1,k.v/15)*dt;
-  const f0=dir(k.i);if(human&&!s&&!k.drift)k.h+=wrap(dir(k.i+6).h-k.h)*Math.min(1,dt*3.2)+cl(k.d*.03,-.2,.2)*dt*2;
+  const f0=dir(k.i);if(human&&!k.drift&&k.spin<=0){const e=1-Math.min(1,Math.abs(s)*1.3);k.h+=e*(wrap(dir(k.i+6).h-k.h)*Math.min(1,dt*3.2)+cl(k.d*.03,-.2,.2)*dt*2)}
   k.x+=Math.sin(k.h)*k.v*dt;k.z+=Math.cos(k.h)*k.v*dt;
   // 가장 가까운 길 위치
   let b=k.i,bd=1e9;for(let j=k.i-6;j<=k.i+9;j++){const p=at(j),q=(p.x-k.x)**2+(p.z-k.z)**2;if(q<bd){bd=q;b=j}}k.i=b;const p=at(b),f=dir(b),al=(k.x-p.x)*f.x+(k.z-p.z)*f.z;k.p=b+al;k.d=(k.x-p.x)*-f.z+(k.z-p.z)*f.x;k.y=p.y+al*f.up+.06;k.up=f.up;
@@ -105,14 +105,19 @@ function hud(){const n=rank.indexOf(me)+1;if($('pos').dataset.n!=n){$('pos').dat
   mc.clearRect(0,0,208,208);mc.lineJoin='round';for(const[w,c]of[[17,'#43200f'],[10,'#fff']]){mc.lineWidth=w;mc.strokeStyle=c;mc.beginPath();for(let i=0;i<N;i+=6)mc.lineTo(mx(P[i].x),mz(P[i].z));mc.closePath();mc.stroke()}for(const k of[...K.filter(k=>k!=me),me]){mc.fillStyle=k.me?'#e23c20':CAST.find(c=>c[0]==k.id)[2]+'aa';mc.beginPath();mc.arc(mx(k.x),mz(k.z),k.me?12:7,0,7);mc.fill();if(k.me){mc.lineWidth=4;mc.strokeStyle='#fff';mc.stroke()}}}
 function dust(dt){for(let i=0;i<DOT;i++){const d=D[i];if(d.l>0){d.l-=dt;d.x+=d.a*dt;d.y+=d.b*dt;d.z+=d.c*dt;d.b-=9*dt}E.position.set(d.x||0,d.l>0?d.y:-50,d.z||0);E.scale.setScalar(Math.max(.01,d.l*2));E.updateMatrix();dots.setMatrixAt(i,E.matrix)}dots.instanceMatrix.needsUpdate=true}
 // ---- 흐름: 고르기 → 달리기 → 결과
-function menu(){mode='menu';grid();$('menu').hidden=false;$('over').hidden=$('hud').hidden=true;for(const b of $('who').children)b.setAttribute('aria-pressed',b.dataset.id==mine)}
-function race(a){auto=a;grid();time=0;shown=done=0;wait=3.6;mode='race';snap=true;$('menu').hidden=$('over').hidden=true;$('hud').hidden=false;$('pad').hidden=a;say(a?'자동 운전이에요':'준비!',0)}
+function menu(){letgo();mode='menu';grid();$('menu').hidden=false;$('over').hidden=$('hud').hidden=true;for(const b of $('who').children)b.setAttribute('aria-pressed',b.dataset.id==mine)}
+function race(a){auto=a;grid();time=0;shown=done=0;letgo();wait=3.6;mode='race';snap=true;$('menu').hidden=$('over').hidden=true;$('hud').hidden=false;$('pad').hidden=a;say(a?'자동 운전이에요':'준비!',0)}
 function finish(){mode='over';$('hud').hidden=true;$('over').hidden=false;const n=rank.indexOf(me)+1;me.lid.visible=false;me.look?.(n<4?'happy':'sad');$('won').textContent=n==1?'1등이에요!':n+'등으로 들어왔어요';$('rank').innerHTML=rank.map((k,i)=>{const t=k.end||time+(N*LAPS-k.p)/33;return`<li${k.me?' class="me"':''}><b>${i+1}</b><img alt="" src="art/f_${k.id}.webp"><span>${k.name}${k.me?' (나)':''}</span><span>${t.toFixed(1)}초</span></li>`}).join('')}
 $('who').innerHTML=CAST.map(([id,n])=>`<button data-id="${id}" aria-label="${n}"><img alt="" src="art/f_${id}.webp"></button>`).join('');$('who').onclick=e=>{const b=e.target.closest('button');if(b){mine=b.dataset.id;menu()}};
-$('how').textContent=matchMedia('(pointer:coarse)').matches?'앞으로는 저절로 가요. 왼쪽 단추로 방향을 바꾸고, 돌 때 "미끄럼"을 누르고 있다가 떼면 빨라져요.':'앞으로는 저절로 가요. ← → 방향, Shift를 누르고 돌다가 떼면 빨라져요. 스페이스로 아이템을 써요.';
+$('how').textContent=matchMedia('(pointer:coarse)').matches?'앞으로는 저절로 가요. 화면을 누르고 좌우로 밀면 돌아요.  돌 때 "미끄럼"을 누르고 있다가 떼면 빨라져요.':'앞으로는 저절로 가요. ← → 방향, Shift를 누르고 돌다가 떼면 빨라져요. 스페이스로 아이템을 써요.';
 $('start').onclick=()=>race(false);$('watch').onclick=()=>race(true);$('again').onclick=()=>race(auto);$('back').onclick=$('quit').onclick=menu;
-for(const[id,k]of[['L','l'],['R','r'],['D','d']]){const b=$(id),f=v=>e=>{e.preventDefault();keys[k]=v;b.classList.toggle('on',!!v)};b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch{}f(1)(e)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=f(0)}$('I').onpointerdown=()=>wait<=0&&useItem(me);
-const KEY={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ShiftLeft:'d',ShiftRight:'d'};addEventListener('keydown',e=>{if(mode!='race')return;if(KEY[e.code]){keys[KEY[e.code]]=1;e.preventDefault()}if(e.code=='Space'&&!e.repeat){e.preventDefault();if(wait<=0&&!auto)useItem(me)}});addEventListener('keyup',e=>{if(KEY[e.code])keys[KEY[e.code]]=0});addEventListener('blur',()=>{keys.l=keys.r=keys.d=0});addEventListener('contextmenu',e=>e.preventDefault());
+for(const[id,k]of[['D','d']]){const b=$(id),f=v=>e=>{e.preventDefault();keys[k]=v;b.classList.toggle('on',!!v)};b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch{}f(1)(e)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=f(0)}$('I').onpointerdown=()=>wait<=0&&useItem(me);
+// 조이스틱: 두부 살려처럼 화면 아무 데나 누른 곳에 생긴다. 많이 밀수록 많이 돌고, 손가락이 멀리 가면 따라와서 반대로 바로 꺾을 수 있다
+const REACH=46;let jid=null,ox=0,oy=0;const stick=$('stick'),letgo=()=>{jid=null;axis=0;stick.classList.remove('on');stick.style.cssText='';$('knob').style.transform=''};
+$('c').addEventListener('pointerdown',e=>{if(mode!='race'||auto||jid!==null)return;e.preventDefault();jid=e.pointerId;ox=e.clientX;oy=e.clientY;try{$('c').setPointerCapture(jid)}catch{}stick.classList.add('on');stick.style.left=ox+'px';stick.style.bottom=innerHeight-oy+'px'});
+addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;let x=e.clientX-ox;const y=cl(e.clientY-oy,-REACH,REACH);if(Math.abs(x)>REACH){ox+=x-Math.sign(x)*REACH;x=Math.sign(x)*REACH;stick.style.left=ox+'px'}const a=Math.max(0,Math.abs(x)-5)/(REACH-5);axis=Math.sign(x)*a**1.25;$('knob').style.transform=`translate(${x}px,${y*.6}px)`});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerId===jid)letgo()});
+const KEY={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ShiftLeft:'d',ShiftRight:'d'};addEventListener('keydown',e=>{if(mode!='race')return;if(KEY[e.code]){keys[KEY[e.code]]=1;e.preventDefault()}if(e.code=='Space'&&!e.repeat){e.preventDefault();if(wait<=0&&!auto)useItem(me)}});addEventListener('keyup',e=>{if(KEY[e.code])keys[KEY[e.code]]=0});addEventListener('blur',()=>{keys.l=keys.r=keys.d=0;letgo()});addEventListener('contextmenu',e=>e.preventDefault());
 function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();menu();
 let last=0;R.setAnimationLoop(now=>{const dt=Math.min(.05,(now-last)/1000||.016);last=now;if(mode!='menu')for(let r=dt;r>0;r-=.017)step(Math.min(r,.017));look(dt,now);dust(dt);if(mode=='race')hud();R.render(S,cam)});
-window.kart={get me(){return me},get K(){return K},get mode(){return mode},get rank(){return rank},get time(){return time},N,R,step,keys,hit};
+window.kart={get me(){return me},get K(){return K},get mode(){return mode},get rank(){return rank},get time(){return time},N,R,step,keys,hit,dir,get axis(){return axis}};

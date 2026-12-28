@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}butt
 #say{position:absolute;left:0;right:0;top:21%;text-align:center;font-size:32px}#say.count{font-size:110px;line-height:1}
 #pad button{position:absolute;pointer-events:auto;border-radius:50%;background:#fff9;box-shadow:inset 0 0 0 3px #fff,0 4px 0 #0002;display:grid;place-items:center;width:80px;height:80px}
 #pad button:active,#pad button.on{background:#ffd23f}
-#L{left:14px;bottom:26px}#R{left:104px;bottom:26px}#D{right:14px;bottom:26px;width:92px!important;height:92px!important;font-size:17px}#I{right:24px;bottom:132px;width:74px!important;height:74px!important}
+#stick{position:absolute;left:88px;bottom:84px;width:124px;height:124px;margin:0 0 -62px -62px;border-radius:50%;background:#fff6;box-shadow:inset 0 0 0 4px #fffc,0 4px 0 #0001;opacity:.7}#stick.on{opacity:1}#knob{position:absolute;left:32px;top:32px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#ffd76a 70%);box-shadow:0 5px 0 #c98a1e,0 8px 12px #0003}#stick::before,#stick::after{content:'';position:absolute;top:53px;border:9px solid transparent}#stick::before{left:2px;border-right-color:#43200faa}#stick::after{right:2px;border-left-color:#43200faa}#D{right:14px;bottom:26px;width:92px!important;height:92px!important;font-size:17px}#I{right:24px;bottom:132px;width:74px!important;height:74px!important}
 #pad svg{width:44px;height:44px;pointer-events:none}#I svg{width:50px;height:50px}#I:not(.has){opacity:.55}
 #bar{position:absolute;right:20px;bottom:8px;width:80px;height:10px;border-radius:9px;background:#0003;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#38a8ff}
 #quit{position:absolute;right:12px;top:122px;pointer-events:auto;min-height:44px;padding:0 16px;border-radius:99px;background:#fffc}
@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}butt
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud" hidden><div id="pos" class="out"></div><div id="lap" class="out"></div><canvas id="map" width="208" height="208"></canvas><div id="say" class="out" role="status"></div>
-<div id="pad"><button id="L" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="M16 4 7 12l9 8z" fill="#43200f"/></svg></button><button id="R" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="m8 4 9 8-9 8z" fill="#43200f"/></svg></button><button id="I" aria-label="아이템"></button><button id="D">미끄럼</button><div id="bar"><i></i></div></div><button id="quit">그만하기</button></div>
+<div id="pad"><div id="stick"><div id="knob"></div></div><button id="I" aria-label="아이템"></button><button id="D">미끄럼</button><div id="bar"><i></i></div></div><button id="quit">그만하기</button></div>
 <section class="sheet" id="menu"><h1>한입 카트</h1><div id="who"></div><p class="how" id="how"></p><button class="go" id="start">달리기</button><button class="alt" id="watch">자동 운전으로 구경하기</button><p class="how" id="load">시안이에요. 상대 5명은 컴퓨터예요.</p></section>
 <section class="sheet" id="over" hidden><h2 id="won"></h2><ol id="rank"></ol><div class="two"><button class="alt" id="back">캐릭터 바꾸기</button><button class="go" id="again">한 번 더</button></div></section>
 <script type="module" src="kart.js"></script></body></html>
