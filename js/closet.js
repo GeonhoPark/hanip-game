@@ -12,7 +12,7 @@ const TABS=[['mine','캐릭터'],['kart','카트'],['earn','스킨 얻기'],['sh
 // 방의 창밖은 휴대폰 시각을 따라 낮과 밤으로 바뀐다
 const night=(t=new Date().getHours())=>t<6||t>=19;
 // trial: 시험 계정이면 저장소, 아니면 null. 별사탕 상점 미리보기가 나온다
-// go: 게임, 농장, 친구 탭으로 보낸다. guest: 로그인하지 않았으면 로그인 창을 여는 함수, 아니면 null
+// go: 게임, 한입타운, 친구 탭으로 보낸다. guest: 로그인하지 않았으면 로그인 창을 여는 함수, 아니면 null
 export function createCloset({quests=()=>{},skins,store,karted=()=>{},trial=()=>null,go,guest,closed=()=>{}}){
   let el=null,from=null,off=null,page='mine',char='',only='',star=null,shut=null;
   const close=()=>{if(!el)return;shut=null;star=null;off.abort();el.remove();el=null;if(from?.isConnected)from.focus({preventScroll:true});closed()};
@@ -53,7 +53,7 @@ export function createCloset({quests=()=>{},skins,store,karted=()=>{},trial=()=>
     shop(c){const sell=(x,label,f)=>{const got=skins.has(x.id),face=btn('kface',()=>about(x),pic(x.id),h('b','',x.name));face.setAttribute('aria-label',x.name+' 설명 보기');face.dataset.k='s-'+x.id;const b=btn('kbuy '+wayOf(x),f,...got?['갖고 있어요']:label);b.disabled=got;b.dataset.k='b-'+x.id;return h('div','kgood',face,b)},of=w=>SKINS.filter(x=>wayOf(x)==w),grid=l=>h('div','kgoods',...l);
       if(trial()){const b=btn('kpre',()=>{page='candy';draw();el.querySelector('.cback').focus({preventScroll:true})},sugar(),h('span','',h('b','','별사탕 상점 미리보기'),h('small','','시험 계정에만 보여요')));b.dataset.k='candy';c.append(b)}
       const coins=of('coin'),free=of('free'),paid=of('paid'),err=h('p','cerr');err.setAttribute('role','alert');err.dataset.err='';
-      if(coins.length)c.append(card('농장 동전으로 사기',null,h('p','kpurse',coin(),num(skins.coins)),grid(coins.map(x=>sell(x,[coin(),num(x.get.coin)],()=>about(x)))),err));
+      if(coins.length)c.append(card('한입타운 동전으로 사기',null,h('p','kpurse',coin(),num(skins.coins)),grid(coins.map(x=>sell(x,[coin(),num(x.get.coin)],()=>about(x)))),err));
       if(free.length)c.append(card('특별 스킨','지금은 모두 무료예요',grid(free.map(x=>sell(x,['무료로 받기'],()=>take(x))))));
       if(paid.length)c.append(card('파는 스킨',null,grid(paid.map(x=>sell(x,[sugar(),num(PAID[x.id])],()=>about(x))))));
       c.append(h('p','cnote','스킨은 모습만 바뀌고 게임 실력에는 영향이 없어요.'))},
@@ -86,7 +86,7 @@ export function createCloset({quests=()=>{},skins,store,karted=()=>{},trial=()=>
       else if(w=='stamp')c.append(one('출석 도장 찍으러 가기',()=>{shut();page='earn';draw()}));
       else if(w=='month')c.append(one('퀘스트 보러 가기',()=>{close();quests()}));
       else if(w=='paid'){const b=one('곧 살 수 있어요',()=>{});b.disabled=true;c.append(b)}
-      else{const to=w=='best'?v.best[0]:v.count[0],[t,at]=to=='reap'?['농장으로 가기','farm']:to=='multi'?['친구와 함께 하기','multi']:['게임하러 가기',to];c.append(one(t,()=>leave(at)))}})}
+      else{const to=w=='best'?v.best[0]:v.count[0],[t,at]=to=='reap'?['한입타운으로 가기','farm']:to=='multi'?['친구와 함께 하기','multi']:['게임하러 가기',to];c.append(one(t,()=>leave(at)))}})}
   // ---- 별사탕 상점의 창
   function charge(w,p){sheet(p.name,'',c=>{c.append(img(`art/i_${p.id}.webp`,'kbig'),h('h2','',p.name),h('div','kbill',h('span','','별사탕'),h('b','',p.n+'개'),...p.more?[h('span','','덤'),h('b','',p.more+'개')]:[],h('span','','값'),h('b','',num(p.won)+'원')),h('p','ktext','산 뒤 7일 안에 쓰지 않았으면 환불받을 수 있어요.'),btn('kb1 one',()=>{w.charge(p.id);draw(true);sheet('충전했어요','mid',c=>c.append(h('h2','','별사탕을 채웠어요!'),img(`art/i_${p.id}.webp`,'kbig'),h('h3','',`+${p.n+p.more}개`),h('p','ktext',`이제 별사탕이 ${num(w.total)}개 있어요.`),btn('kb1 one',()=>shut(),'좋아요')))},`${num(p.won)}원 충전해 보기`),h('p','cnote','미리보기라 돈이 나가지 않아요.'))})}
   function swap(w,x){const n=PRICES[x.id],left=w.total-n,got=w.has(x.id);sheet(x.name,'',c=>{const err=h('p','cerr');err.setAttribute('role','alert');c.append(img(artOf(x.id),'kbig'),h('h2','',x.name),h('p','ktext',x.text));if(got){c.append(h('span','ktag y','샀어요'));return}

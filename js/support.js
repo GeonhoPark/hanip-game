@@ -4,7 +4,7 @@ import {browser} from './report.js';
 import {version} from './update.js';
 import {native,appVersion} from './native.js';
 import {dayOf} from './stats.js';
-export const KINDS={bug:'오류',login:'계정·로그인',farm:'농장·동전',user:'사용자 신고',idea:'제안',etc:'기타'};
+export const KINDS={bug:'오류',login:'계정·로그인',farm:'한입타운·동전',user:'사용자 신고',idea:'제안',etc:'기타'};
 export const ASK=500,KEEP=20,TURNS=28;
 const NOW={'.sv':'timestamp'},ID=/^[0-9a-f]{32}$/,say=m=>Object.assign(new Error(m),{say:m});
 const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');

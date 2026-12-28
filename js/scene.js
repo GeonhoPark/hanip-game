@@ -1,7 +1,7 @@
-// 홈과 게임 탭 뒤의 농장 언덕. 색과 움직임은 scene.css에 있고, 여기서는 그림을 넣고 시각에 맞는 이름을 붙인다.
+// 홈과 게임 탭 뒤의 한입타운 언덕. 색과 움직임은 scene.css에 있고, 여기서는 그림을 넣고 시각에 맞는 이름을 붙인다.
 import {calm,skyHour} from './prefs.js';
 import {seoulHour} from './farm/plan.js';
-// 농장 하늘(js/farm/farm.js의 SKY)이 바뀌는 때와 맞춘다. index.html의 첫 줄에도 같은 시각이 있다
+// 한입타운 하늘(js/farm/farm.js의 SKY)이 바뀌는 때와 맞춘다. index.html의 첫 줄에도 같은 시각이 있다
 export const skyName=h=>h<5.6||h>=19.2?'night':h<7.5?'dawn':h<17?'day':'eve';
 const svg=(cls,box,body,more='')=>`<svg class="${cls}" viewBox="${box}" ${more}>${body}</svg>`;
 const cloud=i=>svg('cloud c'+i,'0 0 94 44','<circle cx="22" cy="26" r="16"/><circle cx="46" cy="21" r="21"/><circle cx="72" cy="26" r="16"/><rect x="6" y="24" width="82" height="18" rx="9"/>');

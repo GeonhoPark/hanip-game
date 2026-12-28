@@ -1,4 +1,4 @@
-// 친구: 코드로 신청하고, 받아들이면 서로의 농장에 놀러 갈 수 있다. 로그인한 사람만 쓴다.
+// 친구: 코드로 신청하고, 받아들이면 서로의 한입타운에 놀러 갈 수 있다. 로그인한 사람만 쓴다.
 // 닉네임은 다른 사람이 쓴 글이므로 textContent로만 넣는다.
 import {cleanNick} from './rank.js';
 import {friendLink} from './site.js';
@@ -24,15 +24,15 @@ export function createFriends({account,nick,listed,dropped,face=()=>''}){
   // 새 코드를 만들면 예전 코드로는 더 신청할 수 없다
   async function makeCode(old){const code=newCode();await commit([...old?[{delete:doc('codes/'+old)}]:[],{update:{name:doc('codes/'+code),fields:{uid:str(me()),nick:str(nick())}},currentDocument:{exists:false}},{update:{name:doc('cards/'+me()),fields:{code:str(code)}}}]);return code}
   const accept=x=>commit([{update:{name:x.name,fields:{ok:{booleanValue:true},nicks:{mapValue:{fields:{[me()]:str(nick())}}}}},updateMask:{fieldPaths:['ok','nicks.`'+me()+'`']},currentDocument:{exists:true}}]);
-  // 친구 항구에 손 흔들기. 오늘이 며칠째인지만 둘의 자료에 적는다. 친구는 농장을 열 때 보고 동전을 받는다
+  // 친구 항구에 손 흔들기. 오늘이 며칠째인지만 둘의 자료에 적는다. 친구는 한입타운을 열 때 보고 동전을 받는다
   const wave=id=>commit([{update:{name:doc('pairs/'+pairOf(me(),id)),fields:{waves:{mapValue:{fields:{[me()]:{integerValue:String(dayOf(account.now()))}}}}}},updateMask:{fieldPaths:['waves.`'+me()+'`']},currentDocument:{exists:true}}]);
   const drop=async x=>{await commit([{delete:x.name}]);if(x.ok)Promise.resolve(dropped?.(x.id)).catch(e=>console.warn('online',e.message))};
   async function add(text){const code=cleanCode(text);if(!goodCode(code))throw say('친구 코드 8자리를 확인해 주세요.');const f=await found('codes/'+code),id=f?.uid?.stringValue;if(!id)throw say('이 코드를 쓰는 친구가 없어요. 다시 확인해 주세요.');if(id==me())throw say('내 코드예요. 친구의 코드를 적어 주세요.');
     const l=await list(),had=l.find(x=>x.id==id);if(had){if(had.ok)throw say(`${had.nick} 님과는 이미 친구예요.`);if(had.mine)throw say(`${had.nick} 님의 대답을 기다리고 있어요.`);await accept(had);return`${had.nick} 님과 친구가 됐어요!`}
     if(l.length>=FRIENDS)throw say(`친구는 ${FRIENDS}명까지 추가할 수 있어요.`);const n=cleanNick(f.nick?.stringValue)||'친구';
     await commit([{update:{name:doc('pairs/'+pairOf(me(),id)),fields:{users:{arrayValue:{values:[me(),id].sort().map(str)}},by:str(me()),ok:{booleanValue:false},nicks:{mapValue:{fields:{[me()]:str(nick()),[id]:str(n)}}},code:str(code)}},currentDocument:{exists:false}}]);return`${n} 님에게 친구 신청을 보냈어요.`}
-  // 친구 농장. 친구가 아니면 서버가 거절한다
-  async function farmOf(id){const r=(await api(root+':batchGet',{documents:[doc('users/'+id)],mask:{fieldPaths:['nick','farm']}}))[0];if(!r.found)throw say('친구의 농장을 찾지 못했어요.');const f=r.found.fields||{};account.saw(r.readTime);return{nick:cleanNick(f.nick?.stringValue)||'친구',farm:f.farm?.stringValue||''}}
+  // 친구 한입타운. 친구가 아니면 서버가 거절한다
+  async function farmOf(id){const r=(await api(root+':batchGet',{documents:[doc('users/'+id)],mask:{fieldPaths:['nick','farm']}}))[0];if(!r.found)throw say('친구의 한입타운을 찾지 못했어요.');const f=r.found.fields||{};account.saw(r.readTime);return{nick:cleanNick(f.nick?.stringValue)||'친구',farm:f.farm?.stringValue||''}}
   return{list,myCode,makeCode,accept,drop,add,farmOf,wave}}
 
 // 친구 탭에 들어가는 화면
@@ -51,7 +51,7 @@ export function createFriendsUI({account,net,login,ask,visit,waiting,online,stor
     if(sign()!=seen&&!document.querySelector('.pals2 :active'))show()},15000);
   function panel(){look=true;box=h('div','pals2');draw();return box}
   function draw(msg=''){if(!box)return;const my=++run;paint=null;box.replaceChildren();
-    if(!account.user){const c=card('','내 친구');c.append(h('p','',draft?`친구가 초대했어요! 처음 가입하고 게임 ${PLAYS}판을 하면 동전 ${WELCOME.toLocaleString()}개를 받아요.`:'로그인하면 친구를 추가하고 서로의 농장에 놀러 갈 수 있어요.'),btn('go sec','로그인하고 친구 추가',()=>login.open('로그인하면 친구를 추가하고 서로의 농장에 놀러 갈 수 있어요.')));box.append(c);return}
+    if(!account.user){const c=card('','내 친구');c.append(h('p','',draft?`친구가 초대했어요! 처음 가입하고 게임 ${PLAYS}판을 하면 동전 ${WELCOME.toLocaleString()}개를 받아요.`:'로그인하면 친구를 추가하고 서로의 한입타운에 놀러 갈 수 있어요.'),btn('go sec','로그인하고 친구 추가',()=>login.open('로그인하면 친구를 추가하고 서로의 한입타운에 놀러 갈 수 있어요.')));box.append(c);return}
     const note=h('p','pnote',msg);note.setAttribute('role','status');const mine=h('div','pcode'),num=h('b','','· · · ·'),share=btn('mini2',null,send),lists=h('div','plist'),c=card('paddbox','친구 추가');share.append(art('i_mail'),'보내기');mine.append(h('small','','내 친구 코드'),num,share);share.disabled=true;
     const wait=card('pwait','내 친구');wait.append(h('p','','불러오는 중'));lists.append(wait);
     const f=h('form','padd'),i=h('input'),go=h('button','mini2','신청');i.id='pcode';i.placeholder='친구 코드 8자리';i.setAttribute('aria-label','친구 코드 8자리');i.autocomplete='off';i.autocapitalize='characters';i.spellcheck=false;i.maxLength=12;i.value=draft;i.oninput=()=>{draft=i.value};
@@ -67,10 +67,10 @@ export function createFriendsUI({account,net,login,ask,visit,waiting,online,stor
   const row=(x,...b)=>{const r=h('div','prow');r.append(face(x),h('span','',x.nick),...b);return r};
   // 친구 한 줄: 접속하면 초록 동그라미와 하는 일, 방에 있으면 같이 하기
   function pal(x,fav){const on=live(x),t=doing(state[x.id],now(),names),room=roomOf(state[x.id],now()),r=h('div','prow'),n=h('span'),b=h('b','',x.nick),m=btn('pmore',null,()=>menu(x));
-    const v=btn('mini2 pyes '+(room?'pjoin':'pgo'),room?'같이 하기':null,()=>room?join(room):visit(x.id));if(!room)v.append(art('i_farm'),'놀러 가기');v.setAttribute('aria-label',x.nick+(room?' 님의 방에 들어가기':' 농장 가기'));
+    const v=btn('mini2 pyes '+(room?'pjoin':'pgo'),room?'같이 하기':null,()=>room?join(room):visit(x.id));if(!room)v.append(art('i_farm'),'놀러 가기');v.setAttribute('aria-label',x.nick+(room?' 님의 방에 들어가기':' 한입타운 가기'));
     n.append(b);if(fav.has(x.id)){const s=h('i','pstar','★');s.setAttribute('role','img');s.setAttribute('aria-label','즐겨찾기');b.append(s)}if(t)n.append(h('small',on?'on':'',t));m.append(h('i'),h('i'),h('i'));m.setAttribute('aria-label',x.nick+' 더 보기');r.dataset.id=x.id;r.append(face(x,on?'on':online&&!online.hidden?'off':''),n,v,m);return r}
-  function menu(x){login.sheet(x.nick,(c,close)=>{const on=favs().has(x.id),b=(cls,t,f)=>btn('pact '+cls,t,()=>{close();f()});c.append(h('h2','',x.nick),b('',on?'즐겨찾기 빼기':'★ 즐겨찾기 추가',()=>star(x.id)),b('','농장 놀러 가기',()=>visit(x.id)),
-    b('pdel','친구 삭제',()=>ask('친구를 삭제할까요?',`${x.nick} 님과 서로의 농장에 갈 수 없게 돼요.`,'친구 삭제',async()=>{await net.drop(x);friends=friends.filter(y=>y.id!=x.id);page?.paint();draw('친구를 삭제했어요.')})))})}
+  function menu(x){login.sheet(x.nick,(c,close)=>{const on=favs().has(x.id),b=(cls,t,f)=>btn('pact '+cls,t,()=>{close();f()});c.append(h('h2','',x.nick),b('',on?'즐겨찾기 빼기':'★ 즐겨찾기 추가',()=>star(x.id)),b('','한입타운 놀러 가기',()=>visit(x.id)),
+    b('pdel','친구 삭제',()=>ask('친구를 삭제할까요?',`${x.nick} 님과 서로의 한입타운에 갈 수 없게 돼요.`,'친구 삭제',async()=>{await net.drop(x);friends=friends.filter(y=>y.id!=x.id);page?.paint();draw('친구를 삭제했어요.')})))})}
   function fill(el,l,note){const act=(b,f,t)=>{b.onclick=async()=>{b.disabled=true;try{await f();draw(t)}catch(e){note.textContent=fail(e);b.disabled=false}};return b};
     const asks=l.filter(x=>!x.ok&&!x.mine),sent=l.filter(x=>!x.ok&&x.mine);waiting(asks.length);el.replaceChildren();
     if(asks.length){const c=card('pasks','친구 신청이 왔어요');c.append(...asks.map(x=>row(x,act(btn('mini2 pyes','수락'),()=>net.accept(x),`${x.nick} 님과 친구가 됐어요!`),act(btn('mini2','거절'),()=>net.drop(x),'신청을 거절했어요.'))));el.append(c)}

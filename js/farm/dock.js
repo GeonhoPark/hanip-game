@@ -3,7 +3,7 @@ import {OPEN,TRIPS,FISH,CASTS} from './sea.js';
 import {CROPS,span,josa} from './plan.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b},n0=n=>n.toLocaleString();
 const TABS=[['boats','고깃배'],['ship','무역선'],['fish','낚시'],['book','도감'],['grow','키우기']],LONG={30:'30분',120:'2시간',480:'8시간'};
-// pic: 이름으로 3D 사진을 얻는다, changed: 동전과 농장을 다시 그린다, shut: 창이 닫혔을 때, view: 어디를 볼지
+// pic: 이름으로 3D 사진을 얻는다, changed: 동전과 한입타운을 다시 그린다, shut: 창이 닫혔을 때, view: 어디를 볼지
 export function createDock({el,plan,coast,pic,say,changed,view,shut}){
   const S=plan.sea,box=el.querySelector('.fsea'),title=box.querySelector('strong'),tabs=box.querySelector('.fstabs'),body=box.querySelector('.fsbody');let tab='boats',way=0,ticks=[],got=null,rod='',timer=0;
   for(const[k,n]of TABS){const b=btn('',n,()=>show(k));b.dataset.sea=k;tabs.append(b)}

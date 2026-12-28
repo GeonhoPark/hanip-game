@@ -1,4 +1,4 @@
-// 농장 북쪽의 바다: 모래사장, 물결, 안개, 부두, 배, 무역선, 등대, 낚시찌. 규칙은 sea.js, 모양은 seashapes.js, 눌렀을 때의 창은 dock.js
+// 한입타운 북쪽의 바다: 모래사장, 물결, 안개, 부두, 배, 무역선, 등대, 낚시찌. 규칙은 sea.js, 모양은 seashapes.js, 눌렀을 때의 창은 dock.js
 // 칸(x,y)과 화면 자리는 x-11, y-11만큼 다르다. 모래는 z -15~-12, 물은 그 너머다
 import * as T from '../../vendor/three.module.min.js';
 import {seaShapes} from './seashapes.js';
@@ -23,7 +23,7 @@ export function createCoast({S,L,mat,coin,calm,plan,palm}){
   const TAU=6.28318,wave=L.paint(256,256,(u,v)=>{const a=Math.sin(TAU*(2*u+.22*Math.sin(TAU*(v*2))+.1*Math.sin(TAU*3*u)))+Math.sin(TAU*(3*v+.2*Math.sin(TAU*(u*2+.3)))),b=Math.max(0,1-Math.abs(a)*3.2);return[255,255,255,120*b*b]},22,14);
   const wet=new T.MeshBasicMaterial({map:wave,transparent:true,depthWrite:false}),gloss=new T.Mesh(new T.PlaneGeometry(132,84).rotateX(-Math.PI/2),wet);gloss.position.set(0,.004,-57.6);gloss.renderOrder=1;A.add(gloss);
   const froth=L.paint(128,64,(u,v)=>{const e=.52+.13*Math.sin(TAU*u)+.07*Math.sin(TAU*3*u+1),d=v-e;return[255,255,255,d>0?0:d>-.12?235:Math.max(0,110+d*230)]}),foamM=new T.MeshBasicMaterial({map:froth,transparent:true,depthWrite:false,side:T.DoubleSide}),foam=flat(strip([[x=>shore(x)-1.1],[x=>shore(x)+.55]]),foamM,.002,1);
-  // 농장에서 바다로 가는 모랫길. 땅이 넓어지면 짧아진다
+  // 한입타운에서 바다로 가는 모랫길. 땅이 넓어지면 짧아진다
   const road=new T.Mesh(new T.PlaneGeometry(1.7,1).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#ecd39a',roughness:.95}));road.receiveShadow=true;A.add(road);
   const trees=new T.InstancedMesh(palm,mat,8),Q=new T.Object3D();trees.castShadow=true;A.add(trees);
   // 야자나무는 꾸밀 수 있는 바닷가의 바깥에 선다

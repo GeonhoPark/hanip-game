@@ -4,7 +4,7 @@ import {HELP,GROUPS,find} from './help.js';
 import {KINDS,ASK,TURNS,lines,fresh,appName} from './support.js';
 const h=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null));return e},btn=(cls,f,...kids)=>{const b=h('button',cls,...kids);b.type='button';b.onclick=f;return b},pic=(n,cls='')=>{const i=new Image();i.src=`art/${n}.webp`;i.alt='';i.className=cls;return i};
 const link=(t,u)=>{const a=h('a','',t);a.href=u;a.target='_blank';a.rel='noopener';return a},when=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}),date=t=>new Date(t).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});
-const HINT={bug:'어떤 게임에서 무엇을 하다가 그랬는지 적어 주세요.',login:'무엇이 안 되는지 적어 주세요.',farm:'농장에서 무슨 일이 있었는지 적어 주세요.',user:'그 사람의 닉네임과 있었던 일을 적어 주세요.',idea:'있으면 좋겠는 것을 적어 주세요.',etc:'궁금한 것을 적어 주세요.'};
+const HINT={bug:'어떤 게임에서 무엇을 하다가 그랬는지 적어 주세요.',login:'무엇이 안 되는지 적어 주세요.',farm:'한입타운에서 무슨 일이 있었는지 적어 주세요.',user:'그 사람의 닉네임과 있었던 일을 적어 주세요.',idea:'있으면 좋겠는 것을 적어 주세요.',etc:'궁금한 것을 적어 주세요.'};
 const NET='연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.';
 // 보내기 전에 창을 닫아도 쓰던 글은 남는다
 const draft={k:'bug',x:'',info:true};

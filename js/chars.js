@@ -43,7 +43,7 @@ const MAKE={
 function make(id){const look=MAKE[id.split('_')[0]]();if(Object.hasOwn(DRESS,id))DRESS[id](S.children.at(-1),{add,grp,rbox,sph,cyl,mat});return look}
 // 스킨의 옷만 g에 얹는다(suit.js). 스킨이 아니면 false
 export function dressInto(id,g,fine){if(!Object.hasOwn(DRESS,id))return false;low=!fine;try{DRESS[id](g,{add,grp,rbox,sph,cyl,mat});g.scale.setScalar(1);return true}finally{low=false}}
-// 농장에서도 같은 재료와 캐릭터를 쓴다. f 안에서 add한 것을 한 묶음으로 돌려준다. 멀리서 작게 보여서 덜 촘촘하게 만든다
+// 한입타운에서도 같은 재료와 캐릭터를 쓴다. f 안에서 add한 것을 한 묶음으로 돌려준다. 멀리서 작게 보여서 덜 촘촘하게 만든다
 export{add,grp,rbox};
 export function model(f,fine=false){const was=S,g=S=new T.Group();low=!fine;try{return[g,f()]}finally{S=was;low=false}}
 export const character=(id,fine)=>model(()=>make(id),fine);

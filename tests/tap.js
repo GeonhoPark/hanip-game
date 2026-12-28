@@ -36,7 +36,7 @@ const SETS={
   for(const r of['box','pot','banana','donut']){await push(p,'.ktabs [data-k=kart]');await push(p,`[data-k=r-${r}]`);await W(p,()=>document.querySelector('.kstage .off'));await wait(p,400);await see('카트 칸 '+r,'#center')}
   for(const k of['mine','earn','shop']){await push(p,'.ktabs [data-k=kart]');await wait(p,900);const c=await p.locator(`.ktabs [data-k=${k}]`).boundingBox();await p.touchscreen.tap(c.x+c.width/2,c.y+c.height/2);await wait(p,300);see.ok('카트 칸에서 넘어감 '+k,await p.isVisible(`.ktabs [data-k=${k}][aria-current]`))}},
  async farm(p,see){
-  await p.tap('#myfarm');await W(p,()=>window.myFarm&&!document.querySelector('#farm .wait'));await wait(p,700);await see('농장','#farm,#bar,#tabs');
+  await p.tap('#myfarm');await W(p,()=>window.myFarm&&!document.querySelector('#farm .wait'));await wait(p,700);await see('한입타운','#farm,#bar,#tabs');
   await push(p,'.fedit');await wait(p,400);for(const c of await p.$$eval('[data-cat]',l=>l.map(e=>e.dataset.cat))){await push(p,`[data-cat=${c}]`);await wait(p,200);await see('꾸미기 '+c,'#farm')}await push(p,'.fdone');await wait(p,400);
   if(await p.isVisible('.fport')){await push(p,'.fport');await wait(p,1200);await see('항구','#farm')}},
  async kart(p,see){

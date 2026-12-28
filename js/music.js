@@ -1,4 +1,4 @@
-// 배경 음악. 소리 파일 없이 악보(SONGS)를 그 자리에서 연주한다. 홈, 농장, 게임이 이 하나를 같이 쓴다.
+// 배경 음악. 소리 파일 없이 악보(SONGS)를 그 자리에서 연주한다. 홈, 한입타운, 게임이 이 하나를 같이 쓴다.
 //  play(곡 이름이나 게임 id), level(크기 0~1), drive(빠르기, 신나는 때인지), refresh()는 설정을 바꾼 뒤에 부른다
 //  휴대폰은 손을 한 번 대기 전에는 소리를 못 내서, 첫 손가락에 켠다. 다른 앱으로 가면 멈춘다
 // 끄기: 'tofu-mute'='1'은 모든 소리, 'set-music'='1'은 음악만
@@ -6,7 +6,7 @@ const get=k=>{try{return localStorage.getItem(k)||''}catch{return''}},off=()=>ge
 // ---- 악보. 한 마디는 8칸(8분음표). 가락은 음 이름, '-'는 쉼. 화음은 한 마디에 하나
 //  beat: 북 모양, soft: 가락의 악기(0 실로폰, 1 피리, 2 뜯는 줄), swing: 뒤 박을 늦추는 정도
 export const SONGS={
-  // 홈과 농장: 느긋한 산책
+  // 홈과 한입타운: 느긋한 산책
   home:{bpm:94,swing:.12,soft:0,beat:'walk',chords:'C Am F G C Em F G F G Em Am Dm G C C',lead:[
     'e5 - g5 - a5 g5 - e5','c5 - e5 - d5 - - -','f5 - a5 - g5 f5 - c5','d5 - e5 d5 b4 - - -','e5 - g5 - c6 - b5 a5','g5 - e5 - b4 - - -','a4 c5 f5 - c5 - d5 -','g5 - - d5 e5 d5 - -',
     'a5 - a5 g5 f5 - c5 -','b5 - b5 a5 g5 - d5 -','g5 - e5 - g5 b5 a5 g5','a5 - - - e5 - - -','f5 - a5 f5 d5 - f5 -','g5 - f5 d5 b4 - d5 -','c5 - e5 g5 c6 - g5 -','c6 - - - - - - -']},

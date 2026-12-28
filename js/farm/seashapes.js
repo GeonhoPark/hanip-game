@@ -1,4 +1,4 @@
-// 항구에 늘 있는 것들과 물고기의 모양. 농장 물건(models.js)과 달리 하나씩만 그린다. 뱃머리는 -z 쪽
+// 항구에 늘 있는 것들과 물고기의 모양. 한입타운 물건(models.js)과 달리 하나씩만 그린다. 뱃머리는 -z 쪽
 import * as T from '../../vendor/three.module.min.js';
 import {add,grp,model} from '../chars.js';
 import {merge,hull,ball,rod,cone,bx,rb,hash,pick,turn,big,link,stones,gable,wedge,pane,door,WHITE,STONE,PLANK,TILE} from './models.js';

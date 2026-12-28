@@ -7,8 +7,8 @@ o('일일은 보이는 게임을 골고루',POOL.flat().sort().join()==[...open]
 {const s=box(),P=()=>createPlan(s,T),day=()=>P().quest.list('d').list;let l=day();o('처음에는 0',l.length==5&&l.every(x=>!x.n&&!x.ok)&&P().quest.ready()==0&&P().quest.claim('d1')==null);
  const c=P().coins;let w=P().did(l[0].go);o('끝나면 알려 줌',w.map(x=>x.id).join()=='d1,n1'&&!P().did(l[0].go).length&&P().quest.ready('d')==1&&P().quest.ready('x')==1&&P().quest.ready()==2);o('받기',P().quest.claim('d1').coin==30&&P().coins==c+30&&P().quest.claim('d1')==null&&day()[0].got);
  P().did(l[1].go);P().did('tok');
- // 항구가 없는 농장: 거두기 5번, 심기 5번
- const p=P(),f=p.items.filter(x=>x.k=='field');for(let i=0;i<5;i++){f[0].c||p.plant(f[0].id,'bean');f[0].t=0;p.harvest(f[0].id)}for(let i=0;i<2;i++){p.plant(f[0].id,'bean');f[0].t=0;p.harvest(f[0].id)}l=day();o('농장에서 한 일을 셈',l[3].ok&&l[4].ok&&/심기/.test(l[4].text),JSON.stringify(l.slice(3)));
+ // 항구가 없는 한입타운: 거두기 5번, 심기 5번
+ const p=P(),f=p.items.filter(x=>x.k=='field');for(let i=0;i<5;i++){f[0].c||p.plant(f[0].id,'bean');f[0].t=0;p.harvest(f[0].id)}for(let i=0;i<2;i++){p.plant(f[0].id,'bean');f[0].t=0;p.harvest(f[0].id)}l=day();o('한입타운에서 한 일을 셈',l[3].ok&&l[4].ok&&/심기/.test(l[4].text),JSON.stringify(l.slice(3)));
  const b=P().quest.list('d').bonus,q=P();o('모두 하면 덤과 도장',b.ok&&q.quest.claim('ds').stamp==1&&P().quest.stamps==1&&P().quest.list('m').list[1].n==1);
  // 안 받은 것(d2~d5: 30+30+40+40)은 다음 날 저절로
  const had=P().coins;now+=D;P().quest.ready();o('안 받은 동전은 다음 날 들어옴',P().coins==had+140,P().coins-had);o('새 일일, 주간은 이어짐',day().every(x=>!x.n&&!x.got)&&P().quest.list('w').list[0].n==3&&P().quest.stamps==1);

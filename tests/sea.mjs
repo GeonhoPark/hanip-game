@@ -12,7 +12,7 @@ o('바다에 놓고 옮기고 팔기',p.add('sail',2,-7)==''&&p.at(3,-6)?.k=='sa
 {const n=(lo,hi)=>{let n=0;for(let y=-NORTH;y<0;y++)for(let x=-LEFT-2;x<WIDE;x++)if(zone(x,y,lo,hi))n++;return n};o('땅이 길어지면 바닷가도 길어짐',n(...p.shore)==n(0,22)+22*10&&p.free('tube',-LEFT,-8)&&p.free('hammock',WIDE-LEFT-2,-3)&&!p.free('tube',-LEFT-1,-8)&&!p.free('tube',WIDE-LEFT,-8));
  p.add('tube',-LEFT,-8);o('먼 바닷가의 물건도 그대로 열림',createPlan(s,T).at(-LEFT,-8)?.k=='tube')}
 // 예전 화면이 모르는 것을 쓰면 표시가 붙고, 치워도 남는다
-{const s=rich(9000,{sea:{on:1}}),p=createPlan(s,T),w=()=>s.m.farm.startsWith('{"v":2,"sea":{"w":1,"on":1');p.add('tube',3,-8);const a=w();p.add('deck',4,-8);const b=w();p.sell(p.items.at(-1).id);o('새 농장 표시',!a&&b&&w(),s.m.farm.slice(0,40));const q=createPlan(s,T);q.save();o('다시 열어도 표시가 남음',w()&&q.sea.on)}
+{const s=rich(9000,{sea:{on:1}}),p=createPlan(s,T),w=()=>s.m.farm.startsWith('{"v":2,"sea":{"w":1,"on":1');p.add('tube',3,-8);const a=w();p.add('deck',4,-8);const b=w();p.sell(p.items.at(-1).id);o('새 한입타운 표시',!a&&b&&w(),s.m.farm.slice(0,40));const q=createPlan(s,T);q.save();o('다시 열어도 표시가 남음',w()&&q.sea.on)}
 // 배
 {const c=p.coins;o('배 보내기',p.sea.send(0,0)==''&&p.coins==c-TRIPS[0].bait&&p.sea.send(0,1)!=''&&p.sea.boat(0).st=='out'&&p.sea.unload(0)==null&&p.sea.send(1,0)!='');min(29);o('아직',p.sea.boat(0).st=='out');min(1);const had=p.coins,n=news(s,T);o('돌아온 소식',p.sea.boat(0).st=='back'&&n.ripe==1&&/고깃배/.test(n.text),n.text);
  const twin=createPlan(box({...s.m}),T).sea.unload(0),r=p.sea.unload(0);o('물고기 받기',Object.values(r.fish).reduce((a,b)=>a+b)==TRIPS[0].n&&p.coins==had+r.coins&&r.fresh.length&&JSON.stringify(r)==JSON.stringify(twin)&&p.sea.unload(0)==null&&p.sea.boat(0).st=='home',r)}

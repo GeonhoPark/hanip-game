@@ -6,11 +6,11 @@
 - `js/home.js`: 첫 화면(홈에서 캐릭터를 넘겨 게임 고르기, 게임 탭의 그림 카드와 종류, 찾기), `home.css`. 홈은 스크롤 없는 한 화면이고 게임을 7개까지만 보여줍니다. 나머지는 게임 탭에 있습니다. 게임이 늘면 `js/games.js`를 보고 저절로 채웁니다. 아래쪽 탭은 `js/app.js`가 바꿉니다. `tests/home.js`가 확인합니다
 - 안드로이드 앱: `app/`와 `js/native.js`. 만드는 법, 스토어 글, 올리는 순서는 `APP.md`에 있습니다
 - 로그인: `js/account.js`(계정과 서버 저장), `js/login.js`(화면), `server/worker.js`(카카오 확인 서버). 켜는 순서와 구조는 `LOGIN.md`에 있습니다. `js/config.js`의 `login`이 `null`이면 꺼집니다
-- 농장: `js/farm/plan.js`(규칙과 저장. 값, 자라는 시간, 개수 한도는 여기 한 곳), `js/farm/models.js`(3D 모양), `js/farm/farm.js`(화면과 손가락), `farm.css`. 새 작물은 `CROPS`에 한 줄과 같은 이름의 모양을, 새 장식은 `THINGS`에 한 줄과 모양을 더하고 `farm.js`의 가방 목록에 이름을 적습니다. `farm` 칸에 저장하고, 로그인했으면 서버에도 올립니다. `tests/farm.mjs`와 `tests/farm.js`가 확인합니다
+- 한입타운: `js/farm/plan.js`(규칙과 저장. 값, 자라는 시간, 개수 한도는 여기 한 곳), `js/farm/models.js`(3D 모양), `js/farm/farm.js`(화면과 손가락), `farm.css`. 새 작물은 `CROPS`에 한 줄과 같은 이름의 모양을, 새 장식은 `THINGS`에 한 줄과 모양을 더하고 `farm.js`의 가방 목록에 이름을 적습니다. `farm` 칸에 저장하고, 로그인했으면 서버에도 올립니다. `tests/farm.mjs`와 `tests/farm.js`가 확인합니다
 - 심기는 밭마다 작물을 고르고 심기 단추를 눌러야 됩니다. 앞에서 고른 작물을 다음 밭에 이어 쓰지 않습니다
-- 항구: `js/farm/sea.js`(규칙. 여는 값, 배, 물고기, 무역선, 낚시, 손 흔들기 값은 모두 여기), `js/farm/coast.js`(바다, 부두, 배, 안개 그리기), `js/farm/dock.js`(항구 창), `js/farm/seashapes.js`(배, 등대, 물고기 모양). 바다 칸은 y가 음수라서 농장 땅과 겹치지 않습니다. 새 물고기는 `FISH`에 한 줄과 같은 이름의 모양을 더하면 됩니다. 시험은 `tests/sea.mjs`와 `tests/sea.js`
-- 저장 글은 늘 `{"v":2,"sea":`로 시작해야 합니다. 보안 규칙이 이 앞머리를 보고 예전 화면이 항구를 지우지 못하게 합니다. 긴 땅, 항구 물건, 늘어난 개수를 한 번이라도 쓴 농장은 `{"v":2,"sea":{"w":1,`로 시작하고, 그 뒤로는 이 표시가 없는 글을 규칙이 받지 않습니다. 예전 앱이 모르는 것을 또 더하면 `plan.js`의 `fresh`와 규칙을 함께 고칩니다
-- 농장 땅은 `LANDS`(22칸까지는 정사각형, 그 뒤로는 바닷가를 따라 44×28칸까지. 왼쪽 칸 번호는 음수), 물건 종류는 `CATS`, 숲 모양은 `models.js`의 `WOOD`, 시각별 빛은 `farm.js`의 `SKY`(서울 시각)에 있습니다. 로그인하지 않은 사람의 농장은 그 기기에만 저장됩니다
+- 항구: `js/farm/sea.js`(규칙. 여는 값, 배, 물고기, 무역선, 낚시, 손 흔들기 값은 모두 여기), `js/farm/coast.js`(바다, 부두, 배, 안개 그리기), `js/farm/dock.js`(항구 창), `js/farm/seashapes.js`(배, 등대, 물고기 모양). 바다 칸은 y가 음수라서 한입타운 땅과 겹치지 않습니다. 새 물고기는 `FISH`에 한 줄과 같은 이름의 모양을 더하면 됩니다. 시험은 `tests/sea.mjs`와 `tests/sea.js`
+- 저장 글은 늘 `{"v":2,"sea":`로 시작해야 합니다. 보안 규칙이 이 앞머리를 보고 예전 화면이 항구를 지우지 못하게 합니다. 긴 땅, 항구 물건, 늘어난 개수를 한 번이라도 쓴 한입타운은 `{"v":2,"sea":{"w":1,`로 시작하고, 그 뒤로는 이 표시가 없는 글을 규칙이 받지 않습니다. 예전 앱이 모르는 것을 또 더하면 `plan.js`의 `fresh`와 규칙을 함께 고칩니다
+- 한입타운 땅은 `LANDS`(22칸까지는 정사각형, 그 뒤로는 바닷가를 따라 44×28칸까지. 왼쪽 칸 번호는 음수), 물건 종류는 `CATS`, 숲 모양은 `models.js`의 `WOOD`, 시각별 빛은 `farm.js`의 `SKY`(서울 시각)에 있습니다. 로그인하지 않은 사람의 한입타운은 그 기기에만 저장됩니다
 - 홈의 3D 거리: `js/lobby.js`(카메라, 넘기기, 화질), `js/houses.js`(게임마다 하나씩 있는 건물. 새 게임을 만들면 `B`에 건물을 더합니다). 3D가 안 되면 `art/f_*.webp` 그림으로 바뀝니다
 - 그림: `art/`(`i_` 단추 아이콘, `f_` 얼굴, `c_` 카드, `w_` 넓은 카드). 손으로 그리지 않고 `tests/mock/art.html`의 3D 모양을 `node tests/mock/art.js`로 찍습니다
 - 단추는 모두 투명하게 둡니다. 풍경 위는 색 없이, 흰 카드 안은 비치는 색으로(카카오와 구글만 예외). 단추의 비치는 정도, 글자 가운데 맞춤, 눌리는 움직임: `glass.css`와 `js/press.js`에 모여 있고 `tests/mid.js`가 확인합니다. 새 단추를 만들면 여기에 색을 더합니다
@@ -24,22 +24,22 @@
 - 내 캐릭터 화면(홈 단추): 캐릭터와 스킨, 카트, 스킨 얻기, 상점. 카트 칸은 `games/kart/garage.js`의 목록과 고른 값(이 기기에 저장)을 카트 로비, 홈의 3D와 함께 씁니다. 새 카트는 `garage.js`의 `RIDES`에 한 줄, `rides.js`에 모습, `r_<이름>.webp` 그림을 더하면 모두에 나옵니다.
 - 단추가 정말 눌리는지: `tests/tap.js`가 화면마다 모든 단추를 짚어서, 투명한 그림이나 다른 단추에 덮여 있으면 실패합니다. 새 화면을 만들면 여기에 한 줄을 더하세요.
 - 스킨을 얻는 연출: `js/reveal.js`(북소리, 상자, 빛, 꽃가루)와 `skins.css`의 `.kshow`. "움직임 줄이기"를 켜면 바로 보여줍니다.
-- 퀘스트: `js/quests.js`(목록, 보상, 바뀌는 때), 화면은 `js/questbook.js`. 진행은 농장 글의 `q` 칸에 저장합니다. 달마다 주는 스킨은 `js/skins.js`에 `{month:1}`처럼 적습니다(지금은 1~3월). 없는 달은 동전 2,000개를 줍니다.
+- 퀘스트: `js/quests.js`(목록, 보상, 바뀌는 때), 화면은 `js/questbook.js`. 진행은 한입타운 글의 `q` 칸에 저장합니다. 달마다 주는 스킨은 `js/skins.js`에 `{month:1}`처럼 적습니다(지금은 1~3월). 없는 달은 동전 2,000개를 줍니다.
 - 빠른 시작: 자리가 있는 방을 Realtime Database `open/<게임>/<방 번호>`에 적어 두고(`js/net.js`), `js/room.js`가 두 명이 모이면 10초 뒤에 시작합니다. 최대 4명, Easy, 채팅은 `js/yard.js`의 `CALLS`에 있는 말만 됩니다.
 - 순위의 대표 캐릭터: `js/faces.js`. Firestore `faces/<사용자>`에 스킨 이름 하나만 올립니다. 닉네임을 누르면 `js/ranking.js`가 읽어 보여주고, 탈퇴하면 함께 지웁니다.
-- 농장 값을 바꿀 때: `js/farm/plan.js`의 `THINGS`를 고치고, 싸게 산 것을 비싸게 되팔지 못하게 `WAS`도 봅니다.
+- 한입타운 값을 바꿀 때: `js/farm/plan.js`의 `THINGS`를 고치고, 싸게 산 것을 비싸게 되팔지 못하게 `WAS`도 봅니다.
 - 별사탕(돈으로 사는 화폐, 1개 100원): `js/candy.js`(묶음, 값, 셈), 화면은 `js/closet.js`의 `candy`. 아직 문을 열지 않아 시험 계정에만 미리보기로 나옵니다. **문을 여는 순서**: ① 구글플레이 결제와 영수증을 확인하는 서버를 만들고, 별사탕 수는 그 서버만 고칠 수 있는 곳에 둔다(휴대폰이 스스로 늘릴 수 없게) ② 사는 일도 그 서버가 처리해 `skins/<사용자>`에 적는다 ③ `PRICES`를 `js/skins.js`의 `PAID`로 옮기고 `firestore.rules`의 `paid()`에도 적어 게시한다 ④ 환불, 미성년자 안내를 이용약관에 넣는다.
 - 보안: 다른 사람이 쓴 글은 `textContent`로만 넣습니다. `index.html`과 `admin.html`의 Content-Security-Policy가 우리 파일이 아닌 스크립트와 정해 두지 않은 서버를 막으므로, 페이지 안에 `<script>`나 `onclick=`을 직접 적으면 움직이지 않습니다(`js/sky.js`, `js/boot.js`처럼 파일로 둡니다). 새 서버를 쓰면 두 파일의 정책에 더합니다. `tests/attack.js`가 공격 글을 직접 넣어 확인합니다.
 - 고객센터: `js/support.js`(문의 보내기와 읽기), `js/center.js`(화면), `js/help.js`(자주 묻는 질문. 게임이 바뀌면 답도 고칩니다), `support.css`, `terms.html`(이용약관). 문의는 Realtime Database의 `tickets/<짐작할 수 없는 번호>`에 있고 번호를 아는 휴대폰과 관리자만 봅니다. 하루에 모두 합쳐 300개까지만 받습니다. 로그인한 사람의 문의 번호는 `box/<사용자>`에도 있고, 탈퇴하면 `js/account.js`와 `server/worker.js`가 함께 지웁니다. 1년 지난 문의는 관리자 페이지를 열 때 지워집니다. `tests/support.js`와 `tests/support-rules.mjs`가 확인합니다
 - 관리자 페이지: `admin.html`과 `js/admin.js`. 문의에 답하고 공지를 올리는 것 말고는 보기만 합니다. 이상 징후의 기준은 `js/watch.js`의 `LIMITS`, 방문과 플레이 수는 `js/stats.js`가 셉니다. 카카오와 상관없는 비밀번호 계정으로 들어가고(`LOGIN.md`), 볼 수 있는 사람은 서버에만 적습니다: Firestore의 `admins/<사용자 번호>` 문서와 Realtime Database의 `admins/<사용자 번호>`=`true`. 번호를 저장소에 적지 않습니다. `tests/admin.js`와 `tests/watch.mjs`가 확인합니다.
 - 한정 퀘스트: 규칙과 보상은 `js/quests.js`의 `limitedOf`와 `INVITE`, 초대 세기는 `js/invites.js`(서버의 `invites/<새로 온 사람>`). 처음 가입하기 전에만 만들 수 있게 `firestore.rules`가 막습니다. 숫자가 아닌 보상은 아직 만들지 않은 선물이라 "준비 중"으로 보이고 기록만 남습니다. 규칙을 먼저 게시한 뒤에 사이트와 확인 서버(`server`)를 올립니다. 규칙이 없으면 탈퇴가 실패합니다
-- 친구: `js/friends.js`(신청, 목록, 화면), `js/social.js`(자료 모양. 탈퇴와 확인 서버도 함께 씀), `friends.css`. 농장 저장 모양을 크게 바꾸면 `v`를 올리고 `firestore.rules`의 농장 줄도 맞춥니다
+- 친구: `js/friends.js`(신청, 목록, 화면), `js/social.js`(자료 모양. 탈퇴와 확인 서버도 함께 씀), `friends.css`. 한입타운 저장 모양을 크게 바꾸면 `v`를 올리고 `firestore.rules`의 한입타운 줄도 맞춥니다
 - 접속 상태: `js/online.js`. 내 휴대폰이 45초마다(하는 일이 바뀌면 바로) Realtime Database의 `online/<친구>/<나>`에 적고, 자기 칸은 자기만 봅니다. 110초 넘게 소식이 없으면 나간 것으로 봅니다. 설정에서 숨기면 적은 것을 지웁니다. 즐겨찾기는 이 기기의 `favs`에만 있습니다. `tests/online.mjs`, `tests/online-rules.mjs`, `tests/friends.js`가 확인합니다
-- 게임이 끝나면 `js/cheer.js`가 `played` 소식을 보내고, `js/app.js`가 게임마다 하루 첫 판에 농장 동전을 줍니다
+- 게임이 끝나면 `js/cheer.js`가 `played` 소식을 보내고, `js/app.js`가 게임마다 하루 첫 판에 한입타운 동전을 줍니다
 - 한입 카트: 맵 세 개(소풍 식탁, 빙수 산, 한밤의 부엌)의 길(곡선 하나로 길, 지도, 상대의 운전을 모두 정함), 미끄러운 곳, 굴러다니는 것과 점수는 `games/kart/track.js`, 맵의 이름과 설명은 `maps.js`, 달리기와 아이템은 `games/kart/game.js`, 풍경의 공통 부분은 `games/kart/stage.js`, 맵마다 다른 풍경은 `land_picnic.js`, `land_ice.js`, `land_kitchen.js`, 바닥 무늬 도구는 `grain.js`, 로비는 `lobby.js`, 카트의 모습은 `games/kart/cars.js`. 큰 간식 모양은 `props.js`, 모양을 빚는 도구는 `clay.js`, 연기와 불꽃과 바퀴 자국은 `fx.js`, 빛 번짐과 먼 곳 흐림은 `film.js`(가장 높은 화질에서만, 느린 휴대폰은 저절로 끔). 순위표는 방식(아이템전, 스피드전)과 맵마다 따로라 여섯 개(`kart`, `kartspeed`, 뒤에 `ice`나 `kitchen`)이고, 맵을 더하면 `js/games.js`, `js/rules.js`, `firestore.rules`, `server/worker.js`에도 더합니다. `tests/kart.mjs`와 `tests/kart.js`가 확인합니다. 함께 달리기는 `games/kart/mates.js`(친구 카트 따라 그리기, 아이템 소식)가 맡습니다. 저마다 자기 카트만 운전해서 알리고, 아이템에 맞았는지는 맞는 사람의 기기가 정합니다. 맵과 방식은 방의 `meta/map`, `meta/way`, 카트는 `players/<자리>/kart`(`캐릭터,탈것,색 번호`)에 적고, 방의 화면은 `js/kartparts.js`입니다. `tests/race.js`가 여러 명으로 확인합니다
 - 한입 톡톡: 판 규칙과 던지는 길은 `games/tok/board.js`, 화면과 손가락은 `games/tok/game.js`, 야시장과 셰프 두부는 `games/tok/stage.js`. `tests/tok.mjs`와 `tests/tok.js`가 확인합니다. 지금은 혼자 하기만 있습니다
 - 한입 팡: 판 규칙은 `games/pang/board.js`(화면 없이 칸만 다룸. 넷이 나란하거나 2×2 네모면 화살표, 다섯이면 젓가락), 화면과 손가락은 `games/pang/game.js`, 아이템(화살표와 젓가락)의 모양과 움직임은 `games/pang/items.js`, 풀밭과 응원단장은 `games/pang/stage.js`. `tests/pang.mjs`와 `tests/pang.js`가 확인합니다. 함께 하기를 붙일 때는 `js/games.js`의 `solo`를 지우고 `database.rules.json`의 방 게임 목록에 더합니다
-- 배경 음악: `js/music.js`. 소리 파일 없이 `SONGS`의 악보를 그 자리에서 연주합니다(홈과 농장, 달리기, 숨기, 겨루기, 맞추기 다섯 곡). 새 게임은 `OF`에 어떤 곡을 쓸지 한 칸 더합니다. `tests/music.js`가 확인합니다
+- 배경 음악: `js/music.js`. 소리 파일 없이 `SONGS`의 악보를 그 자리에서 연주합니다(홈과 한입타운, 달리기, 숨기, 겨루기, 맞추기 다섯 곡). 새 게임은 `OF`에 어떤 곡을 쓸지 한 칸 더합니다. `tests/music.js`가 확인합니다
 - `js/kit.js`: 게임 공통 엔진, `js/tutorial.js`: 첫 실행 튜토리얼
 - `theme.css`: 화면 디자인. `js/chars.js`: 목록, 대기실, 결과에서 움직이는 캐릭터. `js/cheer.js`: 결과 화면의 왕관과 색종이
 - `js/rules.js`: 난이도와 아이템의 숫자(간격, 지속 시간). 공통값과 게임별 조정값이 여기 한 곳에 있다

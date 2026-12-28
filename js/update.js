@@ -23,7 +23,7 @@ async function fill({v,files}){const from=await Promise.all((await olds(v)).map(
 // 새 버전이 있는지 보고 받아 둔다. 처음이면 바로 쓰고, 아니면 바꿀 때를 기다린다
 const check=()=>working??=(async()=>{last=Date.now();const r=await fetch('files.json',{cache:'no-cache'});if(!r.ok)return;const l=await r.json(),had=await version();
   if(l.v!=had){await fill(l);if(had){ready=l.v;early();return}await use(l.v)}ready='';for(const k of await olds(l.v))await caches.delete(k)})().catch(e=>console.warn('저장',e)).finally(()=>{working=null});
-// 새 버전이 준비됐고 게임, 방, 농장, 창이 열려 있지 않으면 바꾸고 화면을 새로 연다
+// 새 버전이 준비됐고 게임, 방, 한입타운, 창이 열려 있지 않으면 바꾸고 화면을 새로 연다
 export async function freshen(){if(!ready||gone||busy())return;gone=true;try{await use(ready);location.reload()}catch(e){gone=false;console.warn('저장',e)}}
 // 다른 앱으로 간 것인지, 다른 주소로 떠나는 중인지 잠깐 기다려 가린다. 떠나는 중이면 건드리지 않는다
 addEventListener('pagehide',()=>{gone=true});addEventListener('pageshow',()=>{gone=false});

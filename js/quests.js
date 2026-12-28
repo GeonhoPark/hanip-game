@@ -1,4 +1,4 @@
-// 퀘스트의 규칙: 일일, 주간, 월간. 화면은 questbook.js. 진행은 농장 글 안의 q 칸에 저장해서(plan.js) 보상 동전과 늘 함께 저장되고, 로그인하면 다른 휴대폰에서도 이어진다.
+// 퀘스트의 규칙: 일일, 주간, 월간. 화면은 questbook.js. 진행은 한입타운 글 안의 q 칸에 저장해서(plan.js) 보상 동전과 늘 함께 저장되고, 로그인하면 다른 휴대폰에서도 이어진다.
 // 하루는 서울 0시, 한 주는 월요일, 한 달은 1일에 바뀐다. 다 하고 못 받은 동전은 바뀔 때 저절로 들어온다.
 //  q: {d,w,m: 날, 주, 달 번호, D,W,M: 그동안 센 것, got: 받은 퀘스트, st: 이번 달 도장, due: 못 받고 지나간 달 선물}
 //     ns: 새내기 퀘스트를 시작한 날, N: 그동안 센 것, iv: 초대해서 세 판을 마친 친구 수, iw: 내가 초대받아 세 판을 마쳤는지(1)
@@ -18,14 +18,14 @@ export const monthOf=day=>{const t=new Date(day*864e5);return t.getUTCFullYear()
 const num=(v,max)=>Number.isInteger(v)&&v>0?Math.min(v,max):0,counts=o=>{const r={};if(o&&typeof o=='object')for(const[k,v]of Object.entries(o).slice(0,80))if(/^[a-z]{1,10}(-[a-z]{2,10})?$/.test(k)&&num(v,9999))r[k]=num(v,9999);return r};
 export function readQuests(raw,now){const d=raw&&typeof raw=='object'?raw:{},day=dayOf(now);return{d:num(d.d,1e6)||day,w:num(d.w,1e6)||weekOf(day),m:num(d.m,1e6)||monthOf(day),D:counts(d.D),W:counts(d.W),M:counts(d.M),got:Array.isArray(d.got)?[...new Set(d.got.filter(x=>/^([dwm]([1-6]|s)|n[1-7]|i(\d\d?|w))$/.test(x)))]:[],st:num(d.st,999),due:num(d.due,1e6),ns:num(d.ns,1e6)||day,N:counts(d.N),iv:num(d.iv,999),iw:num(d.iw,1)}}
 
-// 그 기간의 퀘스트. n: 한 것, goal: 할 것, go: 하러 갈 곳. 항구를 열지 않은 사람에게는 농장에서 할 수 있는 것을 준다
+// 그 기간의 퀘스트. n: 한 것, goal: 할 것, go: 하러 갈 곳. 항구를 열지 않은 사람에게는 한입타운에서 할 수 있는 것을 준다
 export function listOf(k,q,sea){const c=q[BIG[k]],n=x=>c[x]||0,many=(ids,min=1,pre='')=>ids.filter(g=>n(pre+g)>=min).length,sum=ids=>ids.reduce((s,g)=>s+n(g),0),mk=(id,text,done,goal,coin,go)=>({id:k+id,text,n:Math.min(done,goal),goal,coin,go,ok:done>=goal,got:q.got.includes(k+id)});
   if(k=='d'){const[a,b,e]=POOL.map(l=>l[q.d%l.length]);return[
     mk(1,`${title(a)} 1판 하기`,n(a),1,30,a),mk(2,`${title(b)} 1판 하기`,n(b),1,30,b),mk(3,'한입 팡이나 한입 톡톡 1판 하기',sum(POOL[2]),1,30,e),
     mk(4,'작물 5번 거두기',n('reap'),5,40,'farm'),sea?mk(5,'낚시 3번 하거나 친구에게 손 흔들기',n('wave')?3:n('fish'),3,40,'farm'):mk(5,'작물 5번 심기',n('plant'),5,40,'farm')]}
   if(k=='w')return[
     mk(1,'서로 다른 게임 6가지 해보기',many(OPEN),6,200,'games'),mk(2,'게임 20판 하기',sum(IDS),20,200,'games'),mk(3,'내 최고 기록 1번 깨기',n('best'),1,200,'games'),
-    mk(4,'함께 하기 3판',n('multi'),3,250,'multi'),mk(5,'작물 40번 거두기',n('reap'),40,200,'farm'),sea?mk(6,'무역선 3번 보내기',n('trade'),3,250,'farm'):mk(6,'농장 물건 5개 사서 놓기',n('deco'),5,250,'farm')];
+    mk(4,'함께 하기 3판',n('multi'),3,250,'multi'),mk(5,'작물 40번 거두기',n('reap'),40,200,'farm'),sea?mk(6,'무역선 3번 보내기',n('trade'),3,250,'farm'):mk(6,'한입타운 물건 5개 사서 놓기',n('deco'),5,250,'farm')];
   return[mk(1,'모든 게임을 3판씩 하기',many(OPEN,3),OPEN.length,1000,'games'),mk(2,'일일 퀘스트를 15일 모두 하기',n('full'),15,1500,''),mk(3,'게임 3가지에서 Normal 이상 최고 기록 깨기',many(IDS,1,'n-'),3,1000,'games'),
     sea?mk(4,'물고기 8종류 잡기',Object.keys(c).filter(x=>x.startsWith('f-')).length,8,1000,'farm'):mk(4,'작물 150번 거두기',n('reap'),150,1000,'farm'),mk(5,'함께 하기 10판',n('multi'),10,1000,'multi')]}
 // 다 하면 받는 덤. 주간은 여섯 가운데 다섯만 해도 된다

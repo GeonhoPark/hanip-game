@@ -1,5 +1,5 @@
 // 항구의 규칙: 고깃배, 무역선, 낚시, 도감, 부두 키우기, 친구에게 손 흔들기. 화면과 상관없이 돌아간다(tests/sea.mjs).
-// 값과 시간, 물고기는 모두 여기 있다. 저장은 농장 글 안의 sea 칸에 함께 들어간다(plan.js).
+// 값과 시간, 물고기는 모두 여기 있다. 저장은 한입타운 글 안의 sea 칸에 함께 들어간다(plan.js).
 const MIN=60e3,SEOUL=9*36e5,int=(v,a,b,d=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
 // OPEN: 항구 여는 값, DOCKS: 배를 1, 2, 3척으로 늘리는 값, CASTS: 하루 낚시 횟수, WAVE: 손 흔들면 둘 다 받는 동전, HOLD: 창고에 쌓이는 작물 수
 export const OPEN=1500,DOCKS=[0,3000,7000],CASTS=5,WAVE=10,HOLD=99;
@@ -50,7 +50,7 @@ export function createSea({count=()=>{},get,now,poor,spend,earn,done,crops}){
     // 낚시. 던질 때 한 번을 쓰고, 제때 당기면 reel로 물고기를 받는다
     cast(){const s=today();if(!s.on)return'항구를 먼저 열어 주세요';if(s.casts>=CASTS)return'오늘은 다 했어요. 내일 또 낚시해요';s.casts++;return done()},
     reel(){const s=today(),k=fishAt(Math.floor(now()/1000)*13+s.casts,0,dark(now())),fresh=tally(k);count('fish');earn(FISH[k].pay);done();return{k,pay:FISH[k].pay,fresh}},
-    // 친구 농장에서 손 흔들기. 친구마다 하루 한 번
+    // 친구 한입타운에서 손 흔들기. 친구마다 하루 한 번
     waved:id=>get().hi[tagOf(id)]?.[0]==dayOf(now()),
     wave(id){if(A.waved(id))return 0;const h=get().hi,k=tagOf(id);h[k]=[dayOf(now()),h[k]?.[1]||0];earn(WAVE);count('wave');done();return WAVE},
     // 친구가 흔들어 준 손. l: [[친구 번호, 마지막으로 흔든 날]]. 일주일 안의 것만 한 번씩 받는다. 새로 받은 친구 번호를 돌려준다

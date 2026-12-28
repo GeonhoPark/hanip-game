@@ -1,4 +1,4 @@
-// 농장의 규칙과 저장. 화면과 상관없이 돌아가서 tests/farm.mjs가 그대로 시험한다.
+// 한입타운의 규칙과 저장. 화면과 상관없이 돌아가서 tests/farm.mjs가 그대로 시험한다.
 // 숫자(값, 시간)는 모두 여기 있다. save는 기기에 적고, 로그인했으면 account.js가 그 글을 그대로 서버에 올린다. 시계(clock)도 서버 것을 받는다.
 import {createSea,readSea,zone,NORTH} from './sea.js';
 import {createQuests,readQuests} from '../quests.js';
@@ -55,7 +55,7 @@ export function createPlan(store,clock=Date.now,endless=false){
     for(const o of raw.items){if(!o||!has(THINGS,o.k)||!Number.isInteger(o.x)||!Number.isInteger(o.y)||S.items.length>=MAX||!free(o.k,o.x,o.y)||o.k=='house'&&homes++||o.k=='field'&&fields++>=FIELDS)continue;
       const q={id:id++,k:o.k,x:o.x,y:o.y,r:int(o.r,0,3)};if(o.k=='field'&&has(CROPS,o.c)&&Number.isFinite(o.t)){q.c=o.c;q.t=Math.min(o.t,now())}S.items.push(q);cells(q.k,q.x,q.y,c=>{map[c]=q.id})}
     if(!homes){S.items=S.items.filter(o=>!(o.x<9&&o.x+THINGS[o.k].n>6&&o.y<8&&o.y+THINGS[o.k].n>5));S.items.unshift({id:id++,k:'house',x:6,y:5,r:0});paint()}
-    // 땅 넓히기가 생기기 전의 농장은 이미 놓은 물건이 다 들어가는 땅을 가진 것으로 본다
+    // 땅 넓히기가 생기기 전의 한입타운은 이미 놓은 물건이 다 들어가는 땅을 가진 것으로 본다
     while(edge(),S.items.some(o=>{const n=THINGS[o.k].n,[a,b]=shore();return o.y<0?o.x<a||o.x+n>b:o.x<lo||o.y<ly||o.x+n>hi||o.y+n>hy}))S.land++;
     S.w=raw.sea?.w==1
     for(const k in THINGS)if(THINGS[k].cost){const n=int(raw.bag?.[k],0,MAX);if(n)bag[k]=n}
@@ -87,7 +87,7 @@ export function createPlan(store,clock=Date.now,endless=false){
     harvest(id){const o=get(id);if(!o?.c||left(o)>0)return 0;const n=CROPS[o.c].pay;S.coins+=n;sea.store(o.c);quest.count('reap');delete o.c;delete o.t;done();return n},
     // 가방에 있으면 꺼내고, 없으면 산다
     // can은 자리와 상관없이 놓을 수 있는지만 본다
-    can(k){const t=THINGS[k];if(!t?.cost)return'놓을 수 없어요';if(t.wet&&!sea.on)return'항구를 열면 바다에 놓을 수 있어요';if(S.items.length>=MAX)return`농장에는 ${MAX}개까지 놓을 수 있어요`;if(k=='field'&&!S.bag.field&&S.items.filter(o=>o.k==k).length>=FIELDS)return`밭은 ${FIELDS}개까지 만들 수 있어요`;
+    can(k){const t=THINGS[k];if(!t?.cost)return'놓을 수 없어요';if(t.wet&&!sea.on)return'항구를 열면 바다에 놓을 수 있어요';if(S.items.length>=MAX)return`한입타운에는 ${MAX}개까지 놓을 수 있어요`;if(k=='field'&&!S.bag.field&&S.items.filter(o=>o.k==k).length>=FIELDS)return`밭은 ${FIELDS}개까지 만들 수 있어요`;
       if(!S.bag[k]&&poor(t.cost))return`동전이 ${t.cost.toLocaleString()}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;return''},
     add(k,x,y,r=0){const why=P.can(k),t=THINGS[k];if(why)return why;if(!free(k,x,y))return'그 자리에는 이미 다른 것이 있어요';
       if(S.bag[k]){if(!--S.bag[k])delete S.bag[k]}else{spend(t.cost);quest.count('deco')}const o={id:id++,k,x,y,r};S.items.push(o);paint();return done()},
@@ -100,7 +100,7 @@ export function createPlan(store,clock=Date.now,endless=false){
     vend(k){if(!S.bag[k])return'가방에 없어요';sold(k);if(!--S.bag[k])delete S.bag[k];return done()},
     // 누른 칸(cx,cy)을 덮으면서 놓을 수 있는 자리 가운데, 누른 곳(fx,fy)이 물건 가운데에 가장 가까운 자리
     seat(id,cx,cy,fx=cx+.5,fy=cy+.5){const o=get(id);if(!o)return null;const n=THINGS[o.k].n;let b=null;for(let y=cy-n+1;y<=cy;y++)for(let x=cx-n+1;x<=cx;x++)if(free(o.k,x,y,id)){const d=Math.hypot(x+n/2-fx,y+n/2-fy);if(!b||d<b[0])b=[d,x,y]}return b&&[b[1],b[2]]},
-    // 농장 밖(스킨)에서 동전을 쓰고 받는다
+    // 한입타운 밖(스킨)에서 동전을 쓰고 받는다
     pay(n){if(poor(n))return'동전이 모자라요. 작물을 거두거나 게임을 하면 모여요.';spend(n);return done()},earn(n){S.coins+=n;done()},
     // 게임마다 하루 첫 판을 끝내면 동전을 준다. 받은 만큼 돌려준다
     gift(game){const d=new Date(now()+SEOUL),day=[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()].join('-');if(S.day!=day){S.day=day;S.done=[]}if(S.done.includes(game))return 0;S.done.push(game);S.coins+=GIFT;done();return GIFT},
@@ -109,11 +109,11 @@ export function createPlan(store,clock=Date.now,endless=false){
   return P}
 
 // 홈 화면에 보여줄 한 줄 소식
-export function news(store,clock=Date.now){if(!saved(store))return{text:'나만의 농장이 생겼어요!',go:'구경하기',ripe:0};
+export function news(store,clock=Date.now){if(!saved(store))return{text:'나만의 한입타운이 생겼어요!',go:'구경하기',ripe:0};
   const p=createPlan(store,clock),f=p.items.filter(o=>o.k=='field'),ripe=f.filter(o=>p.stage(o)==3),back=p.sea.on?p.sea.boats.filter(b=>b.st=='back').length:0,grow=f.filter(o=>o.c&&p.left(o)>0).sort((a,b)=>p.left(a)-p.left(b))[0];
-  if(ripe.length)return{text:`농장에서 ${josa(CROPS[ripe[0].c].name,'이','가')} 다 자랐어요!`,go:'거두기',ripe:ripe.length+back};
+  if(ripe.length)return{text:`한입타운에서 ${josa(CROPS[ripe[0].c].name,'이','가')} 다 자랐어요!`,go:'거두기',ripe:ripe.length+back};
   if(back)return{text:'고깃배가 돌아왔어요!',go:'물고기 받기',ripe:back};
   if(f.some(o=>!o.c))return{text:'비어 있는 밭이 있어요',go:'심으러 가기',ripe:0};
   const wait=()=>grow.t+CROPS[grow.c].min*MIN-clock();
   // left: 남은 시간(ms), say: 그 시간을 넣은 글. 홈은 1초마다 이 둘만 다시 부른다
-  const say=ms=>`${span(ms)} 뒤에 ${josa(CROPS[grow.c].name,'이','가')} 다 자라요`;return grow?{text:say(wait()),left:wait,say,go:'농장 가기',ripe:0}:{text:'오늘은 농장을 꾸며 볼까요?',go:'꾸미러 가기',ripe:0}}
+  const say=ms=>`${span(ms)} 뒤에 ${josa(CROPS[grow.c].name,'이','가')} 다 자라요`;return grow?{text:say(wait()),left:wait,say,go:'한입타운 가기',ripe:0}:{text:'오늘은 한입타운을 꾸며 볼까요?',go:'꾸미러 가기',ripe:0}}

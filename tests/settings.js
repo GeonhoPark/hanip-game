@@ -1,4 +1,4 @@
-// 설정 창: 고르면 바로 저장되고, 농장 화질과 하늘, 게임 소리, 화면 움직임에 쓰인다
+// 설정 창: 고르면 바로 저장되고, 한입타운 화질과 하늘, 게임 소리, 화면 움직임에 쓰인다
 const{open,srv,launch,OUT}=require('./helper.js');
 (async()=>{const b=await launch();let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)};
 const p=await open(b,'배고픈두부맛있는두부','',{viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true}),base=p.url().split('#')[0];const pick=async(name,t)=>p.locator(`.setrow[aria-label="${name}"] button`,{hasText:t}).click(),on=()=>p.$$eval('.seg [aria-pressed=true]',l=>l.map(x=>x.textContent).join()),ls=k=>p.evaluate(k=>localStorage[k]||'',k);

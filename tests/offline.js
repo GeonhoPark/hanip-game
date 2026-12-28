@@ -20,7 +20,7 @@ const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];hits.push(u);if(
   await p.goto(U);await home();await saved();o('첫 방문 뒤에 저장을 마침, 화면은 다시 열지 않음',await loads()==1);
   if(part!='b'){hits=[];await again();await home();o('두 번째는 저장한 것으로 염',!hits.some(u=>/^\/(js|vendor|games)\/|css$|^\/$/.test(u)),hits.join(' '));
   await c.setOffline(true);await again();await home();o('인터넷 없이 홈',true);
-  await p.goto(U+'#farm');await p.waitForFunction(()=>window.myFarm,null,{timeout:30000});o('인터넷 없이 농장',true);
+  await p.goto(U+'#farm');await p.waitForFunction(()=>window.myFarm,null,{timeout:30000});o('인터넷 없이 한입타운',true);
   for(const g of['egg','tofu']){await p.goto(U+'#'+g);await p.waitForSelector('#start',{timeout:30000});o('인터넷 없이 '+g,true)}
   await c.setOffline(false);await p.goto(U+'#');await home();
   // 새 버전: 막 열었을 때는 저절로, 노는 중에는 홈으로 돌아올 때

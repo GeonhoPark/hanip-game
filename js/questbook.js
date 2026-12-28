@@ -6,7 +6,7 @@ import {artOf,monthly} from './skins.js';
 const h=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null&&k!==false));return e},btn=(cls,f,...kids)=>{const b=h('button',cls,...kids);b.type='button';b.onclick=f;return b},img=(src,cls='')=>{const i=new Image();i.src=src;i.alt='';i.className=cls;i.decoding='async';return i};
 const BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',num=n=>n.toLocaleString();
 const ICON={farm:'i_farm',multi:'i_friends',games:'i_game',skins:'i_gift','':'i_quest'},WHEN={d:'밤 12시에 새로 바뀌어요',w:'월요일에 새로 바뀌어요',m:'다음 달 1일에 새로 바뀌어요',x:'한 번만 할 수 있는 특별한 퀘스트예요'};
-// quests: 지금 저장된 것으로 새로 읽는다. prize: 달 선물을 준다({skin} 또는 {coin}). unwrap: 스킨이 나오는 연출. go: 게임, 농장, 친구 탭으로 보낸다
+// quests: 지금 저장된 것으로 새로 읽는다. prize: 달 선물을 준다({skin} 또는 {coin}). unwrap: 스킨이 나오는 연출. go: 게임, 한입타운, 친구 탭으로 보낸다
 export function createQuestbook({quests,skins,prize,show,go,invites=null,closed=()=>{}}){
   let el=null,from=null,off=null,page='d',say='',net=null;
   const close=()=>{if(!el)return;off.abort();el.remove();el=null;if(from?.isConnected)from.focus({preventScroll:true});closed()},leave=to=>{close();go(to)};

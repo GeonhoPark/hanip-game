@@ -1,4 +1,4 @@
-// 농장 물건들의 3D 모양. 종류마다 한 덩어리로 합쳐서, 같은 물건은 몇 개든 한 번에 그린다.
+// 한입타운 물건들의 3D 모양. 종류마다 한 덩어리로 합쳐서, 같은 물건은 몇 개든 한 번에 그린다.
 import * as T from '../../vendor/three.module.min.js';
 import {add,grp,model,character} from '../chars.js';
 
@@ -176,7 +176,7 @@ for(let j=0;j<9;j++)for(const q of[-1,1])add(j%2?rb(.17,.1,.35,.025):rb(.35,.1,.
   tuft(){grass([[-.12,.05],[.1,-.08],[.02,.14]],.15)},
   daisy(){grass([[-.05,.02],[.1,.06]],.11);for(const[x,z]of[[-.08,.08],[.09,-.03]])flowers(x,.1,z,WHITE,.026)}
 };
-// 농장 둘레의 숲. 수백 그루라서 면이 적은 모양을 쓴다. 키가 1쯤 되게 맞춰서 farm.js가 크기만 바꾼다
+// 한입타운 둘레의 숲. 수백 그루라서 면이 적은 모양을 쓴다. 키가 1쯤 되게 맞춰서 farm.js가 크기만 바꾼다
 const FOREST=['#5c9c38','#6fb044','#7dbd50','#4f8c30'];
 const WOOD={
   bush(){foliage(-.12,.3,0,.4,30,FOREST,'#5c9c38',.17);foliage(.26,.26,.1,.34,24,FOREST,'#6fb044',.16)},
@@ -193,6 +193,6 @@ const front=(k,g)=>{if(k=='duckboat')g.rotation.y=Math.PI;return g};
 export const shapes=()=>made??=Object.fromEntries(Object.entries(SHAPE).map(([k,f])=>[k,merge(front(k,model(f)[0]),!['bulb','lit','coin'].includes(k))]));
 // 이름을 적은 것만 만든다. 홈 화면처럼 몇 가지만 쓸 때
 const few={};export const some=(names,forest)=>Object.fromEntries(names.map(k=>[k,(forest?wild:made)?.[k]||(few[k+!!forest]??=merge(model((forest?WOOD:SHAPE)[k])[0],k!='bulb'))]));
-// 만든 모양은 농장을 다시 열 때 또 쓴다. 캐릭터는 표정마다 하나씩: 보통, 눈 감음, 웃음
+// 만든 모양은 한입타운을 다시 열 때 또 쓴다. 캐릭터는 표정마다 하나씩: 보통, 눈 감음, 웃음
 export{ball,rod,cone,bx,rb,hash,pick,turn,big,link,foliage,stones,gable,wedge,pane,door,WHITE,STONE,PLANK,TILE,GREEN};
 export function friend(id){if(pals[id])return pals[id];const[g,look]=character(id);g.scale.setScalar(.36);const at=(m,s)=>{look(m,s);return merge(g)},r=[at('idle',false),at('idle',true),at('happy',false)];let low=0;const p=r[0].attributes.position;for(let i=0;i<p.count;i++)low=Math.min(low,p.getY(i));for(const q of r)q.translate(0,-low,0);return pals[id]=r}

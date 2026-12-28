@@ -1,4 +1,4 @@
-// 로그인과 서버 저장. 카카오나 구글로 로그인하면 닉네임, 최고 기록, 농장을 Firestore의 users/<사용자 번호>에 둔다. 스킨은 skins.js가 skins/<사용자 번호>에 둔다.
+// 로그인과 서버 저장. 카카오나 구글로 로그인하면 닉네임, 최고 기록, 한입타운을 Firestore의 users/<사용자 번호>에 둔다. 스킨은 skins.js가 skins/<사용자 번호>에 둔다.
 // 이 기기의 저장소(store)가 먼저 바뀌고, 바뀐 것을 조금 뒤에 서버로 올린다. 서버 쪽이 더 새로우면 서버 것을 받는다.
 // js/config.js의 login이 null이면 전부 꺼진다. 함께 하기의 방은 로그인과 상관없이 기기마다 따로 익명으로 들어간다(net.js).
 import {MODES,bestKey,allBoards} from './rules.js';
@@ -13,7 +13,7 @@ export function createAccount({store,cfg,ids}){
   let me=on?json(store.get('me')):{},quiet=false,rev=0,timer=0,clock=null,last=0,syncing=null,cached=null,working=false,entering=false,srv=null,taken='';if(!me.uid)me=null;
   const LEFT='아직 저장하지 못한 것이 있어요. 인터넷 연결을 확인하고 다시 해주세요.';
   const state=()=>json(store.get('sync')),keep=o=>set('sync',JSON.stringify({...state(),...o})),set=store.set;
-  // 게임과 농장은 지금처럼 store에 적기만 하면 된다. 계정에 속한 것이 바뀌면 여기서 알아채고 올린다
+  // 게임과 한입타운은 지금처럼 store에 적기만 하면 된다. 계정에 속한 것이 바뀌면 여기서 알아채고 올린다
   if(on)store.set=(k,v)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v))mark()};
   function mark(){rev++;keep({dirty:true});clearTimeout(timer);timer=setTimeout(flush,2500)}
   const flush=()=>sync().catch(e=>{console.warn('save',e);clearTimeout(timer);timer=setTimeout(flush,30000)});
@@ -30,9 +30,9 @@ export function createAccount({store,cfg,ids}){
   // ---- 서버와 맞추기
   // 서버 시각에 지난 시간을 더해 쓴다. 휴대폰이 잠들면 performance.now가 멈추는 기기가 있어서, 휴대폰 시계와 벌어졌으면 서버에 다시 묻는다
   const saw=t=>{clock={t:Date.parse(t),p:performance.now(),w:Date.now()}},slept=()=>!!clock&&Math.abs((Date.now()-clock.w)-(performance.now()-clock.p))>3000;
-  // 마지막으로 서버와 맞춘 농장의 표시. 이 휴대폰에서 그 뒤에 농장을 바꿨는지 안다
+  // 마지막으로 서버와 맞춘 한입타운의 표시. 이 휴대폰에서 그 뒤에 한입타운을 바꿨는지 안다
   const mark2=s=>{let h=5381;for(let i=0;i<s.length;i++)h=Math.imul(h,33)^s.charCodeAt(i);return(h>>>0).toString(36)};
-  // 서버에는 긴 땅이나 항구 물건이 있는데 이 기기의 농장은 그것을 모르는 예전 화면이 줄여 놓은 것이면 서버 것을 받는다
+  // 서버에는 긴 땅이나 항구 물건이 있는데 이 기기의 한입타운은 그것을 모르는 예전 화면이 줄여 놓은 것이면 서버 것을 받는다
   const WIDE='{"v":2,"sea":{"w":1,',older=f=>!!f?.startsWith(WIDE)&&!!store.get('farm')&&!store.get('farm').startsWith(WIDE);
   const path=()=>`${root}/users/${me.uid}`;
   // 닉네임의 주인을 적는 일. srv는 서버에 적힌 내 닉네임(모르면 null). 같은 닉네임을 다른 사람이 쓰고 있으면 taken 오류가 난다
@@ -45,7 +45,7 @@ export function createAccount({store,cfg,ids}){
     catch(e){if(e.status==403&&me&&names.some(w=>w.update)){const w=(await owners([nameDoc(name)])).get(nameDoc(name));if(w!=me?.uid)e.taken=name}throw e}
     srv=name;if(me)keep({at:r.writeResults.at(-1).updateTime,dirty:rev!=at,f:mark2(farm)})}
   function take(d){const f=d.fields||{},s=state(),had=store.get('farm')||'',farm=f.farm?.stringValue||'',nick=f.nick?.stringValue||'',best=f.best?.mapValue?.fields||{};let more=!!had&&!farm||!nick&&!!store.get('nick');const x={farm:!!farm&&farm!=had,nick:!!nick&&nick!=store.get('nick')};x.lost=x.farm&&!!had&&!!s.at&&!!s.f&&mark2(had)!=s.f;quiet=true;
-    // 농장은 서버 것이 이긴다. 올리지 못한 이 기기의 농장은 버리지 않고 옆에 남겨 둔다
+    // 한입타운은 서버 것이 이긴다. 올리지 못한 이 기기의 한입타운은 버리지 않고 옆에 남겨 둔다
     if(x.farm){if(had&&(s.dirty||!s.at))set('farm-old',had);set('farm',farm)}if(x.nick)set('nick',nick);
     for(const k of BEST){const a=+store.get(k)||0,b=+(best[k]?.integerValue||0);if(b>a)set(k,String(b));else if(a>b)more=true}
     quiet=false;keep({at:d.updateTime,dirty:more,f:mark2(farm)});return x}
@@ -101,12 +101,12 @@ export function createAccount({store,cfg,ids}){
       const net=say('연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.');try{await sync()}catch(e){console.warn(e);throw net}if(!me)throw net;
       store.set('nick',n);try{await sync();if(me&&srv!==n&&store.get('nick')===n)await sync()}catch(e){console.warn(e);if(me)store.set('nick',was);throw net}
       taken='';return store.get('nick')===n},
-    // 농장을 열기 전에 서버와 한 번은 맞춘다
+    // 한입타운을 열기 전에 서버와 한 번은 맞춘다
     fresh:()=>clock&&!slept()&&performance.now()-last<60000?Promise.resolve():sync(),
-    // 이 휴대폰의 농장이 지금 계정의 것이고, 서버와 한 번이라도 맞춘 적이 있다
+    // 이 휴대폰의 한입타운이 지금 계정의 것이고, 서버와 한 번이라도 맞춘 적이 있다
     get mine(){const s=state();return!!me&&s.uid==me.uid&&!!s.at&&!!store.get('farm')},
     saw,
-    // 두 휴대폰에서 엇갈려 밀려난 농장이 있으면 지금 농장과 맞바꾼다. 다시 하면 돌아온다
+    // 두 휴대폰에서 엇갈려 밀려난 한입타운이 있으면 지금 한입타운과 맞바꾼다. 다시 하면 돌아온다
     get spare(){return!!me&&!!store.get('farm-old')},
     swap(){const old=store.get('farm-old'),now=store.get('farm')||'';if(!me||!old)return;store.set('farm',now.startsWith(WIDE)&&!old.startsWith(WIDE)?old.replace('{"v":2,"sea":{',WIDE):old);set('farm-old',now)},
     // 연결이 안 되면 조금 뒤에 저절로 다시 맞춘다
@@ -126,7 +126,7 @@ export function createAccount({store,cfg,ids}){
       const{u,auth}=await sdk(),c=await u.signInWithCustomToken(auth,d.token);if(w.leave){if(me?.uid!=c.user.uid)throw say('지금 로그인한 계정과 다른 카카오 계정이에요.');await erase();return'left'}await enter(c.user,'kakao');return'in'},
     // 저장하지 못한 것이 있으면 로그아웃하지 않고 알려준다. 로그아웃하면 이 기기에서 내 기록을 치운다
     out:once(async()=>{if(state().dirty)try{await sync();if(state().dirty)await sync()}catch(e){console.warn(e);throw say(LEFT)}try{for(const f of saving)await f()}catch(e){console.warn(e);throw say(LEFT)}await gone()}),
-    // 탈퇴: 본인인지 한 번 더 확인한 다음 순위, 농장, 기록, 계정을 모두 지운다
+    // 탈퇴: 본인인지 한 번 더 확인한 다음 순위, 한입타운, 기록, 계정을 모두 지운다
     leave:once(async()=>{if(me.by=='kakao'){toKakao(true);return false}const{u,auth}=await sdk();try{if(native){const c=await viaApp(u);if(!c)return false;await u.reauthenticateWithCredential(auth.currentUser,c)}else await u.reauthenticateWithPopup(auth.currentUser,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}
       try{await erase()}catch(e){console.warn(e);throw say('탈퇴를 마치지 못했어요. 인터넷 연결을 확인하고 다시 해주세요.')}return true}),
     bests:()=>ids.flatMap(id=>Object.keys(MODES).map(m=>[id,m,+store.get(bestKey(id,m))||0])).filter(x=>x[2]>0)}}
