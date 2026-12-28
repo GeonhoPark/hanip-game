@@ -70,7 +70,7 @@ function hiss(f,f2,d,v,type='bandpass'){if(!AC)return;const t=AC.currentTime,s=A
 const sfx={good(){tone(660,660,.09,.28,'triangle');tone(990,990,.16,.28,'triangle',.07)},hop(){tone(260,620,.16,.3)},bad(){tone(300,70,.3,.5,'triangle');hiss(900,200,.25,.7,'lowpass')},thud(){tone(150,50,.16,.7);hiss(1800,400,.07,.4)},plop(){tone(320,120,.13,.3)},sizzle(){hiss(5200,3800,.5,.3)},power(){[440,660,880,1320].forEach((n,i)=>tone(n,n*1.02,.2,.3,'triangle',i*.06));hiss(700,6000,.5,.4)},bonus(){sfx.good()},prank(){tone(520,240,.22,.3,'square');tone(300,620,.2,.25,'square',.16)},hit(){tone(700,120,.4,.35,'sawtooth')},warn(){[0,.22,.44].forEach(t=>tone(620,480,.16,.3,'square',t))},win(){[523,659,784,1047].forEach((n,i)=>tone(n,n,.25,.3,'triangle',i*.11))}};
 // ---- 상태
 let mt=null,tut=null,shown='',last=0,held='play',endT=0;
-const G={mp:MP,look:L,lift:0,badge:createBadges(def.id),out:false,rand:MP?MP.rand:Math.random,fork:k=>MP?MP.fork(k):Math.random,label(s){const b=$('jump');if(b&&b.textContent!=s)b.textContent=s},rnd:(a,b)=>a+G.rand()*(b-a),rivals:null,ghosts(make,size){if(MP)G.rivals=createRivals(S,MP,make,size)},T,S,cam,sun,mat,glow,add,group,box,cyl,sph,rbox,tex,tiles,face,plate,spray,tone,hiss,sfx,calm,
+const G={mp:MP,look:L,lift:0,badge:createBadges(def.id),out:false,rand:MP?MP.rand:Math.random,fork:k=>MP?MP.fork(k):Math.random,label(s){const b=$('jump');if(b&&b.textContent!=s)b.textContent=s},rnd:(a,b)=>a+G.rand()*(b-a),rivals:null,ghosts(make,size){if(MP)G.rivals=createRivals(S,MP,make,size)},T,S,R,cam,sun,mat,glow,add,group,box,cyl,sph,rbox,tex,tiles,face,plate,spray,tone,hiss,sfx,calm,
  mode:'menu',clock:0,t:0,score:0,lives:def.lives||0,D:MODES.easy,ax:0,az:0,mx:0,hold:false,tut:false,failed:false,wide:1,tall:false,shake:0,snap:true,
  say(s){const m=$('msg');m.textContent=s;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')},
  // 목숨을 잃는다. 튜토리얼에서는 실패 표시만 한다. 게임이 끝나면 true
@@ -125,7 +125,7 @@ function camera(dt){const c=g.camera(G.mode),f=G.snap?1:1-Math.exp(-dt*(def.camS
  const f0=g.focus?.()||0,[fx,fy,z]=Array.isArray(f0)?f0:[0,L?G.lift:0,f0];L?sun.position.set(fx-8*L.k,fy+13*L.k,z+5.5*L.k):sun.position.set(fx-6,fy+15,z+8);sun.target.position.set(fx,fy,z)}
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;G.wide=cl(1.15/cam.aspect,1,1.8);G.tall=cam.aspect<.8;cam.updateProjectionMatrix();G.snap=true}
 on('resize',size);size();
-const Q=L&&createQuality(store,q=>{sharp=[gameSharp(),1.6,1.25][q];L.level(q);const s=G.snap;size();G.snap=s});
+const Q=L&&createQuality(store,q=>{sharp=[gameSharp(),1.6,1.25][q];L.level(q);g.level?.(q);const s=G.snap;size();G.snap=s});
 // 함께 하기: 모두 같은 시각에 같은 1/60초를 진행한다
 function together(dt){const T=MP.time();
  if(G.mode=='play'){MP.hud(root,def.how);if(T<0){G.clock=T;G.mx=0;g.pose?.()}else{let n=MP.steps();if(n&&!G.t){G.clock=0;G.say('시작!')}while(n-->0)step(1/60);
@@ -133,10 +133,10 @@ function together(dt){const T=MP.time();
    if(!G.out)MP.send(G.score,def.lives?G.lives:-1,g.net());else if(MP.over()){G.items.out(true);show('end');endT=0;g.endStart?.()}}hud()}
  else step(dt);
  G.rivals?.frame(dt,G.mode=='play')}
-function frame(n){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);Q?.frame(n-last);last=n;if(MP||G.mode!='pause')G.live?.(dt);if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);R.render(S,cam)}
+function frame(n){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);Q?.frame(n-last);last=n;if(MP||G.mode!='pause')G.live?.(dt);if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);g.render?g.render(R,S,cam):R.render(S,cam)}
 if(MP){dk=MP.mode;G.D={k:dk,...MODES[dk]};clear();show('play');hud()}else{pick(dk);menu()}requestAnimationFrame(frame);
 window.mini={G,g,Q,step,pick,play,learn,def,MP,get endT(){return endT},get tutI(){return tut?.i}};
 return{snapshot:()=>null,
 // 휴대폰의 뒤로 가기를 처음 누르면 나가지 않고 잠깐 멈춘다
-hold(){if(G.mode!='play')return false;show('pause');return true},destroy(){dead=true;delete root.dataset.game;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});L?.dispose();R.dispose();R.forceContextLoss();delete window.mini}};
+hold(){if(G.mode!='play')return false;show('pause');return true},destroy(){dead=true;delete root.dataset.game;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});L?.dispose();g.dispose?.();R.dispose();R.forceContextLoss();delete window.mini}};
 }

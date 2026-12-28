@@ -1,10 +1,29 @@
-// 한입 카트의 카트: 김밥 바퀴를 단 도시락 통과 운전하는 캐릭터
+// 한입 카트의 카트: 매끈한 몸통, 크롬 장식, 김밥 바퀴, 그리고 운전하는 캐릭터. 한 대를 몇 덩어리로 합쳐서 가볍게 그린다
 import {character} from '../../js/chars.js';
+import {put,sp,cy,tor,cap,turn,brick,loft,fuse} from './clay.js';
 export const CAST=[['tofu','두부','#ff4b3a'],['mandu','만두','#ff9d2e'],['shrimp','새우튀김','#2f8cf0'],['pancake','팬케이크','#8a5be0'],['kimbap','김밥','#f0579a'],['tok','주먹밥','#22a06b']];
-export function createCars(G){const{T,S,add,rbox,cyl,sph,mat,glow}=G;
- return{build(id,color,skin=id){const g=G.group(),body=G.group(0,0,0,g),paint=G.look?G.look.gloss(color):mat(color),milk=mat('#fff3da',{roughness:.45});
-  add(rbox(1.9,.62,2.9,.22),paint,0,.72,0,body);add(rbox(2.05,.2,3.05,.08),milk,0,1,0,body);add(rbox(1.5,.4,.7,.15),paint,0,.7,1.5,body);add(rbox(1.5,.6,.3,.12),paint,0,1.25,-1.3,body);
-  for(const s of[-1,1]){add(cyl(.13,.17,.9,10),'#c98a4a',s*.5,.95,-1.6,body).rotation.x=1.2;add(sph(.17),glow('#fff8cf'),s*.52,.78,1.86,body)}
-  const wheels=[[-1.08,1.02],[1.08,1.02],[-1.08,-.98],[1.08,-.98]].map(([x,z])=>{const w=G.group(x,.5,z,g);for(const[k,r,h]of[['#1d3527',.5,.42],['#fffdf5',.42,.46],['#ff8a2b',.17,.5]])add(cyl(r,r,h,20),k,0,0,0,w).rotation.z=Math.PI/2;return w});
-  const[c,look]=character(skin);c.scale.setScalar(.72);c.position.set(0,1.85,-.15);c.rotation.y=.3;c.traverse(o=>{if(o.isMesh)o.castShadow=true});body.add(c);
-  const lid=add(sph(2.5),mat('#9fdcff',{transparent:true,opacity:.34,roughness:.1,depthWrite:false}),0,1.6,0,g,false);lid.visible=false;look?.('idle');return{g,body,c,look,wheels,lid}}}}
+const TAU=6.28319,CREAM='#fff4dc';
+export function createCars(G){const{T,mat}=G,L=G.look,rich=!!L,phys=o=>rich?new T.MeshPhysicalMaterial({vertexColors:true,...o}):new T.MeshLambertMaterial({vertexColors:true});
+ const paint=phys({roughness:.22,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.25}),chrome=phys({roughness:.16,metalness:1,envMapIntensity:1.5}),plain=phys({roughness:.62}),rubber=phys({roughness:.55,clearcoat:.35,clearcoatRoughness:.35}),lamp=new T.MeshBasicMaterial({vertexColors:true});if(rich)lamp.color.setScalar(1.9);
+ const FT=.62,wheel=fuse([[turn([[.2,-.2],[.36,-.23],[.46,-.22],[.52,-.14],[.53,0],[.52,.14],[.46,.22],[.36,.23],[.2,.2]],40),'#1b3a2a'],...Array.from({length:18},(_,i)=>{const a=i/18*TAU;return[put(brick(.09,.4,.075,.03,1),Math.cos(a)*.525,0,Math.sin(a)*.525,{y:-a}),'#122a1e']}),[cy(.37,.37,.42,30),'#fffdf4'],
+   ...[-1,1].flatMap(s=>[...Array.from({length:12},(_,i)=>{const a=i/12*TAU;return[put(sp(.062,8,6),Math.cos(a)*.3,s*.205,Math.sin(a)*.3,{s:[1.3,.6,.8],y:-a}),'#ffffff']}),[put(cy(.12,.12,.06,18),-.09,s*.22,.06),'#ff8a2b'],[put(brick(.17,.06,.17,.04,2),.1,s*.22,.09),'#ffd43a'],[put(cy(.09,.09,.06,16),.02,s*.22,-.12),'#4ea93f'],[put(cy(.05,.05,.06,12),-.15,s*.22,-.12),'#e8413c']])].map(([g,c])=>[put(g,0,0,0,{z:Math.PI/2}),c]));
+ const bubble=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:0}},vertexShader:'varying vec3 n,w;void main(){n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);w=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',fragmentShader:'varying vec3 n,w;uniform float t;void main(){float f=pow(1.-abs(dot(n,w)),2.2);float b=.5+.5*sin(n.y*9.+t*5.);gl_FragColor=vec4(mix(vec3(.25,.65,1.),vec3(.8,.95,1.),f)*(f*1.25+.07+b*.07),1.);}'});
+ const fire=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}),F1=fire('#ff6a1c',.92),F2=fire('#ffe9a0',.95);if(rich){F1.color.multiplyScalar(1.35);F2.color.multiplyScalar(1.7)}
+ const cone=turn([[0,0],[.16,.06],[.2,.22],[.13,.7],[0,1.3]],16).rotateX(-Math.PI/2);
+ return{build(id,color,skin=id){const g=G.group(),body=G.group(0,0,0,g),dark=new T.Color(color).multiplyScalar(.55),mesh=(geo,m,p=body)=>{const o=new T.Mesh(geo,m);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+  // 몸통: 앞이 뾰족하고 뒤가 도톰하다. 가운데에 크림색 줄
+  const P=[[loft([[-1.86,.84,0,0,3],[-1.84,.84,.72,.3,4],[-1.5,.9,.98,.44,4.4],[-.7,.76,.96,.34,4.4],[.3,.72,.92,.3,4.2],[1.1,.76,.82,.33,3.4],[1.75,.7,.62,.27,3],[2.15,.62,.34,.16,2.4],[2.24,.6,0,0,2]],36,44),color]];const band=(w,e,col)=>P.push([loft([[-1.86,.84+e,0,0,3],[-1.84,.84+e,w*.8,.3,3],[-1.5,.9+e,w,.44,3],[-.7,.76+e,w,.34,3],[.3,.72+e,w,.3,3],[1.1,.76+e,w*.95,.33,3],[1.75,.7+e,w*.8,.27,3],[2.15,.62+e,w*.55,.16,2.4],[2.24,.6+e,0,0,2]],20,44),col]);band(.36,.012,CREAM);band(.25,.024,color);
+  for(const s of[-1,1]){P.push([put(loft([[-.72,.58,0,0,3],[-.68,.58,.2,.17,3],[-.2,.6,.3,.25,3.4],[.35,.58,.28,.22,3.2],[.74,.56,.16,.12,2.6],[.8,.56,0,0,2]],20,20),s*1.04,0,0),color]);for(const z of[1.02,-.98])P.push([put(tor(FT,.085,2.3,22,10),s*1.08,.5,z,{s:[1,1,2.5],y:Math.PI/2,x:.42*(z<0?-1:1),order:'YXZ'}),color])}
+  P.push([put(brick(2.3,.09,.62,.045),0,1.78,-1.72,{x:.16}),color]);for(const s of[-1,1])P.push([put(brick(.09,.42,.7,.045),s*1.14,1.82,-1.72,{x:.16}),CREAM]);
+  mesh(fuse(P),paint);
+  const C=[[put(cap(.085,1.55,14),0,.46,2.12,{z:Math.PI/2}),'#ffffff'],[put(cap(.085,1.5,14),0,.52,-1.98,{z:Math.PI/2}),'#ffffff'],[put(cy(.045,.045,.95,12),0,1.02,1.08,{x:-.85}),'#dfe6ee'],[put(sp(.085,14,10),0,1.07,1.62,{s:[1,.8,1.5]}),'#fff']];
+  for(const s of[-1,1])C.push([put(turn([[.1,-.55],[.13,-.5],[.13,.2],[.18,.5],[.21,.56],[.17,.56],[.12,.4],[0,.35]],20),s*.55,.98,-1.95,{x:-Math.PI/2+.22}),'#f4f7fb'],[put(tor(.2,.045,TAU,26,10),s*.5,.84,1.78,{x:-.35,y:s*.2}),'#fff'],[put(cy(.04,.04,.62,10),s*.62,1.45,-1.66,{x:.12}),'#e8edf3'],[put(cap(.05,.9,10),s*1.3,.44,.02,{x:Math.PI/2}),'#fff']);
+  mesh(fuse(C),chrome);
+  const M=[[put(brick(1.5,.95,.24,.11),0,1.42,-1.02,{x:-.14}),CREAM],[put(brick(1.22,.68,.1,.05),0,1.45,-.9,{x:-.14}),dark.getStyle()],[put(brick(1.4,.16,1.15,.07),0,1.0,-.3),dark.getStyle()],[put(tor(.33,.06,TAU,30,10),0,1.3,.74,{x:-.6}),'#3a2116'],[put(brick(.56,.07,.05,.02,1),0,1.3,.74,{x:-.6}),'#3a2116'],[put(cy(.09,.09,.06,16),0,1.31,.76,{x:.97}),color],[put(brick(.74,.36,.05,.02,1),0,.86,-1.9),'#fffaf0'],[put(cy(.8,.86,.08,4),0,.36,0,{y:Math.PI/4,s:[1.5,1,2.2]}),'#2a2320']];
+  for(const s of[-1,1])M.push([put(sp(.15,14,10),s*.3,1.34,.72,{s:[1,1.1,1]}),'#ffffff'],[put(cy(.11,.12,.1,14),s*.36,1.26,.62,{x:.9}),color]);mesh(fuse(M),plain);
+  const Q=[];for(const s of[-1,1])Q.push([put(sp(.17,16,12),s*.5,.84,1.76,{s:[1,1,.6],x:-.35}),'#fff6d0'],[put(brick(.34,.13,.06,.03,2),s*.62,.92,-1.84),'#ff3527']);const lights=mesh(fuse(Q),lamp);lights.castShadow=false;
+  const wheels=[[-1.08,1.02],[1.08,1.02],[-1.08,-.98],[1.08,-.98]].map(([x,z])=>{const w=G.group(x,.5,z,g);mesh(wheel,rubber,w);if(z<0)w.scale.set(1.12,1.04,1.04);return w});
+  const[c,look]=character(skin,rich);c.scale.setScalar(.72);c.position.set(0,1.85,-.15);c.rotation.y=0;c.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});body.add(c);
+  const lid=new T.Mesh(sp(2.4,36,24),bubble);lid.position.y=1.4;lid.visible=false;g.add(lid);const flames=[-1,1].map(s=>{const f=G.group(s*.55,1.08,-2.5,body);f.rotation.x=.2;f.add(new T.Mesh(cone,F1),new T.Mesh(cone,F2));f.children[1].scale.setScalar(.55);f.visible=false;return f});
+  if(L)L.shade(0,.13,0,1.75,.62,g).scale.set(1,1.4,1);look?.('idle');return{g,body,c,look,wheels,lid,flames}},
+ pose(k,dt,time){const on=k.boost>0;k.fire=(k.fire||0)+((on?1:0)-(k.fire||0))*Math.min(1,dt*12);bubble.uniforms.t.value=G.clock;k.flames.forEach((f,i)=>{f.visible=k.fire>.05;const n=G.calm?1:.85+.25*Math.sin(G.clock*47+i*2)+.12*Math.sin(G.clock*83);f.scale.set(1.3*k.fire,1.3*k.fire,1.55*k.fire*n)})}}}
