@@ -1,6 +1,7 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
 import {createLiving} from '../../js/living.js';
+import {outfit,dressed} from '../../js/suit.js';
 const def={id:'kimbap',title:'김밥 말이 런',bg:'#0f6e63',ground:'#c9b070',rich:true,multi:{limit:90},lives:3,life:['#fffdf5','#d9e6cf','50%'],endLen:4.6,camSpeed:9,
  how:['좌우로 움직여 재료를 모아요.','다섯 가지를 다 모으면 김밥 한 줄!','고추, 와사비, 칼은 피하세요.'],
  ranks:[[0,'꼬마김밥'],[800,'야채김밥'],[2200,'참치김밥'],[4500,'돈가스김밥'],[8000,'왕김밥'],[13000,'전설의 김밥 장인']]};
@@ -47,6 +48,8 @@ const gold=new T.Color('#ffc53d'),nori=wet('#1d3527',.42,.35,{map:X.noriMap(),bu
 const me=group(0,.6,0),spin=group(0,0,0,me),body=add(roll(.6,1.5),[nori,capM,capM],0,0,0,spin);
 add(rbox(1.5,.035,.2,.015),X.noriM,0,.6,0,spin,false).rotation.x=.12;K.sesame([...Array(30)].map((_,i)=>{const a=i*2.4+Math.sin(i*7)*.9;return[-.62+((i*i*.37+i*.21)%1)*1.24,Math.cos(a)*.61,Math.sin(a)*.61,.75]}),spin);
 const white=f=>[-1,1].forEach(s=>{const e=add(sph(.15,18),G.glow('#fffdf5'),s*.26,.005,-.035,f.g,false);e.scale.z=.3}),fc=G.face(me,.62,.85,.05);white(fc);
+// 스킨의 모자는 구르지 않고 얼굴과 함께 있다
+const wear=(g,id)=>{const o=outfit(id);if(o){o.root.scale.setScalar(.56);g.add(o.root)}};wear(me,dressed('kimbap'));
 const P={x:0,tx:0,inv:0,sq:0};
 // 참기름 질주: dash 0~1로 부드럽게 붙고 떨어진다. 함께 하기에서는 길이 모두 같아야 해서 실제 속도 대신 느낌만 빨라진다
 let dash=0,broke=0,gift=[],puff=0,traps=0,mid=0,gap=8,big=false;const lines=[...Array(16)].map((_,i)=>{const m=add(box(.07,.07,3.2),G.glow('#fff3c4',{transparent:true,opacity:0}),(i%2?1:-1)*rnd(1.2,4.6),rnd(.3,3.4),-i*3.4,S,false);m.visible=false;return m});
@@ -95,7 +98,7 @@ const fin=group(),board=add(rbox(8,.4,4.4,.15),X.wood('#f0bd78',.5),0,.2,0,fin),
 const sl=[...Array(7)].map((_,i)=>add(roll(.95,.5),[nori,capM,capM],0,0,0,fin)),sg=K.sesame([...Array(30)].map((_,i)=>[Math.cos(i*2.4)*(.5+i%5*.5),.02,Math.sin(i*2.4)*(.5+i%5*.5),1.1]),fin);sg.position.y=.75;
 const kn=group(0,0,0,fin);{const b=blade(),h=grip();b.rotation.y=h.rotation.y=-Math.PI/2;b.scale.set(1.5,1.2,1);h.position.set(.03,1.1,1.6);h.scale.setScalar(1.3);kn.add(b,h)}
 let cuts=0;
-G.ghosts((p,i)=>{const g=group(0,.6,0),s=group(0,0,0,g);add(roll(.6,1.5),[mat('#1d3527',{roughness:.5}),mat('#fffdf5'),mat('#fffdf5')],0,0,0,s);add(box(1.5,.05,.12),'#35553f',0,.6,0,s);white(G.face(g,.62,.85,.05));const skin=s.children[0];let x=0,base;return{g,top:1.35+i%4*.45,v0:[0,0,0],draw(v,dt){const q=cl(v[2]||0,0,1);const sk=skin.material[0];base??=sk.color.clone();sk.emissive.set('#ffb21f').multiplyScalar(q*.8);sk.color.copy(base).lerp(gold,q);const k=(1+Math.min(v[1],20)*.012)*(.97-i*.012);g.scale.setScalar(k);g.position.set(v[0],.6*k,0);g.rotation.z=cl((x-v[0])*1.6,-.4,.4);x=v[0];if(G.mp.time()>0)s.rotation.x-=speed*dt/.6}}},.8);
+G.ghosts((p,i)=>{const g=group(0,.6,0),s=group(0,0,0,g);add(roll(.6,1.5),[mat('#1d3527',{roughness:.5}),mat('#fffdf5'),mat('#fffdf5')],0,0,0,s);add(box(1.5,.05,.12),'#35553f',0,.6,0,s);white(G.face(g,.62,.85,.05));wear(g,p.suit('kimbap'));const skin=s.children[0];let x=0,base;return{g,top:1.35+i%4*.45,v0:[0,0,0],draw(v,dt){const q=cl(v[2]||0,0,1);const sk=skin.material[0];base??=sk.color.clone();sk.emissive.set('#ffb21f').multiplyScalar(q*.8);sk.color.copy(base).lerp(gold,q);const k=(1+Math.min(v[1],20)*.012)*(.97-i*.012);g.scale.setScalar(k);g.position.set(v[0],.6*k,0);g.rotation.z=cl((x-v[0])*1.6,-.4,.4);x=v[0];if(G.mp.time()>0)s.rotation.x-=speed*dt/.6}}},.8);
 return{
  reset(){obs.forEach(kill);obs=[];got=[];all=[];rolls=n=0;dist=0;nextD=0;speed=8*G.D.sp;Object.assign(P,{x:0,tx:0,inv:0,sq:0});draw([]);slots();dash=broke=traps=0;gift=[];big=false;glowUp(0);me.visible=true;me.scale.setScalar(1);fin.visible=false;road.visible=true;tutSpawn=null},
  idle(dt){this.scroll(5*dt);P.x=Math.sin(G.clock)*1.4;me.position.set(P.x,.6,0);spin.rotation.x-=8*dt;fc.mood(0)},

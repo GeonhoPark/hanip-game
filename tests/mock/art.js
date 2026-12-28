@@ -1,6 +1,6 @@
 // 화면에 쓰는 3D 아이콘과 카드 그림을 만든다: node mock/art.js → art/*.webp. node mock/art.js s_ 처럼 앞 글자를 주면 그것만 만든다
 const fs=require('fs'),path=require('path'),{launch,srv,U,OUT}=require('../helper.js');
 (async()=>{const b=await launch(),p=await(await b.newContext({viewport:{width:900,height:900}})).newPage();p.on('pageerror',e=>{console.log('ERR',e.stack);process.exit(1)});p.on('console',m=>/error/i.test(m.type())&&console.log(m.text().slice(0,900)));await p.goto(U+'tests/mock/art.html');await p.waitForFunction(()=>window.out,null,{timeout:60000});const o=await p.evaluate(()=>window.out),D=path.join(__dirname,'../../art');let n=0;for(const[k,v]of Object.entries(o)){if(process.argv[2]&&process.argv[2]!='all'&&!k.startsWith(process.argv[2]))continue;const d=Buffer.from(v.split(',')[1],'base64');n+=d.length;fs.writeFileSync(path.join(D,k+'.webp'),d)}
-console.log(Object.keys(o).length,'장',Math.round(n/1024)+'KB');
+console.log('무대 자리',await p.evaluate(()=>window.feet));console.log(Object.keys(o).length,'장',Math.round(n/1024)+'KB');
 // 한눈에 보는 그림
 await p.setContent('<body style="margin:0;background:#fffef8;width:1200px">'+Object.keys(o).map(k=>k[0]!='i'&&process.argv[2]!='all'?'':`<img src="${o[k]}" height="${k[0]=='i'?190:k[0]=='f'?90:210}" style="margin:3px">`).join(''));await p.waitForTimeout(500);await p.setViewportSize({width:1200,height:1200});await p.screenshot({path:OUT+'art.png'});await b.close();srv.close()})().catch(e=>{console.log(e.message);process.exit(1)});

@@ -1,6 +1,7 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
 import {createLiving} from '../../js/living.js';
+import {outfit,dressed} from '../../js/suit.js';
 // 만두 밀치기. 찜기 크기는 끝까지 그대로고, 젓가락이 만두를 집어 간다
 const def={id:'mandu',title:'만두 밀치기',bg:'#f3a765',ground:'#b5532c',rich:true,multi:{limit:90,byTime:true},lives:3,life:['#fff3df','#eccfa0','50% 50% 42% 42%'],stick:true,act:'돌진!',endLen:4.4,camSpeed:4,
  how:['끌어서 움직이고, 돌진!으로 부딪쳐요.','다른 만두를 찜기 밖으로 미세요.','빨간 원은 젓가락! 얼른 피하세요.'],
@@ -32,10 +33,10 @@ const rings=RINGS.map((r,i)=>{const g=group(),a=RINGS[i+1]||0;add(K.flat(lathe([
 // 만두: 주름을 모아 꼭지를 틀어 올린 모양
 const doughB=K.bump(128,128,(u,v)=>K.n1(u,v,4)),doughG=(()=>{const g=new T.SphereGeometry(.78,L?56:36,L?34:22),p=g.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const y=v.y/.78,a=Math.atan2(v.z,v.x),h=st(.05,.95,y),tw=a+h*1.3,f=1+Math.cos(tw*11)*.085*h*(1-h*.35),r=Math.hypot(v.x,v.z)*f*(y<0?1.06:1-h*.16);p.setXYZ(i,Math.cos(a)*r,y<0?v.y*.72:v.y*.82+st(.72,1,y)*.2,Math.sin(a)*r)}g.computeVertexNormals();return g})();
 const dough=c=>wet(c,.36,.65,{bumpMap:doughB,bumpScale:.5}),doughs=KIND.map(k=>null),skin=i=>doughs[i]??=dough(KIND[i][1]),crown=proto(g=>{const m=wet('#ffc62e',.2);add(cyl(.3,.26,.14,20),m,0,0,0,g);for(let i=0;i<5;i++){const a=i*1.257;const c=add(new T.ConeGeometry(.09,.24,8),m,Math.cos(a)*.26,.16,Math.sin(a)*.26,g);c.rotation.set(Math.sin(a)*.2,0,-Math.cos(a)*.2)}});
-function mandu(kind,color){const g=group(),w=group(0,0,0,g),b=group(0,.55,0,w);add(doughG,skin(kind),0,0,0,b);add(sph(.13,12),skin(kind),0,.8,0,b);const f=G.face(b,.7,1,.12);f.g.rotation.x=-.42;const c=crown();c.position.y=.86;c.visible=false;b.add(c);
- [-1,1].forEach(s=>{const t=add(sph(.16,12),skin(kind),s*.28,-.5,.24,b);t.scale.set(1,.6,1.2)});
+function mandu(kind,color,suit){const o=outfit(suit),dye=o?.dye('#fff0d2'),dm=dye?dough(dye):skin(kind),g=group(),w=group(0,0,0,g),b=group(0,.55,0,w);add(doughG,dm,0,0,0,b);add(sph(.13,12),dm,0,.8,0,b);if(o){o.root.scale.setScalar(.722);b.add(o.root)}const f=G.face(b,.7,1,.12);f.g.rotation.x=-.42;const c=crown();c.position.y=.86;c.visible=false;b.add(c);
+ [-1,1].forEach(s=>{const t=add(sph(.16,12),dm,s*.28,-.5,.24,b);t.scale.set(1,.6,1.2)});
  const r=add(new T.RingGeometry(.82,.98,36),glow(color,{transparent:true,opacity:.85,depthWrite:false}),0,.045,0,g,false);r.rotation.x=-Math.PI/2;return{g,w,b,f,c,r,sq:0,sv:0,lx:0,lz:0}}
-const me=mandu(MP?MP.slot:0,MP?'#ffffff':'#1f4fd8');me.g.name='me';
+const me=mandu(MP?MP.slot:0,MP?'#ffffff':'#1f4fd8',dressed('mandu'));me.g.name='me';
 // ---- 몸: 나와 컴퓨터 만두가 같은 규칙으로 움직인다
 const body=o=>({x:0,z:0,y:0,vx:0,vz:0,vy:0,dir:0,dash:0,cool:0,knock:0,inv:0,fall:0,by:-1,byT:-9,m:1,r:.78,pow:1,sp:4.5,...o});
 const P=body({fn:0,hn:0,to:-1,hx:0,hz:0});const R=RINGS[0];let foes=[],kos=0,chain=0,chainT=0,wait=0,made=0,items=[];
@@ -96,7 +97,7 @@ const all=dt=>{const big=G.items.active('king'),g=P.m>1.5?1.42:1;P.m=big?2.3:1;P
 const haze=()=>{steam.forEach((m,i)=>{const q=m.userData,k=(q.k+G.clock*.09)%1,r=6.7+Math.sin(q.a*3)*.5+k;m.position.set(Math.cos(q.a)*r,TY+2.4+k*7,Math.sin(q.a)*r);m.scale.setScalar(1.6+k*3.6);m.material.rotation=q.a+G.clock*.12;m.material.opacity=.42*Math.sin(k*3.14)});water.position.y=TY+2.1+Math.sin(G.clock*2)*.03};
 // 엔딩: 접시 위 만두 한 판
 const din=group(0,0,0);{K.dish(3.4,din,'#2f5fe0');for(let i=0;i<6;i++){const a=i*1.047,m=mandu([3,1,2,4,5,7][i],'#fff');m.r.visible=false;m.g.position.set(Math.cos(a)*1.75,.12,Math.sin(a)*1.75);m.g.rotation.y=1.57-a;m.f.mood(2);din.add(m.g)}const s=prop.sauce();s.position.set(3.9,0,1.9);s.scale.setScalar(1.15);din.add(s);K.rings([...Array(14)].map((_,i)=>[Math.cos(i*2.4)*(.5+i%5*.5),.95-(i%5)*.05,Math.sin(i*2.4)*(.5+i%5*.5),i,0,i,.9]),din)}
-G.ghosts(p=>{const m=mandu(p.slot,p.color),b={x:0,z:0,y:0,dir:0};return{g:m.g,m,solid:true,top:2,v0:spot(p.slot).concat(0,0,0),draw(v,dt){b.vx=(v[0]-b.x)/Math.max(dt,.005);b.vz=(v[1]-b.z)/Math.max(dt,.005);b.x=v[0];b.z=v[1];if(b.y>.5&&v[2]<=.05)b.land=1;b.y=v[2]||0;b.dir=v[3]||0;b.dash=v[4]>.5?1:0;b.fall=b.y<-.2?1:0;b.knock=0;const s=v[11]||1;m.g.scale.setScalar(m.g.scale.x+(s-m.g.scale.x)*Math.min(1,dt*10));m.c.visible=s>1.2;pose(m,b,dt)}}},.8);
+G.ghosts(p=>{const m=mandu(p.slot,p.color,p.suit('mandu')),b={x:0,z:0,y:0,dir:0};return{g:m.g,m,solid:true,top:2,v0:spot(p.slot).concat(0,0,0),draw(v,dt){b.vx=(v[0]-b.x)/Math.max(dt,.005);b.vz=(v[1]-b.z)/Math.max(dt,.005);b.x=v[0];b.z=v[1];if(b.y>.5&&v[2]<=.05)b.land=1;b.y=v[2]||0;b.dir=v[3]||0;b.dash=v[4]>.5?1:0;b.fall=b.y<-.2?1:0;b.knock=0;const s=v[11]||1;m.g.scale.setScalar(m.g.scale.x+(s-m.g.scale.x)*Math.min(1,dt*10));m.c.visible=s>1.2;pose(m,b,dt)}}},.8);
 function spot(s){const i=MP?MP.roster.findIndex(p=>p.slot==s):0,n=MP?MP.roster.length:1,a=1.57+i/n*6.283,r=MP?3.6:0;return[Math.cos(a)*r,Math.sin(a)*r]}
 const clearAll=()=>{foes.forEach(b=>S.remove(b.v.g));foes=[];items.forEach(o=>S.remove(o.b));items=[]};
 return{P,C,R,get foes(){return foes},

@@ -2,6 +2,7 @@
 //  평소 살랑살랑, 맞추면 폴짝, 콤보가 이어지면 친구들이 하나씩 올라오고, 불판 타임에는 머리띠와 불꽃, 막판 10초에는 울상
 import {T,cl,ease} from '../../js/kit.js';
 import {character} from '../../js/chars.js';
+import {outfit,dressed} from '../../js/suit.js';
 import {merge,some} from '../../js/farm/models.js';
 import {createLiving} from '../../js/living.js';
 import {st,rgb,blend} from '../../js/parts.js';
@@ -18,7 +19,7 @@ export function createStage(G,K){
  const plant=(p,k,x,y,z,s)=>{const m=new T.Mesh(some([k])[k],vcol);m.position.set(x,y,z);m.scale.setScalar(s);p.add(m);return m},vcol=mat('#fff',{vertexColors:true,roughness:.8});
  // ---- 배우: 표정 세 가지에 폴짝, 빙글, 땀을 더한다
  const sweatG=new T.SphereGeometry(.09,10,8),sweatM=mat('#7fd3ff',{roughness:.1});sweatG.translate(0,.05,0);
- function actor(id,x,y,z,s,p,ph=0){const[g,look]=character(id,!!G.look),b=new T.Box3().setFromObject(g),body=grp(0,0,0),root=grp(x,y,z,p);g.position.y-=b.min.y;body.add(g);root.add(body);root.scale.setScalar(s);g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
+ function actor(id,x,y,z,s,p,ph=0){const[g,look]=character(dressed(id),!!G.look),b=new T.Box3().setFromObject(g),body=grp(0,0,0),root=grp(x,y,z,p);g.position.y-=b.min.y;body.add(g);root.add(body);root.scale.setScalar(s);g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
   const drops=[0,1,2].map(()=>{const m=new T.Mesh(sweatG,sweatM);m.visible=false;root.add(m);return m});
   const a={id,root,body,g,x,y,z,s,ph,hop:0,spin:0,turn:0,joy:0,next:2+ph,up:0,sq:0,mood:'',shut:null,H:b.max.y-b.min.y,
    jump(k=1){a.joy=.9;if(a.hop<=0){a.hop=1;a.big=k}},
@@ -58,7 +59,7 @@ export function createStage(G,K){
   const trees=[['tree',-3.9,7.35,-4.5,1.7],['cherry',4.6,7.3,-5,1.9],['pine',-6.2,7.6,-7,2],['orange',6.9,7.4,-7,1.8],['bush',-1.7,8,-3.4,1.1],['bush',2.4,7.9,-3.6,1.2]].map(([k,...a])=>plant(p,k,...a));
   const clouds=[[-5,13.4,-13,1],[3,14.6,-15,1.3],[9,12.8,-14,.9]].map(([x,y,z,s])=>{const g=grp(x,y,z,p);g.scale.setScalar(s);for(const[a,b,r]of[[0,0,.9],[.95,-.15,.65],[-.95,-.12,.7],[.35,.45,.6]])add(sph(r,24),mat('#fff',{roughness:1,emissive:'#cfe6f5',emissiveIntensity:.35}),a,b,0,g,false);return g});
   // 세로 화면에서는 도시락 통 위에, 가로 화면에서는 통 옆 풀밭에 선다
-  const tofu=actor('tofu',1.75,TOP,.1,1.22,p),L=arm(tofu,-1,.95),R=arm(tofu,1,.95),pm=mat('#fff',{vertexColors:true,roughness:.6});for(const q of[L,R]){const m=add(pom,pm,0,.85,0,q);m.scale.setScalar(.95)}
+  const tofu=actor('tofu',1.75,TOP,.1,1.22,p),own=outfit(dressed('tofu'),false)?.dye('#fffdf6'),L=arm(tofu,-1,.95,own),R=arm(tofu,1,.95,own),pm=mat('#fff',{vertexColors:true,roughness:.6});for(const q of[L,R]){const m=add(pom,pm,0,.85,0,q);m.scale.setScalar(.95)}
   const band=grp(0,1.44,0,tofu.g.children[0]);add(rbox(1.78,.24,1.68,.08),'#e8301f',0,-.86,0,band);for(const s of[-1,1]){const k=add(rbox(.16,.62,.05,.02),'#e8301f',.93,-1.05,-.6+s*.12,band);k.rotation.z=.35+s*.14}add(new T.CircleGeometry(.13,24),glow('#ffd23a'),0,-.86,.85,band,false);
   const pals=[['kimbap',-3.35,.86],['shrimp',3.75,.8],['mandu',-1.55,.74]].map(([id,x,s],i)=>actor(id,x,TOP,-.35,s,p,i*1.3+1)),conf=confetti(p,-1.2),fx=grp(0,0,0,p),fl=flames(fx,26,1.75,TOP+.2,-1,3);
   const TALL=[tofu,...pals].map(a=>[a.x,a.s]);let wide=null,t=0,fire=0,was=0,show=1;

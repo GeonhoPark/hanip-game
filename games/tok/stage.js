@@ -1,6 +1,7 @@
 // 한입 톡톡의 야시장. 줄무늬 차양 가게와 등불, 국자를 든 셰프 두부, 떨어진 친구를 받는 도시락 통. 게임 규칙에는 닿지 않는다
 import {T,cl,ease} from '../../js/kit.js';
 import {character} from '../../js/chars.js';
+import {outfit,dressed} from '../../js/suit.js';
 import {createLiving} from '../../js/living.js';
 import {st,rgb,blend} from '../../js/parts.js';
 export const TOPY=10.6,LINE=TOPY-8.23,GUN=1.25,BOX=3.25;
@@ -34,9 +35,9 @@ export function createStage(G,K){
  // ---- 도시락 통 두 개
  const boxes=[-1,1].map(s=>{const g=grp(s*BOX,.28,.35),lac=K.wet('#d63a24',.22,1);add(rbox(1.55,.1,1.05,.045),lac,0,.05,0,g);for(const q of[-1,1]){add(rbox(1.55,.62,.1,.045),lac,0,.34,q*.48,g);add(rbox(.1,.62,1.05,.045),lac,q*.73,.34,0,g);add(rbox(1.59,.07,.12,.03),gold,0,.66,q*.48,g);add(rbox(.12,.07,1.08,.03),gold,q*.73,.66,0,g)}add(box(1.36,.3,.86),mat('#fffaf0',{roughness:.8}),0,.24,0,g);return{g,j:0}});
  // ---- 셰프 두부. 국자로 떠서 던진다
- const root=grp(-1.72,.28,.1),body=grp(0,0,0,root);root.scale.setScalar(.72);const[tofu,look]=character('tofu',!!G.look),bb=new T.Box3().setFromObject(tofu);tofu.position.y-=bb.min.y;tofu.rotation.y=.28;body.add(tofu);tofu.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
- const hat=grp(.02,bb.max.y-bb.min.y-.16,0,body),w=mat('#fff',{roughness:.7});hat.rotation.z=.06;add(cyl(.55,.5,.4,28),w,0,.12,0,hat);for(const[x,z,r,y]of[[0,0,.5,.55],[.38,.1,.35,.45],[-.38,.1,.35,.47],[0,-.36,.35,.45],[.05,.36,.33,.44]])add(sph(r,20),w,x,y,z,hat);
- const arm=grp(.82,.72,.35,body);add(new T.CapsuleGeometry(.13,.42,6,14),mat('#fffdf6',{roughness:.45}),.2,0,0,arm).rotation.z=Math.PI/2;const steel=K.steel(.2);const ladle=grp(.45,0,.05,arm);add(cyl(.05,.05,1.1,12),steel,.45,0,0,ladle).rotation.z=Math.PI/2;const bowl=add(new T.SphereGeometry(.62,24,12,0,6.29,Math.PI*.58,Math.PI*.42),K.steel(.2,{side:2}),1.17,.62,0,ladle);bowl.castShadow=true;
+ const root=grp(-1.72,.28,.1),body=grp(0,0,0,root);root.scale.setScalar(.72);const suit=dressed('tofu'),own=outfit(suit,false);const[tofu,look]=character(suit,!!G.look),bb=new T.Box3().setFromObject(tofu);tofu.position.y-=bb.min.y;tofu.rotation.y=.28;body.add(tofu);tofu.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
+ const hat=grp(.02,bb.max.y-bb.min.y-.16,0,body),w=mat('#fff',{roughness:.7});hat.rotation.z=.06;hat.visible=!own;add(cyl(.55,.5,.4,28),w,0,.12,0,hat);for(const[x,z,r,y]of[[0,0,.5,.55],[.38,.1,.35,.45],[-.38,.1,.35,.47],[0,-.36,.35,.45],[.05,.36,.33,.44]])add(sph(r,20),w,x,y,z,hat);
+ const arm=grp(.82,.72,.35,body);add(new T.CapsuleGeometry(.13,.42,6,14),mat(own?.dye('#fffdf6')||'#fffdf6',{roughness:.45}),.2,0,0,arm).rotation.z=Math.PI/2;const steel=K.steel(.2);const ladle=grp(.45,0,.05,arm);add(cyl(.05,.05,1.1,12),steel,.45,0,0,ladle).rotation.z=Math.PI/2;const bowl=add(new T.SphereGeometry(.62,24,12,0,6.29,Math.PI*.58,Math.PI*.42),K.steel(.2,{side:2}),1.17,.62,0,ladle);bowl.castShadow=true;
  let t=0,swing=0,hop=0,joy=0,mood='',shut=null,red=0;
  return{boxes,catch(i){boxes[i].j=1},throw(){swing=1},cheer(k=1){hop=1;joy=1+k*.2},
   // q: {danger 0~1, fever, party}

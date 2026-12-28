@@ -1,6 +1,7 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
 import {createLiving} from '../../js/living.js';
+import {outfit,dressed} from '../../js/suit.js';
 const def={id:'shrimp',title:'새우튀김 점프',bg:'#24386e',ground:'#d08a1c',rich:true,multi:{limit:90},lives:3,life:['#ff9a6b','#ff7a48','50%'],anyKey:true,endLen:4.2,camSpeed:5,
  how:['톡 누르면 앞으로 폴짝 뛰어요.','움직이는 튀김 조각에 맞춰 착지하세요.','오래 서 있으면 기름에 가라앉아요!'],
  ranks:[[0,'새우깡'],[250,'분식집 새우튀김'],[650,'바삭한 새우튀김'],[1400,'왕새우튀김'],[2400,'일식집 텐동'],[3600,'바다로 돌아간 새우']]};
@@ -20,14 +21,15 @@ const crust=M.fried(),crumbG=lump(sph(.175,8).scale(1,.78,1),.2,9),BL=GAP*10,bit
 const bubA=wet('#ffc84a',.06),bubB=wet('#fff0b0',.06),bub=[...Array(56)].map((_,i)=>add(sph(.2,10),i%3?bubA:bubB,0,0,0,S,false));
 // 새우
 // 마디가 있는 몸통, 부채꼴 꼬리, 다리와 수염
-const red=wet('#e8452a',.25,.8),bodyT=proto(b=>{const q=[[0,.36,.74]];for(let i=0;i<6;i++)q.push([0,.42+Math.sin(i*.36)*.62-(i>3?(i-3)*.03:0),.45-i*.24]);
- const k=u=>Math.sqrt(Math.min(1,u*7+.02))*(1.02-u*.52)*(1+.05*(1-(u*7)%1)),skin=wet('#fff',.24,.8,{map:K.pic(256,64,(u,v)=>{const w=(u*7)%1;return blend(blend(rgb('#ffdcc4'),rgb('#ff8250'),st(.25,.7,w)+(K.n1(u,v,3)-.5)*.3),rgb('#ef5a2c'),st(.86,.97,w)*.8)}),bumpMap:K.bump(256,32,(u,v)=>1-st(0,.12,1-(u*7)%1)*.0-((u*7)%1)*.7),bumpScale:2});
+// 스킨마다 몸 색이 다르다. 기름과 헷갈리지 않게 마디 줄은 진하게 한다. 같은 색은 한 번만 만든다
+const bodies={},bodyOf=id=>bodies[id||'']??=(o=>{const c=(k,no)=>o?.dye(k)||no,red=wet(c('#e8452a','#e8452a'),.25,.8);return proto(b=>{const q=[[0,.36,.74]];for(let i=0;i<6;i++)q.push([0,.42+Math.sin(i*.36)*.62-(i>3?(i-3)*.03:0),.45-i*.24]);
+ const k=u=>Math.sqrt(Math.min(1,u*7+.02))*(1.02-u*.52)*(1+.05*(1-(u*7)%1)),skin=wet('#fff',.24,.8,{map:K.pic(256,64,(u,v)=>{const w=(u*7)%1;return blend(blend(rgb(c('#ffd2b8','#ffdcc4')),rgb(c('#ff8a5c','#ff8250')),st(.25,.7,w)+(K.n1(u,v,3)-.5)*.3),rgb(o?'#cf4a10':'#ef5a2c'),st(.86,.97,w)*.8)}),bumpMap:K.bump(256,32,(u,v)=>1-st(0,.12,1-(u*7)%1)*.0-((u*7)%1)*.7),bumpScale:2});
  add(stalk(q,.37,k,42,18),skin,0,0,0,b);const tail=group(0,1.0,-.82,b);tail.rotation.x=.7;[-2,-1,0,1,2].forEach(s=>{const f=add(sph(.24,16),red,s*.11,.05-Math.abs(s)*.02,-.18+Math.abs(s)*.04,tail);f.scale.set(.42,.13,1.15);f.rotation.y=-s*.38});add(sph(.13,14),red,0,.02,.02,tail);
- [-1,1].forEach(s=>{add(stalk([[s*.12,.62,.7],[s*.22,.95,.95],[s*.42,1.15,.75],[s*.62,1.1,.35]],.022,u=>1-u*.6,16,6),red,0,0,0,b,false);for(let i=0;i<5;i++)add(stalk([[s*.16,.2,.5-i*.2],[s*.3,.1,.52-i*.2],[s*.27,-.02,.58-i*.2]],.034,u=>1-u*.5,6,6),red,0,0,0,b,false)})});
-function shrimp(p,bare){const g=group(0,0,0,p),b=group(0,0,0,g);b.add(bodyT());
+ [-1,1].forEach(s=>{add(stalk([[s*.12,.62,.7],[s*.22,.95,.95],[s*.42,1.15,.75],[s*.62,1.1,.35]],.022,u=>1-u*.6,16,6),red,0,0,0,b,false);for(let i=0;i<5;i++)add(stalk([[s*.16,.2,.5-i*.2],[s*.3,.1,.52-i*.2],[s*.27,-.02,.58-i*.2]],.034,u=>1-u*.5,6,6),red,0,0,0,b,false)})})})(outfit(id,false));
+function shrimp(p,bare,id){const g=group(0,0,0,p),b=group(0,0,0,g),o=outfit(id);b.add(bodyOf(o?.id)());if(o){o.root.scale.setScalar(.66);o.root.position.set(.41,.7,.42);b.add(o.root)}
  const coat=bare?[]:[0,1].map(k=>{const c=group(0,0,0,b),at=[];for(let i=0;i<(k?120:34);i++){const u=(i*.618)%1*4.4,a=i*1.73,R=.37-u*.032;at.push([Math.cos(a)*R,.42+Math.sin(u*.36)*.62+Math.sin(a)*R,.45-u*.24,i,i*2,i*3,.75+i*7%5*.12])}many(crumbG,crust,at,c);return c});
  return{g,b,coat}}
-const me=shrimp(S);me.b.rotation.y=Math.PI;const fh=group(0,0,0,me.g);
+const mine=dressed('shrimp'),me=shrimp(S,false,mine);me.b.rotation.y=Math.PI;const fh=group(0,0,0,me.g);
 // 뒤돌아 있어도 표정이 보이도록 눈을 머리 위쪽에 단다
 const eyes=[-1,1].map(s=>{const e=add(sph(.14,20),wet('#fff',.15),s*.2,.76,-.42,fh,false);const p=add(sph(.08,14),wet('#2b1512',.1),0,.06,.085,e,false);add(sph(.025,8),G.glow('#fff'),.025,.05,.055,p,false);return e});
 let ps=[],idx=0,nextI=0,J=null,stand=0,combo=0,hops=0,inv=0,pit=null,sq=0;const P={x:0,z:0,y:0};
@@ -58,13 +60,13 @@ function land(){const k=J.n,sure=J.sure;J=null;const n=get(idx+k),d=sure?0:Math.
  else fall()}
 function pick1(p,d){const k=p.it;if(!k)return;if(k=='gold'&&d>.45){G.say('아깝다! 가운데!');return}p.it=null;p.g.remove(p.b);G.spray(P.x,1,P.z,18,'#ffd34d',6);G.items.take(k);if(k=='gold')fly(5,1.25,3.6)}
 function fall(){if(!G.out&&!G.tut&&G.items.use('coat')){G.say('바삭! 살았다');G.spray(P.x,.2,P.z,24,'#f4c878',7);sfx.sizzle();combo=0;P.y=.05;fly(1,.6,2.4);return}pit={t:0};wave(P.x,P.z);V.poof(P.x,.3,P.z,'#fff3cf',8,1.1,.6);combo=0;G.spray(P.x,.2,P.z,22,'#ffd05a',6);sfx.sizzle();G.hiss(3000,1500,.4,.7)}
-G.ghosts((p,i)=>{const s=shrimp(S,true);s.b.rotation.y=Math.PI;[-1,1].forEach(k=>{const e=add(sph(.14,14),'#fff',k*.2,.76,-.42,s.g,false);add(sph(.08,10),'#2b1512',0,.06,.085,e,false)});return{g:s.g,top:1.8,v0:[[-.9,.9,0,-1.7,1.7,-.9,.9][i],.25,[0,0,.6,.6,.6,1.3,1.3][i]],draw(v){const u=-v[2]/GAP;s.g.position.set(v[0],v[1],v[2]);s.g.rotation.x=u<0?0:-(u-Math.floor(u+.02))*6.283}}});
+G.ghosts((p,i)=>{const s=shrimp(S,true,p.suit('shrimp'));s.b.rotation.y=Math.PI;[-1,1].forEach(k=>{const e=add(sph(.14,14),'#fff',k*.2,.76,-.42,s.g,false);add(sph(.08,10),'#2b1512',0,.06,.085,e,false)});return{g:s.g,top:1.8,v0:[[-.9,.9,0,-1.7,1.7,-.9,.9][i],.25,[0,0,.6,.6,.6,1.3,1.3][i]],draw(v){const u=-v[2]/GAP;s.g.position.set(v[0],v[1],v[2]);s.g.rotation.x=u<0?0:-(u-Math.floor(u+.02))*6.283}}});
 // 엔딩
 const fin=group(),rack=group(0,0,0,fin);K.dish(3,rack);{const p=add(new T.PlaneGeometry(3.9,3.9),food('#fffdf8',{side:2,roughness:.9}),0,.3,0,rack);p.rotation.set(-Math.PI/2,0,.5)}for(let i=0;i<9;i++){const a=add(cyl(.05,.05,4,8),steel(.2),(i-4)*.42,.5,0,rack);a.rotation.x=Math.PI/2;a.scale.y=Math.sqrt(1-((i-4)/5.2)**2)}
 const lemM=wet('#fff',.25,.8,{map:K.pic(128,128,(u,v)=>{const x=u-.5,y=v-.5,q=Math.hypot(x,y)*2,a=(Math.atan2(y,x)/6.2832*9+9)%1;return blend(rgb('#ffe03a'),rgb('#fffbe0'),Math.max(st(.8,.86,q)*(1-st(.92,.96,q)),(1-st(.02,.07,Math.min(a,1-a)))*(q<.86?1:0),1-st(.05,.12,q)))})});
 const sauce=group(2.9,.05,1.6,fin);{const g=prop.sauce();g.scale.setScalar(1.2);sauce.add(g)}
 const lemon=add(cyl(.55,.55,.18,36),[wet('#ffd928',.35),...[0,1].map(()=>lemM)],-2.2,.55,1.5,fin);lemon.rotation.set(1.1,0,.3);
-const tem=shrimp(fin);const ff=G.face(tem.g,1,.8);ff.g.position.set(0,.5,.9);
+const tem=shrimp(fin,false,mine);const ff=G.face(tem.g,1,.8);ff.g.position.set(0,.5,.9);
 return{
  reset(){ps.forEach(kill);ps=[];idx=nextI=hops=combo=0;J=pit=null;stand=inv=sq=0;Object.assign(P,{x:0,y:.25,z:0,off:0});world();plats();fin.visible=false;me.g.visible=true;me.coat.forEach(c=>c.visible=false);me.g.rotation.set(0,0,0)},
  pose(){const s=1-sq*.6;me.g.position.set(P.x,P.y,P.z);me.g.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));eyes.forEach(e=>e.scale.setScalar(stand>LIM()*.6||pit?1.35:1))},

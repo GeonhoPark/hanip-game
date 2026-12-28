@@ -17,7 +17,6 @@ import {applyCalm} from './prefs.js';
 import {createScene} from './scene.js';
 import {createFriends,createFriendsUI} from './friends.js';
 import {createOnline} from './online.js';
-import {faceArt} from './social.js';
 import {createSkins,artOf} from './skins.js';
 import {keep,freshen} from './update.js';
 import {createReport} from './report.js';
@@ -34,7 +33,7 @@ const ids=all.map(g=>g.id),account=createAccount({store,cfg:firebase,ids}),rank=
 let cur=null,token=0;
 // ---- 스킨. 화면(closet.js)은 처음 열 때 불러온다. 대표 캐릭터를 바꿨으면 닫을 때 친구에게도 알린다
 let rich='',view=null,closet=null,shown='';const skins=createSkins({store,account,endless:()=>!!rich&&rich==account.user?.uid,changed:()=>dress()});
-const myArt=()=>skins.face?artOf(skins.face):faceArt(account.user?.uid),dress=()=>{$('who').querySelector('img').src=myArt();view?.dress(myArt(),skins.news)};
+const myArt=()=>artOf(skins.face||skins.worn('tofu')),dress=()=>{$('who').querySelector('img').src=myArt();view?.dress(myArt(),skins.news)};
 async function wardrobe(){try{shown=skins.face;closet??=(await import('./closet.js')).createCloset({skins,go:to=>open(to),guest:()=>account.enabled&&!account.user?()=>login.open('로그인하면 스킨이 계정에 저장돼서 휴대폰을 바꿔도 남아요.'):null,closed(){drawCoins();if(friends&&account.user&&skins.face!=shown)friends.list().catch(e=>console.warn('face',e.message))}});closet.open()}catch(e){console.warn(e);report('closet',e);login.note('스킨을 열지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}
 addEventListener('reaped',e=>skins.tally('reap',e.detail));
 // ---- 닉네임: 한 번 정하면 이 브라우저에 남아서 다음에는 묻지 않는다
@@ -126,7 +125,7 @@ function stop(){cur?.inst?.destroy();cur=null;$('stage').innerHTML='';$('stage')
 async function launch(g,make){const my=++token;music.play(g?g.id:'home');stop();closeFarm();if(!g)return;view.played(g.id);$('hub').hidden=true;$('stage').hidden=false;$('stage').innerHTML=WAIT(g);paint(g);cur={id:g.id,multi:true};
   try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,rank,match:make,back:rooms.back,leave:rooms.leave})}
   catch(e){console.error(e);report('game',e);if(my==token)rooms.back()}}
-const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,face:()=>skins.face,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report});
+const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,face:()=>skins.face,wear:()=>skins.worns,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report});
 $('friends').hidden=!canMulti;
 addEventListener('hashchange',()=>{if(entered)route()});
 const hot=window.claude?.hot;

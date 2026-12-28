@@ -22,7 +22,7 @@ async function rest(){using--;const{d,db}=await sdk();setTimeout(()=>{if(!using)
 export async function openRoom(o){const{d,db}=await late(sdk());using++;d.goOnline(db);try{return await enter(o)}catch(e){rest();throw e}}
 
 // code가 없으면 새 방을 만들고, 있으면 들어간다
-async function enter({code,nick,face='',game='tofu',onChange}){
+async function enter({code,nick,face='',wear='',game='tofu',onChange}){
   const{d,db,uid}=await sdk(),at=p=>d.ref(db,`rooms/${code}${p?'/'+p:''}`);
   let offset=0;const subs=[];const listen=(ref,f)=>subs.push(d.onValue(ref,f,e=>console.warn('room',e)));
   listen(d.ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);
@@ -32,9 +32,9 @@ async function enter({code,nick,face='',game='tofu',onChange}){
       try{if(s)await d.remove(at());await late(d.set(at('meta'),{host:uid,game,mode:'easy',state:'lobby',round:firstRound,created:d.serverTimestamp()}));break}catch(e){if(e.message=='timeout')throw e}}}
   else{const s=(await late(d.get(at()))).val();if(!s?.meta||s.meta.created<now()-OLD||!s.players)throw fail('그런 방이 없어요. 번호를 확인해 주세요.');const old=versionNote(s.meta.round);if(old)throw fail(old);if(s.ban?.[uid])throw fail(OUT)}
   const room={code,uid,slot:-1,meta:null,players:{},now,closed:false,last:{},onLock:null,get host(){return room.meta?.host==uid}};
-  const mine=()=>({uid,nick,ready:false,...face&&{face}});
+  const mine=()=>({uid,nick,ready:false,...face&&{face},...wear&&{wear}});
   async function claim(){const p=(await late(d.get(at('players')))).val()||{};const free=[...Array(SEATS).keys()].filter(s=>!p[s]);if(room.slot>=0&&free.includes(room.slot))free.unshift(room.slot);
-    for(const s of free)try{await late(d.set(at('players/'+s),mine()));room.slot=s;return true}catch(e){if(e.message=='timeout')throw e}return false}
+    for(const s of free){const w=wear;/* 서버 규칙이 아직 옷을 모르면 같은 자리에 옷 없이 들어간다 */for(const k of w?[w,'']:[''])try{wear=k;await late(d.set(at('players/'+s),mine()));room.slot=s;return true}catch(e){if(e.message=='timeout')throw e}wear=w}return false}
   if(!await claim()){subs.forEach(f=>f());throw fail('방이 꽉 찼어요. 최대 '+SEATS+'명이에요.')}
   // 연결이 끊기면 서버가 내 자리를 비우고, 혼자 남은 방장이 나가면 방도 지운다
   let armed='';

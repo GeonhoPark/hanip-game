@@ -1,6 +1,7 @@
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts} from '../../js/parts.js';
 import {createLiving} from '../../js/living.js';
+import {outfit,dressed} from '../../js/suit.js';
 const def={id:'pancake',title:'팬케이크 탑',bg:'#f59bb0',ground:'#e0a070',rich:true,multi:{limit:75},endLen:4.4,anyKey:true,camSpeed:4,
  how:['화면을 톡 누르면 팬케이크가 쌓여요.','어긋난 만큼 잘려서 작아져요.','딱 맞추면 퍼펙트! 연속이면 다시 커져요.'],
  ranks:[[0,'한입 팬케이크'],[250,'아침 팬케이크'],[600,'카페 팬케이크'],[1200,'수플레 팬케이크'],[2100,'호텔 조식 팬케이크'],[3300,'하늘까지 팬케이크']]};
@@ -63,7 +64,10 @@ function rich(){const{paint,food,gloss,shade,noise,mix,st,rgb,blend}=L,n1=noise(
  {const g=group(-1.7,-.5,-5.6);add(lathe([[0,0],[.42,0],[.62,.35],[.6,.8],[.3,1.35],[.36,1.6],[.3,1.6],[.24,1.35],[0,1.3]],32),wet('#fffaf2',.15,1,{side:2}),0,0,0,g);const b=group(0,1.5,0,g),pc=[wet('#ff7f9c',.5,.3),wet('#ffd24a',.5,.3),wet('#fffdf6',.5,.3)],yo=food('#ffb01f');for(let i=0;i<5;i++){const a=i*1.257,x=Math.cos(a)*(.35+i%2*.3),z=Math.sin(a)*(.35+i%2*.3),y=.7+i%3*.35;add(K.stalk([[0,-.2,0],[x*.4,y*.5,z*.4],[x,y,z]],.035,()=>1,10,6),K.green,0,0,0,b);const f=group(x,y,z,b);f.rotation.set(z*.7+.35,0,-x*.7);for(let k=0;k<7;k++){const p=add(sph(.15,10),pc[i%3],Math.cos(k*.898)*.2,0,Math.sin(k*.898)*.2,f);p.scale.set(1.25,.35,.75);p.rotation.y=-k*.898}add(sph(.12,12),yo,0,.05,0,f)}bake(b);V.add(t=>{b.rotation.z=Math.sin(t*1.1)*.03;b.rotation.x=Math.cos(t*.9)*.025});V.shade(-1.7,-.488,-5.6,1.2,.6,S)}
  V.motes(S,-2,5,-2,[14,10,12],24)}
 const pancakeGeo=(r,lo)=>{if(L){const N=lo?6:9;const e=Math.min(.2,r*.3),q=[[0,0]];for(let i=0;i<=N;i++){const a=(i/N-.5)*Math.PI;q.push([r-e+e*Math.pow(Math.cos(a),.75),H/2+H/2*Math.sin(a)])}q[q.length-1][1]=H;const g=new T.LatheGeometry(q.map(p=>new T.Vector2(Math.max(0,p[0]||0),p[1])),lo?32:60),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setY(i,Math.min(.995,p.getY(i)/H));return g}const e=Math.min(.14,r*.3);return new T.LatheGeometry([[0,0],[r-e,0],[r-.03,.07],[r,H*.5],[r-.03,H-.08],[r-e,H],[0,H]].map(p=>new T.Vector2(...p)),44)};
-function cake(r,i,lo){const g=group(),m=add(pancakeGeo(r,lo),side,0,0,0,g);const t=add(L?topGeo(Math.max(.05,r-Math.min(.2,r*.3)*.55),lo):cyl(Math.max(.05,r-.07),Math.max(.05,r-.07),.03,44),tops[i%3],0,L?H-.004:H,0,g,false);if(L){t.receiveShadow=true;t.rotation.y=i*2.1;m.rotation.y=i*1.3}return g}
+// 스킨의 색: 옆면, 잘린 면, 윗면 세 가지, 시럽. 구운 무늬는 빼고 결만 남긴다
+const paintOf=id=>{const o=outfit(id,false),c=o&&((m,k)=>{if(!m)return;m=m.clone();m.map=null;m.color.set(k);m.emissive.set('#000');return m}),a=o&&o.dye('#ffdf9c');return a?{side:c(side,a),crust:c(crust,a),tops:[o.dye('#cc7c30'),a,o.dye('#cc7c30')].map((k,i)=>c(tops[i],k)),sauce:c(syM,o.dye('#a34a0c'))}:{side,crust,tops,sauce:syM}};
+const worn=dressed('pancake'),mine=paintOf(worn),candle=outfit(worn);if(candle){S.add(candle.root);candle.head.position.y=-.32}
+function cake(r,i,lo,M=mine){const{side,tops}=M,g=group(),m=add(pancakeGeo(r,lo),side,0,0,0,g);const t=add(L?topGeo(Math.max(.05,r-Math.min(.2,r*.3)*.55),lo):cyl(Math.max(.05,r-.07),Math.max(.05,r-.07),.03,44),tops[i%3],0,L?H-.004:H,0,g,false);if(L){t.receiveShadow=true;t.rotation.y=i*2.1;m.rotation.y=i*1.3}return g}
 const free=g=>{S.remove(g);g.traverse(o=>o.geometry?.dispose())};
 let jobs=[],gust=[];
 let st=[],cur=null,r=R0,cx=0,cz=0,axis=0,phase=0,combo=0,n=0,perf=0,bits=[],lost=null,sq=0,dropLock=0;
@@ -83,18 +87,18 @@ function place(){if(!cur||dropLock>0)return;const p=axis?'z':'x',c=axis?cz:cx,of
  else{combo=0;r=old-d/2;const nc=c+off/2;
   // 새 팬케이크에서 겹친 원을 뺀 초승달 조각이 떨어진다
   const s=new T.Shape();s.absarc(0,0,old,0,6.2831,false);const h=new T.Path(),m=-off/2;h.absarc(axis?0:m,axis?-m:0,r*.992,0,6.2831,true);s.holes.push(h);
-  const b=add(new T.ExtrudeGeometry(s,{depth:H*.9,bevelEnabled:false,curveSegments:30}),L?[tops[n%3],crust]:tops[n%3],axis?cx:c+off,y,axis?c+off:cz);b.rotation.x=-Math.PI/2;if(L){const p=b.geometry.attributes.position,u=b.geometry.attributes.uv,N=b.geometry.attributes.normal;for(let i=0;i<p.count;i++)Math.abs(N.getZ(i))>.5?u.setXY(i,.5+p.getX(i)/old/2.02,.5+p.getY(i)/old/2.02):u.setXY(i,Math.atan2(p.getY(i),p.getX(i))/6.2832,p.getZ(i)/H)}bits.push({m:b,v:0,s:Math.sign(off),a:axis,l:2});
+  const b=add(new T.ExtrudeGeometry(s,{depth:H*.9,bevelEnabled:false,curveSegments:30}),L?[mine.tops[n%3],mine.crust]:mine.tops[n%3],axis?cx:c+off,y,axis?c+off:cz);b.rotation.x=-Math.PI/2;if(L){const p=b.geometry.attributes.position,u=b.geometry.attributes.uv,N=b.geometry.attributes.normal;for(let i=0;i<p.count;i++)Math.abs(N.getZ(i))>.5?u.setXY(i,.5+p.getX(i)/old/2.02,.5+p.getY(i)/old/2.02):u.setXY(i,Math.atan2(p.getY(i),p.getX(i))/6.2832,p.getZ(i)/H)}bits.push({m:b,v:0,s:Math.sign(off),a:axis,l:2});
   if(axis)cz=nc;else cx=nc;sfx.thud();if(!G.tut)G.score+=10}
  if(sp)bonus(sp,y);
  const g=cake(r,n);if(sp=='choco'||sp=='berry')top3(g,sp);g.position.set(cx,y,cz);st.push(g);sq=.3;dropLock=.12;next()}
 let setMiss=0;
 // 엔딩: 버터와 시럽
-const butter=add(rbox(.8,.35,.8,.1),L?L.gloss('#ffe25e',{roughness:.35,clearcoat:.5,emissive:'#b88400',emissiveIntensity:.4}):mat('#ffe45c',{roughness:.3})),pool=add(L?poolGeo():cyl(1,1,.07,40),syM),drips=[...Array(9)].map((_,i)=>{const g=group(),w=L?.75+i*5%4*.16:1;add(L?cyl(.19*w,.1*w,1,20):cyl(.12,.12,1,12),syM,0,-.5,0,g);const b=add(sph(L?.155*w:.17,L?24:14),syM,0,-1,0,g);if(L){b.scale.y=1.35;add(sph(.2*w,20),syM,-.02,0,0,g).scale.set(1.1,.45,1.1);g.scale.x=.62;g.rotation.y=-(i/9*6.283+.25)}g.userData.b=b;return g});
+const butter=add(rbox(.8,.35,.8,.1),L?L.gloss('#ffe25e',{roughness:.35,clearcoat:.5,emissive:'#b88400',emissiveIntensity:.4}):mat('#ffe45c',{roughness:.3})),pool=add(L?poolGeo():cyl(1,1,.07,40),mine.sauce),drips=[...Array(9)].map((_,i)=>{const g=group(),w=L?.75+i*5%4*.16:1;add(L?cyl(.19*w,.1*w,1,20):cyl(.12,.12,1,12),mine.sauce,0,-.5,0,g);const b=add(sph(L?.155*w:.17,L?24:14),mine.sauce,0,-1,0,g);if(L){b.scale.y=1.35;add(sph(.2*w,20),mine.sauce,-.02,0,0,g).scale.set(1.1,.45,1.1);g.scale.x=.62;g.rotation.y=-(i/9*6.283+.25)}g.userData.b=b;return g});
 let topR=1,topY=0;
 // 가장자리가 동그랗게 맺힌 시럽 웅덩이
 function poolGeo(){const g=new T.LatheGeometry([[1,-.01],[1.02,.02],[1,.055],[.95,.075],[.85,.08],[0,.08]].map(q=>new T.Vector2(...q)),96),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),k=1-.035*(1-Math.cos((a-.25)*9));p.setX(i,x*k);p.setZ(i,z*k)}g.computeVertexNormals();return g}
 // 친구의 탑은 뒤쪽에 작게 쌓인다
-const K=.5;G.ghosts((p,i)=>{const s=[-2.4,2.4,0,-1.2,1.2,3.6,-3.6][i],b=[0,0,0,2.4,2.4,2.4,2.4][i],g=group(-3.3+s*.84-b*.54,0,-5.2-s*.54-b*.84);g.scale.set(K,1,K);mug.visible=false;G.plate(3.3,p.color,g).position.y=-.46;let L=[],mv=null,mr=0;const tint=G.look?G.look.food({color:new T.Color('#fff').lerp(new T.Color(p.color),.35),map:side.map}):mat(new T.Color('#ffe0a0').lerp(new T.Color(p.color),.3)),mk=(r,k)=>{const c=cake(r,k,true);c.children[0].material=tint;g.add(c);return c};
+const K=.5;G.ghosts((p,i)=>{const s=[-2.4,2.4,0,-1.2,1.2,3.6,-3.6][i],b=[0,0,0,2.4,2.4,2.4,2.4][i],g=group(-3.3+s*.84-b*.54,0,-5.2-s*.54-b*.84);g.scale.set(K,1,K);mug.visible=false;G.plate(3.3,p.color,g).position.y=-.46;let L=[],mv=null,mr=0;const tint=G.look?G.look.food({color:new T.Color('#fff').lerp(new T.Color(p.color),.35),map:side.map}):mat(new T.Color('#ffe0a0').lerp(new T.Color(p.color),.3)),look=paintOf(p.suit('pancake')),mk=(r,k)=>{const c=cake(r,k,true,look);if(look.side==side)c.children[0].material=tint;g.add(c);return c};
  for(let k=0;k<2;k++){const c=mk(R0,k);c.position.y=k*H-.34;L.push(c)}
  return{g,solid:true,stay:true,v0:[0,R0,0,0,-3.7],get h(){return L.length*H-.34},tag(t){t.position.set(g.position.x,Math.max(this.r.h+1.3,(G.out?0:H0())-1.5),g.position.z)},
   draw(v){const n=Math.floor(v[0]+.01);while(L.length-2<n){const c=mk(v[1],L.length);c.position.set(v[2],L.length*H-.34,v[3]);L.push(c)}
@@ -107,6 +111,8 @@ return{
   if(G.items?.active('wind')){const y=H0();leaves.forEach((m,i)=>{m.userData.x+=dt*(9+Math.sin(G.clock*4.2)*6);if(m.userData.x>9)m.userData.x-=19;m.position.set(m.userData.x,y+.6+i%5*.7+Math.sin(G.clock*3+i)*.3,(i%4-1)*1.6);m.rotation.set(G.clock*4+i,G.clock*3,i)})}
   sq*=Math.exp(-dt*9);dropLock-=dt;st.slice(-4).forEach((g,i,a)=>g.scale.y=1-sq*.5*(i+1)/a.length*Math.cos(sq*20));
   const f=st.length-1,g=st[f];fc.g.position.set(cx,g.position.y+H*.5+.02,cz+r+.0);fc.g.scale.setScalar(cl(r*.55,.25,1));fc.mood(cur&&Math.abs(cur.s)<1.3?1:0);
+  // 생일 초는 늘 맨 위에 꽂혀 있다
+  if(candle){const a=cur?.g||g,k=cl(r/1.15,.3,1.3);candle.root.visible=a.visible!==false&&!cur?.sp;candle.root.position.set(a.position.x,a.position.y+H,a.position.z);candle.root.scale.setScalar(k)}
   for(const b of bits){b.v-=18*dt;b.m.position.y+=b.v*dt;b.m.position[b.a?'z':'x']+=b.s*1.8*dt;b.m.rotation[b.a?'x':'y']+=b.s*1.6*dt;b.l-=dt;if(b.l<=0){S.remove(b.m);b.m.geometry.dispose()}}bits=bits.filter(b=>b.l>0);
   if(lost){lost.vy-=18*dt;lost.g.position.y+=lost.vy*dt;lost.g.rotation[axis?'x':'z']+=2*dt*(axis?1:-1)*Math.sign(lost.s)}},
  idle(dt){this.move(dt*.6)},tap(){if(G.mode=='play')place()},

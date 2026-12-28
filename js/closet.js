@@ -5,13 +5,15 @@ const svg=(cls,html)=>{const s=document.createElement('span');s.className=cls;s.
 const BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="5" y="10.500" width="14" height="10" rx="3" fill="#fff"/></svg>',BOOK='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6q6-3 11 1 5-4 11-1v19q-6-3-11 1-5-4-11-1z" fill="#ffc62e" stroke="#43200f" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 7v19" stroke="#43200f" stroke-width="2.4"/></svg>';
 const TABS=[['mine','내 스킨함'],['earn','스킨 얻기'],['shop','상점']],num=n=>n==Infinity?'∞':n.toLocaleString(),day=d=>new Date(d*864e5).toLocaleDateString('ko-KR',{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'});
+// 방의 창밖은 휴대폰 시각을 따라 낮과 밤으로 바뀐다
+const night=(t=new Date().getHours())=>t<6||t>=19;
 // go: 게임, 농장, 친구 탭으로 보낸다. guest: 로그인하지 않았으면 로그인 창을 여는 함수, 아니면 null
 export function createCloset({skins,go,guest,closed=()=>{}}){
   let el=null,from=null,off=null,page='mine',char='',only='',star=null,shut=null;
   const close=()=>{if(!el)return;shut=null;star=null;off.abort();el.remove();el=null;if(from?.isConnected)from.focus({preventScroll:true});closed()};
   const back=()=>{if(shut)return shut();if(page=='dex'){page='mine';draw();return el.querySelector('.kdex').focus({preventScroll:true})}close()};
   const leave=to=>{close();go(to)};
-  function open(to='mine'){if(el)close();from=document.activeElement;off=new AbortController();page=to;only='';char=skins.rep||'tofu';el=h('div','kroom');el.id='center';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+  function open(to='mine'){if(el)close();from=document.activeElement;off=new AbortController();page=to;only='';char=skins.rep||'tofu';el=h('div','kroom'+(night()?' night':''));el.id='center';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
     el.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')return back();if(e.key=='Tab'){const box=el.querySelector('.ksheet')||el,f=[...box.querySelectorAll('button:not(:disabled)')].filter(x=>x.offsetParent),a=document.activeElement;if(e.shiftKey?a==f[0]:a==f.at(-1)){e.preventDefault();f.at(e.shiftKey?-1:0).focus()}}};
     addEventListener('hashchange',close,{signal:off.signal});document.body.append(el);draw();el.querySelector('.cback').focus({preventScroll:true})}
   // 다시 그려도 보던 자리와 누른 단추를 지킨다

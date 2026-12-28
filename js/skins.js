@@ -49,6 +49,8 @@ const load=store=>{try{return clean(JSON.parse(store.get(KEY)))}catch{return cle
 // 이 휴대폰에서 그 캐릭터가 지금 입은 모습. 홈의 3D 거리와 결과 화면이 쓴다
 const here={get:k=>{try{return localStorage.getItem(k)}catch{return null}}};
 export const dressed=(c,store=here)=>known(load(store).wear[c])||c;
+// 함께 하는 사람이 그 캐릭터에 입은 스킨. p는 방의 players/<자리>. 아무것도 안 입었거나 모르는 스킨이면 빈 글
+export function wornBy(p,c){const l=typeof p?.wear=='string'?p.wear.split(','):[p?.face];return l.map(known).find(x=>x.startsWith(c+'_'))||''}
 // Firestore의 글 모양
 const I=n=>({integerValue:String(n)}),S=v=>({stringValue:v}),mapOf=(o,f)=>({mapValue:{fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,f(v)]))}}),back=v=>Object.fromEntries(Object.entries(v?.mapValue?.fields||{}).map(([k,x])=>[k,x.stringValue??+x.integerValue]));
 export const pack=d=>({own:mapOf(d.own,I),wear:mapOf(d.wear,S),rep:S(d.rep),at:I(d.at),n:mapOf(d.n,I),stamp:mapOf({n:d.stamp[0],d:d.stamp[1]},I)});
@@ -81,6 +83,8 @@ export function createSkins({store,account=null,clock=()=>account?.now()??Date.n
     worn:c=>known(get().wear[c])||c,get rep(){return get().rep},
     // 친구에게 보일 모습. 대표를 정하지 않았으면 빈 글
     get face(){const d=get();return d.rep?known(d.wear[d.rep])||d.rep:''},
+    // 방에 들어갈 때 알릴 옷. 게임을 하는 동안 친구 화면에도 이 모습으로 나온다
+    get worns(){return Object.values(get().wear).filter(known).join()},
     get stamps(){return get().stamp[0]},get stampable(){return stampable()},
     // 받을 것이 있는지. 홈의 스킨 단추에 빨간 점이 뜬다
     get news(){const d=get();return stampable(d)||SKINS.some(x=>ready(x,d))},

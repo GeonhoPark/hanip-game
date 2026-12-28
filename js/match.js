@@ -1,9 +1,10 @@
 // 한 판의 동기화. 모든 기기가 같은 시작 시각과 같은 난수로 1/60초씩 똑같이 진행하고, 상대는 0.2초 전 위치를 이어서 그린다.
+import {wornBy} from './skins.js';
 export const COLORS=['#d93a26','#1f4fd8','#2f9e4f','#8a3fd1','#c96a00','#0b8585','#c2318a','#5f4a3a'];
 const STEP=1/60,GONE=6;
 const stream=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export function createMatch(room,limit,byTime){
-  const{round,seed,startAt,mode,roster:ros}=room.meta,roster=Object.entries(ros).filter(x=>x[1]).map(([s,nick])=>({slot:+s,nick,color:COLORS[s]}));
+  const{round,seed,startAt,mode,roster:ros}=room.meta,roster=Object.entries(ros).filter(x=>x[1]).map(([s,nick])=>({slot:+s,nick,color:COLORS[s],suit:c=>wornBy(room.players[s],c)}));
   // 다섯 명부터는 위치를 조금 덜 자주 보내서 데이터 사용량을 줄인다
   const crowd=roster.length>4,EVERY=crowd?150:98,LAG=crowd?.3:.2;
   let pr=[0,0,0],ran=0,sent=0,mineDone=null,overAt=0,timed=false;const locks={},st={};

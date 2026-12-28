@@ -6,6 +6,7 @@ import {cheer} from '../../js/cheer.js';
 import {rules,bestKey,titleOf} from '../../js/rules.js';
 import {createLook,createQuality,wants} from '../../js/look.js';
 import {bake} from '../../js/bake.js';
+import {outfit,dressed} from '../../js/suit.js';
 import {createBadges,createCount} from '../../js/badge.js';
 import {createItems} from '../../js/items.js';
 import {itemUI,attachGuide} from '../../js/guide.js';
@@ -264,16 +265,16 @@ const scars=[...Array(26)].map(()=>flat(KL-.4,.05,'#8a5222',.6));let scarI=0;
 
 // ---------- 두부 ----------
 const FULL=[1.5,1.3,1.5],V0=FULL[0]*FULL[1]*FULL[2];
-const milk=L?L.gloss('#fffefb',{roughness:.5,clearcoat:.3,clearcoatRoughness:.35,bumpMap:G3.pore,bumpScale:.35}):mat('#fffdf6',{roughness:.45}),MILK=milk.color.clone(),MR=milk.roughness,P={x:0,y:0,z:0,vx:0,vy:0,vz:0,w:1.5,h:1.3,d:1.5,sq:0,sv:0,lx:0,lz:0,lvx:0,lvz:0,ground:true,coyote:0,buf:0};
+const milk=L?L.gloss('#fffefb',{roughness:.5,clearcoat:.3,clearcoatRoughness:.35,bumpMap:G3.pore,bumpScale:.35}):mat('#fffdf6',{roughness:.45}),suit=outfit(dressed('tofu'));if(suit)milk.color.set(suit.dye('#fffdf6','#fffefb'));const plain=milk.clone(),MILK=milk.color.clone(),MR=milk.roughness,P={x:0,y:0,z:0,vx:0,vy:0,vz:0,w:1.5,h:1.3,d:1.5,sq:0,sv:0,lx:0,lz:0,lvx:0,lvz:0,ground:true,coyote:0,buf:0};
 const tofu=new T.Group();tofu.matrixAutoUpdate=false;S.add(tofu);
-const flesh=add(new T.BufferGeometry(),milk,0,0,0,tofu);
+const flesh=add(new T.BufferGeometry(),milk,0,0,0,tofu);if(suit)flesh.add(suit.root);
 const face=new T.Group();tofu.add(face);
 const ink=new T.MeshBasicMaterial({color:'#2b1512'});
 const eyes=[-1,1].map(s=>{const e=add(sph(.1),ink,s*.27,0,0,face,false);e.scale.z=.4;const g=add(sph(.035),new T.MeshBasicMaterial({color:'#fff'}),.03,.04,.09,e,false);g.scale.z=.5;return e});
 const lips=add(sph(.08),mat('#a8261a'),0,-.2,0,face,false);lips.scale.set(1,.6,.4);
 [-1,1].forEach(s=>{const c=add(sph(.1),new T.MeshBasicMaterial({color:'#ffb3a3'}),s*.45,-.14,-.01,face,false);c.scale.set(1.1,.6,.2)});
 const feet=[-1,1].map(()=>{const f=add(sph(.17),milk);f.scale.y=.7;return f});
-function reshape(){flesh.geometry.dispose();flesh.geometry=rbox(P.w,P.h,P.d,.16);flesh.position.y=P.h/2;const k=Math.min(1.1,P.w/1.15,P.h/.75);face.scale.setScalar(k);face.position.set(0,Math.max(P.h*.58,.25*k),P.d/2+.005)}
+function reshape(){flesh.geometry.dispose();flesh.geometry=rbox(P.w,P.h,P.d,.16);flesh.position.y=P.h/2;const k=Math.min(1.1,P.w/1.15,P.h/.75);face.scale.setScalar(k);face.position.set(0,Math.max(P.h*.58,.25*k),P.d/2+.005);suit?.box(P.w,P.h,P.d)}
 const vol=()=>P.w*P.h*P.d/V0;
 // 남은 목숨에 맞는 최소 몸집. 잘린 뒤 이 크기까지 말랑하게 다시 부푼다
 const FLOOR=[0,.22,.34,.5,.7,1],G={on:false,w:1.5,h:1.3,d:1.5};
@@ -529,7 +530,7 @@ on('resize',size);size();
 const QL=L&&createQuality(store,q=>{sharp=[gameSharp(),1.6,1.25][q];L.level(q);L.reach(1.25);size()});
 // 함께 하기의 친구들과, 지금 노려지는 사람 머리 위 표시
 const aimed=new T.Group();S.add(aimed);aimed.visible=false;{const c=add(new T.ConeGeometry(.3,.62,4),new T.MeshBasicMaterial({color:'#ff1f0f'}),0,0,0,aimed,false);c.rotation.x=Math.PI;add(box(.22,.5,.22),new T.MeshBasicMaterial({color:'#ff1f0f'}),0,.5,0,aimed,false)}const aimed2=aimed.clone();S.add(aimed2);
-if(MP)rivals=createRivals(S,MP,p=>{const g=new T.Group();S.add(g);const f=add(rbox(...FULL,.16),milk,0,0,0,g);for(const s of[-1,1]){const e=add(sph(.1),ink,s*.27,.12,.76,g,false);e.scale.z=.4;add(sph(.17),milk,s*.38,-.62,.42,g).scale.y=.7}const l=add(sph(.08),mat('#a8261a'),0,-.08,.76,g,false);l.scale.set(1,.6,.4);
+if(MP)rivals=createRivals(S,MP,p=>{const g=new T.Group();S.add(g);const o=outfit(p.suit('tofu'),false),milk=plain.clone();milk.color.set(o?.dye('#fffdf6')||'#fffefb');if(o){o.box(...FULL);g.add(o.root)}const f=add(rbox(...FULL,.16),milk,0,0,0,g);for(const s of[-1,1]){const e=add(sph(.1),ink,s*.27,.12,.76,g,false);e.scale.z=.4;add(sph(.17),milk,s*.38,-.62,.42,g).scale.y=.7}const l=add(sph(.08),mat('#a8261a'),0,-.08,.76,g,false);l.scale.set(1,.6,.4);
  return{g,top:1.15,v0:[home0(p.slot)[0],0,home0(p.slot)[1],...FULL],draw(v){g.scale.set(v[3]/FULL[0],v[4]/FULL[1],v[5]/FULL[2]);g.position.set(v[0],v[1]+.1+v[4]/2,v[2])}}});
 function multi(dt){const T0=MP.time();
  if(mode=='play'){MP.hud(root,['빨간 선에 칼이 떨어져요. 얼른 비키세요.','가로로 베러 오면 점프!','머리 위 빨간 화살표가 지금 노려지는 사람이에요.','마지막까지 남으면 이겨요.']);
@@ -550,7 +551,7 @@ function step(dt){clock+=dt;if(mode=='play'&&tut){P.inv-=dt;grow(dt);flesh.visib
 let last=0;
 function frame(n){if(dead)return;requestAnimationFrame(frame);let dt=Math.min(.05,(n-last)/1000||0);QL?.frame(n-last);last=n;if(MP)multi(dt);else if(mode!='pause'){if(slow>0){slow-=dt;if(!calm)dt*=.3}const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(mode=='play')hud()}camera(dt);R.render(S,cam)}
 reset();P.z=1;
-window.tofuGame={MP,Q:QL,get stars(){return starG.visible},items,drops,marks,beanN,get ult(){return ult},get hunt(){return hunt},get out(){return out},P,K,C,bean:bean.position,step,play,learn,get tutI(){return tut?.i},pick,get state(){return{mode,t,score,level,lives,vol:vol(),nears,bean:bean.visible}},set time(v){t=v;level=D.from+Math.floor(v/12);items.set('bean',99)},set lives(v){lives=v;shown='';hud()},strike(q){K.q=q;next()},keys};
+window.tofuGame={S,MP,Q:QL,get stars(){return starG.visible},items,drops,marks,beanN,get ult(){return ult},get hunt(){return hunt},get out(){return out},P,K,C,bean:bean.position,step,play,learn,get tutI(){return tut?.i},pick,get state(){return{mode,t,score,level,lives,vol:vol(),nears,bean:bean.visible}},set time(v){t=v;level=D.from+Math.floor(v/12);items.set('bean',99)},set lives(v){lives=v;shown='';hud()},strike(q){K.q=q;next()},keys};
 if(MP){dk=MP.mode;D=MODES[dk];reset();show('play');hud()}else pick(dk);if(data?.run&&MODES[data.run.dk]){const r=data.run;pick(r.dk);play();t=r.t;score=r.score;lives=r.lives;level=D.from+Math.floor(t/12);regrow();hud();show('pause')}
 camera(0,true);requestAnimationFrame(frame);
 return{hold(){if(mode!='play')return false;show('pause');return true},snapshot:()=>!MP&&(mode=='play'||mode=='pause')&&!tut?{run:{dk,t,score,lives}}:null,
