@@ -11,13 +11,15 @@ const SPEED=190,SAY=5000,MAX=30,GAP=140,R=50,LOW=44,HELLO='바닥을 누르면 �
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),home=s=>[s%4/3,s<4?.85:.08];
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 export const cleanSay=s=>tidy([...String(s??'').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,' ').replace(/\s+/g,' ').trim()].slice(0,MAX).join('').trim());
-export function createYard(room){
+// 모르는 사람과 만나는 빠른 시작 방에서는 정해진 말만 주고받는다. 다른 말은 받아도 보여주지 않는다
+export const CALLS=['안녕하세요!','반가워요!','잘 부탁해요!','잘했어요!','아깝다!','한 판 더 해요!'];
+export function createYard(room){const calm=!!room.meta?.quick;
   const el=h('div','yardbox'),ul=h('ul','yard'),form=h('form','say'),input=h('input'),ok=h('button','','보내기'),hint=h('p','yhint'),field=h('div','yfield'),log=h('div','sr'),bg=h('div','ybg');
   // hushed: 내가 가린 사람. said: 신고할 때 함께 보낼 마지막 말
   const hushed=new Set(),said={},nameOf=p=>hushed.has(p.uid)?'가린 사람':p.nick;
   const who={};let active=false,raf=0,last=0,sent=0,timer=0,talked=0,nth=0,me={hop:0,poke:0,to:0,say:0,text:''};
   ul.tabIndex=0;ul.setAttribute('aria-label','놀이터. 화살표 키로 움직이고 스페이스로 점프해요');input.id='rsay';input.maxLength=60;input.autocomplete='off';input.enterKeyHint='send';input.placeholder='친구에게 한마디';input.setAttribute('aria-label','채팅');log.setAttribute('role','log');log.setAttribute('aria-label','채팅 기록');
-  form.append(input,ok);hint.setAttribute('role','status');field.append(ul,hint);el.append(field,form,log);
+  if(calm){form.classList.add('calls');for(const t of CALLS){const b=h('button','',t);b.type='button';b.onclick=()=>talk(t);form.append(b)}}else form.append(input,ok);hint.setAttribute('role','status');field.append(ul,hint);el.append(field,form,log);
   // 놀이터 위쪽 한 줄 안내. 처음 움직이면 사라진다
   let hid=0;const note=(t,ms=4000)=>{clearTimeout(hid);hint.textContent=t;hint.hidden=false;hid=setTimeout(()=>hint.hidden=true,ms)};note(HELLO,8000);
   // 여럿이 좁은 놀이터에 모이면 캐릭터가 작아지고 위쪽까지 쓴다
@@ -42,7 +44,7 @@ export function createYard(room){
     p.tx=cl(n[0]);p.ty=cl(n[1]);if(!p.seen){p.seen=true;p.x=p.tx;p.y=p.ty}
     if(n[2]!=p.hop){p.hop=n[2];if(fresh(n[2],2500))leap(p)}
     if(n[3]!=p.poke){p.poke=n[3];if(fresh(n[3],2500))who[n[4]]?.act?.poke()}
-    if(n[5]!=p.say){p.say=n[5];const t=cleanSay(a.slice(7).join(','));if(t&&fresh(n[5],SAY))bubble(+s,t)}wake()}
+    if(n[5]!=p.say){p.say=n[5];const t=cleanSay(a.slice(7).join(','));if(t&&(!calm||CALLS.includes(t))&&fresh(n[5],SAY))bubble(+s,t)}wake()}
   // 다른 사람이 쓴 글자라서 textContent로만 넣는다
   function bubble(s,t){const p=who[s];if(!p)return;said[p.uid]=t;if(hushed.has(p.uid))return;clearTimeout(p.off);p.nth=++nth;p.say1.textContent=t;p.say1.hidden=false;p.say1.style.animation='none';void p.say1.offsetWidth;p.say1.style.animation='';p.act?.hop(.5);place(p);const l=h('p','',`${p.nick}: ${t}`);log.append(l);while(log.children.length>20)log.firstChild.remove();p.off=setTimeout(()=>{p.say1.hidden=true;place(p)},SAY)}
   // ---- 그리기

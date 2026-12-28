@@ -11,7 +11,7 @@ const TABS=[['mine','내 스킨함'],['earn','스킨 얻기'],['shop','상점']]
 const night=(t=new Date().getHours())=>t<6||t>=19;
 // trial: 시험 계정이면 저장소, 아니면 null. 별사탕 상점 미리보기가 나온다
 // go: 게임, 농장, 친구 탭으로 보낸다. guest: 로그인하지 않았으면 로그인 창을 여는 함수, 아니면 null
-export function createCloset({skins,trial=()=>null,go,guest,closed=()=>{}}){
+export function createCloset({quests=()=>{},skins,trial=()=>null,go,guest,closed=()=>{}}){
   let el=null,from=null,off=null,page='mine',char='',only='',star=null,shut=null;
   const close=()=>{if(!el)return;shut=null;star=null;off.abort();el.remove();el=null;if(from?.isConnected)from.focus({preventScroll:true});closed()};
   const back=()=>{if(shut)return shut();if(page=='candy'){page='shop';draw();return el.querySelector('.kpre')?.focus({preventScroll:true})}if(page=='dex'){page='mine';draw();return el.querySelector('.kdex').focus({preventScroll:true})}close()};
@@ -76,6 +76,7 @@ export function createCloset({skins,trial=()=>null,go,guest,closed=()=>{}}){
       if(skins.ready(x)||w=='free')c.append(one('받기',()=>take(x)));
       else if(w=='coin')c.append(err,one(`동전 ${num(v.coin)}개로 사기`,()=>take(x,err)));
       else if(w=='stamp')c.append(one('출석 도장 찍으러 가기',()=>{shut();page='earn';draw()}));
+      else if(w=='month')c.append(one('퀘스트 보러 가기',()=>{close();quests()}));
       else if(w=='paid'){const b=one('곧 살 수 있어요',()=>{});b.disabled=true;c.append(b)}
       else{const to=w=='best'?v.best[0]:v.count[0],[t,at]=to=='reap'?['농장으로 가기','farm']:to=='multi'?['친구와 함께 하기','multi']:['게임하러 가기',to];c.append(one(t,()=>leave(at)))}})}
   // ---- 별사탕 상점의 창
@@ -85,4 +86,4 @@ export function createCloset({skins,trial=()=>null,go,guest,closed=()=>{}}){
   function story(w){const d=w.data;sheet('별사탕 내역','',c=>{c.append(h('h2','','별사탕 내역'),h('div','kbill',h('span','','산 별사탕'),h('b','',num(d.paid)+'개'),h('span','','덤으로 받은 별사탕'),h('b','',num(d.free)+'개')));if(!d.log.length)c.append(h('p','cempty','아직 내역이 없어요.'));for(const x of d.log)c.append(h('div','kline',h('span','',h('b','',PACKS.find(p=>p.id==x.id)?.name||skin(x.id).name),h('small','',new Date(x.at).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}))),h('em',x.n>0?'up':'',(x.n>0?'+':'')+x.n)))})}
   function take(x,err){const why=skins.take(x.id);if(why){if(err)err.textContent=why;return}won(x)}
   function won(x){draw(true);unwrap('새 스킨을 얻었어요',x.id,c=>{c.append(h('h2','','새 스킨을 얻었어요!'),h('h3','',x.name),h('p','ktext',x.text),wearing(x,()=>{shut();char=x.char;page='mine';draw()}))})}
-  return{open,close,draw:()=>{if(el&&!shut)draw(true)}}}
+  return{open,close,show(id){open();won(skin(id))},draw:()=>{if(el&&!shut)draw(true)}}}

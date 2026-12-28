@@ -14,7 +14,7 @@ const ARROW=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></sv
 // 홈에서 넘겨 볼 게임. 마지막에 한 게임, 오늘의 추천, 최근에 한 게임, 새 게임 차례로 몇 개만 고른다. 나머지는 게임 탭에 있다
 export function shown(games,seen,pick,n=SHOW){const fresh=games.filter(g=>g.fresh&&!seen.includes(g.id)).map(g=>g.id),rest=games.filter(g=>!seen.includes(g.id)).map(g=>g.id);return[...new Set([...seen.slice(0,1),pick,...seen.slice(1,3),...fresh,...rest,...seen])].slice(0,n)}
 
-export function createHome({home,all,store,games,canMulti,go,rank,news,sky,closet=()=>{}}){
+export function createHome({home,all,store,games,canMulti,go,rank,news,sky,closet=()=>{},quests=()=>{},todo=()=>false}){
   // ---- 최근에 한 게임
   const seen=()=>(store.get('recent')||'').split(',').filter(id=>games.some(g=>g.id==id));
   // 이 기능이 생기기 전에 하던 사람은 기록이 있는 게임으로 시작한다
@@ -24,18 +24,18 @@ export function createHome({home,all,store,games,canMulti,go,rank,news,sky,close
 
   // ---- 홈: 스크롤 없이 한 화면. 가운데 캐릭터를 옆으로 밀어 게임을 고른다
   const side=(cls,name,text,f)=>{const b=btn(cls,null,f);b.append(pic('i_'+name),h('span','out',text));return b};
-  const cv=h('canvas'),still=h('img','post'),cup=rankButton('rkbtn','','전체 순위 보기',()=>rank(list[at])),reap=side('reap dot','harvest','거두기',()=>go('farm')),left=btn('arr prev',null,()=>turn(at-1)),right=btn('arr next',null,()=>turn(at+1));
+  const cv=h('canvas'),still=h('img','post'),cup=rankButton('rkbtn','','전체 순위 보기',()=>rank(list[at])),reap=side('reap dot','harvest','거두기',()=>go('farm')),left=btn('arr prev',null,()=>turn(at-1)),todos=side('todo','quest','퀘스트',quests),right=btn('arr next',null,()=>turn(at+1));
   cv.id='lobby';cv.setAttribute('aria-hidden','true');still.alt='';cup.replaceChildren(pic('i_trophy'),h('span','out','순위'));left.innerHTML=ARROW('M15 5l-7 7 7 7');right.innerHTML=ARROW('M9 5l7 7-7 7');left.setAttribute('aria-label','앞 게임');right.setAttribute('aria-label','다음 게임');
   const l=h('div','side l'),r=h('div','side r'),foot=h('section','hero'),name=h('div','name'),chip=h('span','chip'),title=h('h2','out'),line=h('p'),dots=h('div','dots'),acts=h('div','acts'),play=btn('go play','PLAY',()=>{const id=list[at];lobby?.hop();setTimeout(()=>go(id),lobby&&!calm.matches?260:0)}),duo=btn('go sec duo',null,()=>go('multi'));
   // 스킨 단추. 받을 것이 있으면 빨간 점이 뜬다
   const suit=btn('kbtn',null,closet),worn=h('img');worn.alt='';worn.decoding='async';suit.append(worn,h('span','out','스킨'));
-  l.append(cup,suit);r.append(reap);reap.hidden=true;foot.setAttribute('aria-label','게임 고르기');name.setAttribute('aria-live','polite');dots.setAttribute('aria-hidden','true');duo.append(pic('i_friends'),'MULTI');duo.setAttribute('aria-label','MULTI, 친구와 함께 하기');duo.hidden=!canMulti;name.append(chip,title,line);acts.append(play,duo);foot.append(name,dots,acts);home.append(cv,still,l,r,left,right,foot);
+  l.append(cup,suit);r.append(todos,reap);const mark=on=>{todos.classList.toggle('dot',on);todos.setAttribute('aria-label',on?'퀘스트, 받을 것이 있어요':'퀘스트')};reap.hidden=true;foot.setAttribute('aria-label','게임 고르기');name.setAttribute('aria-live','polite');dots.setAttribute('aria-hidden','true');duo.append(pic('i_friends'),'MULTI');duo.setAttribute('aria-label','MULTI, 친구와 함께 하기');duo.hidden=!canMulti;name.append(chip,title,line);acts.append(play,duo);foot.append(name,dots,acts);home.append(cv,still,l,r,left,right,foot);
   let list=[],at=0,lobby=null,asked=false,fade=0,star='';
   function label(){const g=by(list[at]),s=seen(),t=g.top(store);chip.textContent=g.id==star?'오늘의 추천':isNew(g,s)?'새 게임':s.includes(g.id)?'최근에 한 게임':'이 게임은 어때요?';chip.classList.toggle('hot',g.id==star||!!isNew(g,s));title.textContent=g.title;line.textContent=t?best(t):g.tag;play.setAttribute('aria-label',g.title+' PLAY');[...dots.children].forEach((d,i)=>d.classList.toggle('on',i==at));still.src=artOf(dressed(g.id));left.classList.toggle('off',!at);right.classList.toggle('off',at==list.length-1);left.disabled=!at;right.disabled=at==list.length-1}
   function turn(i){if(i<0||i>=list.length||i==at)return;at=i;lobby?.go(i);clearTimeout(fade);if(calm.matches){label();return}name.classList.add('off');fade=setTimeout(()=>{label();name.classList.remove('off');lobby?.hop(.8)},170)}
   home.addEventListener('keydown',e=>{if(e.key=='ArrowLeft')turn(at-1);else if(e.key=='ArrowRight')turn(at+1)});
-  let tale=null;function drawStrip(){tale=news();reap.hidden=!tale.ripe;if(star!=todays(games).id&&!home.hidden)drawHome()}
-  function drawHome(){const s=seen();star=todays(games).id;const next=shown(games,s,star);if(next.join()!=list.join()){list=next;at=0;dots.replaceChildren(...list.map(()=>h('i')));lobby?.set(list,0)}clearTimeout(fade);name.classList.remove('off');label();tale=news();reap.hidden=!tale.ripe;
+  let tale=null;function drawStrip(){tale=news();mark(todo());reap.hidden=!tale.ripe;if(star!=todays(games).id&&!home.hidden)drawHome()}
+  function drawHome(){const s=seen();star=todays(games).id;const next=shown(games,s,star);if(next.join()!=list.join()){list=next;at=0;dots.replaceChildren(...list.map(()=>h('i')));lobby?.set(list,0)}clearTimeout(fade);name.classList.remove('off');label();tale=news();mark(todo());reap.hidden=!tale.ripe;
     // 3D 거리는 뒤에서 불러온다. 못 불러오거나 3D가 안 되는 기기에서는 캐릭터 그림으로 고른다
     if(!asked){asked=true;import('./lobby.js').then(m=>{lobby=m.createLobby(cv,{store,still:()=>calm.matches,foot:()=>{const a=home.getBoundingClientRect(),b=foot.getBoundingClientRect(),lie=a.width>a.height&&a.height<=480;return lie?[(b.left-a.left)/2/a.width,b.bottom-a.top]:[.5,b.top-a.top]},moved:turn});lobby.sky(sky());lobby.set(list,at)}).catch(e=>{console.warn('lobby',e);lobby=null})}}
 
@@ -55,7 +55,7 @@ export function createHome({home,all,store,games,canMulti,go,rank,news,sky,close
 
   // ---- 탭을 바꾸거나 게임에서 돌아와도 보던 자리를 지킨다
   let y=0;all.addEventListener('scroll',()=>{if(!all.hidden&&all.clientHeight)y=all.scrollTop},{passive:true});
-  return{played,seen,strip:drawStrip,sky:()=>lobby?.sky(sky()),
+  return{played,seen,strip:drawStrip,sky:()=>lobby?.sky(sky()),quest:mark,
     // 스킨이 바뀌었다. art: 단추에 보일 그림, dot: 받을 것이 있는지
     dress(art,dot){worn.src=art;suit.classList.toggle('dot',dot);suit.setAttribute('aria-label',dot?'스킨, 받을 것이 있어요':'스킨');if(list.length){still.src=artOf(dressed(list[at]));lobby?.dress()}},show(tab){const was=y;home.hidden=tab!='home';all.hidden=tab!='games';if(tab=='home')drawHome();else{drawAll();all.scrollTop=was}}};
 }

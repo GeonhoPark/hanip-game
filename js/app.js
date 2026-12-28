@@ -35,8 +35,11 @@ let cur=null,token=0;
 // ---- 스킨. 화면(closet.js)은 처음 열 때 불러온다. 대표 캐릭터를 바꿨으면 닫을 때 친구에게도 알린다
 let rich='',view=null,closet=null,shown='';const skins=createSkins({store,account,endless:()=>!!rich&&rich==account.user?.uid,changed:()=>dress()});
 const myArt=()=>artOf(skins.face||skins.worn('tofu')),dress=()=>{$('who').querySelector('img').src=myArt();view?.dress(myArt(),skins.news)};
-async function wardrobe(){try{shown=skins.face;closet??=(await import('./closet.js')).createCloset({skins,trial:()=>!!rich&&rich==account.user?.uid?store:null,go:to=>open(to),guest:()=>account.enabled&&!account.user?()=>login.open('로그인하면 스킨이 계정에 저장돼서 휴대폰을 바꿔도 남아요.'):null,closed(){drawCoins();faces?.push();if(friends&&account.user&&skins.face!=shown)friends.list().catch(e=>console.warn('face',e.message))}});closet.open()}catch(e){console.warn(e);report('closet',e);login.note('스킨을 열지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}
+async function wardrobe(id=''){try{shown=skins.face;closet??=(await import('./closet.js')).createCloset({quests:questing,skins,trial:()=>!!rich&&rich==account.user?.uid?store:null,go:to=>open(to),guest:()=>account.enabled&&!account.user?()=>login.open('로그인하면 스킨이 계정에 저장돼서 휴대폰을 바꿔도 남아요.'):null,closed(){drawCoins();faces?.push();if(friends&&account.user&&skins.face!=shown)friends.list().catch(e=>console.warn('face',e.message))}});id?closet.show(id):closet.open()}catch(e){console.warn(e);report('closet',e);login.note('스킨을 열지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}
 addEventListener('reaped',e=>skins.tally('reap',e.detail));
+// ---- 퀘스트. 화면은 처음 열 때 불러온다
+let book=null;const quests=()=>createPlan(store,account.now).quest;
+async function questing(){try{book??=(await import('./questbook.js')).createQuestbook({quests,skins,prize:m=>skins.award(m),show:wardrobe,go:to=>open(to),closed(){drawCoins();view?.quest(quests().ready()>0)}});book.open()}catch(e){console.warn(e);report('quests',e);login.note('퀘스트를 열지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}
 // ---- 닉네임: 한 번 정하면 이 브라우저에 남아서 다음에는 묻지 않는다
 let entered=nickOf(store),after=null;
 const drawWho=()=>{$('who').querySelector('span').textContent=entered;$('who').setAttribute('aria-label',`내 정보, ${entered} 님`);dress();drawCoins()};
@@ -60,7 +63,7 @@ const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>
 $('who').onclick=()=>account.enabled?login.profile():ask();$('nlogin').onclick=()=>login.open('전에 쓰던 방법으로 로그인하면 기록과 농장을 다시 불러와요.');
 $('nick').oninput=()=>{$('nerr').textContent=''};
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다
-const guest=()=>account.enabled&&!account.user;let tab='home';view=createHome({sky:()=>$('hub').dataset.sky,home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store,account.now),go:h=>{location.hash=h},closet:wardrobe});dress();
+const guest=()=>account.enabled&&!account.user;let tab='home';view=createHome({sky:()=>$('hub').dataset.sky,home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store,account.now),go:h=>{location.hash=h},closet:()=>wardrobe(),quests:questing,todo:()=>quests().ready()>0});dress();
 const light=t=>{for(const b of $('tabs').children)b.dataset.tab==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
 const open=h=>{if(location.hash.slice(1)==h)route();else location.hash=h};
 const home=()=>open(tab=='games'?'games':'');
@@ -88,12 +91,13 @@ let peeked='';function peek(){const id=account.user?.uid||'';if(!friends||peeked
 const again=()=>{if(!$('gate').hidden||cur||!entered)return;peek();if(farm){const id=visiting;closeFarm();openFarm(id)}else if(!$('hub').hidden)view.show(tab);else if(/^#multi$/.test(location.hash))pals?.draw();drawWho();dot()};
 account.listen((what,x)=>{const n=nickOf(store);if(what=='in')look();
   if(what=='sync'){document.querySelector('.fnet')?.remove();if(x.nick&&!naming){entered=n;if(!n){if(!x.entering)ask(()=>route());return}drawWho()}if(x.farm&&farm&&!visiting)again();peek();if(x.lost&&!cur&&!rooms.room&&$('gate').hidden)login.swap();return}
-  if(what=='out'){login.close();desk?.close();closet?.close();pals?.close();mark(0);entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
+  if(what=='out'){login.close();desk?.close();closet?.close();book?.close();pals?.close();mark(0);entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
   // 처음 로그인한 사람은 닉네임을 정한 다음에 순위로 옮긴다
   entered=n;const go=()=>{rank.carry(ids,account.bests()).then(()=>{for(const b of document.querySelectorAll('.rkin')){b.disabled=true;b.textContent='순위에 올렸어요'}}).catch(e=>console.warn('carry',e));again()};if(!n){const f=after;ask(()=>{(f||(()=>route()))();go()});return}
   drawWho();if(!$('gate').hidden){$('gate').hidden=true;const f=after;after=null;f?.()}go()});
 // 게임마다 하루 첫 판을 끝내면 농장 동전을 준다
-let bye=0;addEventListener('played',e=>{stats.played(e.detail,!!cur?.multi);skins.tally(e.detail);if(cur?.multi)skins.tally('multi');const n=createPlan(store,account.now).gift(e.detail);if(!n)return;$('gift')?.remove();clearTimeout(bye);const p=document.createElement('div');p.id='gift';p.setAttribute('role','status');p.innerHTML='<i></i>';p.append(`오늘의 첫 판! 농장 동전 +${n}`);document.body.append(p);bye=setTimeout(()=>p.remove(),4000)});
+const fresh=[];addEventListener('record',e=>fresh.push(...createPlan(store,account.now).did('best',...e.detail.mode=='easy'?[]:['n-'+e.detail.id])));
+let bye=0;addEventListener('played',e=>{stats.played(e.detail,!!cur?.multi);skins.tally(e.detail);if(cur?.multi)skins.tally('multi');const plan=createPlan(store,account.now),n=plan.gift(e.detail),won=[...plan.did(e.detail,...cur?.multi?['multi']:[]),...fresh.splice(0)];if(!n&&!won.length)return;$('gift')?.remove();clearTimeout(bye);const p=document.createElement('div');p.id='gift';p.setAttribute('role','status');p.innerHTML='<i></i>';p.append([n&&`오늘의 첫 판! 농장 동전 +${n}`,won.length&&'퀘스트 완료! 홈에서 보상을 받아요'].filter(Boolean).join(' · '));document.body.append(p);bye=setTimeout(()=>p.remove(),4000)});
 setInterval(()=>{if(document.hidden||farm||cur)return;dot();sky();drawCoins();dress();if(!$('hub').hidden&&tab=='home')view.strip()},20000);
 async function route(data){
   let h=location.hash.slice(1);
@@ -126,7 +130,7 @@ function stop(){cur?.inst?.destroy();cur=null;$('stage').innerHTML='';$('stage')
 async function launch(g,make){const my=++token;music.play(g?g.id:'home');stop();closeFarm();if(!g)return;view.played(g.id);$('hub').hidden=true;$('stage').hidden=false;$('stage').innerHTML=WAIT(g);paint(g);cur={id:g.id,multi:true};
   try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,rank,match:make,back:rooms.back,leave:rooms.leave})}
   catch(e){console.error(e);report('game',e);if(my==token)rooms.back()}}
-const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,face:()=>skins.face,wear:()=>skins.worns,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report});
+const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,face:()=>skins.face,wear:()=>skins.worns,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,solo:id=>open(id),below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report});
 $('friends').hidden=!canMulti;
 addEventListener('hashchange',()=>{if(entered)route()});
 const hot=window.claude?.hot;

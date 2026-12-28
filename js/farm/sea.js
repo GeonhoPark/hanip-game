@@ -28,9 +28,9 @@ export function readSea(raw,now,crops){const d=raw&&typeof raw=='object'?raw:{},
   if(d.hi&&typeof d.hi=='object')for(const[k,v]of Object.entries(d.hi).slice(0,99))if(/^[0-9a-z]{1,8}$/.test(k)&&Array.isArray(v)&&Math.max(int(v[0],0,1e6),int(v[1],0,1e6))>dayOf(now)-30)s.hi[k]=[int(v[0],0,1e6),int(v[1],0,1e6)];return s}
 
 // get: 지금의 sea 칸, poor/spend/earn: 동전, done: 저장
-export function createSea({get,now,poor,spend,earn,done,crops}){
+export function createSea({count=()=>{},get,now,poor,spend,earn,done,crops}){
   const need=n=>`동전이 ${n.toLocaleString()}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;
-  const today=()=>{const s=get(),d=dayOf(now());if(s.day!=d){s.day=d;s.ok=0;s.casts=0}return s},tally=k=>{const s=get(),fresh=!s.dex[k];s.dex[k]=(s.dex[k]||0)+1;return fresh};
+  const today=()=>{const s=get(),d=dayOf(now());if(s.day!=d){s.day=d;s.ok=0;s.casts=0}return s},tally=k=>{const s=get(),fresh=!s.dex[k];s.dex[k]=(s.dex[k]||0)+1;count('f-'+k);return fresh};
   const A={get on(){return!!get().on},get dock(){return get().dock},get crops(){return get().crops},get dex(){return get().dex},get casts(){return CASTS-today().casts},
     open(){if(get().on)return'이미 열었어요';if(poor(OPEN))return need(OPEN);spend(OPEN);get().on=1;return done()},
     get next(){return DOCKS[get().dock]??null},
@@ -46,13 +46,13 @@ export function createSea({get,now,poor,spend,earn,done,crops}){
     store(c){const s=get();if(s.on)s.crops[c]=Math.min(HOLD,(s.crops[c]||0)+1)},
     get order(){const s=today(),o=orderOf(s.day,crops);return{...o,done:!!s.ok,ready:Object.keys(o.need).every(k=>(s.crops[k]||0)>=o.need[k])}},
     // 보내고 받은 동전. 못 보내면 0
-    trade(){const s=today(),o=A.order;if(!s.on||o.done||!o.ready)return 0;for(const k in o.need)if(!(s.crops[k]-=o.need[k]))delete s.crops[k];s.ok=1;earn(o.pay);done();return o.pay},
+    trade(){const s=today(),o=A.order;if(!s.on||o.done||!o.ready)return 0;for(const k in o.need)if(!(s.crops[k]-=o.need[k]))delete s.crops[k];s.ok=1;earn(o.pay);count('trade');done();return o.pay},
     // 낚시. 던질 때 한 번을 쓰고, 제때 당기면 reel로 물고기를 받는다
     cast(){const s=today();if(!s.on)return'항구를 먼저 열어 주세요';if(s.casts>=CASTS)return'오늘은 다 했어요. 내일 또 낚시해요';s.casts++;return done()},
-    reel(){const s=today(),k=fishAt(Math.floor(now()/1000)*13+s.casts,0,dark(now())),fresh=tally(k);earn(FISH[k].pay);done();return{k,pay:FISH[k].pay,fresh}},
+    reel(){const s=today(),k=fishAt(Math.floor(now()/1000)*13+s.casts,0,dark(now())),fresh=tally(k);count('fish');earn(FISH[k].pay);done();return{k,pay:FISH[k].pay,fresh}},
     // 친구 농장에서 손 흔들기. 친구마다 하루 한 번
     waved:id=>get().hi[tagOf(id)]?.[0]==dayOf(now()),
-    wave(id){if(A.waved(id))return 0;const h=get().hi,k=tagOf(id);h[k]=[dayOf(now()),h[k]?.[1]||0];earn(WAVE);done();return WAVE},
+    wave(id){if(A.waved(id))return 0;const h=get().hi,k=tagOf(id);h[k]=[dayOf(now()),h[k]?.[1]||0];earn(WAVE);count('wave');done();return WAVE},
     // 친구가 흔들어 준 손. l: [[친구 번호, 마지막으로 흔든 날]]. 일주일 안의 것만 한 번씩 받는다. 새로 받은 친구 번호를 돌려준다
     thanks(l){const h=get().hi,t=dayOf(now()),got=[];for(const[id,day]of l){const k=tagOf(id);if(!Number.isInteger(day)||day<t-7||day>t+1||day<=(h[k]?.[1]||0))continue;h[k]=[h[k]?.[0]||0,day];got.push(id)}if(got.length){earn(WAVE*got.length);done()}return got}};
   return A}

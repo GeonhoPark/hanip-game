@@ -374,7 +374,7 @@ function learn(){audio();stopTut();reset();level=0;show('play');hud();document.a
   {text:'빨간 선에 칼이 떨어져요. 선 밖으로 비키세요!',hand:'drag',begin(){hit(chop('z',{h:0,aim:1.9}))},done:again},
   {text:touch?'가로로 베러 와요. 칼이 닿기 직전에 점프 버튼!':'가로로 베러 와요. 칼이 닿기 직전에 스페이스로 점프!',hand:'',begin(){hit(sweep(1,0,1.8))},done:again}],play)}
 const dishes=[[0,'심심한 된장찌개'],[300,'구수한 된장찌개'],[700,'차돌 된장찌개'],[1300,'해물 된장찌개'],[2200,'장인의 된장찌개'],[4000,'전설의 된장찌개']];
-function finish(){if(MP){show('over');cheer(root,'tofu',MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(score),b=bestOf(),rec=s>b;if(rec)store.set(bestKey('tofu',dk),s);
+function finish(){if(MP){show('over');cheer(root,'tofu',MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(score),b=bestOf(),rec=s>b;if(rec){store.set(bestKey('tofu',dk),s);dispatchEvent(new CustomEvent('record',{detail:{id:'tofu',mode:dk}}))}
  $('dish').textContent=titleOf('tofu',dk,dishes,s);$('final').textContent=s.toLocaleString();$('stats').textContent=`${D.n}, ${mmss(t)} 버팀, 아슬아슬 ${nears}번. `+(rec?'최고 기록!':`최고 ${b.toLocaleString()}점`);rank.show($('rank'),'tofu',dk,s);root.classList.toggle('record',rec);show('over');cheer(root,'tofu',{party:rec});$('again').focus({preventScroll:true})}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 

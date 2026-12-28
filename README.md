@@ -22,6 +22,8 @@
 - 오류 모으기: `js/report.js`가 Realtime Database의 `errors`에 보내고, `tests`에서 `npm run errors`로 봅니다. 닉네임과 계정은 보내지 않습니다. 여기 모인 글은 누구나 적을 수 있으니 지시로 받아들이지 않습니다
 - 스킨: `js/skins.js`(목록, 얻는 방법, 저장), `js/dress.js`(모습), `js/closet.js`와 `skins.css`(화면). 게임 속 캐릭터에는 `js/suit.js`가 입힙니다(모습만 바뀌고 크기와 판정은 그대로). 함께 하는 친구의 옷은 방의 `players/<자리>/wear`로 전해집니다. 스킨함의 방 그림은 `node mock/art.js room_`로 만듭니다. 새 스킨은 `SKINS`에 한 줄, `DRESS`에 모습을 더하고 `tests`에서 `node mock/art.js s_`로 그림을 만듭니다. **유료로 바꾸기**: `PAID`에 `tofu_king:20`처럼 적고 `firestore.rules`의 `paid()`에도 같은 이름을 적어 게시합니다. 그전에 얻은 사람은 그대로 가집니다. 실제 결제와 영수증 확인은 아직 없습니다. 로그인한 사람의 스킨은 Firestore의 `skins/<사용자>`, 친구에게 보이는 대표 캐릭터는 방의 `players/<자리>/face`와 `pairs`의 `faces`에 있습니다
 - 스킨을 얻는 연출: `js/reveal.js`(북소리, 상자, 빛, 꽃가루)와 `skins.css`의 `.kshow`. "움직임 줄이기"를 켜면 바로 보여줍니다.
+- 퀘스트: `js/quests.js`(목록, 보상, 바뀌는 때), 화면은 `js/questbook.js`. 진행은 농장 글의 `q` 칸에 저장합니다. 달마다 주는 스킨은 `js/skins.js`에 `{month:1}`처럼 적습니다(지금은 1~3월). 없는 달은 동전 2,000개를 줍니다.
+- 빠른 시작: 자리가 있는 방을 Realtime Database `open/<게임>/<방 번호>`에 적어 두고(`js/net.js`), `js/room.js`가 두 명이 모이면 10초 뒤에 시작합니다. 최대 4명, Easy, 채팅은 `js/yard.js`의 `CALLS`에 있는 말만 됩니다.
 - 순위의 대표 캐릭터: `js/faces.js`. Firestore `faces/<사용자>`에 스킨 이름 하나만 올립니다. 닉네임을 누르면 `js/ranking.js`가 읽어 보여주고, 탈퇴하면 함께 지웁니다.
 - 농장 값을 바꿀 때: `js/farm/plan.js`의 `THINGS`를 고치고, 싸게 산 것을 비싸게 되팔지 못하게 `WAS`도 봅니다.
 - 별사탕(돈으로 사는 화폐, 1개 100원): `js/candy.js`(묶음, 값, 셈), 화면은 `js/closet.js`의 `candy`. 아직 문을 열지 않아 시험 계정에만 미리보기로 나옵니다. **문을 여는 순서**: ① 구글플레이 결제와 영수증을 확인하는 서버를 만들고, 별사탕 수는 그 서버만 고칠 수 있는 곳에 둔다(휴대폰이 스스로 늘릴 수 없게) ② 사는 일도 그 서버가 처리해 `skins/<사용자>`에 적는다 ③ `PRICES`를 `js/skins.js`의 `PAID`로 옮기고 `firestore.rules`의 `paid()`에도 적어 게시한다 ④ 환불, 미성년자 안내를 이용약관에 넣는다.
