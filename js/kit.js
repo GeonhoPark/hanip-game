@@ -79,7 +79,7 @@ const G={mp:MP,look:L,lift:0,badge:createBadges(def.id),out:false,rand:MP?MP.ran
  extra(h){if($('extra').innerHTML!==h)$('extra').innerHTML=h}};
 const g=build(G);
 G.items=createItems({id:def.id,mp:MP,hooks:g.items||{},ui:itemUI(root,store,def.id,{say:s=>G.say(s),sound:k=>sfx[k]?.()})});
-const bk=()=>bestKey(def.id,dk);let dk=MODES[store.get('mode-'+def.id)]?store.get('mode-'+def.id):'easy';
+const bid=()=>g.board?.()||def.id,bk=()=>bestKey(bid(),dk);let dk=MODES[store.get('mode-'+def.id)]?store.get('mode-'+def.id):'easy';
 // 함께 하기에서 내 판이 끝났다. 화면은 앞선 친구를 따라간다
 function bow(msg){if(G.out)return;G.out=true;G.items.out();MP.finish(G.score,G.t);G.say(msg)}
 function hud(){$('score').textContent=Math.floor(G.score).toLocaleString();$('clock').textContent=MP?(G.out?'구경 중, ':'')+'남은 시간 '+mmss(Math.ceil(MP.left())):G.D.n+' '+(g.status?.()??mmss(G.t));const k=G.lives+'';if(def.lives&&shown!==k){shown=k;$('lives').innerHTML=[...Array(def.lives)].map((_,i)=>`<i style="--a:${def.life[0]};--b:${def.life[1]};--r:${def.life[2]}"${i<G.lives?'':' class="off"'}></i>`).join('');$('lives').setAttribute('aria-label',`남은 목숨 ${G.lives}개`)}}
@@ -89,7 +89,7 @@ function clear(){tut?.close();tut=null;G.tut=G.failed=false;G.t=G.score=0;G.live
 function play(){audio();clear();show('play');hud();G.say('시작!');document.activeElement?.blur()}
 function learn(){audio();clear();G.tut=true;show('play');hud();const touch=matchMedia('(pointer:coarse)').matches;document.activeElement?.blur();tut=tutorial(root,store,def.id,g.tut.map(s=>({...s,text:touch?s.text.replace(/\(또는[^)]*\)/g,''):s.text,begin(){G.failed=false;s.begin?.call(this)}})),play)}
 const go=()=>firstTime(store,def.id)?learn():play();
-function finish(){if(MP){show('over');cheer(root,def.id,MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(G.score),b=+store.get(bk())||0,rec=s>b;if(rec){store.set(bk(),s);dispatchEvent(new CustomEvent('record',{detail:{id:def.id,mode:dk}}))}$('dish').textContent=titleOf(def.id,dk,def.ranks,s);$('final').textContent=s.toLocaleString();$('stats').textContent=`${G.D.n}, ${g.stat()}. `+(rec?'최고 기록!':`최고 ${b.toLocaleString()}점`);rank.show($('rank'),def.id,dk,s);root.classList.toggle('record',rec);show('over');cheer(root,def.id,{party:rec});$('again').focus({preventScroll:true})}
+function finish(){if(MP){show('over');cheer(root,def.id,MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(G.score),b=+store.get(bk())||0,rec=s>b;if(rec){store.set(bk(),s);dispatchEvent(new CustomEvent('record',{detail:{id:def.id,mode:dk}}))}$('dish').textContent=titleOf(def.id,dk,def.ranks,s);$('final').textContent=s.toLocaleString();$('stats').textContent=`${G.D.n}, ${g.stat()}. `+(rec?'최고 기록!':`최고 ${b.toLocaleString()}점`);rank.show($('rank'),bid(),dk,s);root.classList.toggle('record',rec);show('over');cheer(root,def.id,{party:rec});$('again').focus({preventScroll:true})}
 function pick(k){dk=k;G.D={k,...MODES[k]};store.set('mode-'+def.id,k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=+store.get(bk())||0;$('dtext').textContent=G.D.d+(b?` 최고 ${b.toLocaleString()}점`:'')}
 function menu(){clear();show('menu');pick(dk)}
 // ---- 입력
@@ -106,7 +106,7 @@ on('pointermove',e=>{if(e.pointerId!==jid)return;if(live())g.move?.(e);G.mx+=(e.
 for(const n of['pointerup','pointercancel'])on(n,e=>{if(e.pointerId===jid){g.up?.(e);jid=null;jx=jz=0;G.hold=false;$('stick').hidden=true}});
 if(MP)multiUI(root,back,leave);attachGuide(root,def.id,!!MP);if(!MP){$('play').onclick=$('again').onclick=go;$('lesson').onclick=learn;$('pause').onclick=pause;$('resume').onclick=()=>{audio();show('play')};
 $('diff').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');$('diff').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
-root.querySelectorAll('[data-menu]').forEach(b=>b.onclick=menu);root.querySelectorAll('[data-home],#back').forEach(b=>b.onclick=home)}
+root.querySelectorAll('[data-menu]').forEach(b=>b.onclick=menu);root.querySelectorAll('[data-home],#back').forEach(b=>b.onclick=()=>b.id=='back'&&g.back?.()||home())}
 const wave=()=>$('wave').setAttribute('d',muted?'M17 9l5 6M22 9l-5 6':'M17 9q2 3 0 6M20 7q3 5 0 10');wave();
 $('mute').onclick=()=>{muted=!muted;store.set('tofu-mute',muted?1:0);music.refresh();if(master)master.gain.value=muted?0:.5;wave();$('mute').blur()};
 // ---- 반복
@@ -121,7 +121,7 @@ function camera(dt){const c=g.camera(G.mode),f=G.snap?1:1-Math.exp(-dt*(def.camS
  // 결과 카드가 가리지 않게 요리를 옆이나 위로 옮긴다
  const w=innerWidth,h=innerHeight;
  // 아래쪽 안내 카드가 캐릭터를 가리는 게임(tipLift)은 카드가 떠 있는 동안 장면을 살짝 올린다
- if(def.tipLift)lift+=((G.mode=='play'&&G.tall&&$('tip')&&!$('tip').hidden?1:0)-lift)*(1-Math.exp(-dt*7));if(G.mode=='over')w>=800?cam.setViewOffset(w,h,w*.23,0,w,h):cam.setViewOffset(w,h,0,h*.28,w,h);else if(G.mode=='menu'&&w<800)cam.setViewOffset(w,h,0,h*.13,w,h);else if(lift>.002)cam.setViewOffset(w,h,0,h*def.tipLift*lift,w,h);else cam.clearViewOffset();
+ if(def.tipLift)lift+=((G.mode=='play'&&G.tall&&$('tip')&&!$('tip').hidden?1:0)-lift)*(1-Math.exp(-dt*7));if(G.mode=='over')w>=800?cam.setViewOffset(w,h,w*.23,0,w,h):cam.setViewOffset(w,h,0,h*.28,w,h);else if(G.mode=='menu'&&g.shift){const[x,y]=g.shift(w,h);cam.setViewOffset(w,h,x,y,w,h)}else if(G.mode=='menu'&&w<800)cam.setViewOffset(w,h,0,h*.13,w,h);else if(lift>.002)cam.setViewOffset(w,h,0,h*def.tipLift*lift,w,h);else cam.clearViewOffset();
  const f0=g.focus?.()||0,[fx,fy,z]=Array.isArray(f0)?f0:[0,L?G.lift:0,f0];L?sun.position.set(fx-8*L.k,fy+13*L.k,z+5.5*L.k):sun.position.set(fx-6,fy+15,z+8);sun.target.position.set(fx,fy,z)}
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;G.wide=cl(1.15/cam.aspect,1,1.8);G.tall=cam.aspect<.8;cam.updateProjectionMatrix();G.snap=true}
 on('resize',size);size();
@@ -136,7 +136,7 @@ function together(dt){const T=MP.time();
 function frame(n){if(dead)return;requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);Q?.frame(n-last);last=n;if(MP||G.mode!='pause')G.live?.(dt);if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);g.render?g.render(R,S,cam):R.render(S,cam)}
 if(MP){dk=MP.mode;G.D={k:dk,...MODES[dk]};clear();show('play');hud()}else{pick(dk);menu()}requestAnimationFrame(frame);
 window.mini={G,g,Q,step,pick,play,learn,def,MP,get endT(){return endT},get tutI(){return tut?.i}};
-return{snapshot:()=>null,
+return{snapshot:()=>null,board:bid,
 // 휴대폰의 뒤로 가기를 처음 누르면 나가지 않고 잠깐 멈춘다
-hold(){if(G.mode!='play')return false;show('pause');return true},destroy(){dead=true;delete root.dataset.game;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});L?.dispose();g.dispose?.();R.dispose();R.forceContextLoss();delete window.mini}};
+hold(){if(G.mode=='menu')return!!g.back?.();if(G.mode!='play')return false;show('pause');return true},destroy(){dead=true;delete root.dataset.game;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});L?.dispose();g.dispose?.();R.dispose();R.forceContextLoss();delete window.mini}};
 }

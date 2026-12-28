@@ -13,7 +13,7 @@ export const all=[
   g('chef','대결','셰프는 바로 너!','이번엔 내가 셰프, 두부를 썰어라',['#1f8fa8','#3fb0c4','#ffe0a0','#0f6d84','#0a4c5e'],{duo:true,fresh:true}),
   g('pang','맞추기','한입 팡','셋을 나란히 맞추면 팡팡 터져요',['#ffc22e','#ffd668','#8ed66a','#d2451e','#8a2f12'],{solo:true,fresh:true}),
   g('tok','맞추기','한입 톡톡','국자로 톡 던져 셋을 붙이면 냠냠',['#ff8f7a','#ffa98a','#9ad672','#c8354f','#7d1f3c'],{solo:true,fresh:true}),
-  g('kart','달리기','한입 카트','미끄러지며 쌩쌩, 소풍 식탁 경주',['#38a9e8','#63c2f2','#9ad672','#d8351f','#8a2413'],{solo:true,fresh:true}),
+  g('kart','달리기','한입 카트','미끄러지며 쌩쌩, 소풍 식탁 경주',['#38a9e8','#63c2f2','#9ad672','#d8351f','#8a2413'],{solo:true,fresh:true,ways:[['kart','아이템전'],['kartspeed','스피드전']]}),
   g('kimbap','달리기','김밥 말이 런','굴러가며 재료를 모아 김밥 한 줄',['#22a07a','#3cb88f','#ffe08a','#0f7a5a','#0a5540']),
   g('pancake','쌓기','팬케이크 탑','딱 맞춰 톡톡, 어디까지 쌓을까',['#ff86a6','#ffa3bb','#ffe08e','#d63a6a','#9c2650']),
   g('shrimp','달리기','새우튀김 점프','끓는 기름 위를 폴짝폴짝',['#4f66dc','#6f85ee','#ffc55c','#e2502b','#2b388c']),
@@ -21,6 +21,8 @@ export const all=[
   g('egg','피하기','계란 탈출','프라이팬에 잡히기 전에 데굴데굴',['#3fb0e8','#63c3f2','#ffd75e','#1673b3','#14598a'],{off:true}),
   g('tteok','피하기','떡볶이 숨바꼭질','젓가락을 피해 국물 속으로 쏙',['#ff9d2b','#ffb54d','#ff6a45','#d8400f','#94300c'],{off:true}),
 ];
+// 순위표 이름. 경주 방식이 여럿인 게임은 방식마다 순위가 따로 있다
+export const boards=all.flatMap(g=>g.ways?g.ways.map(w=>w[0]):[g.id]);
 // 화면에 나오는 게임. 시험할 때만 all-games를 켜서 숨긴 게임도 연다
 const every=()=>{try{return typeof document!='undefined'&&localStorage.getItem('all-games')=='1'}catch{return false}};
 export const games=every()?all:all.filter(g=>!g.off);

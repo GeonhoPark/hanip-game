@@ -1,5 +1,5 @@
 // 카카오 확인 서버(server/worker.js): 맞는 로그인만 통과하고, 비밀값이나 회원번호가 새지 않는지
-import worker,{userId,GAMES} from '../server/worker.js';import {all as games} from '../js/games.js';import {firebase} from '../js/config.js';import {readFileSync} from 'node:fs';import {generateKeyPairSync,createVerify,createSign} from 'node:crypto';
+import worker,{userId,GAMES} from '../server/worker.js';import {boards} from '../js/games.js';import {firebase} from '../js/config.js';import {readFileSync} from 'node:fs';import {generateKeyPairSync,createVerify,createSign} from 'node:crypto';
 const t=(l,c,...x)=>console.log(c?'ok  ':'FAIL',l,...x),{privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048,privateKeyEncoding:{type:'pkcs8',format:'pem'},publicKeyEncoding:{type:'spki',format:'pem'}});
 const O='https://mini-bddfc.web.app',N='n'.repeat(32),env={KAKAO_KEY:'appkey',KAKAO_SECRET:'top-secret',ID_SALT:'salt',ORIGINS:O,FIREBASE_WEB_KEY:'web',FIREBASE_PROJECT:'demo',FIREBASE_KEY:JSON.stringify({client_email:'svc@demo',private_key:privateKey})};
 const good={iss:'https://kauth.kakao.com',aud:'appkey',sub:'12345678',nonce:N,exp:Date.now()/1000+600};let claims=good,status=200,calls=[],unlink=200;
@@ -18,7 +18,7 @@ calls=[];r=await go({code:'c',nonce:N,leave:uid});t('탈퇴는 연결을 끊음'
 r=await go(undefined,{e:{...env,ID_SALT:''}});t('설정이 빠지면 멈춤',r.s==500&&r.b.error=='not-ready');
 
 // ---- 카카오 쪽에서 연결을 끊은 소식
-const toml=readFileSync(new URL('../server/wrangler.toml',import.meta.url),'utf8');t('서버 설정이 게임과 같음',[...GAMES].sort().join()==games.map(g=>g.id).sort().join()&&toml.includes(`"${firebase.apiKey}"`)&&toml.includes(`"${firebase.projectId}"`)&&(!firebase.login?.kakao||toml.includes(`"${firebase.login.kakao.key}"`)));
+const toml=readFileSync(new URL('../server/wrangler.toml',import.meta.url),'utf8');t('서버 설정이 게임과 같음',[...GAMES].sort().join()==[...boards].sort().join()&&toml.includes(`"${firebase.apiKey}"`)&&toml.includes(`"${firebase.projectId}"`)&&(!firebase.login?.kakao||toml.includes(`"${firebase.login.kakao.key}"`)));
 const KK=generateKeyPairSync('rsa',{modulusLength:2048}),jwk={...KK.publicKey.export({format:'jwk'}),kid:'k1'},b6=o=>Buffer.from(JSON.stringify(o)).toString('base64url'),now=Math.floor(Date.now()/1000),UN='https://schemas.openid.net/secevent/oauth/event-type/user-unlinked';
 const set=(x={},hd={},key=KK.privateKey)=>{const m=b6({alg:'RS256',typ:'secevent+jwt',kid:'k1',...hd})+'.'+b6({iss:'https://kauth.kakao.com',aud:'appkey',sub:'12345678',iat:now,toe:now,events:{[UN]:{reason:'UNLINK_FROM_APPS'}},...x});return m+'.'+createSign('RSA-SHA256').update(m).sign(key,'base64url')};
 let seen=[],created=1,fresh=false,down='';globalThis.fetch=async(u,o)=>{u=String(u);if(u.includes('jwks'))return Response.json({keys:[jwk]});const w=u.split('?')[0].split(':').pop();seen.push([w,JSON.parse(o.body),o.headers]);if(w==down)return new Response('{}',{status:503});return Response.json(w=='runQuery'?[{document:{name:'projects/demo/databases/(default)/documents/pairs/a_b'}}]:w=='batchGet'?[{found:{fields:{code:{stringValue:'ABCD2345'}}}}]:w=='signInWithCustomToken'?{idToken:'ID',isNewUser:fresh}:w=='lookup'?{users:[{createdAt:String(created)}]}:{})};

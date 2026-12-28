@@ -1,6 +1,6 @@
 import './press.js';
 import {board,bestKey} from './rules.js';
-import {games,all} from './games.js';
+import {games,all,boards} from './games.js';
 import {createRank,cleanNick,nickOf} from './rank.js';
 import {rude} from './words.js';
 import {tester} from './testers.js';
@@ -30,7 +30,7 @@ export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null
 if(store.get('tofu-best')&&!store.get('tofu-best-easy'))store.set('tofu-best-easy',store.get('tofu-best'));
 
 const report=createReport({store,url:firebase?.databaseURL}),stats=createStats({store,url:firebase?.databaseURL});stats.visit();
-const ids=all.map(g=>g.id),account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),faces=firebase?createFaces({account,store,cfg:firebase,face:()=>skins.face||skins.worn('tofu')}):null,ranking=rank.open=createRanking({store,rank,games,faces}),WAIT=g=>`<div class="wait" style="background:${g.colors[0]}"><img class="roll" src="${g.face}" alt=""><p>불러오는 중</p></div>`;
+const ids=boards,account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),faces=firebase?createFaces({account,store,cfg:firebase,face:()=>skins.face||skins.worn('tofu')}):null,ranking=rank.open=createRanking({store,rank,games,faces}),WAIT=g=>`<div class="wait" style="background:${g.colors[0]}"><img class="roll" src="${g.face}" alt=""><p>불러오는 중</p></div>`;
 let cur=null,token=0;
 // ---- 스킨. 화면(closet.js)은 처음 열 때 불러온다. 대표 캐릭터를 바꿨으면 닫을 때 친구에게도 알린다
 let rich='',view=null,closet=null,shown='';const skins=createSkins({store,account,endless:()=>!!rich&&rich==account.user?.uid,changed:()=>dress()});
@@ -51,7 +51,7 @@ let naming=false;$('nform').onsubmit=async e=>{e.preventDefault();if(naming)retu
   if(n!=entered){naming=true;$('nok').disabled=true;let ok=false,why='이미 다른 사람이 쓰는 닉네임이에요.'+(account.enabled&&!account.user?' 내 닉네임이면 로그인해 주세요.':'');try{ok=await account.rename(n)}catch(x){why=x.say||'닉네임을 바꾸지 못했어요. 다시 해주세요.'}finally{naming=false;$('nok').disabled=false}
     if($('gate').hidden)return;if(!ok){$('nerr').textContent=why;$('nick').focus();return}if(entered&&account.user)rank.carry(ids,account.bests()).catch(x=>console.warn('carry',x))}
   const first=!entered;entered=n;
-  if(first)for(const g of all)for(const m of['easy','normal','hard']){const s=+store.get(bestKey(g.id,m))||0;if(s)rank.saveLocal(board(g.id,m),n,s)}
+  if(first)for(const g of ids)for(const m of['easy','normal','hard']){const s=+store.get(bestKey(g,m))||0;if(s)rank.saveLocal(board(g,m),n,s)}
   $('nick').blur();$('gate').hidden=true;drawWho();const f=after;after=null;f?.()};
 $('ncancel').onclick=()=>{$('gate').hidden=true;after=null};
 // ---- 고객센터. 읽지 않은 답변이 있으면 설정 단추에 빨간 점이 뜬다. 화면은 처음 열 때 불러온다
@@ -121,7 +121,7 @@ async function route(data){
   view.played(g.id);
   $('stage').innerHTML=WAIT(g);paint(g);
   cur={id:g.id};
-  try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,data,rank});$('stage').querySelector('#start .sub')?.append(rankButton('','전체 순위',g.title+' 전체 순위 보기',()=>ranking(g.id)))}
+  try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,data,rank});$('stage').querySelector('#start .sub')?.append(rankButton('','전체 순위',g.title+' 전체 순위 보기',()=>ranking(cur.inst?.board?.()||g.id)))}
   catch(e){console.error(e);report('game',e);if(my!=token)return;$('stage').innerHTML='<div class="wait"><p>게임을 열지 못했어요. 새로고침해 주세요.</p><button class="go" id="backhome">나가기</button></div>';$('backhome').onclick=home}
 }
 const paint=g=>{const s=$('stage').style;s.setProperty('--t',g.colors[3]);s.setProperty('--d',g.colors[4])};

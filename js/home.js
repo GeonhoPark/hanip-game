@@ -48,10 +48,11 @@ export function createHome({home,all,store,games,canMulti,go,rank,news,sky,close
   bar.append(chips,look);all.append(bar,box,grid,none);
   // big은 맨 위의 넓은 추천 카드
   function card(g,s,big){const b=btn('game'+(big?' big':''),null,()=>go(g.id)),t=h('span','gt'),n=g.top(store),p=h('small','',n?best(n):g.tag),i=pic((big?'w_':'c_')+g.id,'ga');b.id='open-'+g.id;b.style.setProperty('--d',g.colors[4]);b.style.setProperty('--c',g.colors[1]);i.loading='lazy';if(n)p.prepend(pic('i_trophy'));t.append(h('b','',g.title),p);b.append(i);
-    if(big){const e=h('span','chip hot','오늘의 추천');e.prepend(pic('i_star'));b.append(e,t,h('span','pill out','PLAY'));return b}
+    if(big){const e=h('span','chip hot',big);e.prepend(pic('i_star'));b.append(e,t,h('span','pill out','PLAY'));return b}
     if(isNew(g,s))b.append(h('em','','NEW'));if(g.duo&&canMulti){const d=h('i','with','MULTI');d.prepend(pic('i_friends'));b.append(d)}b.append(t);return b}
-  function drawAll(){const s=seen(),top=!kind&&!find?todays(games):null,l=games.filter(g=>g!=top&&(!kind||g.kind==kind)&&(!find||plain(g.title+g.tag+g.kind).includes(find)));for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.k==kind);
-    grid.replaceChildren(...top?[card(top,s,true)]:[],...l.map(g=>card(g,s)));none.textContent=grid.children.length?'':'찾는 게임이 없어요. 다른 이름으로 찾아보세요.'}
+  // 카트는 고를 것이 많은 큰 게임이라 맨 위에 늘 크게 둔다. 그 아래가 오늘의 추천
+  function drawAll(){const s=seen(),pick=todays(games),top=!kind&&!find?[...new Set([games.find(g=>g.ways)||pick,pick])]:[],l=games.filter(g=>!top.includes(g)&&(!kind||g.kind==kind)&&(!find||plain(g.title+g.tag+g.kind).includes(find)));for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.k==kind);
+    grid.replaceChildren(...top.map(g=>card(g,s,g==pick?'오늘의 추천':'캐릭터도 탈것도 골라요')),...l.map(g=>card(g,s)));none.textContent=grid.children.length?'':'찾는 게임이 없어요. 다른 이름으로 찾아보세요.'}
 
   // ---- 탭을 바꾸거나 게임에서 돌아와도 보던 자리를 지킨다
   let y=0;all.addEventListener('scroll',()=>{if(!all.hidden&&all.clientHeight)y=all.scrollTop},{passive:true});
