@@ -1,7 +1,7 @@
 // 한입 카트 로비 시안. 고른 것은 이 기기에만 기억한다
 import * as T from './vendor/three.module.min.js';
 import {createLook} from './js/look.js';
-import {CAST} from './games/kart/cars.js';
+import {CAST} from './games/kart/garage.js';
 import {put,cy,tor,brick,fuse,sp} from './games/kart/clay.js';
 import * as X from './games/kart/props.js';
 import {P} from './games/kart/track.js';

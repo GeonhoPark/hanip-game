@@ -10,7 +10,7 @@ o('추천이 12일 동안 모두 다름',got.size==10,got.size);
 {const p=await start(390,780,null,0);await live(p);const first=await name(p);o('처음 온 사람은 오늘의 추천부터',await chip(p)=='오늘의 추천'&&await p.isHidden('.arr.prev')&&await p.locator('.dots i').count()==7);
  await turn(p,'.arr.next');o('화살표로 넘기기',await name(p)!=first&&await p.isVisible('.arr.prev'));const two=await name(p);
  await p.mouse.move(300,330);await p.mouse.down();await p.mouse.move(130,330,{steps:5});await p.mouse.up();await p.waitForFunction(t=>document.querySelector('.name h2').textContent!=t,two);o('손으로 밀어 넘기기',await p.locator('.dots i').evaluateAll(l=>l.findIndex(x=>x.classList.contains('on')))==2);
- o('왼쪽에는 순위와 스킨만',(await p.textContent('.side.l')).trim()=='순위스킨');
+ o('왼쪽에는 순위와 내 캐릭터만',(await p.textContent('.side.l')).trim()=='순위내 캐릭터');
  await p.tap('#allgames');await p.waitForSelector('#list .game');o('전체 목록',await p.locator('#list .game').count()==10&&await p.getAttribute('#allgames','aria-current')=='page'&&p.url().endsWith('#games')&&(await titles(p,'.game.big')).join()==[...new Set(['한입 카트',first])].join());o('새 게임 표시',await p.locator('#list em').count()+(await p.locator('.game.big#open-mandu,.game.big#open-fridge,.game.big#open-chef,.game.big#open-pang,.game.big#open-tok,.game.big#open-kart').count())==6);
  {const want='두부 살려!,만두 밀치기,셰프는 바로 너!,한입 팡,한입 톡톡,한입 카트,김밥 말이 런,팬케이크 탑,새우튀김 점프,냉장고 습격'.split(','),l=await titles(p,'.game:not(.big)');o('정한 차례대로',l.join()==want.filter(x=>x!=first&&x!='한입 카트').join(),l.join())}
  const kinds=await p.$$eval('.chips button',l=>l.map(x=>x.textContent));let n=0;for(let i=1;i<kinds.length;i++){await p.click(`.chips button:nth-child(${i+1})`);n+=await p.locator('#list .game').count()}o('종류를 다 더하면 전체',n==10,kinds.join());

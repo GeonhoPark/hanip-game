@@ -4,13 +4,13 @@ import {ITEMS} from '../../js/items.js';
 import {dressed} from '../../js/skins.js';
 import {track,roll,wrap,points} from './track.js';
 import {createStage,LANDS} from './stage.js';
-import {CAST} from './cars.js';
-import {createRides,RIDES,rideOf,powers} from './rides.js';
+import {CAST,RIDES,rideOf} from './garage.js';
+import {createRides,powers} from './rides.js';
 import {createLobby} from './lobby.js';
 import {createFilm} from './film.js';
 import {createFx} from './fx.js';
 const ICON=Object.fromEntries(ITEMS.kart.map(x=>[x.id,x]));
-export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카트',bg:'#9fdcf4',ground:'#cfe0a0',rich:true,endLen:3.2,camSpeed:15,stick:true,follow:true,
+export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카트',bg:'#9fdcf4',ground:'#cfe0a0',rich:true,endLen:3.2,camSpeed:15,stick:true,follow:true,fixed:true,
  how:[],
  ranks:[[0,'도시락 배달'],[2600,'골목 배달왕'],[4200,'소풍길 단골'],[5200,'도마 위의 바람'],[6200,'번개 도시락'],[7600,'전설의 카트']]},G=>{
  const{T,S,cam,sfx,tone,hiss,calm}=G,$=s=>root.querySelector(s),store=env.store;cam.near=.3;cam.far=620;G.look?.reach(4);
@@ -102,6 +102,6 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카�
   tempo:()=>[near()==laps()&&laps()>1?1.12:1,me.boost>0],
   status:()=>`${near()}/${laps()} 바퀴`,stat:()=>`${rank.indexOf(me)+1}등, ${(me.end||time).toFixed(1)}초, 미끄럼 ${slides}번`,net:()=>[],
   bot(){if(!G.tut){bot=.1;return{}}const i=mini.tutI;fake=i==0?{x:Math.floor(time)%2?1:-1,d:false}:i==1?{x:1,d:time%2.4<1.3}:null;if(i==2)useItem(me);return{}},
-  tut:[{text:'화면을 누르고 좌우로 밀어 보세요. 왼쪽과 오른쪽으로 한 번씩 돌면 돼요! (또는 좌우 화살표)',hand:'side',begin(){tried=[0,0]},done:()=>tried[0]>.35&&tried[1]>.35},{text:'돌면서 "미끄럼"을 꾹 누르고 있다가 파란 불꽃이 나오면 떼세요. 쌩 하고 빨라져요! (또는 Shift)',begin(){slides=0},done:()=>slides>0},{text:'보라색 꾸러미를 지나면 아이템이 생겨요. 오른쪽 동그란 단추를 눌러 써 보세요! (또는 스페이스)',begin(){taught=0;me.item='chili'},done:()=>taught>0}],
+  tut:[{text:'동그란 조이스틱을 좌우로 밀어 보세요. 왼쪽과 오른쪽으로 한 번씩 돌면 돼요! (또는 좌우 화살표)',hand:'side',begin(){tried=[0,0]},done:()=>tried[0]>.35&&tried[1]>.35},{text:'돌면서 "미끄럼"을 꾹 누르고 있다가 파란 불꽃이 나오면 떼세요. 쌩 하고 빨라져요! (또는 Shift)',begin(){slides=0},done:()=>slides>0},{text:'보자기 꾸러미를 지나면 아이템이 생겨요. 고추 단추를 눌러 써 보세요! (또는 스페이스)',begin(){taught=0;me.item='chili'},done:()=>taught>0}],
   lobby,seat:o=>Object.assign(SEAT,o),get me(){return me},get K(){return K},get rank(){return rank},get time(){return time},get traps(){return traps.length},get shots(){return shots.length},skipWait(){wait=.001},give(k,it){k.item=it},useItem,hit};
  return g});

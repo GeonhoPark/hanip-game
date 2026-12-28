@@ -1,7 +1,6 @@
 // 한입 카트의 카트: 매끈한 몸통, 크롬 장식, 김밥 바퀴, 그리고 운전하는 캐릭터. 한 대를 몇 덩어리로 합쳐서 가볍게 그린다
 import {character} from '../../js/chars.js';
 import {put,sp,cy,tor,cap,turn,brick,loft,fuse} from './clay.js';
-export const CAST=[['tofu','두부','#ff4b3a'],['mandu','만두','#ff9d2e'],['shrimp','새우튀김','#2f8cf0'],['pancake','팬케이크','#8a5be0'],['kimbap','김밥','#f0579a'],['tok','주먹밥','#22a06b']];
 const TAU=6.28319,CREAM='#fff4dc';
 export function createCars(G){const{T,mat}=G,L=G.look,rich=!!L||!!G.fine,phys=o=>rich?new T.MeshPhysicalMaterial({vertexColors:true,...o}):new T.MeshLambertMaterial({vertexColors:true});
  const paint=phys({roughness:.22,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.25}),chrome=phys({roughness:.16,metalness:G.fine?.12:1,envMapIntensity:1.5}),plain=phys({roughness:.62}),rubber=phys({roughness:.55,clearcoat:.35,clearcoatRoughness:.35}),lamp=new T.MeshBasicMaterial({vertexColors:true});if(L)lamp.color.setScalar(1.9);

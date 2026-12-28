@@ -83,7 +83,9 @@ const bid=()=>g.rankId?.()||def.id,bk=()=>bestKey(bid(),dk);let dk=MODES[store.g
 // 함께 하기에서 내 판이 끝났다. 화면은 앞선 친구를 따라간다
 function bow(msg){if(G.out)return;G.out=true;G.items.out();MP.finish(G.score,G.t);G.say(msg)}
 function hud(){$('score').textContent=Math.floor(G.score).toLocaleString();$('clock').textContent=MP?(G.out?'구경 중, ':'')+'남은 시간 '+mmss(Math.ceil(MP.left())):G.D.n+' '+(g.status?.()??mmss(G.t));const k=G.lives+'';if(def.lives&&shown!==k){shown=k;$('lives').innerHTML=[...Array(def.lives)].map((_,i)=>`<i style="--a:${def.life[0]};--b:${def.life[1]};--r:${def.life[2]}"${i<G.lives?'':' class="off"'}></i>`).join('');$('lives').setAttribute('aria-label',`남은 목숨 ${G.lives}개`)}}
-function drop(){keys.clear();G.ax=G.az=G.mx=0;G.hold=false;jid=null;jx=jz=0;$('stick').hidden=true}
+function drop(){keys.clear();G.ax=G.az=G.mx=0;G.hold=false;jid=null;jx=jz=0;rest()}
+// 조이스틱을 제자리로. fixed인 게임은 늘 같은 자리에 보이고, 아니면 숨긴다
+function rest(){$('stick').hidden=!def.fixed;$('knob').style.transform=''}
 function show(m){G.mode=m;music.level(m=='play'?1:m=='pause'?.3:.7);if(m!='play')music.drive(1);if(!MP)$('start').hidden=m!='menu';$('hud').hidden=m!='play';$('pausebox').hidden=m!='pause';$('over').hidden=m!='over';if($('tut'))$('tut').hidden=m!='play';drop()}
 function clear(){tut?.close();tut=null;G.tut=G.failed=false;G.t=G.score=0;G.lives=def.lives||0;G.shake=0;G.snap=true;endT=0;cs.forEach((o,i)=>{o.l=0;cr.setMatrixAt(i,M.makeScale(0,0,0))});G.items.reset(G.D);g.reset()}
 function play(){audio();clear();show('play');hud();G.say('시작!');document.activeElement?.blur()}
@@ -101,9 +103,10 @@ on('keydown',e=>{if(/^(Arrow|Space)/.test(e.code)&&G.mode=='play')e.preventDefau
  if(MP)return;if(e.code=='KeyP'||e.code=='Escape')G.mode=='play'?pause():G.mode=='pause'&&show('play');if(e.code=='Enter'&&e.target.tagName!='BUTTON'&&(G.mode=='menu'||G.mode=='over'))go()});
 on('keyup',e=>{keys.delete(e.code);if(e.code=='Space')G.hold=false});on('blur',pause);
 document.addEventListener('visibilitychange',()=>document.hidden&&pause(),{signal:off.signal});
-$('cv').addEventListener('pointerdown',e=>{if(G.mode=='end'){if(endT>1)endT=Math.max(endT,def.endLen);return}if(G.mode!='play')return;audio();if(jid!==null){if(def.act&&live())g.act();return}jid=e.pointerId;ox=e.clientX;oy=e.clientY;px=ox;G.hold=true;if(live()){g.tap?.();g.down?.(e)}if(def.stick&&!G.out){const s=$('stick');s.hidden=false;s.style.left=ox+'px';s.style.top=oy+'px';$('knob').style.transform=''}});
-on('pointermove',e=>{if(e.pointerId!==jid)return;if(live())g.move?.(e);G.mx+=(e.clientX-px)/Math.min(innerWidth,560);px=e.clientX;if(!def.stick)return;let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),k=l>48?48/l:1;if(def.follow&&l>48){ox+=x*(1-k);oy+=y*(1-k);$('stick').style.left=ox+'px';$('stick').style.top=oy+'px'}x*=k;y*=k;jx=l<7?0:x/48;jz=l<7?0:y/48;$('knob').style.transform=`translate(${x}px,${y}px)`});
-for(const n of['pointerup','pointercancel'])on(n,e=>{if(e.pointerId===jid){g.up?.(e);jid=null;jx=jz=0;G.hold=false;$('stick').hidden=true}});
+$('cv').addEventListener('pointerdown',e=>{if(G.mode=='end'){if(endT>1)endT=Math.max(endT,def.endLen);return}if(G.mode!='play')return;audio();if(jid!==null){if(def.act&&live())g.act();return}jid=e.pointerId;ox=e.clientX;oy=e.clientY;px=ox;G.hold=true;if(live()){g.tap?.();g.down?.(e)}if(def.fixed){/* 조이스틱을 바로 누르면 가운데에서, 다른 곳을 누르면 그 자리에서부터 민 만큼 */const r=$('stick').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(Math.hypot(ox-x,oy-y)<r.width*.65){ox=x;oy=y}push(e)}else if(def.stick&&!G.out){const s=$('stick');s.hidden=false;s.style.left=ox+'px';s.style.top=oy+'px';$('knob').style.transform=''}});
+on('pointermove',e=>{if(e.pointerId!==jid)return;if(live())g.move?.(e);G.mx+=(e.clientX-px)/Math.min(innerWidth,560);px=e.clientX;if(def.stick)push(e)});
+function push(e){let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),k=l>48?48/l:1;if(def.follow&&l>48){ox+=x*(1-k);oy+=y*(1-k);if(!def.fixed){$('stick').style.left=ox+'px';$('stick').style.top=oy+'px'}}x*=k;y*=k;jx=l<7?0:x/48;jz=l<7?0:y/48;$('knob').style.transform=`translate(${x}px,${y}px)`}
+for(const n of['pointerup','pointercancel'])on(n,e=>{if(e.pointerId===jid){g.up?.(e);jid=null;jx=jz=0;G.hold=false;rest()}});if(def.fixed)$('stick').classList.add('fixed');
 if(MP)multiUI(root,back,leave);attachGuide(root,def.id,!!MP);if(!MP){$('play').onclick=$('again').onclick=go;$('lesson').onclick=learn;$('pause').onclick=pause;$('resume').onclick=()=>{audio();show('play')};
 $('diff').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');$('diff').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
 root.querySelectorAll('[data-menu]').forEach(b=>b.onclick=menu);root.querySelectorAll('[data-home],#back').forEach(b=>b.onclick=()=>b.id=='back'&&g.stepBack?.()||home())}

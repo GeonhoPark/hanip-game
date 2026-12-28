@@ -1,14 +1,13 @@
 // 카트의 로비: 3D 풍경(선택한 맵) 앞에 내 카트를 세워 두고 캐릭터, 탈것, 색, 경주 방식, 맵, 조작을 고른다.
 // 고른 것은 휴대폰에 기억해서 다음에는 바로 출발할 수 있다. 3D로 그리는 것은 game.js가 한다
-import {CAST} from './cars.js';
-import {RIDES,PAINT,STATS,rideOf} from './rides.js';
+import {CAST,RIDES,PAINT,HUES,STATS,rideOf,myKart} from './garage.js';
 import {MAPS} from './maps.js';
 import {dressed,artOf} from '../../js/skins.js';
 export const WAYS=[['item','아이템전','꾸러미를 먹고 고추와 완두콩으로 뒤집어요'],['speed','스피드전','아이템 없이, 미끄럼으로 부스터를 모아요']];
 const clock=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0'),track=(m,c='')=>`<svg class="ktrack ${c}" viewBox="0 0 100 100" aria-hidden="true"><path d="${m.path}"/><path d="${m.path}"/></svg>`;
 export function createLobby({root,store,changed,spin}){
   const get=(k,l,d)=>l.includes(store.get(k))?store.get(k):d,num=(k,d,n)=>{const v=parseInt(store.get(k));return v>=0&&v<n?v:d};
-  const set={map:get('kart-map',MAPS.map(m=>m.id),'picnic'),who:get('kart-who',CAST.map(c=>c[0]),'tofu'),ride:get('kart-ride',RIDES.map(r=>r.id),'box'),way:get('kart-way',WAYS.map(w=>w[0]),'item'),paint:get('kart-paint',PAINT,''),hand:num('kart-hand',0,2),turn:num('kart-turn',1,3),help:num('kart-help',1,2)};
+  const mine=myKart(store),set={who:mine.who,ride:mine.ride,paint:mine.paint,map:get('kart-map',MAPS.map(m=>m.id),'picnic'),way:get('kart-way',WAYS.map(w=>w[0]),'item'),hand:num('kart-hand',0,2),turn:num('kart-turn',1,3),help:num('kart-help',1,2)};
   const start=root.querySelector('#start'),card=start.querySelector('.card'),q=s=>card.querySelector(s),h1=start.querySelector('h1'),back=start.querySelector('#back'),back0=back.textContent;let view='lobby',tab='ride',look=set.map;
   const color=()=>set.paint||rideOf(set.ride).col,el=(cls,html='')=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d},seg=(name,l,on,at)=>`<div class="kseg" role="group" aria-label="${name}">${l.map(([v,n])=>`<button type="button" data-${at}="${v}" aria-pressed="${v==on}">${n}</button>`).join('')}</div>`;
   // 공통 시작 화면의 단추들은 그대로 쓰고 자리만 옮긴다
@@ -21,7 +20,7 @@ export function createLobby({root,store,changed,spin}){
       ways.innerHTML=seg('경주 방식',WAYS,set.way,'way')+`<p>${WAYS.find(w=>w[0]==set.way)[2]}</p>`;mapb.innerHTML=`<button type="button" class="kmapb" data-view="maps"><img src="games/kart/${m.id}.webp" alt=""><span><b>${m.name}</b><small>${best()}</small></span>${track(m)}<em>바꾸기</em></button>`}
     if(view=='garage')shelf.innerHTML=seg('차고',[['who','캐릭터'],['ride','탈것'],['paint','색']],tab,'tab')+(tab=='who'?`<div class="kpick six" id="kwho">${CAST.map(([id,n])=>`<button type="button" data-id="${id}" aria-pressed="${id==set.who}"><img src="${face(id)}" alt=""><b>${n}</b></button>`).join('')}</div><p>캐릭터는 모습만 달라요. 달리기 실력은 탈것이 정해요.</p>`:
       tab=='ride'?`<div class="kpick">${RIDES.map(x=>`<button type="button" data-ride="${x.id}" aria-pressed="${x==r}"><img src="games/kart/r_${x.id}.webp" alt=""><b>${x.name}</b></button>`).join('')}</div><p>${r.tip}</p><dl class="kstat">${STATS.map((n,i)=>`<div><dt>${n}</dt><dd aria-label="5점 가운데 ${r.stat[i]}점">${[1,2,3,4,5].map(v=>`<i${v<=r.stat[i]?' class="on"':''}></i>`).join('')}</dd></div>`).join('')}</dl>`:
-      `<div class="kdots">${PAINT.map((x,i)=>`<button type="button" data-paint="${x}" aria-pressed="${x==color()}" aria-label="${['빨강','주황','노랑','초록','파랑','보라','분홍','크림'][i]}" style="background:${x}"></button>`).join('')}</div><p>색은 언제든 마음대로 바꿔요.</p>`);
+      `<div class="kdots">${PAINT.map((x,i)=>`<button type="button" data-paint="${x}" aria-pressed="${x==color()}" aria-label="${HUES[i]}" style="background:${x}"></button>`).join('')}</div><p>색은 언제든 마음대로 바꿔요.</p>`);
     if(view=='maps'){if(!cards.children.length)cards.innerHTML=MAPS.map(x=>`<button type="button" data-map="${x.id}"><img src="games/kart/${x.id}.webp" alt=""><em>${'★'.repeat(x.hard)}</em>${track(x,'big')}<b>${x.name}</b><small>${x.tip}</small></button>`).join('');for(const b of cards.children)b.setAttribute('aria-pressed',b.dataset.map==look)}
     if(view=='options'){const row=(k,n,l)=>`<div class="kopt"><b>${n}</b>${seg(n,l.map((x,i)=>[i,x]),set[k],k)}</div>`;opts.innerHTML=row('hand','미끄럼 단추 자리',['오른쪽','왼쪽'])+row('turn','도는 세기',['살살','보통','세게'])+row('help','길 따라가기 도움',['끄기','켜기'])}
     const p=MAPS.find(x=>x.id==look);shot.hidden=view!='maps'||look==set.map;if(!shot.hidden)shot.src=`games/kart/${look}.webp`;V.maps.querySelector('.kdone').textContent=`${p.name}에서 달리기`;fit()}

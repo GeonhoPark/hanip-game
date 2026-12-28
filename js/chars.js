@@ -3,7 +3,9 @@
 import * as T from '../vendor/three.module.min.js';
 import {calm} from './prefs.js';
 import {DRESS} from './dress.js';
-import {createCars} from '../games/kart/cars.js';
+import {createRides} from '../games/kart/rides.js';
+import {myKart} from '../games/kart/garage.js';
+import {dressed} from './skins.js';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 let S;
 const mat=(k,o)=>new T.MeshStandardMaterial({color:k,roughness:.6,...o}),glow=k=>new T.MeshBasicMaterial({color:k});
@@ -35,8 +37,8 @@ const MAKE={
   // 동글동글한 주먹밥: 김 띠를 두르고 깨를 뿌렸다
   tok(){const g=grp(0,-.05,0),r=mat('#fffdf6',{roughness:.6}),n=mat('#1d3527',{roughness:.45});add(sph(1.08),r,0,0,0,g).scale.set(1.04,.98,.95);const b=add(new T.SphereGeometry(1.1,40,14,0,6.29,1.98,.72),n,0,0,0,g);b.scale.set(1.04,.98,.95);for(const[x,y,z,a]of[[-.42,.78,.55,.5],[.1,.92,.42,-.4],[.5,.72,.58,.9],[-.1,.7,.76,1.3],[.3,.99,.05,.2],[-.4,.95,.1,-.8]]){const s=add(sph(.07),'#c98a3a',x,y,z,g);s.scale.set(.7,1.2,.6);s.rotation.z=a}
     add(sph(.2),mat('#e2304a',{roughness:.2}),0,1.08,-.02,g).scale.y=.8;for(const s of[-1,1])add(sph(.22),r,s*.42,-.95,.35,g).scale.y=.6;g.rotation.set(.12,-.25,.04);return face(g,0,.1,1.0,1.1,-.04)},
-  // 한입 카트의 실제 도시락 카트에 앉은 두부. 비치는 배경이 없는 화면이라 쇠붙이는 밝은 칠로 바꾼다(fine)
-  kart(){const g=grp(.1,-.98,0),{g:c,look,lid,flames}=createCars({T,mat,fine:!low,clock:0,group:(x=0,y=0,z=0,p)=>{const q=new T.Group();q.position.set(x,y,z);p?.add(q);return q}}).build('kart','#ff4b3a','tofu');for(const o of[lid,...flames])o.removeFromParent();g.add(c);c.scale.setScalar(.7);g.rotation.set(.14,-.5,0);return look}};
+  // 한입 카트: 내가 고른 캐릭터(입은 스킨 그대로), 탈것, 색. 비치는 배경이 없는 화면이라 쇠붙이는 밝은 칠로 바꾼다(fine)
+  kart(){const my=myKart(),g=grp(.1,-.98,0),{g:c,look,lid,flames}=createRides({T,mat,fine:!low,clock:0,group:(x=0,y=0,z=0,p)=>{const q=new T.Group();q.position.set(x,y,z);p?.add(q);return q}}).build(my.ride,my.who,my.color,dressed(my.who));for(const o of[lid,...flames])o.removeFromParent();g.add(c);c.scale.setScalar(.7);g.rotation.set(.14,-.5,0);return look}};
 // 스킨 이름(tofu_bee)이면 그 캐릭터를 만든 다음 입힌다. 모르는 스킨이면 기본 모습
 function make(id){const look=MAKE[id.split('_')[0]]();if(Object.hasOwn(DRESS,id))DRESS[id](S.children.at(-1),{add,grp,rbox,sph,cyl,mat});return look}
 // 스킨의 옷만 g에 얹는다(suit.js). 스킨이 아니면 false
@@ -56,7 +58,7 @@ function loop(n){raf=0;const dt=Math.min(.05,(n-last)/1000||0);last=n;let busy=f
 export function actor(el,id,mood='idle'){boot();
   const scene=S=new T.Scene();S.add(new T.HemisphereLight('#fff6e8','#f4e4da',2.3));const d=new T.DirectionalLight('#fff1d6',2.3);d.position.set(-4,7,6);S.add(d);const q=S.children.length,look=make(id),body=new T.Group();body.add(...S.children.slice(q));S.add(body);
   // 모자나 날개로 커진 스킨은 발은 그대로 두고 조금 줄여서 화면에 다 들어오게 한다
-  if(id.includes('_')){const b=new T.Box3().setFromObject(body),k=Math.min(1,2.2/(b.max.y-b.min.y),1.55/Math.max(b.max.x,-b.min.x)),o=new T.Group();o.scale.setScalar(k);o.position.y=b.min.y*(1-k);o.add(body);S.add(o)}
+  if(id.includes('_')||id=='kart'){const b=new T.Box3().setFromObject(body),k=Math.min(1,2.2/(b.max.y-b.min.y),1.55/Math.max(b.max.x,-b.min.x)),o=new T.Group();o.scale.setScalar(k);o.position.y=b.min.y*(1-k);o.add(body);S.add(o)}
   const w=WAY[id.split('_')[0]],ctx=el.getContext('2d');
   const a={el,scene,mood,on:false,t:0,h:-1,j:0,big:1,joy:0,wait:1+Math.random()*2,ph:Math.random()*6,
     hop(big=1){if(calm.matches){a.t=0;wake();return}if(a.h<0){a.h=0;a.big=big;a.joy=Math.max(a.joy,1.1)}},
