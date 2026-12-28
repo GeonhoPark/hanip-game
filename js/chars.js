@@ -50,6 +50,8 @@ document.addEventListener('visibilitychange',wake);
 function loop(n){raf=0;const dt=Math.min(.05,(n-last)/1000||0);last=n;let busy=false;for(const a of[...all]){if(!a.el.isConnected){if((a.gone=(a.gone||0)+1)>60){all.delete(a);seen.delete(a.el);io.unobserve(a.el);a.dead=true;a.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}busy=true;continue}a.gone=0;if(a.on){a.tick(dt);if(!calm.matches||a.t<.3)busy=true}}if(busy&&!document.hidden)raf=requestAnimationFrame(loop)}
 export function actor(el,id,mood='idle'){boot();
   const scene=S=new T.Scene();S.add(new T.HemisphereLight('#fff6e8','#f4e4da',2.3));const d=new T.DirectionalLight('#fff1d6',2.3);d.position.set(-4,7,6);S.add(d);const q=S.children.length,look=make(id),body=new T.Group();body.add(...S.children.slice(q));S.add(body);
+  // 모자나 날개로 커진 스킨은 발은 그대로 두고 조금 줄여서 화면에 다 들어오게 한다
+  if(id.includes('_')){const b=new T.Box3().setFromObject(body),k=Math.min(1,2.2/(b.max.y-b.min.y),1.55/Math.max(b.max.x,-b.min.x)),o=new T.Group();o.scale.setScalar(k);o.position.y=b.min.y*(1-k);o.add(body);S.add(o)}
   const w=WAY[id.split('_')[0]],ctx=el.getContext('2d');
   const a={el,scene,mood,on:false,t:0,h:-1,j:0,big:1,joy:0,wait:1+Math.random()*2,ph:Math.random()*6,
     hop(big=1){if(calm.matches){a.t=0;wake();return}if(a.h<0){a.h=0;a.big=big;a.joy=Math.max(a.joy,1.1)}},
