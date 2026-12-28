@@ -1,0 +1,12 @@
+// 앱을 켤 때의 첫 그림과 불러오는 화면
+process.env.SPLASH='1';const{open,srv,launch,OUT}=require('./helper.js');let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)};
+(async()=>{const b=await launch();await Promise.all([[390,844],[320,568],[820,1100],[740,360]].map(async([w,h])=>{const n=' '+w,p=await open(b,'배고픈두부','',{viewport:{width:w,height:h},hasTouch:true,isMobile:true});
+  await p.waitForFunction(()=>{const i=document.querySelector('#splash img');return i?.complete&&i.naturalWidth>700});const s=await p.evaluate(()=>{const e=document.querySelector('#splash'),i=e.querySelector('img');return{full:e.offsetWidth==innerWidth&&e.offsetHeight==innerHeight,top:document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#splash')==e,src:i.currentSrc,alt:i.alt}});
+  o('첫 그림이 화면을 채움'+n,s.full&&s.top&&s.alt=='한입 게임');o('눕히면 가로 그림'+n,s.src.includes('splash_w')==(w>h),s.src.split('/').pop());await p.screenshot({path:OUT+`splash_${w}.png`});
+  await p.waitForSelector('#splash',{state:'detached',timeout:20000});o('걷히면 홈'+n,await p.isVisible('#home'));
+  await p.reload();const t=Date.now();await p.waitForSelector('#home .play');await p.waitForSelector('#splash',{state:'detached'});o('같은 창에서 다시 열면 오래 머물지 않음'+n,await p.evaluate(()=>!!sessionStorage.opened),Date.now()-t+'ms');
+  // 불러오는 화면: 게임 파일을 붙잡아 두고 본다
+  let go;const hold=new Promise(r=>go=r);await p.route('**/games/kart/game.js',async r=>{await hold;await r.continue()});await p.evaluate(()=>location.hash='kart');await p.waitForFunction(()=>{const i=document.querySelector('.wait .wbg');return i?.complete&&i.naturalWidth>0});await p.waitForTimeout(700);
+  o('불러오는 화면에 게임 풍경'+n,await p.evaluate(()=>{const W=document.querySelector('.wait'),i=W.querySelector('.wbg'),r=W.querySelector('.roll').getBoundingClientRect(),t=W.querySelector('p').getBoundingClientRect();return i.offsetHeight==innerHeight&&/kart/.test(i.currentSrc)&&r.top>=0&&(innerWidth>innerHeight||t.bottom<innerHeight*.62)&&t.top>=r.bottom-20}));await p.screenshot({path:OUT+`wait_${w}.png`});go();o('오류 없음'+n,!p.errs.length,p.errs[0]);await p.context().close()}));
+ {const fs=require('fs'),src=fs.readFileSync(__dirname+'/../js/games.js','utf8'),ids=[...src.matchAll(/^  g\('(\w+)'.*$/gm)].filter(m=>!/off:true|off:1/.test(m[0])).map(m=>m[1]);o('보이는 게임마다 그림이 있음',ids.length>8&&ids.every(i=>fs.existsSync(__dirname+`/../art/l_${i}.webp`)&&fs.existsSync(__dirname+`/../art/w_${i}.webp`)),ids.join())}
+ await b.close();srv.close();process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

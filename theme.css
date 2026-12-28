@@ -14,7 +14,11 @@ canvas:not(#cv){position:relative;background:center/100% 100% no-repeat;transfor
 canvas.live{background-image:none!important}
 @keyframes breath{50%{transform:scale(1.025,.98)}}
 /* 불러오는 중, 닉네임 */
-.wait{position:absolute;inset:0;padding-top:34vh;font:21px var(--pop)}.wait .roll{width:120px}
+.wait{position:absolute;inset:0;overflow:hidden;padding-top:15vh;font:25px var(--pop);color:#fff;-webkit-text-stroke:6px #5b2a10;paint-order:stroke fill;stroke-linejoin:round}.wait .roll{position:relative;width:110px}.wait p{position:relative}.wbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;animation:wbg 7s ease-out both}@keyframes wbg{0%{opacity:0;transform:scale(1.08)}6%{opacity:1}100%{transform:none}}.wait .go{position:relative;-webkit-text-stroke:5px var(--ol,#9a2413)}
+@media(orientation:landscape){.wait:has(.wbg) .roll{position:absolute;left:66px;bottom:56px;width:84px}.wait:has(.wbg) p{position:absolute;left:32px;bottom:14px;margin:0}}
+/* 앱을 켤 때 처음 보이는 그림. js/boot.js가 준비가 끝나면 걷는다 */
+#splash{position:fixed;inset:0;z-index:99;overflow:hidden;background:linear-gradient(#5dbcf5,#d9f3ff 48%,#a2dd55 74%);transition:opacity .38s,transform .38s}#splash.off{opacity:0;transform:scale(1.05);pointer-events:none}#splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}#splash i{position:absolute;left:50%;bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px));width:min(210px,54vw);height:16px;margin-left:calc(min(210px,54vw)/-2);border-radius:99px;background:#fffef8;box-shadow:0 3px 0 #0002,inset 0 0 0 3px #fffef8;overflow:hidden}#splash i::after{content:"";position:absolute;inset:4px;border-radius:99px;background:#ff5a45;transform-origin:0 50%;animation:load 1.7s cubic-bezier(.2,.7,.3,1) both}@keyframes load{0%{transform:scaleX(.04)}100%{transform:scaleX(1)}}
+html.calm :is(.wbg,#splash i::after){animation:none}html.calm #splash.off{transform:none}
 .roll{animation:roll 1.5s linear infinite}@keyframes roll{0%{transform:translateX(-46px) rotate(-90deg)}50%{transform:translateX(46px) rotate(90deg)}100%{transform:translateX(-46px) rotate(-90deg)}}
 #gate{flex-direction:column;align-items:center;justify-content:flex-start;padding-top:max(16px,7vh);background:#ff5a45}#gate .roll{flex:none;width:120px;margin-bottom:6px}#gate .card{flex:none}
 #gate h2{font-size:29px;-webkit-text-stroke-width:0;filter:none;color:#d9321f}#nick,#rcode{border-radius:99px;border-color:var(--brown);text-align:center}

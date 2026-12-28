@@ -31,7 +31,8 @@ export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null
 if(store.get('tofu-best')&&!store.get('tofu-best-easy'))store.set('tofu-best-easy',store.get('tofu-best'));
 
 const report=createReport({store,url:firebase?.databaseURL}),stats=createStats({store,url:firebase?.databaseURL});stats.visit();
-const ids=boards,account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),faces=firebase?createFaces({account,store,cfg:firebase,face:()=>skins.face||skins.worn('tofu')}):null,ranking=rank.open=createRanking({store,rank,games,faces}),WAIT=g=>`<div class="wait" style="background:${g.colors[0]}"><img class="roll" src="${g.face}" alt=""><p>불러오는 중</p></div>`;
+const ids=boards,account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),faces=firebase?createFaces({account,store,cfg:firebase,face:()=>skins.face||skins.worn('tofu')}):null,ranking=rank.open=createRanking({store,rank,games,faces}),// 불러오는 화면: 그 게임의 풍경(art/l_, 눕히면 w_) 위로 캐릭터가 굴러간다. 그림은 tests/mock/art.html이 그린다
+  waiting=(tall,wide,color,face,text)=>`<div class="wait" style="background:${color}"><picture><source media="(orientation:landscape)" srcset="art/${wide}.webp"><img class="wbg" src="art/${tall}.webp" alt=""></picture><img class="roll" src="${face}" alt=""><p>${text}</p></div>`,WAIT=g=>waiting(g.off?'w_'+g.id:'l_'+g.id,'w_'+g.id,g.colors[0],g.face,'불러오는 중');
 let cur=null,token=0;
 // ---- 스킨. 화면(closet.js)은 처음 열 때 불러온다. 대표 캐릭터를 바꿨으면 닫을 때 친구에게도 알린다
 let rich='',view=null,closet=null,shown='';const skins=createSkins({store,account,endless:()=>!!rich&&rich==account.user?.uid,changed:()=>dress(),wore:()=>createPlan(store,account.now).did('wear')});
@@ -72,7 +73,7 @@ $('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t)open(
 // ---- 한입타운. 다 자란 작물이 있으면 탭에 빨간 점이 뜬다. 로그인하지 않은 사람의 한입타운은 이 기기에만 있다. visiting은 놀러 간 친구의 번호
 let farm=null,visiting='';const dot=()=>$('myfarm').classList.toggle('dot',news(store,account.now).ripe>0);
 function closeFarm(){farm?.destroy?.();farm=null;visiting='';$('farm').hidden=true;$('farm').replaceChildren()}
-async function openFarm(id=''){const me=farm={},el=$('farm');visiting=id;light(id?'friends':'farm');if(!id)$('myfarm').classList.remove('dot');$('gift')?.remove();el.hidden=false;el.innerHTML='<div class="wait" style="color:#5b2a10"><img class="roll" src="games/tofu/face.webp" alt=""><p>한입타운 가는 중</p></div>';
+async function openFarm(id=''){const me=farm={},el=$('farm');visiting=id;light(id?'friends':'farm');if(!id)$('myfarm').classList.remove('dot');$('gift')?.remove();el.hidden=false;el.innerHTML=waiting('l_farm','party','#7fcdf2','games/tofu/face.webp','한입타운 가는 중');
   try{const m=await import('./farm/farm.js');
     if(id){if(!account.user)return panel(el,'친구 한입타운','로그인하면 친구 한입타운에 놀러 갈 수 있어요.',login.buttons());let f;try{f=await friends.farmOf(id)}catch(e){console.warn(e);if(e.status!=403)report('visit',e);if(farm==me)panel(el,'한입타운에 들어가지 못했어요',e.status==403?'서로 친구일 때만 놀러 갈 수 있어요.':e.say||'인터넷 연결을 확인해 주세요.',button('친구 목록으로',()=>open('multi')));return}
       if(farm!=me)return;farm=m.mount(el,{store:{get:k=>k=='farm'?f.farm:store.get(k),set(){}},nick:f.nick,pals:[],clock:account.now,visit:()=>open('multi'),wave:{done:createPlan(store,account.now).sea.waved(id),async go(){await friends.wave(id);createPlan(store,account.now).sea.wave(id)}}});return}
@@ -140,7 +141,7 @@ const boot=d=>{if(d?.id&&!location.hash)history.replaceState(null,'','#'+d.id);i
 async function begin(d){
   // 초대 링크로 와서 카카오에 다녀오면 화면이 새로 열린다. 친구 코드를 다시 채워 준다
   if(!account.user&&store.get('from'))pals?.invite(store.get('from'));
-  if(account.returning()){$('stage').hidden=false;$('hub').hidden=true;$('stage').innerHTML='<div class="wait" style="background:#ffcf33;color:#5b2a10"><img class="roll" src="games/tofu/face.webp" alt=""><p>로그인하는 중</p></div>';let t='';
+  if(account.returning()){$('stage').hidden=false;$('hub').hidden=true;$('stage').innerHTML=waiting('l_farm','party','#7fcdf2','games/tofu/face.webp','로그인하는 중');let t='';
     try{const r=await account.finish();if(r=='left')t='탈퇴했어요. 순위와 기록, 한입타운을 모두 지웠어요. 그동안 고마웠어요!'}catch(e){console.warn(e);report('login',e);t=e.say||'로그인하지 못했어요. 다시 해주세요.'}
     $('stage').innerHTML='';$('stage').hidden=true;if($('gate').hidden)boot(d);if(t)login.note(t);return}
   boot(d);account.start().catch(e=>console.warn('account',e)).then(()=>setTimeout(look,2500))}
