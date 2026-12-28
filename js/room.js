@@ -8,7 +8,7 @@ import {openGuide} from './guide.js';
 import {itemsOf} from './items.js';
 import {kartRow} from './kartparts.js';
 import {kartCode,myKart} from '../games/kart/garage.js';
-export function createRoomUI({el,games,all,nick,face=()=>'',wear=()=>'',store,launch,setHash,goHome,solo=()=>{},below,sheet,ask,shutSheet,report}){
+export function createRoomUI({el,games,all,nick,face=()=>'',wear=()=>'',store,launch,setHash,goHome,solo=()=>{},below,sheet,ask,shutSheet,report,crew=null,call=null}){
   let room=null,busy=false,played=0,inGame=false,draft='',seen=0;
   const h=(tag,cls,text,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;e.append(...kids);return e};
   const btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
@@ -58,10 +58,18 @@ export function createRoomUI({el,games,all,nick,face=()=>'',wear=()=>'',store,la
   // 대기실은 스크롤 없이 화면 하나에 들어간다. 남는 높이는 놀이터가 쓴다
   let view=null;
   function shell(r){if(view?.room==r&&view.card.isConnected)return view;const c=h('div','card lobby'),bar=h('div','rtop'),code=btn('rcodebox',null,()=>people(r)),count=h('small'),rest=h('div','rrest'),yard=createYard(r);code.append(count,h('b','',r.code));code.setAttribute('aria-haspopup','dialog');
-    const inv=btn('rinv','초대',async()=>{const d={title:'한입 게임',text:`한입 게임 같이 하자! 방 번호 ${r.code}`,url:inviteLink(r.code)};
+    const inv=btn('rinv','초대',()=>invite(r));inv.id='rinv';inv.setAttribute('aria-label','친구 초대하기');inv.setAttribute('aria-haspopup','dialog');
+    const old=async()=>{const d={title:'한입 게임',text:`한입 게임 같이 하자! 방 번호 ${r.code}`,url:inviteLink(r.code)};
       try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e.name=='AbortError')return}
-      try{await navigator.clipboard.writeText(d.text+' '+d.url);yard.note('초대 링크를 복사했어요. 카톡에 붙여넣어 주세요!')}catch{yard.note('친구에게 방 번호 '+r.code+' 를 알려주세요')}});inv.id='rinv';inv.setAttribute('aria-label','초대 링크 보내기');
-    bar.append(btn('rback','나가기',leave),code,inv);c.append(yard.el,rest);el.replaceChildren(yard.bg,bar,c);return view={room:r,card:c,count,yard,rest}}
+      try{await navigator.clipboard.writeText(d.text+' '+d.url);yard.note('초대 링크를 복사했어요. 카톡에 붙여넣어 주세요!')}catch{yard.note('친구에게 방 번호 '+r.code+' 를 알려주세요')}};
+    bar.append(btn('rback','나가기',leave),code,inv);c.append(yard.el,rest);el.replaceChildren(yard.bg,bar,c);return view={room:r,link:old,card:c,count,yard,rest}}
+  // 초대하기: 친구 목록에서 바로 부르거나, 전처럼 링크를 보낸다
+  function invite(r){sheet('친구 초대하기',(c,close)=>{const list=h('div','rpeople rcall pals2'),note=h('p','lnote'),say=t=>{note.textContent=t};note.setAttribute('role','status');c.classList.add('callbox');
+    c.append(h('h2','','친구 초대하기'),list,note,btn('go sec rlink','링크로 초대하기',()=>{close();view?.link()}),h('p','lnote',`방 번호 ${r.code}를 알려줘도 들어올 수 있어요.`));
+    const load=async()=>{list.replaceChildren(h('p','','친구를 불러오는 중'));let l;try{l=await crew?.()}catch(e){console.warn('crew',e);if(list.isConnected)list.replaceChildren(h('p','','친구를 불러오지 못했어요.'),btn('mini2','다시 불러오기',load));return}
+      if(!list.isConnected)return;if(!l){list.replaceChildren(h('p','','로그인하고 친구를 추가하면 여기서 바로 초대할 수 있어요.'));return}if(!l.length){list.replaceChildren(h('p','','아직 친구가 없어요. 친구 탭에서 추가하면 여기서 바로 초대할 수 있어요.'));return}
+      list.replaceChildren(...l.map(x=>{const row=h('div','prow'),n=h('span'),b=btn('mini2 pyes','초대',async()=>{if(b.ariaDisabled=='true')return;/* disabled로 하면 초점이 사라져서 Esc나 뒤로 가기로 창이 안 닫힌다 */b.ariaDisabled='true';b.textContent='보내는 중';try{await call.send(x.id,r.code);b.textContent='보냈어요';say(x.on||!x.text?`${x.nick} 님의 화면에 초대가 떠요.`:`${x.nick} 님은 지금 접속하지 않았어요. 2분 안에 들어오면 초대가 보여요. 급하면 링크를 보내 주세요.`);setTimeout(()=>{b.ariaDisabled='false';b.textContent='다시 초대'},10000)}catch(e){console.warn('call',e.message);b.ariaDisabled='false';b.textContent='초대';say('초대를 보내지 못했어요. 조금 뒤에 다시 하거나 링크로 초대해 주세요.')}});
+        n.append(h('b','',x.nick));if(x.text)n.append(h('small',x.on?'on':'',x.text));b.setAttribute('aria-label',x.nick+' 초대하기');row.dataset.id=x.id;row.append(x.face2,n);if(x.room==r.code)row.append(h('small','rhere','함께 있어요'));else row.append(b);return row}))};load()})}
   // 방에 있는 사람 보기: 가리기, 신고하기, 방장은 내보내기. 닉네임은 textContent로만 넣는다
   async function people(r){const yard=view.yard,can=r.host&&!r.meta.quick&&Object.keys(r.players).length>1&&await r.canKick();if(room!=r||inGame)return;
     sheet('방에 있는 사람',(c,close)=>{const list=h('div','rpeople'),note=h('p','lnote');note.setAttribute('role','status');

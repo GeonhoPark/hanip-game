@@ -19,6 +19,7 @@ import {createScene} from './scene.js';
 import {createFriends,createFriendsUI} from './friends.js';
 import {createInvites} from './invites.js';
 import {createOnline} from './online.js';
+import {createCalls} from './calls.js';
 import {createSkins,artOf} from './skins.js';
 import {keep,freshen} from './update.js';
 import {createReport} from './report.js';
@@ -86,8 +87,11 @@ function button(text,f){const b=document.createElement('button');b.className='go
 const retry=(el,e)=>{const p=document.createElement('p');p.className='lnote';p.textContent='까닭: '+(e?.status||e?.code||e?.name||'모름');panel(el,'한입타운을 불러오지 못했어요',e?.status?'서버가 한입타운을 주지 않았어요. 잠시 뒤 다시 해주세요.':'인터넷 연결을 확인해 주세요.',button('다시 해보기',()=>location.reload()),p)};
 // ---- 친구. 새 신청이 있으면 친구 탭에 빨간 점이 뜬다
 // 친구에게 보일 내 상태. 방에 있으면 방 번호도 알려서 친구가 바로 들어올 수 있다
-const friends=account.enabled?createFriends({account,nick:()=>entered,face:()=>skins.face,listed:l=>online?.know(l),dropped:id=>online?.drop(id)}):null,online=friends&&canMulti?createOnline({store,url:firebase.databaseURL,account,friends:()=>friends.list(),where:()=>rooms.room?{d:'room',r:rooms.code}:cur?{d:cur.id}:farm&&!visiting?{d:'farm'}:{d:'on'}}):null;if(online)account.leaving(online.purge);
+const friends=account.enabled?createFriends({account,nick:()=>entered,face:()=>skins.face,listed:l=>{online?.know(l);calls?.know(l)},dropped:id=>online?.drop(id)}):null,online=friends&&canMulti?createOnline({store,url:firebase.databaseURL,account,friends:()=>friends.list(),where:()=>rooms.room?{d:'room',r:rooms.code}:cur?{d:cur.id}:farm&&!visiting?{d:'farm'}:{d:'on'}}):null;if(online)account.leaving(online.purge);
 const pals=friends&&createFriendsUI({account,net:friends,login,ask:login.ask,online,store,names:Object.fromEntries(all.map(g=>[g.id,g.title])),join:code=>open('r'+code),visit:id=>open('visit-'+id),waiting:n=>$('friends').classList.toggle('dot',n>0)});
+// 게임을 하는 중에는 초대를 띄우지 않는다. 시작 화면, 멈춤 화면, 결과 화면에서는 띄운다
+const playing=()=>!!cur&&(!cur.inst||!!cur.multi||!['#start','#over','#pausebox'].some(s=>$('stage').querySelector(s)?.offsetParent));
+const calls=pals&&canMulti?createCalls({url:firebase.databaseURL,account,face:pals.face,names:Object.fromEntries(all.map(g=>[g.id,g.title])),here:()=>rooms.code||'',busy:()=>playing()||!$('gate').hidden,join:code=>open('r'+code)}):null;if(calls)account.leaving(calls.purge);
 let peeked='';function peek(){const id=account.user?.uid||'';if(!friends||peeked==id)return;peeked=id;$('friends').classList.remove('dot');if(id)invites?.read().catch(e=>console.warn('invites',e.message));if(id)friends.list().then(l=>{if(peeked==id)$('friends').classList.toggle('dot',l.some(x=>!x.ok&&!x.mine))}).catch(e=>{peeked='';console.warn('friends',e)})}
 // ---- 로그인이 바뀌었을 때 화면을 맞춘다
 const again=()=>{if(!$('gate').hidden||cur||!entered)return;peek();if(farm){const id=visiting;closeFarm();openFarm(id)}else if(!$('hub').hidden)view.show(tab);else if(/^#multi$/.test(location.hash))pals?.draw();drawWho();dot()};
@@ -132,7 +136,7 @@ function stop(){cur?.inst?.destroy();cur=null;$('stage').innerHTML='';$('stage')
 async function launch(g,make){const my=++token;music.play(g?g.id:'home');stop();closeFarm();if(!g)return;view.played(g.id);$('hub').hidden=true;$('stage').hidden=false;$('stage').innerHTML=WAIT(g);paint(g);cur={id:g.id,multi:true};
   try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,rank,match:make,back:rooms.back,leave:rooms.leave})}
   catch(e){console.error(e);report('game',e);if(my==token)rooms.back()}}
-const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,face:()=>skins.face,wear:()=>skins.worns,store,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,solo:id=>open(id),below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report});
+const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,face:()=>skins.face,wear:()=>skins.worns,store,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,solo:id=>open(id),below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report,call:calls,crew:async()=>account.user&&pals?(await pals.crew()).map(x=>({...x,face2:pals.face(x,x.on?'on':x.text?'off':'')})):null});
 $('friends').hidden=!canMulti;
 addEventListener('hashchange',()=>{if(entered)route()});
 const hot=window.claude?.hot;

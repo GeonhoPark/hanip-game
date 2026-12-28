@@ -83,6 +83,19 @@
         ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f,]{1,1000}$/)"
       }
     },
+    "calls": {
+      "$to": {
+        ".read": "auth != null && auth.uid == $to",
+        ".write": "auth != null && auth.uid == $to && !newData.exists()",
+        "$from": {
+          ".write": "auth != null && $to != $from && (auth.uid == $from && auth.token.firebase.sign_in_provider != 'anonymous' && (!newData.exists() || !data.exists() || data.child('t').val() < now - 8000) || auth.uid == $to && !newData.exists())",
+          ".validate": "$to.length <= 128 && newData.hasChildren(['t', 'r'])",
+          "t": { ".validate": "newData.val() == now" },
+          "r": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}$/) && root.child('rooms/' + newData.val() + '/meta').exists()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "online": {
       "$to": {
         ".read": "auth != null && auth.uid == $to",

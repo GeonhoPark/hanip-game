@@ -49,6 +49,8 @@ export function createFriendsUI({account,net,login,ask,visit,waiting,online,stor
   setInterval(async()=>{if(document.hidden||!account.user||!friends.length||!page&&!(box?.isConnected&&box.offsetParent))return;const my=run,s=await status();if(my!=run)return;if(s)state=s;
     // 누르고 있는 단추가 바뀌면 누른 것이 사라진다
     if(sign()!=seen&&!document.querySelector('.pals2 :active'))show()},15000);
+  // 방에서 부를 친구들. 접속한 친구가 먼저다. 접속 상태를 숨겼으면 친구의 상태도 모른다
+  async function crew(){const[l,s]=await Promise.all([net.list(),status()]),pal=l.filter(x=>x.ok),st=s||{};return order(pal,st,favs(),now()).map(x=>({...x,on:isOn(st[x.id],now()),text:doing(st[x.id],now(),names),room:roomOf(st[x.id],now())}))}
   function panel(){look=true;box=h('div','pals2');draw();return box}
   function draw(msg=''){if(!box)return;const my=++run;paint=null;box.replaceChildren();
     if(!account.user){const c=card('','내 친구');c.append(h('p','',draft?`친구가 초대했어요! 처음 가입하고 게임 ${PLAYS}판을 하면 동전 ${WELCOME.toLocaleString()}개를 받아요.`:'로그인하면 친구를 추가하고 서로의 한입타운에 놀러 갈 수 있어요.'),btn('go sec','로그인하고 친구 추가',()=>login.open('로그인하면 친구를 추가하고 서로의 한입타운에 놀러 갈 수 있어요.')));box.append(c);return}
@@ -93,4 +95,4 @@ export function createFriendsUI({account,net,login,ask,visit,waiting,online,stor
       if(online?.hidden)list.append(h('p','cnote','접속 상태를 숨기고 있어서 친구의 상태도 보이지 않아요. 설정에서 바꿀 수 있어요.'))};
     el.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')return close();if(e.key=='Tab'){const f=[...el.querySelectorAll('button,input')].filter(x=>x.offsetParent),a=document.activeElement;if(e.shiftKey?a==f[0]:a==f.at(-1)){e.preventDefault();f.at(e.shiftKey?-1:0).focus()}}};
     addEventListener('hashchange',close,{signal:off.signal});head.append(b,title);body.append(find,chips,list);el.append(head,body);page={close,paint:draw};draw();document.body.append(el);b.focus({preventScroll:true})}
-  return{panel,draw,async share(){try{return await share2(code||=await net.myCode())}catch(e){return fail(e)}},invite(c){draft=c},close:()=>page?.close()}}
+  return{panel,draw,crew,face,async share(){try{return await share2(code||=await net.myCode())}catch(e){return fail(e)}},invite(c){draft=c},close:()=>page?.close()}}
