@@ -5,7 +5,7 @@
 import {all} from './games.js';
 import {dayOf} from './farm/sea.js';
 export const GOAL=30,PRIZE=2000;// 달 선물에 드는 도장, 그달 스킨이 없거나 이미 있을 때 대신 받는 동전
-export const POOL=[['tofu','kimbap','shrimp'],['pancake','mandu','fridge','chef'],['pang','tok']];
+export const POOL=[['tofu','kimbap','shrimp','kart'],['pancake','mandu','fridge','chef'],['pang','tok']];
 export const NAMES={d:'일일',w:'주간',m:'월간'};
 const IDS=all.map(g=>g.id),OPEN=all.filter(g=>!g.off).map(g=>g.id),title=id=>all.find(g=>g.id==id).title,BIG={d:'D',w:'W',m:'M'};
 export const weekOf=day=>Math.floor((day+3)/7);
