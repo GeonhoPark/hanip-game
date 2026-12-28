@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>한입 카트 시안</title><meta name="claude:search" content="음식 캐릭터들이 소풍 식탁 위를 달리는 3D 카트 경주 게임 시안. 캐릭터를 고르고 컴퓨터 상대 5명과 두 바퀴를 달리며 미끄러지기와 아이템을 쓰고, 끝나면 순위가 나온다. 자동 운전으로 구경할 수도 있다. Playable 3D kart racing prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#43200f;--red:#e23c20;--big:"Black Han Sans","Noto Sans KR",sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#9fdcf4}
+body{font:700 16px/1.4 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;color:var(--ink);word-break:keep-all;user-select:none;-webkit-user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}button:focus-visible{outline:4px solid #2a58ff;outline-offset:2px}
+.out{color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;stroke-linejoin:round;font-family:var(--big);font-weight:400}
+#hud{position:fixed;inset:0;pointer-events:none}
+#pos{position:absolute;left:16px;top:10px;font-size:58px;line-height:1}#pos small{font-size:26px}
+#lap{position:absolute;left:18px;top:74px;font-size:22px}
+#map{position:absolute;right:12px;top:12px;width:104px;height:104px}
+#say{position:absolute;left:0;right:0;top:21%;text-align:center;font-size:32px}#say.count{font-size:110px;line-height:1}
+#pad button{position:absolute;pointer-events:auto;border-radius:50%;background:#fff9;box-shadow:inset 0 0 0 3px #fff,0 4px 0 #0002;display:grid;place-items:center;width:80px;height:80px}
+#pad button:active,#pad button.on{background:#ffd23f}
+#L{left:14px;bottom:26px}#R{left:104px;bottom:26px}#D{right:14px;bottom:26px;width:92px!important;height:92px!important;font-size:17px}#I{right:24px;bottom:132px;width:74px!important;height:74px!important}
+#pad svg{width:44px;height:44px;pointer-events:none}#I svg{width:50px;height:50px}#I:not(.has){opacity:.55}
+#bar{position:absolute;right:20px;bottom:8px;width:80px;height:10px;border-radius:9px;background:#0003;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#38a8ff}
+#quit{position:absolute;right:12px;top:122px;pointer-events:auto;min-height:44px;padding:0 16px;border-radius:99px;background:#fffc}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);background:#fffaf0;border-radius:28px 28px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));display:grid;gap:12px}
+.sheet h1,.sheet h2{font:400 34px/1.1 var(--big);text-align:center}
+#who{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#who button{background:#ffe9bd;border-radius:16px;aspect-ratio:1;padding:3px;min-height:44px}#who button[aria-pressed=true]{background:#ffc83d;box-shadow:0 0 0 3px var(--red)}#who img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.go{min-height:60px;border-radius:20px;background:var(--red);color:#fff;font:400 26px var(--big);box-shadow:0 5px 0 #a82a14}.alt{min-height:52px;border-radius:18px;background:#ffe0a0;font-size:18px;font-weight:900}
+.how{font-size:15px;text-align:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#rank{list-style:none;padding:0;display:grid;gap:5px}#rank li{display:grid;grid-template-columns:34px 38px 1fr auto;gap:8px;align-items:center;background:#fff;border-radius:14px;padding:3px 14px 3px 6px;font-size:16px}#rank b{font:400 22px var(--big);text-align:center}#rank img{width:38px;height:38px;object-fit:contain;display:block}#rank .me{background:#ffd76a}
+@media(max-height:480px){.sheet{left:auto;right:0;transform:none;width:min(380px,52%);max-height:100%;overflow:auto;border-radius:24px 0 0 24px;bottom:auto;top:0;height:100%;align-content:center;gap:8px;padding:10px 14px}.sheet h1,.sheet h2{font-size:26px}.go{min-height:50px}.alt{min-height:44px;font-size:16px}.how{font-size:14px}#rank{gap:3px}#rank li{padding-block:0;font-size:14px}#rank img{height:30px}#pos{font-size:44px}#lap{top:56px;font-size:18px}#map{width:84px;height:84px}#quit{top:100px}#say.count{font-size:80px}#I{right:122px;bottom:30px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud" hidden><div id="pos" class="out"></div><div id="lap" class="out"></div><canvas id="map" width="208" height="208"></canvas><div id="say" class="out" role="status"></div>
+<div id="pad"><button id="L" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="M16 4 7 12l9 8z" fill="#43200f"/></svg></button><button id="R" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="m8 4 9 8-9 8z" fill="#43200f"/></svg></button><button id="I" aria-label="아이템"></button><button id="D">미끄럼</button><div id="bar"><i></i></div></div><button id="quit">그만하기</button></div>
+<section class="sheet" id="menu"><h1>한입 카트</h1><div id="who"></div><p class="how" id="how"></p><button class="go" id="start">달리기</button><button class="alt" id="watch">자동 운전으로 구경하기</button><p class="how" id="load">시안이에요. 상대 5명은 컴퓨터예요.</p></section>
+<section class="sheet" id="over" hidden><h2 id="won"></h2><ol id="rank"></ol><div class="two"><button class="alt" id="back">캐릭터 바꾸기</button><button class="go" id="again">한 번 더</button></div></section>
+<script type="module" src="kart.js"></script></body></html>
