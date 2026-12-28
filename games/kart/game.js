@@ -87,7 +87,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카�
   reset,key(c){if(c=='Space')useItem(me)},
   // 로비: 선택한 맵에서 가장 멋진 자리에 내 카트를 세워 두고 천천히 돌린다
   idle(dt){if(raced){raced=false;lobby.home()}for(const k of K)k.g.visible=k.me;const p=spot(SEAT.i,SEAT.d);Object.assign(me,{x:p.x,y:p.y,z:p.z,i:SEAT.i});if(!lobby.held){twist*=.93;turnTo+=twist+(calm?0:dt*.32)}world(dt);pose(me,0);const f=dir(SEAT.i);me.g.rotation.set(0,f.h+SEAT.turn+turnTo,0)},
-  shift(w,h){const b=lobby.box;return[w/2-(b.x+b.w/2),h/2-(b.y+b.h/2)]},back:()=>G.mode=='menu'&&lobby.back(),board:()=>set.way=='speed'?'kartspeed':'kart',
+  menuShift(w,h){const b=lobby.box;return[w/2-(b.x+b.w/2),h/2-(b.y+b.h/2)]},stepBack:()=>G.mode=='menu'&&lobby.back(),rankId:()=>set.way=='speed'?'kartspeed':'kart',
   step(dt){raced=true;if(wait>0){const a=Math.ceil(wait);wait-=dt;if(wait<=0){G.say('출발!');tone(880,880,.4,.35,'triangle')}else if(Math.ceil(wait)!=a||a==4){if(Math.ceil(wait)<4){G.say(String(Math.ceil(wait)));tone(440,440,.15,.3,'triangle')}}for(const k of K)pose(k,dt)}
    else race(dt);world(dt);if(bot>0)bot-=dt;if(!G.tut&&!me.end)G.score=score();hud();if(ended>0&&(ended-=dt)<=0)G.end()},
   endStart(){me.look?.(rank.indexOf(me)<3?'happy':'sad')},
