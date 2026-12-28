@@ -16,6 +16,7 @@ import {openSettings} from './settings.js';
 import {applyCalm} from './prefs.js';
 import {createScene} from './scene.js';
 import {createFriends,createFriendsUI} from './friends.js';
+import {createOnline} from './online.js';
 import {faceArt} from './social.js';
 import {keep,freshen} from './update.js';
 import {createReport} from './report.js';
@@ -49,7 +50,7 @@ const support=firebase?.databaseURL?createSupport({store,url:firebase.databaseUR
 let replies=0,desk=null;const mark=n=>{replies=n;$('gear').classList.toggle('dot',n>0);$('gear').setAttribute('aria-label',n?`설정, 문의 답변 ${n}개`:'설정')},look=()=>support?.waiting().then(mark).catch(e=>console.warn('support',e.message));
 let looked=0;addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-looked>6e5){looked=Date.now();look()}});
 const center=async page=>{try{desk??=(await import('./center.js')).createCenter({support,login,account,settings:()=>setup(),seen:mark});desk.open(page)}catch(e){console.warn(e);report('center',e);login.note('고객센터를 열지 못했어요. 인터넷을 확인하고 다시 해주세요.')}};
-let view=null;const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup(),swapped:()=>again()});const setup=()=>openSettings({sheet:login.sheet,store,help:support&&{count:replies,open:()=>center()},changed:k=>{sky();music.refresh()}});const hills=createScene($('hub'),account.now);function sky(){hills();view?.sky();$('hub').classList.toggle('still',store.get('look')=='basic')}applyCalm();sky();$('gear').onclick=setup;rank.login=()=>login.open('로그인하면 지금 기록이 순위에 올라가요.');
+let view=null;const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup(),swapped:()=>again()});const setup=()=>openSettings({sheet:login.sheet,store,seen:!!online&&!!account.user,help:support&&{count:replies,open:()=>center()},changed:k=>{if(k=='set-seen'){online?.changed();if(location.hash=='#multi')pals?.draw()}sky();music.refresh()}});const hills=createScene($('hub'),account.now);function sky(){hills();view?.sky();$('hub').classList.toggle('still',store.get('look')=='basic')}applyCalm();sky();$('gear').onclick=setup;rank.login=()=>login.open('로그인하면 지금 기록이 순위에 올라가요.');
 $('who').onclick=()=>account.enabled?login.profile():ask();$('nlogin').onclick=()=>login.open('전에 쓰던 방법으로 로그인하면 기록과 농장을 다시 불러와요.');
 $('nick').oninput=()=>{$('nerr').textContent=''};
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다
@@ -73,13 +74,15 @@ function panel(el,title,text,...more){const d=document.createElement('div'),c=do
 function button(text,f){const b=document.createElement('button');b.className='go';b.textContent=text;b.onclick=f;return b}
 const retry=(el,e)=>{const p=document.createElement('p');p.className='lnote';p.textContent='까닭: '+(e?.status||e?.code||e?.name||'모름');panel(el,'농장을 불러오지 못했어요',e?.status?'서버가 농장을 주지 않았어요. 잠시 뒤 다시 해주세요.':'인터넷 연결을 확인해 주세요.',button('다시 해보기',()=>location.reload()),p)};
 // ---- 친구. 새 신청이 있으면 친구 탭에 빨간 점이 뜬다
-const friends=account.enabled?createFriends({account,nick:()=>entered}):null,pals=friends&&createFriendsUI({account,net:friends,login,ask:login.ask,visit:id=>open('visit-'+id),waiting:n=>$('friends').classList.toggle('dot',n>0)});
+// 친구에게 보일 내 상태. 방에 있으면 방 번호도 알려서 친구가 바로 들어올 수 있다
+const friends=account.enabled?createFriends({account,nick:()=>entered,listed:l=>online?.know(l),dropped:id=>online?.drop(id)}):null,online=friends&&canMulti?createOnline({store,url:firebase.databaseURL,account,friends:()=>friends.list(),where:()=>rooms.room?{d:'room',r:rooms.code}:cur?{d:cur.id}:farm&&!visiting?{d:'farm'}:{d:'on'}}):null;if(online)account.leaving(online.purge);
+const pals=friends&&createFriendsUI({account,net:friends,login,ask:login.ask,online,store,names:Object.fromEntries(all.map(g=>[g.id,g.title])),join:code=>open('r'+code),visit:id=>open('visit-'+id),waiting:n=>$('friends').classList.toggle('dot',n>0)});
 let peeked='';function peek(){const id=account.user?.uid||'';if(!friends||peeked==id)return;peeked=id;$('friends').classList.remove('dot');if(id)friends.list().then(l=>{if(peeked==id)$('friends').classList.toggle('dot',l.some(x=>!x.ok&&!x.mine))}).catch(e=>{peeked='';console.warn('friends',e)})}
 // ---- 로그인이 바뀌었을 때 화면을 맞춘다
 const again=()=>{if(!$('gate').hidden||cur||!entered)return;peek();if(farm){const id=visiting;closeFarm();openFarm(id)}else if(!$('hub').hidden)view.show(tab);else if(/^#multi$/.test(location.hash))pals?.draw();drawWho();dot()};
 account.listen((what,x)=>{const n=nickOf(store);if(what=='in')look();
   if(what=='sync'){document.querySelector('.fnet')?.remove();if(x.nick&&!naming){entered=n;if(!n){if(!x.entering)ask(()=>route());return}drawWho()}if(x.farm&&farm&&!visiting)again();peek();if(x.lost&&!cur&&!rooms.room&&$('gate').hidden)login.swap();return}
-  if(what=='out'){login.close();desk?.close();mark(0);entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
+  if(what=='out'){login.close();desk?.close();pals?.close();mark(0);entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
   // 처음 로그인한 사람은 닉네임을 정한 다음에 순위로 옮긴다
   entered=n;const go=()=>{rank.carry(ids,account.bests()).then(()=>{for(const b of document.querySelectorAll('.rkin')){b.disabled=true;b.textContent='순위에 올렸어요'}}).catch(e=>console.warn('carry',e));again()};if(!n){const f=after;ask(()=>{(f||(()=>route()))();go()});return}
   drawWho();if(!$('gate').hidden){$('gate').hidden=true;const f=after;after=null;f?.()}go()});
@@ -96,7 +99,7 @@ async function route(data){
   const g=games.find(x=>x.id==h);
   // 이미 열었거나 불러오는 중인 게임이면 그대로 둔다. 번호(token)를 올리면 불러오던 것이 버려져 화면이 멈춘다
   if(g&&cur&&!cur.multi&&cur.id==g.id)return;
-  const my=++token;music.play(g?g.id:h=='farm'||/^visit-/.test(h)?'farm':'home');if(h!='farm')closeFarm();dot();
+  const my=++token;music.play(g?g.id:h=='farm'||/^visit-/.test(h)?'farm':'home');if(h!='farm'||visiting)closeFarm();dot();
   if(canMulti&&/^(multi|r\d{4})$/.test(h)){if(h.slice(1)!=rooms.code||h=='multi')rooms.drop();stop();$('hub').hidden=true;drawCoins();light('friends');h=='multi'?rooms.entry():rooms.open(h.slice(1));return}
   rooms.drop();if(cur?.multi)stop();
   if(cur&&cur.id==g?.id)return;

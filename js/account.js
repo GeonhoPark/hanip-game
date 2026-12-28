@@ -2,7 +2,7 @@
 // 이 기기의 저장소(store)가 먼저 바뀌고, 바뀐 것을 조금 뒤에 서버로 올린다. 서버 쪽이 더 새로우면 서버 것을 받는다.
 // js/config.js의 login이 null이면 전부 꺼진다. 함께 하기의 방은 로그인과 상관없이 기기마다 따로 익명으로 들어간다(net.js).
 import {MODES,bestKey,allBoards} from './rules.js';
-import {socialDocs} from './social.js';
+import {socialDocs,palsIn} from './social.js';
 import {nameKey} from './names.js';
 import {native,googleToken} from './native.js';
 const json=s=>{try{return JSON.parse(s)||{}}catch{return{}}},say=m=>Object.assign(new Error(m),{say:m});
@@ -16,7 +16,7 @@ export function createAccount({store,cfg,ids}){
   if(on)store.set=(k,v)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v))mark()};
   function mark(){rev++;keep({dirty:true});clearTimeout(timer);timer=setTimeout(flush,2500)}
   const flush=()=>sync().catch(e=>{console.warn('save',e);clearTimeout(timer);timer=setTimeout(flush,30000)});
-  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','asks','sync','me','rank-token'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
+  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','asks','favs','sync','me','rank-token'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
 
   // ---- Firebase 계정
   let boot=null;const sdk=()=>boot??=(async()=>{const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);
@@ -67,7 +67,7 @@ export function createAccount({store,cfg,ids}){
   function begin(m){me=m;set('me',JSON.stringify(m));set('login-by',m.by);if(state().uid!=m.uid)set('sync',JSON.stringify({uid:m.uid,at:'',dirty:true}))}
   async function enter(user,by){const s=state();if(s.uid&&s.uid!=user.uid)wipe();begin({uid:user.uid,by});entering=true;
     await sync().catch(e=>{console.warn('first sync',e);clearTimeout(timer);timer=setTimeout(flush,30000)}).finally(()=>{entering=false});tell('in')}
-  async function erase(){for(const f of leaving)await f();const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api),n=srv??((await pull())[0].found?.fields?.nick?.stringValue||''),mine=n&&(await owners([nameDoc(n)]).catch(()=>new Map())).get(nameDoc(n))==me.uid;await api(root+':commit',{writes:[path(),...mine?[nameDoc(n)]:[],...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
+  async function erase(){const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api);for(const f of leaving)await f(palsIn(pals,me.uid));const n=srv??((await pull())[0].found?.fields?.nick?.stringValue||''),mine=n&&(await owners([nameDoc(n)]).catch(()=>new Map())).get(nameDoc(n))==me.uid;await api(root+':commit',{writes:[path(),...mine?[nameDoc(n)]:[],...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
     // 카카오의 연결 끊기 소식을 받은 서버가 먼저 지웠을 수도 있다
     await u.deleteUser(auth.currentUser).catch(e=>{if(!/user-not-found|user-token-expired/.test(e.code))throw e});wipe();set('login-by','');tell('out')}
   // 앱에서는 휴대폰의 계정 고르기 창이 준 표로 들어간다
@@ -81,7 +81,7 @@ export function createAccount({store,cfg,ids}){
 
   if(on&&typeof document!='undefined'){document.addEventListener('visibilitychange',()=>{if(!me)return;if(document.hidden){if(state().dirty&&cached&&!syncing){clearTimeout(timer);syncing=push({keepalive:true}).catch(()=>{}).finally(()=>{syncing=null})}}else if(state().dirty||slept()||performance.now()-last>30000)flush()});setInterval(()=>{if(me&&!document.hidden&&!syncing&&slept())flush()},5000);addEventListener('online',()=>me&&flush())}
   return{enabled:on,google:!!L?.google,kakao:!!K,get user(){return me},get lastBy(){return store.get('login-by')||''},token,api,root,listen:f=>ears.push(f),
-    // 탈퇴할 때 함께 지울 것(문의)
+    // 탈퇴할 때 함께 지울 것(문의, 접속 상태). 친구들의 번호를 받는다
     leaving:f=>leaving.push(f),
     // 서버 시계. 휴대폰 시계를 바꿔도 작물이 빨리 자라지 않는다
     now:()=>clock?clock.t+performance.now()-clock.p:Date.now(),

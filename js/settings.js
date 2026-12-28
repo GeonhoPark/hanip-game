@@ -2,15 +2,16 @@
 import {applyCalm,calm} from './prefs.js';
 import {app} from './update.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const SEEN=['set-seen','접속 상태',[['','친구에게 보이기'],['1','숨기기']],{'':'친구에게 초록 동그라미와 마지막 접속 시간이 보여요. 친구가 아니면 볼 수 없어요.',1:'친구에게 보이지 않아요. 나도 친구의 접속 상태를 볼 수 없어요.'}];
 const ROWS=()=>[['look','화질',[['','자동'],['rich','선명하게'],['basic','배터리 아끼기']],{'':'휴대폰에 맞춰 저절로 조절해요.',rich:'늘 가장 선명해요. 배터리를 더 쓰고, 느려질 수 있어요.',basic:'화질을 낮추고 가볍게 그려요.'}],
   ['tofu-mute','소리',[['','켜기'],['1','끄기']],{'':'',1:'효과음과 배경 음악이 모두 꺼져요.'}],
   ['set-music','배경 음악',[['','켜기'],['1','끄기']]],
   ['set-sky','하늘',[['','실제 시간'],['day','항상 낮'],['night','항상 밤']],{'':'홈과 농장의 하늘이 지금 시간처럼 바뀌어요.',day:'홈과 농장이 늘 낮이에요.',night:'홈과 농장이 늘 밤이에요.'}],
   ...calm.os?[]:[['set-calm','화면 움직임',[['','보통'],['1','줄이기']],{'':'',1:'화면이 흔들리거나 통통 튀는 효과를 줄여요.'}]]];
-export function openSettings({sheet,store,changed,help}){
+export function openSettings({sheet,store,changed,help,seen}){
   sheet('설정',(c,close)=>{c.classList.add('setbox');c.append(h('h2','','설정'));
     if(help){const b=h('button','sethelp'),i=new Image(),t=h('span','','고객센터');b.type='button';i.src='art/i_mail.webp';i.alt='';t.append(h('small','','도움말, 문의, 공지사항'));b.append(i,t);if(help.count)b.append(h('span','cnum','답변 '+help.count));b.onclick=()=>{close();help.open()};c.append(b)}
-    for(const[key,name,opts,notes]of ROWS()){const box=h('div','setrow'),seg=h('div','seg'),note=h('small'),now=()=>{const v=store.get(key)||'';return opts.some(o=>o[0]==v)?v:''};
+    for(const[key,name,opts,notes]of[...seen?[SEEN]:[],...ROWS()]){const box=h('div','setrow'),seg=h('div','seg'),note=h('small'),now=()=>{const v=store.get(key)||'';return opts.some(o=>o[0]==v)?v:''};
       box.setAttribute('role','group');box.setAttribute('aria-label',name);note.setAttribute('role','status');
       const draw=()=>{for(const b of seg.children)b.setAttribute('aria-pressed',b.dataset.v==now());note.textContent=notes?.[now()]||''};
       for(const[v,t]of opts){const b=h('button','',t);b.type='button';b.dataset.v=v;b.onclick=()=>{store.set(key,v);applyCalm();draw();changed?.(key)};seg.append(b)}

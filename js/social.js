@@ -10,6 +10,9 @@ export const cleanCode=s=>String(s??'').toUpperCase().replace(/[^0-9A-Z]/g,'').s
 export const goodCode=c=>c.length==8&&[...c].every(x=>ABC.includes(x));
 export const showCode=c=>c.slice(0,4)+' '+c.slice(4);
 export const pairOf=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+// 둘의 번호에서 상대의 번호
+export const otherOf=(pair,uid)=>pair.startsWith(uid+'_')?pair.slice(uid.length+1):pair.slice(0,-uid.length-1);
+export const palsIn=(docs,uid)=>docs.map(n=>n.split('/pairs/')[1]).filter(Boolean).map(p=>otherOf(p,uid));
 export const pairsOf=uid=>({structuredQuery:{from:[{collectionId:'pairs'}],where:{fieldFilter:{field:{fieldPath:'users'},op:'ARRAY_CONTAINS',value:{stringValue:uid}}},limit:300}});
 // 탈퇴할 때 함께 지울 친구 자료의 이름들. ask(끝 주소, 보낼 것)은 Firestore에 물어보는 함수다
 export async function socialDocs(uid,root,ask){const[p,c]=await Promise.all([ask(root+':runQuery',pairsOf(uid)),ask(root+':batchGet',{documents:[`${root}/cards/${uid}`]})]),code=c[0]?.found?.fields?.code?.stringValue;
