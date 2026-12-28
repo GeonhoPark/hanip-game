@@ -5,6 +5,7 @@ import {createLook,createQuality,wants} from './look.js';
 import {model,character} from './chars.js';
 import {some} from './farm/models.js';
 import {parts} from './houses.js';
+import {dressed} from './skins.js';
 const GAP=8.5,TREES=['cherry','tree','maple','orange'],FLOWERS=['tulip','rose','lavender','flower'];
 // 하늘 시각마다 [안개, 해 색, 해 세기, 하늘빛, 주변빛]
 const SKY={day:['#d3eefa','#fff0da',3.5,.3,.36],dawn:['#ffe3d6','#ffd2b0',3.1,.34,.34],eve:['#ffd3a6','#ffb880',3.1,.34,.33],night:['#4d5f9e','#a9c0ff',1.25,.45,.24]};
@@ -29,8 +30,10 @@ export function createLobby(cv,{store,still,foot,moved}){
       const d=new T.Mesh(new T.CylinderGeometry(1.5,1.62,.24,64),m('#fffaf0',{roughness:.6})),r=new T.Mesh(new T.CylinderGeometry(1.32,1.32,.05,64),m('#ffc93d',{roughness:.5}));d.position.set(x,.13,4);r.position.set(x,.26,4);d.castShadow=d.receiveShadow=r.receiveShadow=true;S.add(d,r)}}
   // ---- 게임 하나: 건물과 캐릭터. 한 번 만들면 자리만 옮겨 쓴다
   const made=new Map();let ids=[],at=0,cx=0,to=0;
+  // 캐릭터는 지금 입은 스킨으로 만든다
+  function person(id,g){const suit=dressed(id),[c,look]=character(suit,rich);look('idle',false);const x=new T.Box3().setFromObject(c),h=x.max.y-x.min.y,o=new T.Group();c.position.y-=x.min.y;o.add(c);const s=2.15/Math.max(h,1.9);o.scale.setScalar(s);o.position.set(0,.29,4);shine(o);g.add(o);return{o,look,s,suit,face:''}}
   function build(id){let q=made.get(id);if(q)return q;const g=new T.Group(),[b]=model(H.B[id]);b.position.z=-6.4;b.scale.setScalar(id=='fridge'?1.05:id=='chef'?1.06:id=='pang'?1.02:id=='tok'?1.04:1.2);shine(b);g.add(b);L.shade(0,.03,-6.4,3.9,.35,g);
-    const[c,look]=character(id,rich);look('idle',false);const x=new T.Box3().setFromObject(c),h=x.max.y-x.min.y,o=new T.Group();c.position.y-=x.min.y;o.add(c);const s=2.15/Math.max(h,1.9);o.scale.setScalar(s);o.position.set(0,.29,4);shine(o);g.add(o);L.shade(0,.3,4,1.35,.5,g);S.add(g);made.set(id,q={g,o,look,s,h:-1,joy:0,wait:2,face:''});return q}
+    L.shade(0,.3,4,1.35,.5,g);S.add(g);made.set(id,q={g,...person(id,g),h:-1,joy:0,wait:2});return q}
   let later=0;function fill(){clearTimeout(later);const i=ids.map((_,i)=>i).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at)).find(i=>!made.has(ids[i]));if(i==null)return;
     if(Math.abs(i-at)<2){seat(i);fill()}else later=setTimeout(()=>{seat(i);fill()},180)}
   const seat=i=>{build(ids[i]).g.position.x=i*GAP};
@@ -59,6 +62,8 @@ export function createLobby(cv,{store,still,foot,moved}){
   const drop=e=>{if(!drag)return;const d=e.clientX-drag.x,fast=e.timeStamp-drag.t<260?16:46;drag=null;if(e.type=='pointercancel'||Math.abs(d)<8){to=at*GAP;if(e.type!='pointercancel')hop();return}const i=Math.max(0,Math.min(ids.length-1,at+(d<-fast?1:d>fast?-1:0)));if(i==at){to=at*GAP;wake()}else moved(i)};cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
   return{hop,size,
     set(list,i){ids=list;street(list.length);at=i;to=cx=i*GAP;for(const[id,q]of made){const k=list.indexOf(id);q.g.visible=k>=0;if(k>=0)q.g.position.x=k*GAP}fill();wake()},
+    // 스킨이 바뀐 캐릭터만 새로 만든다
+    dress(){for(const[id,q]of made)if(q.suit!=dressed(id)){q.o.removeFromParent();q.o.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});Object.assign(q,person(id,q.g))}wake()},
     go(i){at=i;to=i*GAP;fill();const q=made.get(ids[i]);if(q)q.wait=2.5;wake()},
     sky(name){const[f,c,a,b,e]=SKY[name]||SKY.day,n=name=='night';S.fog.color.set(f);sun.color.set(c);sun.intensity=a;hemi.intensity=b;S.environmentIntensity=e;lamp.intensity=n?18:0;bulb.color.set(n||name=='eve'?'#ffe9a0':'#fff3c4');H.glow(n||name=='eve');wake()}};
 }

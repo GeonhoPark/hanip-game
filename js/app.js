@@ -18,6 +18,7 @@ import {createScene} from './scene.js';
 import {createFriends,createFriendsUI} from './friends.js';
 import {createOnline} from './online.js';
 import {faceArt} from './social.js';
+import {createSkins,artOf} from './skins.js';
 import {keep,freshen} from './update.js';
 import {createReport} from './report.js';
 import {createSupport} from './support.js';
@@ -31,11 +32,16 @@ if(store.get('tofu-best')&&!store.get('tofu-best-easy'))store.set('tofu-best-eas
 const report=createReport({store,url:firebase?.databaseURL}),stats=createStats({store,url:firebase?.databaseURL});stats.visit();
 const ids=all.map(g=>g.id),account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),ranking=rank.open=createRanking({store,rank,games}),WAIT=g=>`<div class="wait" style="background:${g.colors[0]}"><img class="roll" src="${g.face}" alt=""><p>불러오는 중</p></div>`;
 let cur=null,token=0;
+// ---- 스킨. 화면(closet.js)은 처음 열 때 불러온다. 대표 캐릭터를 바꿨으면 닫을 때 친구에게도 알린다
+let rich='',view=null,closet=null,shown='';const skins=createSkins({store,account,endless:()=>!!rich&&rich==account.user?.uid,changed:()=>dress()});
+const myArt=()=>skins.face?artOf(skins.face):faceArt(account.user?.uid),dress=()=>{$('who').querySelector('img').src=myArt();view?.dress(myArt(),skins.news)};
+async function wardrobe(){try{shown=skins.face;closet??=(await import('./closet.js')).createCloset({skins,go:to=>open(to),guest:()=>account.enabled&&!account.user?()=>login.open('로그인하면 스킨이 계정에 저장돼서 휴대폰을 바꿔도 남아요.'):null,closed(){drawCoins();if(friends&&account.user&&skins.face!=shown)friends.list().catch(e=>console.warn('face',e.message))}});closet.open()}catch(e){console.warn(e);report('closet',e);login.note('스킨을 열지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}
+addEventListener('reaped',e=>skins.tally('reap',e.detail));
 // ---- 닉네임: 한 번 정하면 이 브라우저에 남아서 다음에는 묻지 않는다
 let entered=nickOf(store),after=null;
-const drawWho=()=>{$('who').querySelector('span').textContent=entered;$('who').setAttribute('aria-label',`내 정보, ${entered} 님`);$('who').querySelector('img').src=faceArt(account.user?.uid);drawCoins()};
+const drawWho=()=>{$('who').querySelector('span').textContent=entered;$('who').setAttribute('aria-label',`내 정보, ${entered} 님`);dress();drawCoins()};
 // 위쪽 동전. 농장에 저장된 값을 읽는다. 시험하는 계정은 동전이 줄지 않으니 끝없음으로 보여준다
-let rich='';const drawCoins=()=>{const id=account.user?.uid||'',n=createPlan(store,account.now).coins;$('coins').querySelector('b').textContent=rich&&rich==id?'∞':n>999999?Math.floor(n/1e4)+'만':n.toLocaleString();$('coins').setAttribute('aria-label',`농장 동전 ${n.toLocaleString()}개, 농장 가기`);if(id&&rich!=id)tester(id).then(y=>{if(y&&rich!=id&&account.user?.uid==id){rich=id;drawCoins()}})};$('coins').onclick=()=>open('farm');
+const drawCoins=()=>{const id=account.user?.uid||'',n=createPlan(store,account.now).coins;$('coins').querySelector('b').textContent=rich&&rich==id?'∞':n>999999?Math.floor(n/1e4)+'만':n.toLocaleString();$('coins').setAttribute('aria-label',`농장 동전 ${n.toLocaleString()}개, 농장 가기`);if(id&&rich!=id)tester(id).then(y=>{if(y&&rich!=id&&account.user?.uid==id){rich=id;drawCoins()}})};$('coins').onclick=()=>open('farm');
 function ask(next,draft){after=next;$('gate').hidden=false;$('gate').classList.toggle('edit',!!entered);$('nick').value=draft??entered;const t=account.taken;$('nerr').textContent=t?`'${t}'은(는) 다른 사람이 쓰고 있어요. 새 닉네임을 정해 주세요.`:'';$('ncancel').parentNode.hidden=!entered;$('nlogin').hidden=!account.enabled||!!account.user||!!entered;$('ntitle').textContent=entered?'닉네임 바꾸기':'닉네임을 정해 주세요';$('nok').textContent=entered?'바꾸기':'이 이름으로 시작';if(entered)$('nick').focus()}
 let naming=false;$('nform').onsubmit=async e=>{e.preventDefault();if(naming)return;const n=cleanNick($('nick').value);if([...n].length<2){$('nerr').textContent='두 글자 이상 적어 주세요.';$('nick').focus();return}if(rude($('nick').value)){$('nerr').textContent='다른 이름으로 적어 주세요.';$('nick').focus();return}
   // 로그인한 사람끼리는 닉네임이 겹칠 수 없다. 서버가 받아 준 다음에 바꾼다
@@ -50,11 +56,11 @@ const support=firebase?.databaseURL?createSupport({store,url:firebase.databaseUR
 let replies=0,desk=null;const mark=n=>{replies=n;$('gear').classList.toggle('dot',n>0);$('gear').setAttribute('aria-label',n?`설정, 문의 답변 ${n}개`:'설정')},look=()=>support?.waiting().then(mark).catch(e=>console.warn('support',e.message));
 let looked=0;addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-looked>6e5){looked=Date.now();look()}});
 const center=async page=>{try{desk??=(await import('./center.js')).createCenter({support,login,account,settings:()=>setup(),seen:mark});desk.open(page)}catch(e){console.warn(e);report('center',e);login.note('고객센터를 열지 못했어요. 인터넷을 확인하고 다시 해주세요.')}};
-let view=null;const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup(),swapped:()=>again()});const setup=()=>openSettings({sheet:login.sheet,store,seen:!!online&&!!account.user,help:support&&{count:replies,open:()=>center()},changed:k=>{if(k=='set-seen'){online?.changed();if(location.hash=='#multi')pals?.draw()}sky();music.refresh()}});const hills=createScene($('hub'),account.now);function sky(){hills();view?.sky();$('hub').classList.toggle('still',store.get('look')=='basic')}applyCalm();sky();$('gear').onclick=setup;rank.login=()=>login.open('로그인하면 지금 기록이 순위에 올라가요.');
+const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup(),swapped:()=>again()});const setup=()=>openSettings({sheet:login.sheet,store,seen:!!online&&!!account.user,help:support&&{count:replies,open:()=>center()},changed:k=>{if(k=='set-seen'){online?.changed();if(location.hash=='#multi')pals?.draw()}sky();music.refresh()}});const hills=createScene($('hub'),account.now);function sky(){hills();view?.sky();$('hub').classList.toggle('still',store.get('look')=='basic')}applyCalm();sky();$('gear').onclick=setup;rank.login=()=>login.open('로그인하면 지금 기록이 순위에 올라가요.');
 $('who').onclick=()=>account.enabled?login.profile():ask();$('nlogin').onclick=()=>login.open('전에 쓰던 방법으로 로그인하면 기록과 농장을 다시 불러와요.');
 $('nick').oninput=()=>{$('nerr').textContent=''};
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다
-const guest=()=>account.enabled&&!account.user;let tab='home';view=createHome({sky:()=>$('hub').dataset.sky,home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store,account.now),go:h=>{location.hash=h}});
+const guest=()=>account.enabled&&!account.user;let tab='home';view=createHome({sky:()=>$('hub').dataset.sky,home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store,account.now),go:h=>{location.hash=h},closet:wardrobe});dress();
 const light=t=>{for(const b of $('tabs').children)b.dataset.tab==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
 const open=h=>{if(location.hash.slice(1)==h)route();else location.hash=h};
 const home=()=>open(tab=='games'?'games':'');
@@ -75,20 +81,20 @@ function button(text,f){const b=document.createElement('button');b.className='go
 const retry=(el,e)=>{const p=document.createElement('p');p.className='lnote';p.textContent='까닭: '+(e?.status||e?.code||e?.name||'모름');panel(el,'농장을 불러오지 못했어요',e?.status?'서버가 농장을 주지 않았어요. 잠시 뒤 다시 해주세요.':'인터넷 연결을 확인해 주세요.',button('다시 해보기',()=>location.reload()),p)};
 // ---- 친구. 새 신청이 있으면 친구 탭에 빨간 점이 뜬다
 // 친구에게 보일 내 상태. 방에 있으면 방 번호도 알려서 친구가 바로 들어올 수 있다
-const friends=account.enabled?createFriends({account,nick:()=>entered,listed:l=>online?.know(l),dropped:id=>online?.drop(id)}):null,online=friends&&canMulti?createOnline({store,url:firebase.databaseURL,account,friends:()=>friends.list(),where:()=>rooms.room?{d:'room',r:rooms.code}:cur?{d:cur.id}:farm&&!visiting?{d:'farm'}:{d:'on'}}):null;if(online)account.leaving(online.purge);
+const friends=account.enabled?createFriends({account,nick:()=>entered,face:()=>skins.face,listed:l=>online?.know(l),dropped:id=>online?.drop(id)}):null,online=friends&&canMulti?createOnline({store,url:firebase.databaseURL,account,friends:()=>friends.list(),where:()=>rooms.room?{d:'room',r:rooms.code}:cur?{d:cur.id}:farm&&!visiting?{d:'farm'}:{d:'on'}}):null;if(online)account.leaving(online.purge);
 const pals=friends&&createFriendsUI({account,net:friends,login,ask:login.ask,online,store,names:Object.fromEntries(all.map(g=>[g.id,g.title])),join:code=>open('r'+code),visit:id=>open('visit-'+id),waiting:n=>$('friends').classList.toggle('dot',n>0)});
 let peeked='';function peek(){const id=account.user?.uid||'';if(!friends||peeked==id)return;peeked=id;$('friends').classList.remove('dot');if(id)friends.list().then(l=>{if(peeked==id)$('friends').classList.toggle('dot',l.some(x=>!x.ok&&!x.mine))}).catch(e=>{peeked='';console.warn('friends',e)})}
 // ---- 로그인이 바뀌었을 때 화면을 맞춘다
 const again=()=>{if(!$('gate').hidden||cur||!entered)return;peek();if(farm){const id=visiting;closeFarm();openFarm(id)}else if(!$('hub').hidden)view.show(tab);else if(/^#multi$/.test(location.hash))pals?.draw();drawWho();dot()};
 account.listen((what,x)=>{const n=nickOf(store);if(what=='in')look();
   if(what=='sync'){document.querySelector('.fnet')?.remove();if(x.nick&&!naming){entered=n;if(!n){if(!x.entering)ask(()=>route());return}drawWho()}if(x.farm&&farm&&!visiting)again();peek();if(x.lost&&!cur&&!rooms.room&&$('gate').hidden)login.swap();return}
-  if(what=='out'){login.close();desk?.close();pals?.close();mark(0);entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
+  if(what=='out'){login.close();desk?.close();closet?.close();pals?.close();mark(0);entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
   // 처음 로그인한 사람은 닉네임을 정한 다음에 순위로 옮긴다
   entered=n;const go=()=>{rank.carry(ids,account.bests()).then(()=>{for(const b of document.querySelectorAll('.rkin')){b.disabled=true;b.textContent='순위에 올렸어요'}}).catch(e=>console.warn('carry',e));again()};if(!n){const f=after;ask(()=>{(f||(()=>route()))();go()});return}
   drawWho();if(!$('gate').hidden){$('gate').hidden=true;const f=after;after=null;f?.()}go()});
 // 게임마다 하루 첫 판을 끝내면 농장 동전을 준다
-let bye=0;addEventListener('played',e=>{stats.played(e.detail,!!cur?.multi);const n=createPlan(store,account.now).gift(e.detail);if(!n)return;$('gift')?.remove();clearTimeout(bye);const p=document.createElement('div');p.id='gift';p.setAttribute('role','status');p.innerHTML='<i></i>';p.append(`오늘의 첫 판! 농장 동전 +${n}`);document.body.append(p);bye=setTimeout(()=>p.remove(),4000)});
-setInterval(()=>{if(document.hidden||farm||cur)return;dot();sky();drawCoins();if(!$('hub').hidden&&tab=='home')view.strip()},20000);
+let bye=0;addEventListener('played',e=>{stats.played(e.detail,!!cur?.multi);skins.tally(e.detail);if(cur?.multi)skins.tally('multi');const n=createPlan(store,account.now).gift(e.detail);if(!n)return;$('gift')?.remove();clearTimeout(bye);const p=document.createElement('div');p.id='gift';p.setAttribute('role','status');p.innerHTML='<i></i>';p.append(`오늘의 첫 판! 농장 동전 +${n}`);document.body.append(p);bye=setTimeout(()=>p.remove(),4000)});
+setInterval(()=>{if(document.hidden||farm||cur)return;dot();sky();drawCoins();dress();if(!$('hub').hidden&&tab=='home')view.strip()},20000);
 async function route(data){
   let h=location.hash.slice(1);
   // 게임 중이나 방에서 뒤로 가기를 누르면 바로 나가지 않는다. 주소를 되돌려 놓고 먼저 멈추거나 묻는다
@@ -120,7 +126,7 @@ function stop(){cur?.inst?.destroy();cur=null;$('stage').innerHTML='';$('stage')
 async function launch(g,make){const my=++token;music.play(g?g.id:'home');stop();closeFarm();if(!g)return;view.played(g.id);$('hub').hidden=true;$('stage').hidden=false;$('stage').innerHTML=WAIT(g);paint(g);cur={id:g.id,multi:true};
   try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,rank,match:make,back:rooms.back,leave:rooms.leave})}
   catch(e){console.error(e);report('game',e);if(my==token)rooms.back()}}
-const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report});
+const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,face:()=>skins.face,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report});
 $('friends').hidden=!canMulti;
 addEventListener('hashchange',()=>{if(entered)route()});
 const hot=window.claude?.hot;

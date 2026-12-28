@@ -1,7 +1,7 @@
 // 친구 자료의 모양. 화면(friends.js), 탈퇴(account.js), 확인 서버(server/worker.js)가 함께 쓴다.
 //  codes/<친구 코드>  {uid, nick}           코드를 아는 사람이 신청할 때 본다
 //  cards/<사용자>     {code}                내 코드. 나만 본다
-//  pairs/<둘의 번호>  {users, by, ok, nicks, code, waves}  신청(ok:false)이거나 친구(ok:true). 둘만 본다. waves는 서로의 항구에 손을 흔든 날
+//  pairs/<둘의 번호>  {users, by, ok, nicks, code, waves, faces}  신청(ok:false)이거나 친구(ok:true). 둘만 본다. waves는 서로의 항구에 손을 흔든 날
 export const FRIENDS=50;
 // 헷갈리는 글자(0, 1, I, O)는 뺐다
 const ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -22,4 +22,6 @@ export async function socialDocs(uid,root,ask){const[p,c]=await Promise.all([ask
 const PALS=['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge'];
 export const faceOf=uid=>{if(!uid)return'tofu';let n=7;for(const c of String(uid))n=(n*31+c.charCodeAt(0))>>>0;return PALS[n%PALS.length]};
 export const faceArt=uid=>`art/f_${faceOf(uid)}.webp`;
-export const faceTint=uid=>({tofu:'#ffd0c4',egg:'#ffdf8f',kimbap:'#cdeec4',pancake:'#ffc9d8',tteok:'#ffd2a8',shrimp:'#c3cdff',mandu:'#ffc2ad',fridge:'#d9ccff'})[faceOf(uid)];
+// 대표 캐릭터를 정한 사람은 그 모습(스킨 이름)으로, 아니면 번호로 고른 얼굴로 보인다
+const TINT={tofu:'#ffd0c4',egg:'#ffdf8f',kimbap:'#cdeec4',pancake:'#ffc9d8',tteok:'#ffd2a8',shrimp:'#c3cdff',mandu:'#ffc2ad',fridge:'#d9ccff',chef:'#cfe6ff',pang:'#ffe08a',tok:'#cdeec4'};
+export const faceTint=(uid,face='')=>TINT[(face||faceOf(uid)).split('_')[0]];

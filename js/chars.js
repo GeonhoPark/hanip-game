@@ -2,13 +2,14 @@
 // actor(canvas,id) → {hop(), poke(), mood:'idle'|'happy'|'sad'}. 화면에 안 보이거나 문서에서 빠지면 저절로 쉰다.
 import * as T from '../vendor/three.module.min.js';
 import {calm} from './prefs.js';
+import {DRESS} from './dress.js';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 let S;
 const mat=(k,o)=>new T.MeshStandardMaterial({color:k,roughness:.6,...o}),glow=k=>new T.MeshBasicMaterial({color:k});
 const add=(g,m,x=0,y=0,z=0,p=S)=>{const o=new T.Mesh(g,typeof m=='string'?mat(m):m);o.position.set(x,y,z);p.add(o);return o},grp=(x,y,z,p=S)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
 let low=false;const sph=r=>new T.SphereGeometry(r,low?18:32,low?12:22),cyl=(a,b,h)=>new T.CylinderGeometry(a,b,h,low?28:48),V=a=>a.map(p=>new T.Vector2(...p));
 function rbox(w,h,d,r){const g=new T.BoxGeometry(1,1,1,9,9,9),p=g.attributes.position,n=g.attributes.normal,H=[w/2,h/2,d/2];for(let i=0;i<p.count;i++){const a=[p.getX(i),p.getY(i),p.getZ(i)],v=[],e=[];for(let k=0;k<3;k++){const j=Math.round((a[k]+.5)*9),q=j<5?-H[k]+r*j/4:H[k]-r*(9-j)/4;v[k]=cl(q,-H[k]+r,H[k]-r);e[k]=q-v[k]}const l=Math.hypot(...e)||1;p.setXYZ(i,v[0]+e[0]/l*r,v[1]+e[1]/l*r,v[2]+e[2]/l*r);n.setXYZ(i,e[0]/l,e[1]/l,e[2]/l)}return g}
-function face(p,x,y,z,k,rx=0){const g=grp(x,y,z,p);g.scale.setScalar(k);g.rotation.x=rx;const ink=glow('#2b1512'),open=[],smile=[],brow=[];
+function face(p,x,y,z,k,rx=0){const g=grp(x,y,z,p);g.name='face';g.scale.setScalar(k);g.rotation.x=rx;const ink=glow('#2b1512'),open=[],smile=[],brow=[];
   for(const s of[-1,1]){const e=add(sph(.115),ink,s*.28,0,0,g);e.scale.z=.4;add(sph(.04),glow('#fff'),.035,.045,.11,e);open.push(e);
     for(const q of[-1,1]){const m=add(new T.CapsuleGeometry(.026,.12,4,8),ink,s*.28+q*.045,0,.02,g);m.rotation.z=q*.85;smile.push(m)}
     const b=add(new T.CapsuleGeometry(.024,.13,4,8),ink,s*.29,.2,.02,g);b.rotation.z=Math.PI/2-s*.45;brow.push(b);
@@ -33,10 +34,12 @@ const MAKE={
   // 동글동글한 주먹밥: 김 띠를 두르고 깨를 뿌렸다
   tok(){const g=grp(0,-.05,0),r=mat('#fffdf6',{roughness:.6}),n=mat('#1d3527',{roughness:.45});add(sph(1.08),r,0,0,0,g).scale.set(1.04,.98,.95);const b=add(new T.SphereGeometry(1.1,40,14,0,6.29,1.98,.72),n,0,0,0,g);b.scale.set(1.04,.98,.95);for(const[x,y,z,a]of[[-.42,.78,.55,.5],[.1,.92,.42,-.4],[.5,.72,.58,.9],[-.1,.7,.76,1.3],[.3,.99,.05,.2],[-.4,.95,.1,-.8]]){const s=add(sph(.07),'#c98a3a',x,y,z,g);s.scale.set(.7,1.2,.6);s.rotation.z=a}
     add(sph(.2),mat('#e2304a',{roughness:.2}),0,1.08,-.02,g).scale.y=.8;for(const s of[-1,1])add(sph(.22),r,s*.42,-.95,.35,g).scale.y=.6;g.rotation.set(.12,-.25,.04);return face(g,0,.1,1.0,1.1,-.04)}};
+// 스킨 이름(tofu_bee)이면 그 캐릭터를 만든 다음 입힌다. 모르는 스킨이면 기본 모습
+function make(id){const look=MAKE[id.split('_')[0]]();if(Object.hasOwn(DRESS,id))DRESS[id](S.children.at(-1),{add,grp,rbox,sph,cyl,mat});return look}
 // 농장에서도 같은 재료와 캐릭터를 쓴다. f 안에서 add한 것을 한 묶음으로 돌려준다. 멀리서 작게 보여서 덜 촘촘하게 만든다
 export{add,grp,rbox};
 export function model(f,fine=false){const was=S,g=S=new T.Group();low=!fine;try{return[g,f()]}finally{S=was;low=false}}
-export const character=(id,fine)=>model(MAKE[id],fine);
+export const character=(id,fine)=>model(()=>make(id),fine);
 // 캐릭터마다 다른 몸짓: 말랑함, 뒤뚱거림, 도는 정도, 점프 높이
 const WAY={tofu:{sq:1.35,wob:0,spin:0,hop:1},egg:{sq:.5,wob:1,spin:0,hop:.8},kimbap:{sq:.7,wob:.2,spin:1,hop:.9},pancake:{sq:1.2,wob:.35,spin:0,hop:.7},tteok:{sq:1.1,wob:.3,spin:0,hop:1.25},shrimp:{sq:.6,wob:.5,spin:0,hop:1.1,flap:1},mandu:{sq:1.4,wob:.45,spin:0,hop:1},fridge:{sq:1.9,wob:.25,spin:0,hop:.8},chef:{sq:1.1,wob:.2,spin:0,hop:1},pang:{sq:1,wob:.4,spin:0,hop:.95},tok:{sq:1.5,wob:.3,spin:0,hop:1.15}};
 let R,cam,MAX=600,raf=0,last=0;const all=new Set(),seen=new Map();
@@ -46,8 +49,8 @@ function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(loop)}
 document.addEventListener('visibilitychange',wake);
 function loop(n){raf=0;const dt=Math.min(.05,(n-last)/1000||0);last=n;let busy=false;for(const a of[...all]){if(!a.el.isConnected){if((a.gone=(a.gone||0)+1)>60){all.delete(a);seen.delete(a.el);io.unobserve(a.el);a.dead=true;a.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}busy=true;continue}a.gone=0;if(a.on){a.tick(dt);if(!calm.matches||a.t<.3)busy=true}}if(busy&&!document.hidden)raf=requestAnimationFrame(loop)}
 export function actor(el,id,mood='idle'){boot();
-  const scene=S=new T.Scene();S.add(new T.HemisphereLight('#fff6e8','#f4e4da',2.3));const d=new T.DirectionalLight('#fff1d6',2.3);d.position.set(-4,7,6);S.add(d);const q=S.children.length,look=MAKE[id](),body=new T.Group();body.add(...S.children.slice(q));S.add(body);
-  const w=WAY[id],ctx=el.getContext('2d');
+  const scene=S=new T.Scene();S.add(new T.HemisphereLight('#fff6e8','#f4e4da',2.3));const d=new T.DirectionalLight('#fff1d6',2.3);d.position.set(-4,7,6);S.add(d);const q=S.children.length,look=make(id),body=new T.Group();body.add(...S.children.slice(q));S.add(body);
+  const w=WAY[id.split('_')[0]],ctx=el.getContext('2d');
   const a={el,scene,mood,on:false,t:0,h:-1,j:0,big:1,joy:0,wait:1+Math.random()*2,ph:Math.random()*6,
     hop(big=1){if(calm.matches){a.t=0;wake();return}if(a.h<0){a.h=0;a.big=big;a.joy=Math.max(a.joy,1.1)}},
     poke(){a.joy=1.5;a.j=.5;a.jv=0;if(calm.matches){a.t=0;wake()}else setTimeout(()=>a.hop(.8),190)},

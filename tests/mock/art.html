@@ -6,6 +6,7 @@ import {createLook} from '../../js/look.js';
 import {add,grp,model,character} from '../../js/chars.js';
 import {shapes,woods} from '../../js/farm/models.js';
 import {games} from '../../js/games.js';
+import {SKINS} from '../../js/skins.js';
 import {parts} from '../../js/houses.js';
 const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setClearColor(0,0);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const{B,m,cy,sp,cap,la,box,rot,sc}=parts(false),G=shapes(),W=woods(),vm=new T.MeshStandardMaterial({vertexColors:true,roughness:.6});
@@ -106,6 +107,7 @@ function shoot(o,size,{ry=-.42,rx=.3,pad=1.06}={}){const S=new T.Scene();light(S
   const v=new T.Vector3();let D=8;const pts=[];p.traverseVisible(x=>{if(!x.isMesh)return;const a=x.geometry.attributes.position;for(let i=0;i<a.count;i+=3)pts.push(v.fromBufferAttribute(a,i).applyMatrix4(x.matrixWorld).clone())});let mx=0;for(const q of pts)mx=Math.max(mx,Math.max(Math.abs(q.x),Math.abs(q.y))/Math.tan(Math.PI/18)+q.z);D=mx*pad;c.position.z=D;R.setPixelRatio(1);R.setSize(size*4,size*4,false);R.render(S,c);let a=R.domElement;for(let n=size*2;n>=size;n/=2){const d=document.createElement('canvas');d.width=d.height=n;const g=d.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(a,0,0,n,n);a=d}return a.toDataURL('image/webp',.93)}
 const out={};
 for(const[k,f]of Object.entries(I)){const g=new T.Group(),[q]=model(()=>f(g));g.add(q);out['i_'+k]=shoot(g,224,{gear:{ry:-.3,rx:.12},coin:{ry:-.45,rx:.1},star:{ry:-.22,rx:.08},friends:{ry:0,rx:.12},all:{ry:-.4,rx:.35},room:{ry:.12,rx:.12}}[k])}
+for(const s of SKINS)out['s_'+s.id]=shoot(face(s.id,0,0,0,2,0,'idle'),256,{ry:.18,rx:.1,pad:1.02});
 for(const g of games)out['f_'+g.id]=shoot(face(g.id,0,0,0,2,0,'idle'),256,{ry:.18,rx:.1,pad:1.02});
 // 게임 카드: 그 게임의 건물 앞에 캐릭터가 서 있는 한 장면
 function scene(w,h,cols,f,cam,q=.9){const S=new T.Scene(),L=light(S,'card'),c=document.createElement('canvas');c.width=8;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);cols.forEach((k,i)=>gr.addColorStop(i/(cols.length-1),k));x.fillStyle=gr;x.fillRect(0,0,8,256);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;S.background=t;L.reach(1);

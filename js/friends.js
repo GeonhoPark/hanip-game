@@ -4,17 +4,18 @@ import {cleanNick} from './rank.js';
 import {friendLink} from './site.js';
 import {dayOf} from './farm/sea.js';
 import {order,isOn,doing,roomOf} from './online.js';
+import {known,artOf} from './skins.js';
 import {FRIENDS,newCode,cleanCode,goodCode,showCode,pairOf,pairsOf,faceOf,faceTint} from './social.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
 const say=m=>Object.assign(new Error(m),{say:m}),str=s=>({stringValue:s});
 
 // 서버와 주고받는 부분
-export function createFriends({account,nick,listed,dropped}){
+export function createFriends({account,nick,listed,dropped,face=()=>''}){
   const {api,root}=account,me=()=>account.user?.uid,doc=p=>`${root}/${p}`,commit=writes=>api(root+':commit',{writes});
-  const read=d=>{const f=d.fields||{},u=(f.users?.arrayValue?.values||[]).map(x=>x.stringValue),id=u.find(x=>x!=me()),n=f.nicks?.mapValue?.fields||{};return{name:d.name,id,ok:!!f.ok?.booleanValue,mine:f.by?.stringValue==me(),nick:cleanNick(n[id]?.stringValue)||'이름 없음',wave:+f.waves?.mapValue?.fields?.[id]?.integerValue||0,my:n[me()]?.stringValue||''}};
-  // 목록. 내 닉네임이 바뀌었으면 친구에게 보이는 이름도 고친다
-  async function list(){const uid=me(),l=(await api(root+':runQuery',pairsOf(uid))).filter(x=>x.document).map(x=>read(x.document)).filter(x=>x.id),old=l.filter(x=>x.ok&&x.my!=nick());
-    if(old.length&&nick())commit(old.map(x=>({update:{name:x.name,fields:{nicks:{mapValue:{fields:{[uid]:str(nick())}}}}},updateMask:{fieldPaths:['nicks.`'+uid+'`']},currentDocument:{exists:true}}))).catch(e=>console.warn('nick',e));
+  const read=d=>{const f=d.fields||{},u=(f.users?.arrayValue?.values||[]).map(x=>x.stringValue),id=u.find(x=>x!=me()),n=f.nicks?.mapValue?.fields||{},looks=f.faces?.mapValue?.fields||{};return{name:d.name,id,ok:!!f.ok?.booleanValue,mine:f.by?.stringValue==me(),nick:cleanNick(n[id]?.stringValue)||'이름 없음',wave:+f.waves?.mapValue?.fields?.[id]?.integerValue||0,my:n[me()]?.stringValue||'',face:known(looks[id]?.stringValue),look:looks[me()]?.stringValue||''}};
+  // 목록. 내 닉네임이나 대표 캐릭터가 바뀌었으면 친구에게 보이는 것도 고친다
+  async function list(){const uid=me(),l=(await api(root+':runQuery',pairsOf(uid))).filter(x=>x.document).map(x=>read(x.document)).filter(x=>x.id),mine=face(),old=l.filter(x=>x.ok&&(x.my!=nick()||mine&&x.look!=mine));
+    if(old.length&&nick())commit(old.map(x=>({update:{name:x.name,fields:{nicks:{mapValue:{fields:{[uid]:str(nick())}}},...mine&&{faces:{mapValue:{fields:{[uid]:str(mine)}}}}}},updateMask:{fieldPaths:['nicks.`'+uid+'`',...mine?['faces.`'+uid+'`']:[]]},currentDocument:{exists:true}}))).catch(e=>console.warn('nick',e));
     listed?.(l.filter(x=>x.ok));return l.sort((a,b)=>a.nick.localeCompare(b.nick,'ko'))}
   const found=async p=>(await api(root+':batchGet',{documents:[doc(p)]}))[0].found?.fields;
   async function myCode(){const had=(await found('cards/'+me()))?.code?.stringValue;if(had){return had}return makeCode()}
@@ -58,7 +59,7 @@ export function createFriendsUI({account,net,login,ask,visit,waiting,online,stor
     async function send(){const d={title:'한입 게임',text:`한입 게임에서 친구 하자! 내 친구 코드 ${showCode(code)}`,url:friendLink(code)};try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e.name=='AbortError')return}
       try{await navigator.clipboard.writeText(d.text+' '+d.url);note.textContent='친구에게 보낼 글을 복사했어요. 카톡에 붙여넣어 주세요!'}catch{note.textContent='친구에게 코드 '+showCode(code)+' 를 알려주세요'}}
     (async()=>{try{const[c,l,s]=await Promise.all([net.myCode(),net.list(),status()]);if(my!=run)return;code=c;num.textContent=showCode(c);share.disabled=false;friends=l.filter(x=>x.ok);state=s||{};if(s)online?.tidy(friends,s);fill(lists,l,note)}catch(e){if(my==run){note.textContent=fail(e);const b=card('pwait','내 친구');b.append(btn('mini2','다시 불러오기',()=>draw()));lists.replaceChildren(b)}}})()}
-  const face=(x,cls='')=>{const a=h('i','pface '+cls);a.style.background=faceTint(x.id);a.append(art('f_'+faceOf(x.id)));return a};
+  const face=(x,cls='')=>{const a=h('i','pface '+cls);const i=h('img');i.alt='';i.src=artOf(x.face||faceOf(x.id));a.style.background=faceTint(x.id,x.face);a.append(i);return a};
   const row=(x,...b)=>{const r=h('div','prow');r.append(face(x),h('span','',x.nick),...b);return r};
   // 친구 한 줄: 접속하면 초록 동그라미와 하는 일, 방에 있으면 같이 하기
   function pal(x,fav){const on=live(x),t=doing(state[x.id],now(),names),room=roomOf(state[x.id],now()),r=h('div','prow'),n=h('span'),b=h('b','',x.nick),m=btn('pmore',null,()=>menu(x));

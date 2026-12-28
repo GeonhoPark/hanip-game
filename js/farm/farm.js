@@ -129,7 +129,8 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   // 고른 물건을 누른 칸으로 옮긴다
   function carry(id,x,y,f){const to=plan.seat(id,x,y,f?.x,f?.y);if(!to)return say(plan.inside(x,y)?'거기에는 자리가 모자라요. 다른 칸을 눌러 주세요':plan.sea.on&&y<0?'거기에는 놓을 수 없어요. 표시된 칸을 눌러 주세요':'농장 안의 칸을 눌러 주세요');plan.move(id,...to);hop(id);settle();say(`${josa(THINGS[plan.get(id).k].name,'을','를')} 옮겼어요`)}
   $('.fedit').onclick=()=>deco(true);$('.fdone').onclick=()=>deco(false);$('.fclose').onclick=()=>seeds(false);$('.fsow').onclick=sow;$('.fplant').onclick=()=>seeds(true);$('.fall').onclick=all;
-  $('.freap').onclick=()=>{let n=0;for(const o of plan.items)if(o.c){const c=plan.harvest(o.id);if(c){n+=c;hop(o.id)}}changed();if(n)say(`모두 거뒀어요! 동전 +${n}`)};
+  const reaped=n=>dispatchEvent(new CustomEvent('reaped',{detail:n}));// 스킨 도전(app.js)이 센다
+  $('.freap').onclick=()=>{let n=0,k=0;for(const o of plan.items)if(o.c){const c=plan.harvest(o.id);if(c){n+=c;k++;hop(o.id)}}changed();if(k)reaped(k);if(n)say(`모두 거뒀어요! 동전 +${n}`)};
   $('.fspin').onclick=()=>{plan.turn(sel);hop(sel)};$('.fkeep').onclick=()=>{const why=plan.keep(sel);if(why)return say(why);choose(0);changed();if(cat=='bag')shelf(cat);say('가방에 넣었어요. 언제든 다시 꺼낼 수 있어요')};
   $('.fwhole').onclick=()=>{dock.close();port=false;wide=!wide;Object.assign(W,wide?far():near())};$('.fturn').onclick=()=>{W.a+=Math.PI/2};$('.fnight').onclick=()=>{flip=!flip;light(myHour)};
   $('.fpal').onclick=()=>lead(null);$('.fback').onclick=()=>visit?.();$('.fsafe').onclick=()=>guest?.();
@@ -223,7 +224,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
     if(pal&&!editing){if(pal!=who)return lead(pal)}if(pal){pal.joy=1.6;if(pal.t>=1){pal.fx=pal.x;pal.fy=pal.y;pal.t=0}say(PAL[pal.id]+': 안녕!');return}
     const o=plan.get(id);if(!o&&!editing&&!who&&y<-1&&!plan.sea.on)return harbor('pier');if(editing){if(!o){if(sel&&x!=null)carry(sel,x,y,f);return}if(id==sel){choose(0);return say('')}choose(id);hop(id);say(`${josa(THINGS[o.k].name,'을','를')} 골랐어요. 옮길 칸을 누르세요`);return}
     if(o?.k!='field'||visit){if(who&&x!=null)return plan.inside(x,y)?send(x,y):say('숲속으로는 갈 수 없어요');if(o)hop(id);else if(x!=null&&!plan.inside(x,y)&&!visit&&plan.next&&y>=-1)say('꾸미기의 땅 넓히기에서 숲을 농장으로 바꿀 수 있어요');if(o?.k=='field'&&o.c)say(growing(o));if(o?.k=='house')say(nick+'네 집이에요');return}
-    hop(id);if(o.c){const c=CROPS[o.c],n=plan.harvest(id);if(n){changed();if(sowing())chosen();say(`${josa(c.name,'을','를')} 거뒀어요! 동전 +${n}`)}else say(growing(o));return}
+    hop(id);if(o.c){const c=CROPS[o.c],n=plan.harvest(id);if(n){changed();reaped(1);if(sowing())chosen();say(`${josa(c.name,'을','를')} 거뒀어요! 동전 +${n}`)}else say(growing(o));return}
     if(!sowing())return seeds(true,id);picked.has(id)?picked.delete(id):picked.add(id);chosen()}
 
   // ---- 반복. 3초 동안 만지지 않으면 배터리를 아끼려고 절반만 그린다

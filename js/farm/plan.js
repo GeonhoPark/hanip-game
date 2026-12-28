@@ -90,6 +90,8 @@ export function createPlan(store,clock=Date.now,endless=false){
     vend(k){if(!S.bag[k])return'가방에 없어요';if(!--S.bag[k])delete S.bag[k];spend(-THINGS[k].cost);return done()},
     // 누른 칸(cx,cy)을 덮으면서 놓을 수 있는 자리 가운데, 누른 곳(fx,fy)이 물건 가운데에 가장 가까운 자리
     seat(id,cx,cy,fx=cx+.5,fy=cy+.5){const o=get(id);if(!o)return null;const n=THINGS[o.k].n;let b=null;for(let y=cy-n+1;y<=cy;y++)for(let x=cx-n+1;x<=cx;x++)if(free(o.k,x,y,id)){const d=Math.hypot(x+n/2-fx,y+n/2-fy);if(!b||d<b[0])b=[d,x,y]}return b&&[b[1],b[2]]},
+    // 농장 밖(스킨)에서 동전을 쓰고 받는다
+    pay(n){if(poor(n))return'동전이 모자라요. 작물을 거두거나 게임을 하면 모여요.';spend(n);return done()},earn(n){S.coins+=n;done()},
     // 게임마다 하루 첫 판을 끝내면 동전을 준다. 받은 만큼 돌려준다
     gift(game){const d=new Date(now()+SEOUL),day=[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()].join('-');if(S.day!=day){S.day=day;S.done=[]}if(S.done.includes(game))return 0;S.done.push(game);S.coins+=GIFT;done();return GIFT}};
   return P}

@@ -1,4 +1,4 @@
-// 로그인과 서버 저장. 카카오나 구글로 로그인하면 닉네임, 최고 기록, 농장을 Firestore의 users/<사용자 번호>에 둔다.
+// 로그인과 서버 저장. 카카오나 구글로 로그인하면 닉네임, 최고 기록, 농장을 Firestore의 users/<사용자 번호>에 둔다. 스킨은 skins.js가 skins/<사용자 번호>에 둔다.
 // 이 기기의 저장소(store)가 먼저 바뀌고, 바뀐 것을 조금 뒤에 서버로 올린다. 서버 쪽이 더 새로우면 서버 것을 받는다.
 // js/config.js의 login이 null이면 전부 꺼진다. 함께 하기의 방은 로그인과 상관없이 기기마다 따로 익명으로 들어간다(net.js).
 import {MODES,bestKey,allBoards} from './rules.js';
@@ -9,14 +9,15 @@ const json=s=>{try{return JSON.parse(s)||{}}catch{return{}}},say=m=>Object.assig
 const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export function createAccount({store,cfg,ids}){
   const L=cfg?.login,K=L?.kakao,on=!!(L&&(K||L.google)),root=on&&`projects/${cfg.projectId}/databases/(default)/documents`,base=on&&`${cfg.firestore||'https://firestore.googleapis.com'}/v1/`;
-  const leaving=[],BEST=ids.flatMap(id=>Object.keys(MODES).map(m=>bestKey(id,m))),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
+  const leaving=[],saving=[],BEST=ids.flatMap(id=>Object.keys(MODES).map(m=>bestKey(id,m))),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
   let me=on?json(store.get('me')):{},quiet=false,rev=0,timer=0,clock=null,last=0,syncing=null,cached=null,working=false,entering=false,srv=null,taken='';if(!me.uid)me=null;
+  const LEFT='아직 저장하지 못한 것이 있어요. 인터넷 연결을 확인하고 다시 해주세요.';
   const state=()=>json(store.get('sync')),keep=o=>set('sync',JSON.stringify({...state(),...o})),set=store.set;
   // 게임과 농장은 지금처럼 store에 적기만 하면 된다. 계정에 속한 것이 바뀌면 여기서 알아채고 올린다
   if(on)store.set=(k,v)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v))mark()};
   function mark(){rev++;keep({dirty:true});clearTimeout(timer);timer=setTimeout(flush,2500)}
   const flush=()=>sync().catch(e=>{console.warn('save',e);clearTimeout(timer);timer=setTimeout(flush,30000)});
-  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','asks','favs','sync','me','rank-token'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
+  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','asks','favs','sync','me','rank-token','skins'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
 
   // ---- Firebase 계정
   let boot=null;const sdk=()=>boot??=(async()=>{const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);
@@ -67,7 +68,7 @@ export function createAccount({store,cfg,ids}){
   function begin(m){me=m;set('me',JSON.stringify(m));set('login-by',m.by);if(state().uid!=m.uid)set('sync',JSON.stringify({uid:m.uid,at:'',dirty:true}))}
   async function enter(user,by){const s=state();if(s.uid&&s.uid!=user.uid)wipe();begin({uid:user.uid,by});entering=true;
     await sync().catch(e=>{console.warn('first sync',e);clearTimeout(timer);timer=setTimeout(flush,30000)}).finally(()=>{entering=false});tell('in')}
-  async function erase(){const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api);for(const f of leaving)await f(palsIn(pals,me.uid));const n=srv??((await pull())[0].found?.fields?.nick?.stringValue||''),mine=n&&(await owners([nameDoc(n)]).catch(()=>new Map())).get(nameDoc(n))==me.uid;await api(root+':commit',{writes:[path(),...mine?[nameDoc(n)]:[],...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
+  async function erase(){const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api);for(const f of leaving)await f(palsIn(pals,me.uid));const n=srv??((await pull())[0].found?.fields?.nick?.stringValue||''),mine=n&&(await owners([nameDoc(n)]).catch(()=>new Map())).get(nameDoc(n))==me.uid;await api(root+':commit',{writes:[path(),`${root}/skins/${me.uid}`,...mine?[nameDoc(n)]:[],...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
     // 카카오의 연결 끊기 소식을 받은 서버가 먼저 지웠을 수도 있다
     await u.deleteUser(auth.currentUser).catch(e=>{if(!/user-not-found|user-token-expired/.test(e.code))throw e});wipe();set('login-by','');tell('out')}
   // 앱에서는 휴대폰의 계정 고르기 창이 준 표로 들어간다
@@ -83,6 +84,8 @@ export function createAccount({store,cfg,ids}){
   return{enabled:on,google:!!L?.google,kakao:!!K,get user(){return me},get lastBy(){return store.get('login-by')||''},token,api,root,listen:f=>ears.push(f),
     // 탈퇴할 때 함께 지울 것(문의, 접속 상태). 친구들의 번호를 받는다
     leaving:f=>leaving.push(f),
+    // 로그아웃하기 전에 서버에 올릴 것(스킨)
+    saving:f=>saving.push(f),
     // 서버 시계. 휴대폰 시계를 바꿔도 작물이 빨리 자라지 않는다
     now:()=>clock?clock.t+performance.now()-clock.p:Date.now(),
     // 단추를 누르자마자 창을 띄울 수 있게 미리 불러 둔다
@@ -119,7 +122,7 @@ export function createAccount({store,cfg,ids}){
       const d=await r.json().catch(()=>({}));if(!r.ok||!d.token)throw say(d.error=='other-account'?'지금 로그인한 계정과 다른 카카오 계정이에요.':'카카오 로그인을 마치지 못했어요. 다시 해주세요.');
       const{u,auth}=await sdk(),c=await u.signInWithCustomToken(auth,d.token);if(w.leave){if(me?.uid!=c.user.uid)throw say('지금 로그인한 계정과 다른 카카오 계정이에요.');await erase();return'left'}await enter(c.user,'kakao');return'in'},
     // 저장하지 못한 것이 있으면 로그아웃하지 않고 알려준다. 로그아웃하면 이 기기에서 내 기록을 치운다
-    out:once(async()=>{if(state().dirty)try{await sync();if(state().dirty)await sync()}catch(e){console.warn(e);throw say('아직 저장하지 못한 것이 있어요. 인터넷 연결을 확인하고 다시 해주세요.')}await gone()}),
+    out:once(async()=>{if(state().dirty)try{await sync();if(state().dirty)await sync()}catch(e){console.warn(e);throw say(LEFT)}try{for(const f of saving)await f()}catch(e){console.warn(e);throw say(LEFT)}await gone()}),
     // 탈퇴: 본인인지 한 번 더 확인한 다음 순위, 농장, 기록, 계정을 모두 지운다
     leave:once(async()=>{if(me.by=='kakao'){toKakao(true);return false}const{u,auth}=await sdk();try{if(native){const c=await viaApp(u);if(!c)return false;await u.reauthenticateWithCredential(auth.currentUser,c)}else await u.reauthenticateWithPopup(auth.currentUser,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}
       try{await erase()}catch(e){console.warn(e);throw say('탈퇴를 마치지 못했어요. 인터넷 연결을 확인하고 다시 해주세요.')}return true}),

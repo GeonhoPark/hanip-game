@@ -1,6 +1,6 @@
 // 카카오 로그인 확인 서버 (Cloudflare Workers). 아무것도 저장하지 않는다.
 //  /kakao         카카오가 준 일회용 코드를 확인하고, Firebase에 들어갈 수 있는 짧은 표(custom token)를 만들어 준다
-//  /kakao/events  누군가 카카오 쪽에서 연결을 끊으면 카카오가 알려준다. 그 사람의 순위, 기록, 농장, 친구, 문의, 접속 상태, 계정을 지운다
+//  /kakao/events  누군가 카카오 쪽에서 연결을 끊으면 카카오가 알려준다. 그 사람의 순위, 기록, 농장, 스킨, 친구, 문의, 접속 상태, 계정을 지운다
 import {allBoards} from '../js/rules.js';
 import {socialDocs,palsIn} from '../js/social.js';
 // js/games.js의 게임과 같아야 한다. tests/login.mjs가 확인한다
@@ -58,7 +58,7 @@ async function forget(uid,when,env){
     await Promise.all(l.map(id=>db('DELETE','tickets/'+id)));if(l.length)await db('DELETE','box/'+uid);
     // 접속 상태(js/online.js). 친구들의 칸에 있는 내 것과 내 칸
     await db('PATCH','',{['online/'+uid]:null,...Object.fromEntries(palsIn(pals,uid).map(f=>[`online/${f}/${uid}`,null]))})}
-  await ask(root+':commit',{writes:[`${root}/users/${uid}`,...pals,...allBoards(GAMES).map(b=>`${root}/boards/${b}/scores/${uid}`)].map(d=>({delete:d}))});
+  await ask(root+':commit',{writes:[`${root}/users/${uid}`,`${root}/skins/${uid}`,...pals,...allBoards(GAMES).map(b=>`${root}/boards/${b}/scores/${uid}`)].map(d=>({delete:d}))});
   await post(auth+'delete'+k,{idToken:s.idToken})}
 
 const ready=env=>['KAKAO_KEY','KAKAO_SECRET','FIREBASE_KEY','ID_SALT','FIREBASE_WEB_KEY','FIREBASE_PROJECT'].every(k=>env[k]||(console.log('설정이 없어요: '+k),false));

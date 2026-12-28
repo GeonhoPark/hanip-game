@@ -4,6 +4,8 @@
 //   L,x,y,점프 시각,찌른 시각,찌른 자리,말한 시각,말   (x,y는 0~1. 'L'로 시작해서 match.js는 이 글을 무시한다)
 import {COLORS} from './match.js';
 import {tidy} from './words.js';
+import {known,artOf} from './skins.js';
+// 대표 캐릭터를 정하지 않은 사람은 자리마다 정해진 캐릭터로 나온다
 const SEAT=['tofu','egg','kimbap','tteok','pancake','shrimp','mandu','tok'];
 const SPEED=190,SAY=5000,MAX=30,GAP=140,R=50,LOW=44,HELLO='바닥을 누르면 걷고, 나를 누르면 점프!';
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),home=s=>[s%4/3,s<4?.85:.08];
@@ -22,7 +24,7 @@ export function createYard(room){
   let TOP=88,BIG=78;const fit=()=>{const m=ul.classList.contains('many'),H=ul.clientHeight,W=ul.clientWidth,low=m&&H<240;ul.classList.toggle('low',low);TOP=low?58:Math.max(88,H*.42);BIG=low?50:m?cl(Math.min(W*.18,H*.21),50,92):cl(Math.min(W*.25,H*.28),62,116)};
   // 3D 광장. 늦게 열려도 그때 캐릭터를 세운다
   let sq=null;const where=()=>{const a=ul.getBoundingClientRect(),b=bg.getBoundingClientRect();return a.width?{x:a.left-b.left+a.width/2,back:a.top-b.top+TOP,top:a.top-b.top+12}:null};
-  const dress=p=>{if(!sq||p.act)return;p.act=sq.seat(p.s,SEAT[p.s]);p.act.onlift=v=>p.body.style.transform=v?`translateY(${-v}px)`:'';sq.show(p.act,true);place(p)};
+  const dress=p=>{if(!sq||p.act)return;p.act=sq.seat(p.s,p.face);p.act.onlift=v=>p.body.style.transform=v?`translateY(${-v}px)`:'';sq.show(p.act,true);place(p)};
   import('./square.js').then(m=>{const q=m.square();if(room.closed)return;bg.append(q.cv);fit();q.use(where);sq=q;el.classList.add('live');Object.values(who).forEach(dress)}).catch(e=>console.warn('square',e));
   const mine=()=>who[room.slot];
   // 혼자 까딱거리던 중이어도 바로 뛴다
@@ -59,8 +61,8 @@ export function createYard(room){
   ul.onkeydown=e=>{const p=mine(),d={ArrowLeft:[-.09,0],ArrowRight:[.09,0],ArrowUp:[0,-.16],ArrowDown:[0,.16]}[e.key];if(!p)return;if(d){e.preventDefault();walk(p.tx+d[0],p.ty+d[1])}else if(e.key==' '){e.preventDefault();jump()}};
   // 보내기를 눌러도 휴대폰 자판이 닫히지 않게 한다
   ok.onpointerdown=e=>e.preventDefault();form.onsubmit=e=>{e.preventDefault();if(talk(input.value))input.value=''};
-  function join(s,p){const li=h('li'),body=h('div','ybody'),tag=h('div','ytag'),say1=h('p','bubble'),[x,y]=home(s),o={s,uid:p.uid,dir:0,nick:p.nick,li,body,say1,x,y,tx:x,ty:y,seen:s==room.slot,act:null,was:''};
-    li.dataset.s=s;li.style.setProperty('--c',COLORS[s]);if(s==room.slot)li.className='me';body.style.backgroundImage=`url(games/${SEAT[s]}/face.webp)`;say1.hidden=true;tag.append(h('b'),h('small'));li.append(say1,body,tag);ul.append(li);who[s]=o;dress(o);if(room.last[s])hear(s,room.last[s]);return o}
+  function join(s,p){const li=h('li'),body=h('div','ybody'),tag=h('div','ytag'),say1=h('p','bubble'),[x,y]=home(s),o={s,uid:p.uid,dir:0,nick:p.nick,face:known(p.face)||SEAT[s],li,body,say1,x,y,tx:x,ty:y,seen:s==room.slot,act:null,was:''};
+    li.dataset.s=s;li.style.setProperty('--c',COLORS[s]);if(s==room.slot)li.className='me';body.style.backgroundImage=`url(${artOf(o.face)})`;say1.hidden=true;tag.append(h('b'),h('small'));li.append(say1,body,tag);ul.append(li);who[s]=o;dress(o);if(room.last[s])hear(s,room.last[s]);return o}
   function part(s){clearTimeout(who[s].off);if(who[s].act)sq.show(who[s].act,false);who[s].li.remove();delete who[s]}
   return{el,bg,note,said,hushed:u=>hushed.has(u),
     hush(u,on){on?hushed.add(u):hushed.delete(u);for(const p of Object.values(who))if(p.uid==u){p.say1.hidden=true;p.li.querySelector('b').textContent=nameOf(p)}},

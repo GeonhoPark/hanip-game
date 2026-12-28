@@ -6,7 +6,7 @@ import {createYard} from './yard.js';
 import {MODES} from './rules.js';
 import {openGuide} from './guide.js';
 import {itemsOf} from './items.js';
-export function createRoomUI({el,games,all,nick,launch,setHash,goHome,below,sheet,ask,shutSheet,report}){
+export function createRoomUI({el,games,all,nick,face=()=>'',launch,setHash,goHome,below,sheet,ask,shutSheet,report}){
   let room=null,busy=false,played=0,inGame=false,draft='',seen=0;
   const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
@@ -18,7 +18,7 @@ export function createRoomUI({el,games,all,nick,launch,setHash,goHome,below,shee
     f.onsubmit=x=>{x.preventDefault();if(draft.length!=4){e.textContent='방 번호 4자리를 적어 주세요.';return}open(draft)};row.append(i,go);f.append(h('p','','친구에게 받은 방 번호를 적어 주세요. 한 방에 최대 '+SEATS+'명까지 들어가요.'),row,e);const party=h('div','party'),two=h('div','two'),sheet=h('div','rsheet');party.append(art('party'));two.append(mk,num);const more=below?.();sheet.append(two,f,...more?[more]:[]);el.replaceChildren(h('h1','sr','친구와 함께'),party,sheet);el.scrollTop=0}
   el.addEventListener('scroll',()=>el.classList.toggle('down',el.classList.contains('entry')&&el.scrollTop>120),{passive:true});
   async function open(code){if(busy||room&&room.code==code)return;if(room)drop();busy=true;el.hidden=false;el.classList.remove('entry');el.replaceChildren(top('친구와 함께'),h('p','rwait',code?'방에 들어가는 중':'방을 만드는 중'));
-    const my=++seen;try{const r=await openRoom({code,nick:nick(),onChange:change});if(my!=seen){r.leave();return}room=r;draft='';played=r.meta?.round??0;if(r.meta?.state!='play')played=0;// 초대 링크로 바로 들어왔으면 앞에 친구 화면을 하나 끼운다. 뒤로 가기 한 번에 사이트를 나가지 않는다
+    const my=++seen;try{const r=await openRoom({code,nick:nick(),face:face(),onChange:change});if(my!=seen){r.leave();return}room=r;draft='';played=r.meta?.round??0;if(r.meta?.state!='play')played=0;// 초대 링크로 바로 들어왔으면 앞에 친구 화면을 하나 끼운다. 뒤로 가기 한 번에 사이트를 나가지 않는다
       if(location.hash=='#r'+r.code){setHash('multi');history.pushState(null,'','#r'+r.code)}else setHash('r'+r.code);change(r)}
     catch(e){console.warn(e);if(my==seen){setHash('multi');entry(e.say||'연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}finally{if(my==seen)busy=false}}
   async function leave(){seen++;busy=false;shut?.();const r=room;room=null;inGame=false;el.hidden=true;goHome();await r?.leave()}

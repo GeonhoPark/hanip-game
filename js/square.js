@@ -105,12 +105,12 @@ function build(){
   new ResizeObserver(()=>size()).observe(cv);
   // ---- 캐릭터. 자리마다 한 번 만들고 다시 쓴다
   const seats=new Map();
-  // 산타 모자와 자리 색 목도리 [모자 x, 높이 조정, z, 크기, 기울기]
+  // 산타 모자. 이미 쓴 것이 있는 캐릭터와 스킨에는 씌우지 않는다 [모자 x, 높이 조정, z, 크기, 기울기]
   const HAT={tofu:[0,0,0,1,.12],egg:[.1,-.12,0,.82,.05],kimbap:[0,-.03,.05,.8,.1],tteok:[-.16,-.08,0,.82,.2],pancake:[-.05,-.12,0,.85,.1],shrimp:[-.42,-.1,.2,.7,.25],mandu:[0,-.26,0,.8,.1],tok:[0,-.22,0,.9,.1]};
   function hat(x,y,z,s,r,p){const g=grp(x,y,z,p);g.scale.setScalar(s);g.rotation.z=-r;const red=m('#d9281f',{roughness:.8}),wh=m('#ffffff',{roughness:.95});for(let i=0;i<14;i++){const a=i/14*6.2832;add(sp(.145,12,9),wh,Math.cos(a)*.5,.06,Math.sin(a)*.5,g)}
     const pts=Array.from({length:9},(_,i)=>{const k=i/8;return new T.Vector3(.62*k*k,.06+.95*Math.sin(k*1.9)*.95,-.1*k)}),cv2=new T.CatmullRomCurve3(pts),t=new T.TubeGeometry(cv2,22,1,24),P=t.attributes.position,c=new T.Vector3();for(let i=0;i<=22;i++){const k=i/22,q=.52*(1-k*.86);cv2.getPointAt(k,c);for(let j=0;j<=24;j++){const n=i*25+j;P.setXYZ(n,c.x+(P.getX(n)-c.x)*q,c.y+(P.getY(n)-c.y)*q*(k<.2?.4+k*3:1),c.z+(P.getZ(n)-c.z)*q)}}t.computeVertexNormals();red.side=T.DoubleSide;add(t,red,0,0,0,g);cv2.getPointAt(1,c);add(sp(.17,14,10),wh,c.x,c.y,c.z,g)}
-  function seat(k,id){const key=k+id;let s=seats.get(key);if(s)return s;const[c,look]=character(id,rich),b=new T.Box3().setFromObject(c),hh=b.max.y-b.min.y,o=new T.Group(),inner=new T.Group();look('idle',false);const q=HAT[id]||[0,-.05,0,.85,.1];hat(q[0],b.max.y+q[1],q[2],q[3],q[4],c);c.position.y=-b.min.y;inner.add(c);
-    let eyes=null;c.traverse(x=>{if(!eyes&&x.isGroup&&x.children.some(y=>y.isMesh&&y.material.isMeshBasicMaterial))eyes=x});bake(inner,eyes?[eyes]:[]);inner.traverse(x=>{if(x.isMesh){x.castShadow=!x.material.isMeshBasicMaterial;x.receiveShadow=true}});
+  function seat(k,id){const key=k+id;let s=seats.get(key);if(s)return s;const[c,look]=character(id,rich),b=new T.Box3().setFromObject(c),hh=b.max.y-b.min.y,o=new T.Group(),inner=new T.Group();look('idle',false);const q=HAT[id];if(q)hat(q[0],b.max.y+q[1],q[2],q[3],q[4],c);c.position.y=-b.min.y;inner.add(c);
+    let eyes=null;c.traverse(x=>{if(x.name=='face')eyes=x});bake(inner,eyes?[eyes]:[]);inner.traverse(x=>{if(x.isMesh){x.castShadow=!x.material.isMeshBasicMaterial;x.receiveShadow=true}});
     o.add(inner);const sh=L.shade(0,.03,0,1.25,.55,o);S.add(o);s={o,inner,look,sh,H:Math.max(hh,1.9),unit:1,face:'',ph:rnd(k+9)*6,t:0,h:-1,big:1,joy:0,j:0,jv:0,wait:1+rnd(k)*3,yaw:0,turn:0,up:0,at:null,
       hop(big=1){if(calm.matches){s.joy=1.1;wake();return}if(s.h<0){s.h=0;s.big=big;s.joy=Math.max(s.joy,big>.4?1.1:.2);wake()}},poke(){s.joy=1.5;if(!calm.matches){s.j=.5;s.jv=0;setTimeout(()=>s.hop(.8),190)}wake()}};seats.set(key,s);return s}
   // x,y: 발이 놓일 화면 자리, size: 키(px), dir: 걷는 방향(라디안, 없으면 앞을 본다)
