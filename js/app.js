@@ -130,7 +130,7 @@ function stop(){cur?.inst?.destroy();cur=null;$('stage').innerHTML='';$('stage')
 async function launch(g,make){const my=++token;music.play(g?g.id:'home');stop();closeFarm();if(!g)return;view.played(g.id);$('hub').hidden=true;$('stage').hidden=false;$('stage').innerHTML=WAIT(g);paint(g);cur={id:g.id,multi:true};
   try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,rank,match:make,back:rooms.back,leave:rooms.leave})}
   catch(e){console.error(e);report('game',e);if(my==token)rooms.back()}}
-const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,face:()=>skins.face,wear:()=>skins.worns,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,solo:id=>open(id),below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report});
+const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,face:()=>skins.face,wear:()=>skins.worns,store,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,solo:id=>open(id),below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report});
 $('friends').hidden=!canMulti;
 addEventListener('hashchange',()=>{if(entered)route()});
 const hot=window.claude?.hot;

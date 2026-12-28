@@ -23,6 +23,7 @@ await Promise.all([[390,780],[844,390],[320,568]].map(async([w,h])=>{const p=awa
    go();g.give(g.me,'lid');g.useItem(g.me);g.hit(g.me);o.lid=g.me.spin<=0&&g.me.guard<=0;g.hit(g.me);o.spin=g.me.spin>0;run(80);o.back=g.me.spin<=0;g.hit(g.me);o.safe=g.me.spin<=0;
    go();const f=other();g.give(g.me,'pea');for(const k of g.K)k.safe=0;g.useItem(g.me);o.shot=g.shots;let hit=0;run(200,()=>{hit||=g.K.some(k=>!k.me&&k.spin>0)});o.pea=hit&&!g.shots;
    go();g.give(g.me,'oil');g.useItem(g.me);o.oil=g.traps==1;play();o.clean=g.traps==0;
+   /* 상대의 운에 따라 결과가 흔들리지 않게 난수를 고정한다 */{let a=7919;G.rand=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
    for(const m of['easy','normal','hard']){pick(m);play();let i=0;while(G.mode=='play'&&i++<60*150){g.bot();step(1/60)}o[m]=[G.mode,g.rank.indexOf(g.me)+1,+g.me.end.toFixed(1),Math.floor(G.score)]}
    pick('easy');play();let i=0;while(G.mode=='play'&&i++<60*200)step(1/60);o.idle=[G.mode,g.rank.indexOf(g.me)+1,Math.floor(G.score)];run(400);o.over=[G.mode,document.querySelector('#stats').textContent];return o});
   o('뚜껑이 막아 줌',r.lid);o('맞으면 돌고 돌아옴',r.spin&&r.back);o('돌고 난 뒤 잠깐은 안전',r.safe);o('완두콩이 앞사람을 맞힘',r.pea,r);o('참기름이 남고 새 판에 지워짐',r.oil&&r.clean,r);for(const m of['easy','normal','hard'])o(m+' 완주',r[m][0]!='play'&&r[m][2]>35&&r[m][2]<110&&r[m][3]<20000,r[m]);o('손을 안 대도 끝까지 감',r.idle[0]!='play'&&r.idle[2]<r.easy[3],r.idle,r.easy);o('결과 글',r.over[0]=='over'&&/등, .*초/.test(r.over[1]),r.over)}

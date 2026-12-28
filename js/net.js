@@ -34,7 +34,7 @@ export async function quickRoom({games,any=false,...o}){const{d,db}=await late(s
     return await enter({...o,code:'',game:games[Math.floor(Math.random()*games.length)],quick:true,any})}catch(e){rest();throw e}}
 
 // code가 없으면 새 방을 만들고, 있으면 들어간다
-async function enter({code,nick,face='',wear='',game='tofu',quick=false,any=false,onChange}){
+async function enter({code,nick,face='',wear='',kart='',game='tofu',quick=false,any=false,onChange}){
   const{d,db,uid}=await sdk(),at=p=>d.ref(db,`rooms/${code}${p?'/'+p:''}`);
   let offset=0;const subs=[];const listen=(ref,f)=>subs.push(d.onValue(ref,f,e=>console.warn('room',e)));
   listen(d.ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);
@@ -44,9 +44,9 @@ async function enter({code,nick,face='',wear='',game='tofu',quick=false,any=fals
       try{if(s)await d.remove(at());await late(d.set(at('meta'),{host:uid,game,mode:'easy',state:'lobby',round:firstRound,created:d.serverTimestamp(),...quick&&{quick:true}}));break}catch(e){if(e.message=='timeout')throw e}}}
   else{const s=(await late(d.get(at()))).val();if(!s?.meta||s.meta.created<now()-OLD||!s.players)throw fail('그런 방이 없어요. 번호를 확인해 주세요.');const old=versionNote(s.meta.round);if(old)throw fail(old);if(s.ban?.[uid])throw fail(OUT);if(quick&&(!s.meta.quick||s.meta.state!='lobby'||Object.keys(s.players).length>=CROWD))throw fail('그새 방이 찼어요.')}
   const room={code,uid,slot:-1,meta:null,players:{},now,closed:false,last:{},onLock:null,get host(){return room.meta?.host==uid}};
-  const mine=()=>({uid,nick,ready:false,...face&&{face},...wear&&{wear}});
+  const mine=()=>({uid,nick,ready:false,...face&&{face},...wear&&{wear},...kart&&{kart}});
   async function claim(){const p=(await late(d.get(at('players')))).val()||{};const free=[...Array(SEATS).keys()].filter(s=>!p[s]);if(room.slot>=0&&free.includes(room.slot))free.unshift(room.slot);
-    for(const s of free){const w=wear;/* 서버 규칙이 아직 옷을 모르면 같은 자리에 옷 없이 들어간다 */for(const k of w?[w,'']:[''])try{wear=k;await late(d.set(at('players/'+s),mine()));room.slot=s;return true}catch(e){if(e.message=='timeout')throw e}wear=w}return false}
+    for(const s of free){const w=wear,c=kart;/* 서버 규칙이 아직 카트나 옷을 모르면 같은 자리에 그것 없이 들어간다 */for(const[x,y]of[[w,c],[w,''],['','']])try{wear=x;kart=y;await late(d.set(at('players/'+s),mine()));room.slot=s;return true}catch(e){if(e.message=='timeout')throw e}wear=w;kart=c}return false}
   if(!await claim()){subs.forEach(f=>f());throw fail('방이 꽉 찼어요. 최대 '+SEATS+'명이에요.')}
   // 연결이 끊기면 서버가 내 자리를 비우고, 혼자 남은 방장이 나가면 방도 지운다
   let armed='';
@@ -80,7 +80,9 @@ async function enter({code,nick,face='',wear='',game='tofu',quick=false,any=fals
     canKick:()=>may??=d.set(at('ban/x'),true).then(()=>true,()=>{may=null;return false}),
     // 자리를 비우고, 같은 방에 다시 들어오지 못하게 적어 둔다
     kick:(s,u)=>late(d.update(at(),{['ban/'+u]:true,['players/'+s]:null,['live/'+s]:null,['lock/'+s]:null})),
-    setup:v=>d.update(at('meta'),v),ready:v=>put(`players/${room.slot}/ready`,v),
+    setup:v=>d.update(at('meta'),v),
+    // 방에서 카트를 바꾸면 모두에게 알린다
+    ride:v=>{kart=v;return put(`players/${room.slot}/kart`,v)},ready:v=>put(`players/${room.slot}/ready`,v),
     result:(score,t)=>put(`players/${room.slot}/res`,[room.meta.round,score,t.toFixed(2)].join(',')),
     send:s=>put('live/'+room.slot,s),lock:s=>put('lock/'+room.slot,s),
     // 혼자 기다리는 동안 부른다. 내가 옮겨 가야 할 다른 방의 번호

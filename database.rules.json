@@ -125,9 +125,11 @@
             ".write": "auth != null && data.exists() && newData.val() == auth.uid && root.child('rooms/' + $code + '/players/0/uid').val() != data.val() && root.child('rooms/' + $code + '/players/1/uid').val() != data.val() && root.child('rooms/' + $code + '/players/2/uid').val() != data.val() && root.child('rooms/' + $code + '/players/3/uid').val() != data.val() && root.child('rooms/' + $code + '/players/4/uid').val() != data.val() && root.child('rooms/' + $code + '/players/5/uid').val() != data.val() && root.child('rooms/' + $code + '/players/6/uid').val() != data.val() && root.child('rooms/' + $code + '/players/7/uid').val() != data.val() && (root.child('rooms/' + $code + '/players/0/uid').val() == auth.uid || root.child('rooms/' + $code + '/players/1/uid').val() == auth.uid || root.child('rooms/' + $code + '/players/2/uid').val() == auth.uid || root.child('rooms/' + $code + '/players/3/uid').val() == auth.uid || root.child('rooms/' + $code + '/players/4/uid').val() == auth.uid || root.child('rooms/' + $code + '/players/5/uid').val() == auth.uid || root.child('rooms/' + $code + '/players/6/uid').val() == auth.uid || root.child('rooms/' + $code + '/players/7/uid').val() == auth.uid)",
             ".validate": "newData.isString() && newData.val().length <= 128"
           },
-          "game": { ".validate": "newData.isString() && newData.val().matches(/^(tofu|egg|kimbap|pancake|tteok|shrimp|mandu|fridge|chef)$/)" },
+          "game": { ".validate": "newData.isString() && newData.val().matches(/^(tofu|egg|kimbap|pancake|tteok|shrimp|mandu|fridge|chef|kart)$/)" },
           "mode": { ".validate": "newData.isString() && newData.val().matches(/^(easy|normal|hard)$/)" },
           "state": { ".validate": "newData.isString() && newData.val().matches(/^(lobby|play)$/)" },
+          "map": { ".validate": "newData.isString() && newData.val().length <= 12 && newData.val().matches(/^[a-z]{2,12}$/)" },
+          "way": { ".validate": "newData.isString() && newData.val().matches(/^(item|speed)$/)" },
           "quick": { ".validate": "data.exists() ? newData.val() == data.val() : newData.isBoolean()" },
           "round": { ".validate": "newData.isNumber()" },
           "seed": { ".validate": "newData.isNumber()" },
@@ -144,6 +146,7 @@
             "nick": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20" },
             "face": { ".validate": "newData.isString() && newData.val().length <= 21 && newData.val().matches(/^[a-z]{2,10}(_[a-z]{2,10})?$/)" },
             "wear": { ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().matches(/^[a-z_,]+$/)" },
+            "kart": { ".validate": "newData.isString() && newData.val().length <= 26 && newData.val().matches(/^[a-z]{2,10},[a-z]{2,10},[0-9]{1,2}$/)" },
             "ready": { ".validate": "newData.isBoolean()" },
             "res": { ".validate": "newData.isString() && newData.val().length <= 40" },
             "$other": { ".validate": false }

@@ -1,0 +1,19 @@
+// 카트 고르기 부품: 운전할 캐릭터, 카트, 능력치, 색. 내 캐릭터 화면(closet.js)과 방(room.js)이 함께 쓴다. 규칙과 목록은 games/kart/garage.js
+import {CAST,RIDES,STATS,PAINT,HUES,COURSES,WAYS,rideOf,myKart,setKart,courseOf} from '../games/kart/garage.js';
+import {dressed,artOf} from './skins.js';
+const h=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null));return e},btn=(cls,f,...kids)=>{const b=h('button',cls,...kids);b.type='button';b.onclick=f;return b},img=src=>{const i=new Image();i.src=src;i.alt='';i.decoding='async';return i};
+export function kartParts(store,pick){const my=myKart(store),r=rideOf(my.ride);
+  const row=h('div','kwho');row.setAttribute('role','group');row.setAttribute('aria-label','운전할 캐릭터');for(const[id,n]of CAST){const b=btn('',()=>pick('who',id),img(artOf(dressed(id,store))));b.dataset.k='w-'+id;b.setAttribute('aria-pressed',id==my.who);b.setAttribute('aria-label',n);row.append(b)}
+  const grid=h('div','kgrid kcars');for(const x of RIDES){const on=x==r,b=btn('ktile'+(on?' on':''),()=>pick('ride',x.id),img(`games/kart/r_${x.id}.webp`),h('b','',x.name),h('small','',on?'타는 중':'타기'));b.dataset.k='r-'+x.id;b.setAttribute('aria-pressed',on);grid.append(b)}
+  const stat=h('dl','kstat',...STATS.map((n,i)=>{const d=h('dd','',...[1,2,3,4,5].map(v=>h('i',v<=r.stat[i]?'on':'')));d.setAttribute('aria-label',`5점 가운데 ${r.stat[i]}점`);return h('div','',h('dt','',n),d)})),dots=h('div','kdots');PAINT.forEach((x,i)=>{const b=btn('',()=>pick('paint',x));b.style.background=x;b.dataset.k='p-'+i;b.setAttribute('aria-pressed',x==my.color);b.setAttribute('aria-label',HUES[i]);dots.append(b)});
+  return{my,ride:r,row,grid,stat,dots,center:()=>row.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})}}
+// 방의 카트 줄: 맵과 경주 방식(방장만 바꾼다), 내 카트(누구나 바꾼다). sheet는 login.js의 창
+export function kartRow({meta,can,store,sheet,setup,changed}){const c=courseOf(meta),way=WAYS.find(w=>w[0]==meta.way)||WAYS[0],my=myKart(store),el=h('div','rkart'),name=c?c[1]:'맵은 출발할 때';
+  const map=h(can?'button':'div','rkmap',...c?[img(`games/kart/${c[0]}.webp`)]:[],h('span','',h('b','',name),h('small','',way[1]))),mine=btn('rkmine',()=>garage(),img(artOf(dressed(my.who,store))),h('span','',h('b','','내 카트'),h('small','',rideOf(my.ride).name)));mine.id='rkmine';map.id='rkmap';mine.setAttribute('aria-haspopup','dialog');mine.setAttribute('aria-label',`내 카트, ${rideOf(my.ride).name}. 바꾸기`);
+  if(can){map.type='button';map.setAttribute('aria-haspopup','dialog');map.setAttribute('aria-label',`맵 ${name}, ${way[1]}. 바꾸기`);map.onclick=()=>course()}
+  function course(){sheet('맵 고르기',(card,close)=>{card.classList.add('rkcard');const maps=h('div','rkmaps'),ways=h('div','kseg'),tip=h('p','lnote'),pick={map:c?.[0]||COURSES[0][0],way:way[0]},draw=()=>{for(const b of maps.children)b.setAttribute('aria-pressed',b.dataset.map==pick.map);for(const b of ways.children)b.setAttribute('aria-pressed',b.dataset.way==pick.way);tip.textContent=WAYS.find(w=>w[0]==pick.way)[2]};
+    for(const[id,n,t]of COURSES){const b=btn('',()=>{pick.map=id;draw()},img(`games/kart/${id}.webp`),h('span','',h('b','',n),h('small','',t)));b.dataset.map=id;maps.append(b)}
+    ways.setAttribute('role','group');ways.setAttribute('aria-label','경주 방식');for(const[id,n]of WAYS){const b=btn('',()=>{pick.way=id;draw()},n);b.dataset.way=id;ways.append(b)}
+    draw();card.append(h('h2','','어디서 달릴까요?'),maps,ways,tip,btn('go',()=>{close();setup(pick)},'이걸로 할래요'))})}
+  function garage(){sheet('내 카트',card=>{card.classList.add('rkcard');const box=h('div','rkbox');card.append(h('h2','','내 카트'),box);const draw=()=>{const key=document.activeElement?.dataset?.k,p=kartParts(store,(k,v)=>{setKart(store,k,v);changed();draw()});box.replaceChildren(p.row,p.grid,p.stat,p.dots);p.center();if(key)box.querySelector(`[data-k="${key}"]`)?.focus({preventScroll:true})};draw()})}
+  el.append(map,mine);return el}

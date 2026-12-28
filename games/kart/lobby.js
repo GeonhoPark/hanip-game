@@ -1,9 +1,8 @@
 // 카트의 로비: 3D 풍경(선택한 맵) 앞에 내 카트를 세워 두고 캐릭터, 탈것, 색, 경주 방식, 맵, 조작을 고른다.
 // 고른 것은 휴대폰에 기억해서 다음에는 바로 출발할 수 있다. 3D로 그리는 것은 game.js가 한다
-import {CAST,RIDES,PAINT,HUES,STATS,rideOf,myKart} from './garage.js';
+import {CAST,RIDES,PAINT,HUES,STATS,WAYS,rideOf,myKart} from './garage.js';
 import {MAPS} from './maps.js';
 import {dressed,artOf} from '../../js/skins.js';
-export const WAYS=[['item','아이템전','꾸러미를 먹고 고추와 완두콩으로 뒤집어요'],['speed','스피드전','아이템 없이, 미끄럼으로 부스터를 모아요']];
 const clock=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0'),track=(m,c='')=>`<svg class="ktrack ${c}" viewBox="0 0 100 100" aria-hidden="true"><path d="${m.path}"/><path d="${m.path}"/></svg>`;
 export function createLobby({root,store,changed,spin}){
   const get=(k,l,d)=>l.includes(store.get(k))?store.get(k):d,num=(k,d,n)=>{const v=parseInt(store.get(k));return v>=0&&v<n?v:d};

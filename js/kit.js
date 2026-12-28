@@ -81,8 +81,8 @@ const g=build(G);
 G.items=createItems({id:def.id,mp:MP,hooks:g.items||{},ui:itemUI(root,store,def.id,{say:s=>G.say(s),sound:k=>sfx[k]?.()})});
 const bid=()=>g.rankId?.()||def.id,bk=()=>bestKey(bid(),dk);let dk=MODES[store.get('mode-'+def.id)]?store.get('mode-'+def.id):'easy';
 // 함께 하기에서 내 판이 끝났다. 화면은 앞선 친구를 따라간다
-function bow(msg){if(G.out)return;G.out=true;G.items.out();MP.finish(G.score,G.t);G.say(msg)}
-function hud(){$('score').textContent=Math.floor(G.score).toLocaleString();$('clock').textContent=MP?(G.out?'구경 중, ':'')+'남은 시간 '+mmss(Math.ceil(MP.left())):G.D.n+' '+(g.status?.()??mmss(G.t));const k=G.lives+'';if(def.lives&&shown!==k){shown=k;$('lives').innerHTML=[...Array(def.lives)].map((_,i)=>`<i style="--a:${def.life[0]};--b:${def.life[1]};--r:${def.life[2]}"${i<G.lives?'':' class="off"'}></i>`).join('');$('lives').setAttribute('aria-label',`남은 목숨 ${G.lives}개`)}}
+G.bow=bow;function bow(msg){if(G.out)return;G.out=true;G.items.out();MP.finish(G.score,G.t);G.say(msg)}
+function hud(){$('score').textContent=Math.floor(G.score).toLocaleString();$('clock').textContent=MP?g.clock?g.clock():(G.out?'구경 중, ':'')+'남은 시간 '+mmss(Math.ceil(MP.left())):G.D.n+' '+(g.status?.()??mmss(G.t));const k=G.lives+'';if(def.lives&&shown!==k){shown=k;$('lives').innerHTML=[...Array(def.lives)].map((_,i)=>`<i style="--a:${def.life[0]};--b:${def.life[1]};--r:${def.life[2]}"${i<G.lives?'':' class="off"'}></i>`).join('');$('lives').setAttribute('aria-label',`남은 목숨 ${G.lives}개`)}}
 function drop(){keys.clear();G.ax=G.az=G.mx=0;G.hold=false;jid=null;jx=jz=0;rest()}
 // 조이스틱을 제자리로. fixed인 게임은 늘 같은 자리에 보이고, 아니면 숨긴다
 function rest(){$('stick').hidden=!def.fixed;$('knob').style.transform=''}
@@ -131,7 +131,7 @@ on('resize',size);size();
 const Q=L&&createQuality(store,q=>{sharp=[gameSharp(),1.6,1.25][q];L.level(q);g.level?.(q);const s=G.snap;size();G.snap=s});
 // 함께 하기: 모두 같은 시각에 같은 1/60초를 진행한다
 function together(dt){const T=MP.time();
- if(G.mode=='play'){MP.hud(root,def.how);if(T<0){G.clock=T;G.mx=0;g.pose?.()}else{let n=MP.steps();if(n&&!G.t){G.clock=0;G.say('시작!')}while(n-->0)step(1/60);
+ if(G.mode=='play'){MP.hud(root,def.multi.how||def.how);if(T<0){G.clock=T;G.mx=0;g.pose?.()}else{let n=MP.steps();if(n&&!G.t){G.clock=0;G.say('시작!')}while(n-->0)step(1/60);
    if(!G.out){if(MP.away)bow('자리를 비웠어요');else if(MP.timeUp())bow('시간 끝!');else if(MP.won())bow('끝까지 버텼어요!')}
    if(!G.out)MP.send(G.score,def.lives?G.lives:-1,g.net());else if(MP.over()){G.items.out(true);show('end');endT=0;g.endStart?.()}}hud()}
  else step(dt);

@@ -1,10 +1,12 @@
 // 한 판의 동기화. 모든 기기가 같은 시작 시각과 같은 난수로 1/60초씩 똑같이 진행하고, 상대는 0.2초 전 위치를 이어서 그린다.
 import {wornBy} from './skins.js';
+import {courseOf,readKart} from '../games/kart/garage.js';
 export const COLORS=['#d93a26','#1f4fd8','#2f9e4f','#8a3fd1','#c96a00','#0b8585','#c2318a','#5f4a3a'];
 const STEP=1/60,GONE=6;
 const stream=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-export function createMatch(room,limit,byTime){
-  const{round,seed,startAt,mode,roster:ros}=room.meta,roster=Object.entries(ros).filter(x=>x[1]).map(([s,nick])=>({slot:+s,nick,color:COLORS[s],suit:c=>wornBy(room.players[s],c)}));
+// race: 경주. 끝까지 간 사람(점수가 같음)은 먼저 들어온 차례, 나머지는 많이 간 차례로 세운다
+export function createMatch(room,limit,byTime,race){
+  const{round,seed,startAt,mode,roster:ros}=room.meta,roster=Object.entries(ros).filter(x=>x[1]).map(([s,nick])=>({slot:+s,nick,color:COLORS[s],suit:c=>wornBy(room.players[s],c),kart:readKart(room.players[s]?.kart)}));
   // 다섯 명부터는 위치를 조금 덜 자주 보내서 데이터 사용량을 줄인다
   const crowd=roster.length>4,EVERY=crowd?150:98,LAG=crowd?.3:.2;
   let pr=[0,0,0],ran=0,sent=0,mineDone=null,overAt=0,timed=false;const locks={},st={};
@@ -16,11 +18,16 @@ export function createMatch(room,limit,byTime){
   const presence=()=>{for(const p of roster){const s=st[p.slot];if(p.slot==room.slot)continue;const here=!!room.players[p.slot]&&(time()<GONE+4||time()-(s.seen||0)<GONE);s.gone=here?0:s.gone||time()}};
   room.onLive=(slot,v)=>{const s=st[slot],n=v.split(',').map(Number);if(!s||n[0]!=round||n.some(x=>!Number.isFinite(x)))return;const T=n[1];if(s.buf.length&&T<=s.buf.at(-1).T)return;s.seen=time();s.score=n[2];s.lives=n[3];if(n[4]>s.pn){s.pn=n[4];m.onPrank?.(slot,n[5],n[6])}const w=n.slice(7);s.buf.push({T,v:w});m.onMove?.(slot,w);if(s.buf.length>14)s.buf.shift()};
   room.onLock=(slot,v)=>{const n=v.split(',').map(Number);if(n[0]==round&&!n.some(x=>!Number.isFinite(x)))locks[n[1]]=[n[2],n[3]]};
-  const m={slot:room.slot,mode,limit,roster,others:roster.filter(p=>p.slot!=room.slot),time,away:false,
+  const ahead=(x,y)=>st[y].score-st[x].score||(st[x].res?.t??1e9)-(st[y].res?.t??1e9)||x-y;
+  const m={slot:room.slot,mode,limit,roster,course:courseOf(room.meta)?.[0],way:room.meta.way=='speed'?'speed':'item',lag:LAG,res:slot=>st[slot]?.res,gone:slot=>!!st[slot]?.gone,
+    // 경주 결과를 글로 바꾸는 함수(게임이 정한다)
+    label:null,
+    // 게임이 화면에서 보는 등수 차례(자리 번호). 없으면 받은 점수로 정한다
+    rank:null,others:roster.filter(p=>p.slot!=room.slot),time,away:false,
     // rand: 공격과 지형. fork: 순서가 서로 섞이면 안 되는 곳(아이템)에 쓰는 별도의 난수
     rand:stream(seed>>>0),fork:k=>stream((seed^Math.imul(k,0x9E3779B1))>>>0),
     // 점수로 본 순서와, 내가 뒤쪽 절반인지
-    order:()=>roster.map(p=>p.slot).sort((x,y)=>m.isOut(x)-m.isOut(y)||st[y].score-st[x].score),
+    order:()=>m.rank?.()||roster.map(p=>p.slot).sort(race?ahead:(x,y)=>m.isOut(x)-m.isOut(y)||st[y].score-st[x].score),
     behind:()=>roster.length>1&&m.order().indexOf(room.slot)>=roster.length/2,
     // 방해: 살아 있는 친구 중 1등에게 보낸다. 위치와 함께 계속 실어 보내서 놓치지 않고, 모두 같은 시각(at)에 적용한다
     onPrank:null,prank(){const to=m.order().find(s=>s!=room.slot&&!m.isOut(s));if(to==null)return;pr=[pr[0]+1,to,+(time()+1).toFixed(2)];sent=0;m.onPrank?.(room.slot,to,pr[2])},
@@ -41,7 +48,7 @@ export function createMatch(room,limit,byTime){
     finish(score,t){if(mineDone)return;t=+t.toFixed(2);mineDone={score:Math.floor(score),t};st[room.slot].res=mineDone;st[room.slot].score=mineDone.score;room.result(mineDone.score,t)},
     // 모두 끝났는지. 나간 사람은 기다리지 않는다
     over(){if(!mineDone)return false;res();presence();const ok=roster.every(p=>st[p.slot].res||st[p.slot].gone)||time()>limit+8;if(!ok)overAt=0;else overAt||=performance.now();return ok&&performance.now()-overAt>900},
-    table(){return roster.map(p=>({...p,me:p.slot==room.slot,score:st[p.slot].res?.score??st[p.slot].score,t:st[p.slot].res?.t??st[p.slot].buf.at(-1)?.T??0,left:!st[p.slot].res})).sort((x,y)=>x.left-y.left||(byTime?Math.round((y.t-x.t)*4):0)||y.score-x.score)},
+    table(){return roster.map(p=>({...p,me:p.slot==room.slot,score:st[p.slot].res?.score??st[p.slot].score,t:st[p.slot].res?.t??st[p.slot].buf.at(-1)?.T??0,left:!st[p.slot].res})).sort((x,y)=>x.left-y.left||(byTime?Math.round((y.t-x.t)*4):0)||y.score-x.score||(race?x.t-y.t||x.slot-y.slot:0))},
     close(){if(room.host&&!room.closed&&room.meta.round==round&&room.meta.state=='play')room.setup({state:'lobby'}).catch(()=>{})},
     // 화면: 카운트다운과 상대 현황
     hud(root,how){let el=root.querySelector('#riv'),c=root.querySelector('#count');
@@ -51,10 +58,10 @@ export function createMatch(room,limit,byTime){
       if(performance.now()-(m.h||0)<200)return;m.h=performance.now();res();presence();
       // 친구가 많으면 앞선 세 명과 내 순위만 보여준다
       const many=m.others.length>3,top=many?m.order().filter(s=>s!=room.slot).slice(0,3):null;
-      m.others.forEach((p,i)=>{const r=el.children[i],s=st[p.slot],out=m.isOut(p.slot);r.className=out?'out':'';r.hidden=many&&!top.includes(p.slot);if(many)r.style.order=top.indexOf(p.slot);const x=(s.res?.score??s.score).toLocaleString()+(s.gone?' 나감':out?' 탈락':s.lives>0?' ♥'+s.lives:'');if(r.lastChild.textContent!=x)r.lastChild.textContent=x});
-      if(many){let e=el.querySelector('.sum');if(!e){e=document.createElement('p');e.className='sum';el.append(e)}const x=`나 ${m.order().indexOf(room.slot)+1}등, ${m.alive().length}명 남음`;if(e.textContent!=x)e.textContent=x}},
+      m.others.forEach((p,i)=>{const r=el.children[i],s=st[p.slot],out=m.isOut(p.slot);r.className=out?'out':'';r.hidden=many&&!top.includes(p.slot);if(many)r.style.order=top.indexOf(p.slot);const x=(race?s.res?m.label(s.res.score,s.res.t):m.order().indexOf(p.slot)+1+'등':(s.res?.score??s.score).toLocaleString())+(s.gone?' 나감':out?race?'':' 탈락':s.lives>0?' ♥'+s.lives:'');if(r.lastChild.textContent!=x)r.lastChild.textContent=x});
+      if(many){let e=el.querySelector('.sum');if(!e){e=document.createElement('p');e.className='sum';el.append(e)}const x=`나 ${m.order().indexOf(room.slot)+1}등, ${m.alive().length}명 ${race?'달리는 중':'남음'}`;if(e.textContent!=x)e.textContent=x}},
     // 결과 카드 채우기
-    results(root){m.close();const q=s=>root.querySelector(s),r=m.table(),me=r.findIndex(x=>x.me);q('#dish').textContent=me==0?'내가 1등!':r[0].nick+' 님이 1등!';q('#final').textContent=r[me].score.toLocaleString();q('#stats').textContent=`${r.length}명 중 ${me+1}등`;
-      const ol=document.createElement('ol');r.forEach((x,i)=>{const li=document.createElement('li');if(x.me)li.className='me';const b=document.createElement('b'),n=document.createElement('span'),s=document.createElement('i');b.className='p'+(i+1);b.textContent=i+1;n.textContent=x.nick;s.textContent=x.left?'나감':(byTime?Math.floor(x.t)+'초, ':'')+x.score.toLocaleString();li.append(b,n,s);ol.append(li)});q('#rank').replaceChildren(ol);return{first:me==0,party:me==0,last:me>0&&me==r.length-1}}};
+    results(root){m.close();const q=s=>root.querySelector(s),r=m.table(),me=r.findIndex(x=>x.me);q('#dish').textContent=me==0?'내가 1등!':r[0].nick+' 님이 1등!';q('#final').textContent=race?m.label(r[me].score,r[me].t):r[me].score.toLocaleString();q('#stats').textContent=`${r.length}명 중 ${me+1}등`;
+      const ol=document.createElement('ol');r.forEach((x,i)=>{const li=document.createElement('li');if(x.me)li.className='me';const b=document.createElement('b'),n=document.createElement('span'),s=document.createElement('i');b.className='p'+(i+1);b.textContent=i+1;n.textContent=x.nick;s.textContent=x.left?'나감':race?m.label(x.score,x.t):(byTime?Math.floor(x.t)+'초, ':'')+x.score.toLocaleString();li.append(b,n,s);ol.append(li)});q('#rank').replaceChildren(ol);return{first:me==0,party:me==0,last:me>0&&me==r.length-1}}};
   return m;
 }

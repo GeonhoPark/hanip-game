@@ -1,7 +1,8 @@
 // 내 캐릭터 화면: 캐릭터와 스킨, 카트, 스킨 얻기, 상점, 스킨 도감, 스킨 설명, 새 스킨을 얻었을 때. 규칙은 skins.js, 큰 틀의 모양은 고객센터(support.css)와 같다
 import {PACKS,PRICES,createTrial} from './candy.js';
 import {reveal} from './reveal.js';
-import {CAST,RIDES,STATS,PAINT,HUES,rideOf,myKart,setKart} from '../games/kart/garage.js';
+import {CAST,rideOf,myKart,setKart} from '../games/kart/garage.js';
+import {kartParts} from './kartparts.js';
 import {dressed,ALL,CHARS,SKINS,STAMPS,TIP,PAID,skin,artOf,howOf,wayOf} from './skins.js';
 const h=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null&&k!==false));return e},btn=(cls,f,...kids)=>{const b=h('button',cls,...kids);b.type='button';b.onclick=f;return b},img=(src,cls='')=>{const i=new Image();i.src=src;i.alt='';i.className=cls;i.decoding='async';return i},pic=id=>img(artOf(id)),coin=()=>img('art/i_coin.webp','kcoin'),sugar=()=>img('art/i_candy.webp','kcoin');
 const svg=(cls,html)=>{const s=document.createElement('span');s.className=cls;s.innerHTML=html;return s};
@@ -39,11 +40,9 @@ export function createCloset({quests=()=>{},skins,store,karted=()=>{},trial=()=>
       import('./chars.js').then(m=>{if(cv.isConnected){star=m.actor(cv,id);star.hop(.8);still.classList.add('off')}}).catch(e=>{console.warn('closet',e);cv.remove();still.classList.remove('off')});cv.onclick=()=>star?.poke()},
     // 한입 카트에서 탈 캐릭터와 카트. 카트 로비의 차고와 같은 것을 고친다
     kart(c){const my=myKart(store),r=rideOf(my.ride),who=CAST.find(x=>x[0]==my.who),cv=h('canvas'),still=img(`games/kart/r_${r.id}.webp`),stage=h('div','kstage kpark',still,cv),pick=(k,v)=>{setKart(store,k,v);karted();draw(true)};cv.setAttribute('aria-hidden','true');
-      const row=h('div','kwho');row.setAttribute('role','group');row.setAttribute('aria-label','운전할 캐릭터');for(const[id,n]of CAST){const b=btn('',()=>pick('who',id),pic(dressed(id,store)));b.dataset.k='w-'+id;b.setAttribute('aria-pressed',id==my.who);b.setAttribute('aria-label',n);row.append(b)}
-      const grid=h('div','kgrid kcars');for(const x of RIDES){const on=x==r,b=btn('ktile'+(on?' on':''),()=>pick('ride',x.id),img(`games/kart/r_${x.id}.webp`),h('b','',x.name),h('small','',on?'타는 중':'타기'));b.dataset.k='r-'+x.id;b.setAttribute('aria-pressed',on);grid.append(b)}
-      const stat=h('dl','kstat',...STATS.map((n,i)=>{const d=h('dd','',...[1,2,3,4,5].map(v=>h('i',v<=r.stat[i]?'on':'')));d.setAttribute('aria-label',`5점 가운데 ${r.stat[i]}점`);return h('div','',h('dt','',n),d)})),dots=h('div','kdots');PAINT.forEach((x,i)=>{const b=btn('',()=>pick('paint',x));b.style.background=x;b.dataset.k='p-'+i;b.setAttribute('aria-pressed',x==my.color);b.setAttribute('aria-label',HUES[i]);dots.append(b)});
+      const{row,grid,stat,dots,center}=kartParts(store,pick);
       const suit=btn('cmini',()=>{char=my.who;page='mine';draw();el.querySelector('[data-k=mine]').focus({preventScroll:true})},who[1]+' 스킨 갈아입기');suit.dataset.k='suit';
-      c.append(stage,h('div','kname',h('b','',r.name),h('p','',`${skin(dressed(my.who,store)).name}, ${r.tip}`),suit),row,card('카트','한입 카트에서 타요',grid,stat),card('색','',dots));row.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
+      c.append(stage,h('div','kname',h('b','',r.name),h('p','',`${skin(dressed(my.who,store)).name}, ${r.tip}`),suit),row,card('카트','한입 카트에서 타요',grid,stat),card('색','',dots));center();
       import('./chars.js').then(m=>{if(cv.isConnected){star=m.actor(cv,'kart');star.hop(.6);still.classList.add('off')}}).catch(e=>{console.warn('closet',e);cv.remove();still.classList.remove('off')});cv.onclick=()=>star?.poke()},
     earn(c){const n=skins.stamps,can=skins.stampable,prize=SKINS.find(x=>wayOf(x)=='stamp'),days=h('div','kdays');
       for(let i=1;i<=STAMPS;i++)days.append(h('span',i<=n?'done':i==n+1&&can?'now':'',i==STAMPS&&prize?pic(prize.id):coin(),i<=n?'받음':i==n+1&&can?'오늘':i+'일'));
