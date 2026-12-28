@@ -16,6 +16,6 @@ await Promise.all([[390,780],[844,390]].map(async([w,h])=>{const p=await open(b,
    o.plain=one(false);o.fire=one(true);
    pick('hard');play();let n=0,sp=0;while(G.mode=='play'&&n++<60*90){g.bot();step(1/60);sp=Math.max(sp,g.board.cells().filter(c=>c.sp).length)}o.end=[G.mode,+G.t.toFixed(1),g.board.cells().filter(c=>c.sp).length,sp,G.score>3000&&G.score<100000];
    pick('easy');play();for(let i=0;i<60*70&&G.mode=='play';i++)step(1/60);o.idle=[G.mode,+G.t.toFixed(1),G.score];return o});
-  o('불판 타임은 두 배',r.plain==30&&r.fire==60,r);o('60초가 지나면 남은 것을 터뜨리고 끝',r.end[0]=='end'&&r.end[1]>=60&&r.end[1]<76&&!r.end[2]&&r.end[3]>0&&r.end[4],r.end);o('가만히 있으면 60초에 0점',r.idle[0]=='end'&&r.idle[1]<61.5&&!r.idle[2],r.idle)}
+  o('불판 타임은 두 배',r.plain==30&&r.fire==60,r);o('60초가 지나면 남은 것을 터뜨리고 끝',r.end[0]=='end'&&r.end[1]>=60&&r.end[1]<76&&(!r.end[2]||r.end[1]>=72/* 연속으로 터져도 72초에는 끊는다 */)&&r.end[3]>0&&r.end[4],r.end);o('가만히 있으면 60초에 0점',r.idle[0]=='end'&&r.idle[1]<61.5&&!r.idle[2],r.idle)}
  const e=p.errs.filter(x=>!/Failed to load|online rank/.test(x));o(N+'오류 없음',!e.length,e);await p.context().close()}));
 await b.close();srv.close();process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

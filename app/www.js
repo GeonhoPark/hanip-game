@@ -8,6 +8,6 @@ for(const f of['files.json','privacy.html','terms.html','manifest.webmanifest','
 const html=fs.readFileSync(path.join(W,'index.html'),'utf8');
 // 글꼴도 앱에 담은 것을 쓴다. 그래야 인터넷이 없어도 똑같이 보인다
 fs.cpSync(path.join(__dirname,'fonts'),path.join(OUT,'fonts'),{recursive:true});
-const page=html.replace(/<link rel="preconnect"[^>]*>\n/,'').replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/,'<link rel="stylesheet" href="fonts/fonts.css">');
+const page=html.replace(/<link rel="preconnect"[^>]*>\n/,'').replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/,'<link rel="stylesheet" href="fonts/fonts.css">').replace(/ https:\/\/fonts\.[a-z.]+/g,'');
 if(/fonts\.g/.test(page))throw new Error('index.html의 글꼴 줄이 바뀌었어요');
 fs.writeFileSync(path.join(OUT,'index.html'),page);

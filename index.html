@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<!-- 우리 파일과 정해 둔 서버만 쓴다. 누가 스크립트를 심어도 브라우저가 막는다. 새 서버를 쓰면 여기에 더한다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com https://*.firebasedatabase.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://hanip-login.hanipgame.workers.dev https://*.firebasedatabase.app wss://*.firebasedatabase.app; frame-src https://mini-bddfc.firebaseapp.com https://*.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <title>한입 게임</title>
 <meta name="claude:search" content="음식이 주인공인 3D 미니게임 8종 모음. 게임 탭에서 종류나 이름으로 골라 플레이한다. 두부 피하기, 김밥 러너, 팬케이크 쌓기, 새우 점프, 만두 밀치기, 냉장고 습격, 셰프 되기, 셋씩 맞추기. 닉네임을 정하면 게임이 끝날 때 순위와 1~3위가 나오고, 게임별 전체 순위도 볼 수 있다. 3D 농장에서 작물을 심고 거두고 원하는 대로 꾸미고 땅을 넓힐 수 있다. 친구를 추가해서 농장에 놀러 갈 수 있다. 방 번호로 친구 최대 8명이 함께 할 수 있다. 조작 연습과 난이도 3단계가 있다. 홈은 3D 거리에서 큰 캐릭터를 옆으로 넘겨 게임을 고르는 로비이고, 게임 탭은 3D 그림 카드 목록이다. 분식집 영수증 결과 화면. Mini game arcade, stack, endless runner, dodge, food.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,7 +23,7 @@
 <link rel="apple-touch-icon" href="icons/180.png">
 <meta name="apple-mobile-web-app-title" content="한입 게임">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@700..900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@700..900&display=swap" media="print">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="games/tofu/style.css">
 <link rel="stylesheet" href="theme.css">
@@ -38,8 +40,7 @@
 </head>
 <body>
 <main id="hub">
-  <script>/* 아이폰은 처음 그린 하늘색을 위쪽 시계 줄에 계속 쓴다. 그래서 그리기 전에 시각에 맞춘다 (js/scene.js의 skyName과 같은 시각) */
-  {let s='';try{s=localStorage.getItem('set-sky')||''}catch{}const h=(Date.now()+324e5)/36e5%24;document.getElementById('hub').dataset.sky=s||(h<5.6||h>=19.2?'night':h<7.5?'dawn':h<17?'day':'eve')}</script>
+  <script src="js/sky.js"></script>
   <div id="home"><h1 class="sr">한입 게임</h1></div>
   <div id="games" hidden><h1 class="sr">전체 게임</h1></div>
 </main>
@@ -56,10 +57,6 @@
 <div id="gate" hidden><img class="roll" src="games/tofu/face.webp" alt=""><form class="card" id="nform"><h2 id="ntitle">닉네임을 정해 주세요</h2><p>순위표에 보일 이름이에요. 실명 말고 별명이 좋아요.</p>
 <input id="nick" name="nickname" type="text" aria-labelledby="ntitle" aria-describedby="nerr" placeholder="예: 배고픈두부" autocomplete="nickname" autocapitalize="off" spellcheck="false" enterkeyhint="done"><p id="nerr" role="alert"></p>
 <button class="go" id="nok">이 이름으로 시작</button><div class="sub"><button type="button" id="ncancel">취소</button></div><button type="button" id="nlogin" hidden>전에 로그인한 적이 있어요</button></form></div>
-<script type="module">
-import(location.hostname.endsWith('.github.io')?'./js/moved.js':'./js/app.js').catch(async e=>{console.error(e);
-  // 저장해 둔 파일이 잘못됐으면 한 번만 지우고 새로 받는다
-  try{if(!navigator.serviceWorker?.controller||!navigator.onLine||sessionStorage.fixed)return;sessionStorage.fixed=1;for(const k of await caches.keys())if(k!='fonts')await caches.delete(k);location.reload()}catch{}})
-</script>
+<script type="module" src="js/boot.js"></script>
 </body>
 </html>

@@ -3,8 +3,8 @@
 import {createPlan} from './farm/plan.js';
 import {bestKey,MODES} from './rules.js';
 import {dayOf} from './farm/sea.js';
-// 돈을 받고 팔 스킨과 값(원). 지금은 시험 기간이라 모두 무료다. 있던 스킨도 여기에 적으면 유료로 바뀌고, 그전에 얻은 사람은 그대로 가진다.
-// 예) {tofu_king:1900}. firestore.rules의 paid에도 똑같이 적어 게시해야 한다 (tests/skins.mjs가 확인). 결제가 이어지기 전에는 살 수 없다고 나온다
+// 별사탕(candy.js)으로 팔 스킨과 값(별사탕 수). 지금은 시험 기간이라 모두 무료다. 있던 스킨도 여기에 적으면 유료로 바뀌고, 그전에 얻은 사람은 그대로 가진다.
+// 예) {tofu_king:20}. firestore.rules의 paid에도 똑같이 적어 게시해야 한다 (tests/skins.mjs가 확인). 결제가 이어지기 전에는 살 수 없다고 나온다
 export const PAID={};
 export const CHARS={tofu:'두부',mandu:'만두',chef:'셰프 두부',pang:'도시락',tok:'주먹밥',kimbap:'김밥',pancake:'팬케이크',shrimp:'새우',fridge:'푸딩'};
 export const STAMPS=7,TIP=10;
@@ -33,7 +33,7 @@ export const artOf=id=>`art/${id.includes('_')?'s':'f'}_${id}.webp`;
 export const wayOf=(x,paid=PAID)=>own(paid,x.id)?'paid':Object.keys(x.get)[0];
 const TITLE={tofu:'두부 살려!',mandu:'만두 밀치기'};
 // 얻는 방법을 적은 글
-export function howOf(x,paid=PAID){const w=wayOf(x,paid),v=x.get[w],n=(+v||0).toLocaleString();return w=='paid'?`상점에서 ${paid[x.id].toLocaleString()}원`:w=='base'?'처음부터 함께해요':w=='stamp'?`출석 도장 ${v}번 찍기`:w=='best'?`${TITLE[v[0]]} ${MODES[v[1]].n}에서 ${v[2].toLocaleString()}점 넘기`:w=='coin'?`상점에서 농장 동전 ${n}개`:w=='free'?'상점에서 무료로 받기':v[0]=='reap'?`농장에서 작물 ${v[1]}개 거두기`:v[0]=='multi'?`친구와 함께 하기 ${v[1]}판`:`${TITLE[v[0]]} ${v[1]}판 하기`}
+export function howOf(x,paid=PAID){const w=wayOf(x,paid),v=x.get[w],n=(+v||0).toLocaleString();return w=='paid'?`상점에서 별사탕 ${paid[x.id].toLocaleString()}개`:w=='base'?'처음부터 함께해요':w=='stamp'?`출석 도장 ${v}번 찍기`:w=='best'?`${TITLE[v[0]]} ${MODES[v[1]].n}에서 ${v[2].toLocaleString()}점 넘기`:w=='coin'?`상점에서 농장 동전 ${n}개`:w=='free'?'상점에서 무료로 받기':v[0]=='reap'?`농장에서 작물 ${v[1]}개 거두기`:v[0]=='multi'?`친구와 함께 하기 ${v[1]}판`:`${TITLE[v[0]]} ${v[1]}판 하기`}
 
 // ---- 저장: {own: {스킨: 얻은 날}, wear: {캐릭터: 스킨}, rep: 대표 캐릭터, at: 옷이나 대표를 바꾼 시각, n: {세는 것: 횟수}, stamp: [도장 수, 마지막 날]}
 const KEY='skins',int=(v,b=1e9)=>Number.isInteger(v)&&v>0?Math.min(v,b):0,obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{};
@@ -92,6 +92,6 @@ export function createSkins({store,account=null,clock=()=>account?.now()??Date.n
     // 도장을 찍는다. {coin} 또는 {skin}
     stamp(){const d=get();if(!stampable(d))return null;d.stamp=[d.stamp[0]+1,today()];const x=d.stamp[0]>=STAMPS&&SKINS.find(x=>wayOf(x,paid)=='stamp'&&!has(x.id,d));if(x)grant(d,x.id);else createPlan(store,clock).earn(TIP);put(d);return x?{skin:x.id}:{coin:TIP}},
     // 얻는다. 안 되면 까닭을 돌려준다
-    take(id){const x=skin(id),d=get(),w=x&&wayOf(x,paid);if(!x||has(id,d))return'이미 갖고 있어요.';if(w=='paid')return'결제는 아직 준비하고 있어요.';if(w=='coin'){const why=createPlan(store,clock,endless()).pay(x.get.coin);if(why)return why}else if(w!='free'&&!ready(x,d))return'아직 조건을 채우지 못했어요.';grant(d,id);put(d);return''},
+    take(id){const x=skin(id),d=get(),w=x&&wayOf(x,paid);if(!x||has(id,d))return'이미 갖고 있어요.';if(w=='paid')return'별사탕 결제는 아직 준비하고 있어요.';if(w=='coin'){const why=createPlan(store,clock,endless()).pay(x.get.coin);if(why)return why}else if(w!='free'&&!ready(x,d))return'아직 조건을 채우지 못했어요.';grant(d,id);put(d);return''},
     wear(id){const x=skin(id),d=get();if(!x||!has(id,d))return;if(id==x.char)delete d.wear[x.char];else d.wear[x.char]=id;d.at=Math.max(d.at+1,Math.round(clock()));put(d)},
     lead(c){const d=get();if(!own(CHARS,c))return;d.rep=c;d.at=Math.max(d.at+1,Math.round(clock()));put(d)}}}

@@ -7,6 +7,8 @@ const LIM=+process.env.LIM||20,PORT=+process.env.PORT||20000+process.pid%20000,U
 const srv=http.createServer((q,r)=>{const f=W+(q.url.split('?')[0]=='/'?'/index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}
  let b=fs.readFileSync(f);if(f.endsWith('config.js'))b=`export const firebase={apiKey:'fake',projectId:'demo-game',databaseURL:'http://127.0.0.1:9000?ns=demo-game-default-rtdb',authEmulator:'http://127.0.0.1:9099'${process.env.LOGIN?`,firestore:'http://127.0.0.1:8080',login:${process.env.LOGIN}`:''}};`;
  if(f.endsWith('game.js'))b=String(b).replace(/multi:\{limit:(\d+|n=>TURNS\(n\)\*15)/,'multi:{limit:'+LIM).replace(/limit:180/,'limit:'+LIM);
+ // 시험용 서버의 주소만 더하고, 나머지 보안 정책(index.html의 Content-Security-Policy)은 실제와 똑같이 지킨다
+ if(f.endsWith('.html'))b=String(b).replace("connect-src 'self'","$& http://127.0.0.1:* ws://127.0.0.1:*").replace("script-src 'self'","$& http://127.0.0.1:9000").replace('frame-src ','$&http://127.0.0.1:* ');
  r.writeHead(200,{'content-type':mt[path.extname(f)]||'text/plain'});r.end(b)}).listen(PORT);
 const M={viewport:{width:390,height:780},hasTouch:true,isMobile:true};
 // LOOK=rich,basic은 첫 사람만 고화질로 연다
