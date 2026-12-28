@@ -17,7 +17,7 @@ export function createAccount({store,cfg,ids}){
   if(on)store.set=(k,v)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v))mark()};
   function mark(){rev++;keep({dirty:true});clearTimeout(timer);timer=setTimeout(flush,2500)}
   const flush=()=>sync().catch(e=>{console.warn('save',e);clearTimeout(timer);timer=setTimeout(flush,30000)});
-  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','asks','favs','sync','me','rank-token','skins'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
+  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','asks','favs','sync','me','rank-token','skins','face-sent'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
 
   // ---- Firebase 계정
   let boot=null;const sdk=()=>boot??=(async()=>{const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);

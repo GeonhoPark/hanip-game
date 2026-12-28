@@ -58,7 +58,7 @@ async function forget(uid,when,env){
     await Promise.all(l.map(id=>db('DELETE','tickets/'+id)));if(l.length)await db('DELETE','box/'+uid);
     // 접속 상태(js/online.js). 친구들의 칸에 있는 내 것과 내 칸
     await db('PATCH','',{['online/'+uid]:null,...Object.fromEntries(palsIn(pals,uid).map(f=>[`online/${f}/${uid}`,null]))})}
-  await ask(root+':commit',{writes:[`${root}/users/${uid}`,`${root}/skins/${uid}`,...pals,...allBoards(GAMES).map(b=>`${root}/boards/${b}/scores/${uid}`)].map(d=>({delete:d}))});
+  await ask(root+':commit',{writes:[`${root}/users/${uid}`,`${root}/skins/${uid}`,`${root}/faces/${uid}`,...pals,...allBoards(GAMES).map(b=>`${root}/boards/${b}/scores/${uid}`)].map(d=>({delete:d}))});
   await post(auth+'delete'+k,{idToken:s.idToken})}
 
 const ready=env=>['KAKAO_KEY','KAKAO_SECRET','FIREBASE_KEY','ID_SALT','FIREBASE_WEB_KEY','FIREBASE_PROJECT'].every(k=>env[k]||(console.log('설정이 없어요: '+k),false));

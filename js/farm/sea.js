@@ -2,7 +2,7 @@
 // 값과 시간, 물고기는 모두 여기 있다. 저장은 농장 글 안의 sea 칸에 함께 들어간다(plan.js).
 const MIN=60e3,SEOUL=9*36e5,int=(v,a,b,d=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
 // OPEN: 항구 여는 값, DOCKS: 배를 1, 2, 3척으로 늘리는 값, CASTS: 하루 낚시 횟수, WAVE: 손 흔들면 둘 다 받는 동전, HOLD: 창고에 쌓이는 작물 수
-export const OPEN=500,DOCKS=[0,800,2000],CASTS=5,WAVE=10,HOLD=99;
+export const OPEN=1500,DOCKS=[0,3000,7000],CASTS=5,WAVE=10,HOLD=99;
 export const TRIPS=[{name:'가까운 바다',min:30,bait:10,n:4},{name:'먼바다',min:120,bait:20,n:5},{name:'깊은 바다',min:480,bait:35,n:6}];
 // pay: 한 마리 값, night: 밤에만 잡힘, w: 나올 정도 [낚시, 가까운 바다, 먼바다, 깊은 바다]
 export const FISH={

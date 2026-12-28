@@ -4,6 +4,7 @@ import {games,all} from './games.js';
 import {createRank,cleanNick,nickOf} from './rank.js';
 import {rude} from './words.js';
 import {tester} from './testers.js';
+import {createFaces} from './faces.js';
 import {createRanking,rankButton} from './ranking.js';
 import {createHome} from './home.js';
 import {createPlan,news} from './farm/plan.js';
@@ -29,12 +30,12 @@ export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null
 if(store.get('tofu-best')&&!store.get('tofu-best-easy'))store.set('tofu-best-easy',store.get('tofu-best'));
 
 const report=createReport({store,url:firebase?.databaseURL}),stats=createStats({store,url:firebase?.databaseURL});stats.visit();
-const ids=all.map(g=>g.id),account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),ranking=rank.open=createRanking({store,rank,games}),WAIT=g=>`<div class="wait" style="background:${g.colors[0]}"><img class="roll" src="${g.face}" alt=""><p>불러오는 중</p></div>`;
+const ids=all.map(g=>g.id),account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),faces=firebase?createFaces({account,store,cfg:firebase,face:()=>skins.face||skins.worn('tofu')}):null,ranking=rank.open=createRanking({store,rank,games,faces}),WAIT=g=>`<div class="wait" style="background:${g.colors[0]}"><img class="roll" src="${g.face}" alt=""><p>불러오는 중</p></div>`;
 let cur=null,token=0;
 // ---- 스킨. 화면(closet.js)은 처음 열 때 불러온다. 대표 캐릭터를 바꿨으면 닫을 때 친구에게도 알린다
 let rich='',view=null,closet=null,shown='';const skins=createSkins({store,account,endless:()=>!!rich&&rich==account.user?.uid,changed:()=>dress()});
 const myArt=()=>artOf(skins.face||skins.worn('tofu')),dress=()=>{$('who').querySelector('img').src=myArt();view?.dress(myArt(),skins.news)};
-async function wardrobe(){try{shown=skins.face;closet??=(await import('./closet.js')).createCloset({skins,trial:()=>!!rich&&rich==account.user?.uid?store:null,go:to=>open(to),guest:()=>account.enabled&&!account.user?()=>login.open('로그인하면 스킨이 계정에 저장돼서 휴대폰을 바꿔도 남아요.'):null,closed(){drawCoins();if(friends&&account.user&&skins.face!=shown)friends.list().catch(e=>console.warn('face',e.message))}});closet.open()}catch(e){console.warn(e);report('closet',e);login.note('스킨을 열지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}
+async function wardrobe(){try{shown=skins.face;closet??=(await import('./closet.js')).createCloset({skins,trial:()=>!!rich&&rich==account.user?.uid?store:null,go:to=>open(to),guest:()=>account.enabled&&!account.user?()=>login.open('로그인하면 스킨이 계정에 저장돼서 휴대폰을 바꿔도 남아요.'):null,closed(){drawCoins();faces?.push();if(friends&&account.user&&skins.face!=shown)friends.list().catch(e=>console.warn('face',e.message))}});closet.open()}catch(e){console.warn(e);report('closet',e);login.note('스킨을 열지 못했어요. 인터넷을 확인하고 다시 해주세요.')}}
 addEventListener('reaped',e=>skins.tally('reap',e.detail));
 // ---- 닉네임: 한 번 정하면 이 브라우저에 남아서 다음에는 묻지 않는다
 let entered=nickOf(store),after=null;

@@ -57,6 +57,13 @@ service cloud.firestore {
           && !d.own.diff(had).addedKeys().hasAny(paid());
       }
     }
+    // faces/<사용자> {face}. 순위에서 닉네임을 누르면 보이는 대표 캐릭터. 누구나 하나씩 볼 수 있고 목록은 볼 수 없다
+    match /faces/{uid} {
+      allow get: if true;
+      allow delete: if me(uid);
+      allow create, update: if me(uid) && exists(user(uid)) && request.resource.data.keys().hasOnly(['face'])
+        && request.resource.data.face is string && request.resource.data.face.matches('^[a-z]{2,10}(_[a-z]{2,10})?$');
+    }
     // 친구 코드. 코드를 아는 사람만 하나씩 볼 수 있고 목록은 볼 수 없다. 한 사람에 하나
     match /codes/{code} {
       allow get: if signed();

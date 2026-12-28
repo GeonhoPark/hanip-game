@@ -1,9 +1,9 @@
 // 항구 규칙: 열기, 배, 무역선, 낚시, 도감, 부두, 손 흔들기, 바다 칸, 저장, 망가진 저장
 import {createPlan,news,CROPS,THINGS,LANDS,SIZE,WIDE,DEEP,LEFT} from '../js/farm/plan.js';import {OPEN,DOCKS,TRIPS,FISH,CASTS,WAVE,fishAt,orderOf,dayOf,zone,NORTH} from '../js/farm/sea.js';
 let bad=0,now=Date.UTC(2026,11,27,3);const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)},box=(m={})=>({m,get:k=>m[k]??null,set:(k,v)=>{m[k]=String(v)}}),T=()=>now,min=n=>{now+=n*60e3},rich=(coins,more={})=>box({farm:JSON.stringify({v:2,coins,land:0,items:[{k:'house',x:6,y:5}],...more})});
-{const s=box(),p=createPlan(s,T);o('처음에는 닫힘',!p.sea.on&&/500개/.test(p.sea.open())&&p.coins==30&&p.sea.cast()!=''&&p.sea.send(0,0)!=''&&p.sea.widen()!=''&&p.sea.trade()==0&&!p.free('tube',2,-8)&&!p.free('shell',2,-3)&&/항구/.test(p.can('tube')));
+{const s=box(),p=createPlan(s,T);o('처음에는 닫힘',!p.sea.on&&/1,500개/.test(p.sea.open())&&p.coins==30&&p.sea.cast()!=''&&p.sea.send(0,0)!=''&&p.sea.widen()!=''&&p.sea.trade()==0&&!p.free('tube',2,-8)&&!p.free('shell',2,-3)&&/항구/.test(p.can('tube')));
  p.harvest(p.items.find(x=>x.k=='field').id);o('열기 전에는 창고에 안 쌓임',!Object.keys(p.sea.crops).length);p.save();o('저장 앞머리',s.m.farm.startsWith('{"v":2,"sea":{'))}
-const s=rich(60000),p=createPlan(s,T);o('열기',p.sea.open()==''&&p.coins==60000-OPEN&&p.sea.on&&createPlan(s,T).sea.on&&p.sea.open()!=''&&p.sea.boats.length==1);
+const s=rich(90000),p=createPlan(s,T);o('열기',p.sea.open()==''&&p.coins==90000-OPEN&&p.sea.on&&createPlan(s,T).sea.on&&p.sea.open()!=''&&p.sea.boats.length==1);
 // 바다 칸
 o('물건 놓을 자리',p.free('tube',2,-8)&&!p.free('tube',2,-3)&&p.free('shell',2,-3)&&!p.free('shell',2,-8)&&p.free('palm',2,-3)&&!p.free('field',2,-3)&&!p.free('house',2,-4)&&!p.free('tube',14,-8)&&!p.free('shell',14,-3)&&!p.free('shell',2,-1)&&!p.free('sail',2,-5)&&p.free('sail',2,-6)&&!p.free('tube',8,8));
 {let n=0;for(let y=-NORTH;y<0;y++)for(let x=0;x<SIZE;x++)if(zone(x,y))n++;let land=0;for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++)if(zone(x,y))land++;o('땅과 겹치지 않음',land==0&&n>80,n)}

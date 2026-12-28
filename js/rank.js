@@ -39,7 +39,7 @@ export function online(store,{apiKey,projectId,firestore='https://firestore.goog
     const n=await post(parent+':runAggregationQuery',{structuredAggregationQuery:{structuredQuery:{from},aggregations:[{alias:'n',count:{}}]}});
     return{total:+n[0].result.aggregateFields.n.integerValue,get done(){return done},async next(){
       const r=(await post(parent+':runQuery',{structuredQuery:{from,orderBy:[desc('score'),desc('__name__')],limit:PAGE,...last&&{startAt:{values:[last.fields.score,{referenceValue:last.name}],before:false}}}})).filter(x=>x.document);
-      done=r.length<PAGE;last=r.at(-1)?.document??last;return r.map(x=>{const p=parse(x.document);return{nick:p.nick,score:p.score,me:p.id==(account?.enabled?account.user?.uid:session?.uid)}})}}}
+      done=r.length<PAGE;last=r.at(-1)?.document??last;return r.map(x=>{const p=parse(x.document);return{id:p.id,nick:p.nick,score:p.score,me:p.id==(account?.enabled?account.user?.uid:session?.uid)}})}}}
   // 한도를 넘는 점수는 서버가 받지 않으므로 한도로 맞춰 올린다
   // 내 점수가 더 높거나 닉네임이 바뀌었을 때만 고친다
   async function raise(b,nick,score){score=Math.min(score,TOP[b.split('-')[0]]??score);const s=await auth(),h={authorization:'Bearer '+s.token},doc=`${root}/boards/${b}/scores/${s.uid}`;

@@ -15,7 +15,7 @@
 .chips [aria-pressed=true],.look[aria-expanded=true],#farm nav .on{background:#ffffff8c;box-shadow:inset 0 0 0 3px #fff,0 2px 8px #0b17332e}
 #room .two .go,.fbar .go,.freap,.fsow,.fpok,.fback,#jump{-webkit-text-stroke-width:3.5px}#room .two .go{font-family:var(--body);font-weight:900;font-size:19px;-webkit-text-stroke-width:4px}.chips [aria-pressed=true]{color:var(--dark);-webkit-text-stroke:0}
 /* 흰 카드 안 */
-.card .go,#login .go{--ol:#9a2413;background:var(--red2);-webkit-backdrop-filter:none;backdrop-filter:none}.card .go.sec,#login .go.sec{--ol:#17409e;background:var(--blue2)}
+.card .go,.rkcard .go,#login .go{--ol:#9a2413;background:var(--red2);-webkit-backdrop-filter:none;backdrop-filter:none}.card .go.sec,#login .go.sec{--ol:#17409e;background:var(--blue2)}
 #farm section .go{background:var(--sun2);color:var(--brown);-webkit-text-stroke:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .go:disabled:disabled,#login .go:disabled,#farm section .go:disabled{-webkit-text-stroke:0;background:#7a5f4726;color:#5f5145;box-shadow:inset 0 0 0 1.5px #2b1a141f}
 .rnow:is(button),.sub button,#diff button,.rmode button,.rkmodes button,.items button,.ritem,.rclose,#tskip,.mini2,.pals2 .mini2,.fcats button{background:var(--tint);color:var(--brown);box-shadow:var(--soft)}

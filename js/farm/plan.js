@@ -10,18 +10,20 @@ export const CATS=[['tree','나무'],['flower','꽃'],['fence','울타리'],['pa
 // c: 종류, n: 차지하는 칸(가로세로), cost: 가게 값(없으면 살 수도 가방에 넣을 수도 없다), walk: 캐릭터가 지나갈 수 있다, wet: 물 위에만 놓는다
 const t=(c,name,cost,n=1,more)=>({c,name,cost,n,...more}),W={walk:true};
 export const THINGS={house:{name:'우리 집',n:3},
-  tree:t('tree','사과나무',20),pine:t('tree','소나무',15),orange:t('tree','귤나무',25),cherry:t('tree','벚나무',35),maple:t('tree','단풍나무',30),palm:t('tree','야자나무',40),bush:t('tree','덤불',6),
-  flower:t('flower','꽃밭',8),tulip:t('flower','튤립',10),sunflower:t('flower','해바라기',12),lavender:t('flower','라벤더',10),rose:t('flower','장미',15),
-  fence:t('fence','하얀 울타리',5),wood:t('fence','나무 울타리',4),hedge:t('fence','풀 울타리',7),stone:t('fence','돌담',8),gate:t('fence','꽃문',30,1,W),
-  path:t('path','돌길',2,1,W),sand:t('path','모랫길',2,1,W),plank:t('path','나무길',3,1,W),brick:t('path','벽돌길',4,1,W),
-  lamp:t('deco','등불',25),post:t('deco','정원등',20),bench:t('deco','벤치',25),scare:t('deco','허수아비',35),mail:t('deco','우체통',20),barrel:t('deco','나무통',10),hay:t('deco','건초',8),sign:t('deco','표지판',10),
-  field:t('big','밭',50,2),pond:t('big','연못',80,2),picnic:t('big','돗자리',45,2),well:t('big','우물',100,2),tent:t('big','텐트',120,2),windmill:t('big','풍차',150,2),fountain:t('big','분수',200,2),barn:t('big','창고',220,2),
-  parasol:t('sea','파라솔',40),lounger:t('sea','비치 의자',30),castle:t('sea','모래성',35),shell:t('sea','조개',10),starfish:t('sea','불가사리',10),beacon:t('sea','꼬마 등대',120),
-  tube:t('sea','튜브',20,1,{wet:true}),buoy:t('sea','부표',15,1,{wet:true}),duckboat:t('sea','오리 배',80,2,{wet:true}),sail:t('sea','돛단배',100,2,{wet:true}),
-  deck:t('port','물 위 데크',12,1,{wet:true}),float:t('port','물 위 등불',30,1,{wet:true}),gull:t('port','갈매기 말뚝',25,1,{wet:true}),yacht:t('port','요트',250,2,{wet:true}),whale:t('port','고래 분수',300,2,{wet:true}),seahut:t('port','물 위 오두막',400,2,{wet:true}),
-  crates:t('port','생선 상자',20),anchor:t('port','닻',35),flags:t('port','깃발 줄',40,2),netrack:t('port','그물 걸이',45,2),hammock:t('port','해먹',60,2),stall:t('port','어묵 포장마차',180,2)};
+  tree:t('tree','사과나무',20),pine:t('tree','소나무',15),orange:t('tree','귤나무',40),cherry:t('tree','벚나무',120),maple:t('tree','단풍나무',90),palm:t('tree','야자나무',150),bush:t('tree','덤불',6),
+  flower:t('flower','꽃밭',8),tulip:t('flower','튤립',12),sunflower:t('flower','해바라기',20),lavender:t('flower','라벤더',20),rose:t('flower','장미',30),
+  fence:t('fence','하얀 울타리',5),wood:t('fence','나무 울타리',4),hedge:t('fence','풀 울타리',10),stone:t('fence','돌담',15),gate:t('fence','꽃문',120,1,W),
+  path:t('path','돌길',2,1,W),sand:t('path','모랫길',2,1,W),plank:t('path','나무길',3,1,W),brick:t('path','벽돌길',6,1,W),
+  lamp:t('deco','등불',60),post:t('deco','정원등',50),bench:t('deco','벤치',80),scare:t('deco','허수아비',120),mail:t('deco','우체통',70),barrel:t('deco','나무통',20),hay:t('deco','건초',10),sign:t('deco','표지판',20),
+  field:t('big','밭',50,2),pond:t('big','연못',400,2),picnic:t('big','돗자리',150,2),well:t('big','우물',600,2),tent:t('big','텐트',900,2),windmill:t('big','풍차',2500,2),fountain:t('big','분수',3500,2),barn:t('big','창고',1800,2),
+  parasol:t('sea','파라솔',200),lounger:t('sea','비치 의자',180),castle:t('sea','모래성',250),shell:t('sea','조개',40),starfish:t('sea','불가사리',40),beacon:t('sea','꼬마 등대',1500),
+  tube:t('sea','튜브',120,1,{wet:true}),buoy:t('sea','부표',80,1,{wet:true}),duckboat:t('sea','오리 배',900,2,{wet:true}),sail:t('sea','돛단배',1600,2,{wet:true}),
+  deck:t('port','물 위 데크',40,1,{wet:true}),float:t('port','물 위 등불',200,1,{wet:true}),gull:t('port','갈매기 말뚝',150,1,{wet:true}),yacht:t('port','요트',6000,2,{wet:true}),whale:t('port','고래 분수',8000,2,{wet:true}),seahut:t('port','물 위 오두막',12000,2,{wet:true}),
+  crates:t('port','생선 상자',100),anchor:t('port','닻',250),flags:t('port','깃발 줄',400,2),netrack:t('port','그물 걸이',350,2),hammock:t('port','해먹',500,2),stall:t('port','어묵 포장마차',3000,2)};
+// 값을 올리기 전(2026-12-28)의 값. 그때 산 것과 처음부터 있던 것은 이 값으로만 팔린다. 그래야 싸게 산 것을 비싸게 팔 수 없다. 값을 또 바꾸면 여기에 없는 물건은 바꾸기 전 값을 더한다
+export const WAS={orange:25,cherry:35,maple:30,palm:40,tulip:10,sunflower:12,lavender:10,rose:15,hedge:7,stone:8,gate:30,brick:4,lamp:25,post:20,bench:25,scare:35,mail:20,barrel:10,hay:8,sign:10,pond:80,picnic:45,well:100,tent:120,windmill:150,fountain:200,barn:220,parasol:40,lounger:30,castle:35,shell:10,starfish:10,beacon:120,tube:20,buoy:15,duckboat:80,sail:100,deck:12,float:30,gull:25,yacht:250,whale:300,seahut:400,crates:20,anchor:35,flags:40,netrack:45,hammock:60,stall:180};
 // 땅은 가운데에서 사방으로 한 칸씩 넓어지다가, 22칸부터는 바다 쪽은 그대로 두고 왼쪽, 오른쪽, 아래로 길어진다. [가로 칸, 값, 세로 칸(없으면 가로와 같다)]
-export const LANDS=[[12,0],[14,150],[16,400],[18,900],[20,1800],[22,3000],[28,4500,24],[36,7000,26],[44,10000,28]];
+export const LANDS=[[12,0],[14,150],[16,500],[18,1200],[20,2500],[22,5000],[28,8000,24],[36,14000,26],[44,22000,28]];
 const KEY='farm',MIN=60e3,int=(v,a,b,d=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:d,has=(o,k)=>Object.hasOwn(o,k);
 export const saved=store=>!!store.get(KEY);
 // 서울 시각. 어느 나라에서 열어도, 휴대폰 시계가 어떻게 되어 있어도 같다
@@ -55,11 +57,16 @@ export function createPlan(store,clock=Date.now,endless=false){
     // 땅 넓히기가 생기기 전의 농장은 이미 놓은 물건이 다 들어가는 땅을 가진 것으로 본다
     while(edge(),S.items.some(o=>{const n=THINGS[o.k].n,[a,b]=shore();return o.y<0?o.x<a||o.x+n>b:o.x<lo||o.y<ly||o.x+n>hi||o.y+n>hy}))S.land++;
     S.w=raw.sea?.w==1
-    for(const k in THINGS)if(THINGS[k].cost){const n=int(raw.bag?.[k],0,MAX);if(n)bag[k]=n}}
+    for(const k in THINGS)if(THINGS[k].cost){const n=int(raw.bag?.[k],0,MAX);if(n)bag[k]=n}
+    // 값을 올리기 전에 산 것이 물건마다 몇 개인지. 적힌 적이 없으면 지금 가진 것이 모두 그렇다
+    S.old={};for(const k in WAS){const n=count(k),o=raw.old&&typeof raw.old=='object'?int(raw.old[k],0,n,Math.min(n,+raw.old[k]>n?n:0)):n;if(o)S.old[k]=o}}
+  const count=k=>S.items.filter(o=>o.k==k).length+(S.bag[k]||0);
+  // 하나를 팔면 받는 동전. 새 값에 산 것부터 판다
+  const worth=k=>S.old[k]&&count(k)<=S.old[k]?WAS[k]:THINGS[k].cost,sold=k=>{const n=worth(k);if(S.old[k]&&count(k)<=S.old[k]&&!--S.old[k])delete S.old[k];spend(-n);return n};
   // 보안 규칙이 글의 앞머리({"v":2,"sea":)를 보고 예전 화면이 항구를 지우지 못하게 한다. 순서를 바꾸지 않는다
   // 긴 땅, 항구 물건처럼 예전 화면이 모르는 것을 한 번이라도 쓰면 sea 맨 앞에 w를 적는다. 그 뒤로 규칙은 w가 없는 글을 받지 않는다
   const fresh=()=>S.land>5||S.items.length>400||S.items.filter(o=>o.k=='field').length>12||S.items.some(o=>THINGS[o.k].c=='port')||Object.keys(S.bag).some(k=>THINGS[k].c=='port');
-  const save=()=>store.set(KEY,JSON.stringify({v:2,sea:(S.w||=fresh())?{w:1,...S.sea}:S.sea,coins:S.coins,land:S.land,items:S.items.map(({id,...o})=>o),bag:S.bag,day:S.day,done:S.done}));
+  const save=()=>store.set(KEY,JSON.stringify({v:2,sea:(S.w||=fresh())?{w:1,...S.sea}:S.sea,coins:S.coins,land:S.land,items:S.items.map(({id,...o})=>o),bag:S.bag,old:S.old,day:S.day,done:S.done}));
   read();
   const get=id=>S.items.find(o=>o.id==id),left=o=>o.c?Math.max(0,o.t+CROPS[o.c].min*MIN-now()):0;
   const done=(why='')=>{if(!why)save();return why};
@@ -79,15 +86,16 @@ export function createPlan(store,clock=Date.now,endless=false){
     // 가방에 있으면 꺼내고, 없으면 산다
     // can은 자리와 상관없이 놓을 수 있는지만 본다
     can(k){const t=THINGS[k];if(!t?.cost)return'놓을 수 없어요';if(t.wet&&!sea.on)return'항구를 열면 바다에 놓을 수 있어요';if(S.items.length>=MAX)return`농장에는 ${MAX}개까지 놓을 수 있어요`;if(k=='field'&&!S.bag.field&&S.items.filter(o=>o.k==k).length>=FIELDS)return`밭은 ${FIELDS}개까지 만들 수 있어요`;
-      if(!S.bag[k]&&poor(t.cost))return`동전이 ${t.cost}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;return''},
+      if(!S.bag[k]&&poor(t.cost))return`동전이 ${t.cost.toLocaleString()}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;return''},
     add(k,x,y,r=0){const why=P.can(k),t=THINGS[k];if(why)return why;if(!free(k,x,y))return'그 자리에는 이미 다른 것이 있어요';
       if(S.bag[k]){if(!--S.bag[k])delete S.bag[k]}else spend(t.cost);const o={id:id++,k,x,y,r};S.items.push(o);paint();return done()},
     move(id,x,y){const o=get(id);if(!o||!free(o.k,x,y,id))return'그 자리에는 이미 다른 것이 있어요';o.x=x;o.y=y;paint();return done()},
     turn(id){const o=get(id);if(o)o.r=(o.r+1)%4;return done()},
     keep(id){const o=get(id);if(!o||!THINGS[o.k].cost)return'집은 가방에 넣을 수 없어요. 옮기기만 돼요';if(o.c)return'작물이 있어요. 거둔 다음에 넣어 주세요';S.items=S.items.filter(q=>q!=o);S.bag[o.k]=(S.bag[o.k]||0)+1;paint();return done()},
-    // 팔면 가게 값을 그대로 돌려받는다. 놓인 것은 sell, 가방에 있는 것은 vend
-    sell(id){const o=get(id);if(!o||!THINGS[o.k].cost)return'집은 팔 수 없어요';if(o.c)return'작물이 있어요. 거둔 다음에 팔아 주세요';S.items=S.items.filter(q=>q!=o);spend(-THINGS[o.k].cost);paint();return done()},
-    vend(k){if(!S.bag[k])return'가방에 없어요';if(!--S.bag[k])delete S.bag[k];spend(-THINGS[k].cost);return done()},
+    worth,
+    // 팔면 산 값을 그대로 돌려받는다. 놓인 것은 sell, 가방에 있는 것은 vend
+    sell(id){const o=get(id);if(!o||!THINGS[o.k].cost)return'집은 팔 수 없어요';if(o.c)return'작물이 있어요. 거둔 다음에 팔아 주세요';sold(o.k);S.items=S.items.filter(q=>q!=o);paint();return done()},
+    vend(k){if(!S.bag[k])return'가방에 없어요';sold(k);if(!--S.bag[k])delete S.bag[k];return done()},
     // 누른 칸(cx,cy)을 덮으면서 놓을 수 있는 자리 가운데, 누른 곳(fx,fy)이 물건 가운데에 가장 가까운 자리
     seat(id,cx,cy,fx=cx+.5,fy=cy+.5){const o=get(id);if(!o)return null;const n=THINGS[o.k].n;let b=null;for(let y=cy-n+1;y<=cy;y++)for(let x=cx-n+1;x<=cx;x++)if(free(o.k,x,y,id)){const d=Math.hypot(x+n/2-fx,y+n/2-fy);if(!b||d<b[0])b=[d,x,y]}return b&&[b[1],b[2]]},
     // 농장 밖(스킨)에서 동전을 쓰고 받는다
