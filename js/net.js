@@ -88,7 +88,7 @@ async function enter({code,nick,face='',wear='',kart='',game='tofu',quick=false,
     // 혼자 기다리는 동안 부른다. 내가 옮겨 가야 할 다른 방의 번호
     async rival(games){const m=room.meta;if(!m?.quick||Object.keys(room.players).length>1)return'';const v=(await late(d.get(d.ref(db,any?'open':'open/'+m.game)))).val(),l=waiting(any?v:{[m.game]:v},now(),'',code).filter(x=>games.includes(x.game)&&(x.n>1||yields({any,at:m.created,code},x)));return l[0]?.code||''},
     // pick: 이번 판에 넣을 사람을 고른다
-    start(pick=()=>true){const roster={};for(const[s,p]of Object.entries(room.players))if(pick(p))roster[s]=p.nick;return d.update(at('meta'),{state:'play',round:room.meta.round+1,seed:Math.floor(Math.random()*2**31),startAt:now()+5500,roster})},
+    start(pick=()=>true){const roster={};for(const[s,p]of Object.entries(room.players))if(pick(p))roster[s]=p.nick;return d.update(at('meta'),{state:'play',round:room.meta.round+1,seed:Math.floor(Math.random()*2**31),/* 카트는 맵을 차리고 내 카트를 보여준 뒤 다섯을 센다 */startAt:now()+(room.meta.game=='kart'?9400:5500),roster})},
     async leave(){if(room.closed)return;const alone=Object.keys(room.players).length<=1&&room.host;room.closed=true;const gone=hush();clearTimeout(heir);subs.forEach(f=>f());
       try{await gone;await d.onDisconnect(at()).cancel();if(alone)await d.remove(at());else{await d.remove(at('live/'+room.slot));await d.remove(at('lock/'+room.slot));await d.remove(at('players/'+room.slot))}}catch(e){console.warn(e)}finally{rest()}}});
   return room;

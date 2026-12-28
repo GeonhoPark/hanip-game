@@ -56,7 +56,7 @@ export function createMatch(room,limit,byTime,race){
     hud(root,how){let el=root.querySelector('#riv'),c=root.querySelector('#count');
       if(!el){el=document.createElement('div');el.id='riv';for(const p of m.others){const r=document.createElement('div'),i=document.createElement('i'),n=document.createElement('span'),b=document.createElement('b');i.style.background=p.color;n.textContent=p.nick;r.append(i,n,b);el.append(r)}root.querySelector('#top').firstElementChild.append(el);
         c=document.createElement('div');c.id='count';c.innerHTML='<b></b><div></div>';for(const h of how){const p=document.createElement('p');p.textContent=h;c.lastChild.append(p)}root.append(c)}
-      const T=time();c.hidden=T>=0;if(T<0){const s=Math.ceil(-T),x=s>3?'준비':String(s);if(c.firstChild.textContent!=x)c.firstChild.textContent=x}
+      const T=time();c.hidden=T>=0;if(T<0){/* 게임이 count를 정하면 그 수부터 센다 */const s=Math.ceil(-T),far=s>(m.count||3),x=far?'준비':String(s);c.classList.toggle('far',far);if(c.firstChild.textContent!=x)c.firstChild.textContent=x}
       if(performance.now()-(m.h||0)<200)return;m.h=performance.now();res();presence();
       // 친구가 많으면 앞선 세 명과 내 순위만 보여준다
       const many=m.others.length>3,top=many?m.order().filter(s=>s!=room.slot).slice(0,3):null;
