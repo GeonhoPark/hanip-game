@@ -1,0 +1,70 @@
+// 용궁 바다(별 다섯): 햇볕 쨍쨍한 바닷가에서 소용돌이에 빨려 들어가면 깊은 바닷속 용궁이 나온다. 산호, 미역, 조개, 문어 소시지, 물고기 떼
+import * as T from '../../vendor/three.module.min.js';
+import {NF,NG,noiseSky,half,rgb,blend,st,mix} from './grain.js';
+import {put,sp,cy,tor,cap,brick,turn,lump,loft,smooth,fuse,cl,seeded} from './clay.js';
+import * as X from './props.js';
+import {roomy,balloons,drift,mixer,star,TAU} from './wonder.js';
+const HOME=[0,-14];// 용궁 자리
+export const LEVEL=3.4;// 물의 높이
+// 물결에 부서진 햇빛 무늬
+const caust=(u,v)=>st(.055,0,Math.abs(NF(u,v,3)-.5))*.7+st(.05,0,Math.abs(NG(u,v,3)-.5))*.6;
+// ---- 바닷가와 바닷속 살림. [윤기 있는 조각, 보송한 조각]
+const clam=(a,b)=>{const g=[],c=mixer(b,a);for(const s of[0,1]){const q=new T.SphereGeometry(2.6,56,20,0,TAU,0,Math.PI/2),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=Math.atan2(x,z+2.6),k=1+.05*Math.cos(t*26);p.setXYZ(i,x*k,y*.42*k,z*k)}q.computeVertexNormals();g.push([put(q,0,s?.9:.75,s?-.35:0,s?{x:-.55}:{x:Math.PI}),(x,y,z)=>c(.5+.5*Math.cos(Math.atan2(x,z+2.6)*26))])}g.push([put(sp(.75,26,20),0,1.25,.7),'#fff6fb']);return[fuse(g),null]};
+// 문어 소시지
+const octo=()=>{const g=[],c=mixer('#c8321c','#ff7a52');g.push([put(sp(1.7,34,26),0,3.7,0,{s:[1,1.18,1]}),(x,y,z,n)=>c(.45+.5*n)]);for(let i=0;i<8;i++){const a=i/8*TAU,L=[];for(let k=0;k<=8;k++){const u=k/8;L.push(new T.Vector3(Math.cos(a)*(1+u*2.2),2.6-u*2.3+Math.sin(u*3.1)*-.3+(u>.8?(u-.8)*3:0),Math.sin(a)*(1+u*2.2)))}g.push([new T.TubeGeometry(new T.CatmullRomCurve3(L),16,.42,10),(x,y,z,n)=>c(.4+.4*n)],[put(sp(.42,12,9),...L[8].toArray()),'#ff7a52'])}for(const s of[-1,1])g.push([put(sp(.26,14,10),s*.6,3.9,1.52),'#2b1a16'],[put(sp(.3,12,9),s*1.05,3.35,1.3,{s:[1,.6,.5]}),'#ffb0a0']);g.push([put(tor(.3,.09,TAU,18,8),0,3.35,1.72),'#7d1c10']);return[fuse(g),null]};
+// 산호: 가지가 갈라지는 사탕 나무
+const coral=(a,b,seed)=>{const r=seeded(seed),g=[],c=mixer(a,b),go=(x,y,z,vx,vy,vz,l,w,d)=>{const X1=x+vx*l,Y=y+vy*l,Z=z+vz*l,q=new T.Vector3(vx,vy,vz).normalize(),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),q));g.push([put(cap(w,l,9),(x+X1)/2,(y+Y)/2,(z+Z)/2,{x:e.x,y:e.y,z:e.z}),(p,h)=>c(h/8)]);if(!d)return g.push([put(sp(w*1.35,10,8),X1,Y,Z),b]);for(let i=0;i<(d>1?3:2);i++){const t=r()*TAU,k=.75;go(X1,Y,Z,vx*.4+Math.cos(t)*k,.75+r()*.4,vz*.4+Math.sin(t)*k,l*.74,w*.76,d-1)}};go(0,-.4,0,0,1,0,2.3,.62,3);return[fuse(g),null]};
+const fan=(a,b)=>{const g=turn([[0,0],[.5,0],[.4,1.4],[0,1.5]],12),m=[[g,a]],c=mixer(a,b),q=new T.CircleGeometry(3.4,60,0,Math.PI);m.push(...[-1,1].map(s=>[put(q.clone(),0,1.2,s*.12,s<0?{y:Math.PI}:{}),(x,y)=>{const t=Math.atan2(y-1.2,x),k=Math.hypot(x,y-1.2);return c(.5+.5*Math.sin(t*34)*Math.cos(k*4))}]),[put(tor(3.4,.14,Math.PI,50,8),0,1.2,0),b]);return[fuse(m),null]};
+const shrimp=()=>{const g=[],c=mixer('#ff7a3c','#ffd0a0');for(let i=0;i<8;i++){const a=-.6+i*.42,R=2.3;g.push([put(sp(.95-i*.075,20,14),Math.cos(a)*R,3+Math.sin(a)*R,0,{s:[1.05,1,.9]}),i%2?'#ff8a4a':'#ffb888'])}for(const s of[-1,1])g.push([put(sp(.17,10,8),2.2,2.1,s*.72),'#2b1a16'],[put(cap(.05,2.6,6),3.2,2.9,s*.5,{z:-.9,x:s*.2}),'#ff6a30'],[put(sp(.6,12,8),-1.95,2.1,s*.45,{s:[1,.2,.7],y:s*.6}),'#ff5a2c']);return[fuse(g),null]};
+const fishy=(a,b)=>{const c=mixer(a,b),g=[[loft([[-2,0,0,0,2],[-1.7,0,.3,.5,2],[-.8,0,.62,1.05,2.2],[.4,0,.6,1.05,2.2],[1.3,0,.24,.45,2],[1.7,0,.1,.3,2]],20,26),(x,y,z)=>Math.sin(z*4.2)>.55?b:a],[put(new T.ConeGeometry(.85,1.3,4),0,0,2.1,{x:-Math.PI/2,s:[.16,1,1]}),b],[put(new T.ConeGeometry(.6,1,4),0,1.15,.1,{x:-.6,s:[.14,1,1]}),b]];for(const s of[-1,1])g.push([put(sp(.24,12,9),s*.44,.25,-1.2),'#ffffff'],[put(sp(.14,10,8),s*.6,.25,-1.3),'#1c1420']);return fuse(g)};
+const parasol=(a,b)=>{const g=[[put(cy(.16,.16,8.4,10),0,3.8,0),'#fff6e6'],[put(sp(.3,12,9),0,8.3,0),a]],q=new T.ConeGeometry(4.4,1.9,48,3,true);g.push([put(q,0,7.3,0),(x,y,z)=>Math.floor((Math.atan2(z,x)/TAU+1)*10)%2?a:b],[put(new T.ConeGeometry(4.35,1.8,48,1,true).scale(-1,1,1),0,7.26,0),'#fff0dc']);return[fuse(g),null]};
+// 용궁: 층층이 쌓은 기와지붕과 조개 문
+function palace(){const g=[],m=[],roof=mixer('#0f8f8a','#4fe0c8');let y=0;for(let i=0;i<4;i++){const w=17-i*3.6,h=6.4-i*.7;m.push([put(brick(w*1.36,h,w*1.36,.5),0,y+h/2,0),(x,yy,z)=>Math.abs(Math.sin(x*1.15))<.16||Math.abs(Math.sin(z*1.15))<.16?'#ffd6c8':'#fff4ea']);for(let k=0;k<4;k++)for(let j=-2;j<=2;j++){const a=k*Math.PI/2,e=w*.69,q=j*w*.3;g.push([put(cy(.55,.6,h,14),Math.cos(a)*e-Math.sin(a)*q,y+h/2,Math.sin(a)*e+Math.cos(a)*q),'#e8402e'])}
+   const R=w*1.36,t=new T.CylinderGeometry(w*.56,R,3.6,4,10,false,Math.PI/4),p=t.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k),u=st(.5,1,Math.hypot(x,z)/R);p.setY(k,p.getY(k)+u*u*2.3*Math.min(1,Math.abs(Math.abs(x)-Math.abs(z))<R*.9?Math.min(Math.abs(x),Math.abs(z))/(R*.7):0))}t.computeVertexNormals();y+=h;g.push([put(t,0,y+1.5,0),(x,yy,z,n)=>roof(.35+.5*Math.abs(Math.sin((Math.abs(x)>Math.abs(z)?z:x)*2.1))+n*.2)],[put(brick(w*1.9,.5,.5,.2),0,y+.1,w*.94),'#ffd23f'],[put(brick(w*1.9,.5,.5,.2),0,y+.1,-w*.94),'#ffd23f'],[put(brick(.5,.5,w*1.9,.2),w*.94,y+.1,0),'#ffd23f'],[put(brick(.5,.5,w*1.9,.2),-w*.94,y+.1,0),'#ffd23f']);y+=2.6}
+  g.push([put(sp(2.6,30,22),0,y+3,0),'#fff2fa'],[put(tor(2.6,.35,TAU,40,10),0,y+1.4,0,{x:Math.PI/2}),'#ffd23f'],[put(tor(4.2,.7,Math.PI,40,12),0,2.6,12.1),'#ffd23f'],[put(brick(6.6,5.4,.6,.3),0,2.6,11.9),'#5a1c2c']);return[fuse(g),fuse(m)]}
+export const sea={
+ seat:{i:760,d:0,turn:.6,up:2.4},
+ fog:['#cfeffb',170,620],sun:['#fff0cc',4,2.6],hemi:['#f4fbff','#e8d2a0',.34,1.8],env:.66,glow:1.1,sky:['#3f9cf0','#e2f6fb','#d9c08a'],
+ dome:(u,v)=>{const y=(v-.5)*2,b=blend(blend(rgb('#e4f7fb'),rgb('#8fd4f8'),st(0,.25,y)),rgb('#2f88e4'),st(.2,.8,y)),n=noiseSky(u,v*1.6),k=st(.52,.72,n)*st(.02,.14,y)*(1-st(.7,.95,y));return blend(b,blend([255,255,255],[206,226,242],st(.5,.9,noiseSky(u+.006,v*1.6+.02))),k)},
+ far:[[470,46,'#9ecfe0',3,.5],[415,24,'#7fc0a8',6,1]],
+ other:{fog:['#1f93b4',36,400],sun:['#f2fcff',3.1,2.1],hemi:['#c8f6ff','#6fa6a0',.75,2],env:.55,glow:.5,sky:['#5fe0f0','#1e8fb0','#0c4a62'],
+  dome:(u,v)=>{const y=(v-.5)*2,b=blend(rgb('#0a4a6a'),rgb('#1c90b2'),st(-.15,.3,y)),c=blend(b,rgb('#a8f8f4'),st(.35,1,y)),r=st(.5,.9,Math.sin(u*62+Math.sin(u*23)*3)*.5+.5)*st(.1,.7,y);return blend(c,[226,255,250],r*.35)},far:[[330,70,'#0f6480',7,1],[260,34,'#126f8a',11,1.4]]},
+ warp:[['#06405e','#1fa6d8','#e8ffff'],['#0a5a72','#3fd0e0','#fff8d0']],
+ hill:()=>0,rise:(x,z,y)=>{const q=1.8*Math.sin(x*.06+z*.04)+1.4*Math.sin(x*.031-z*.07),r=Math.hypot(x,z);const g=y>4?mix(y-3,-9,st(4,9,y))+q*.4:y-1.5+q+16*st(215,300,r);/* 용궁이 서는 가운데는 깊고 평평하다 */return mix(-16,g,st(26,62,Math.hypot(x-HOME[0],z-HOME[1])))},river:12,fine:180,landBump:2,
+ tint(x,z,q){return q.setRGB(1,.97,.93)},
+ land:(u,v)=>{const n=NF(u,v,5),w=Math.sin((v*9+NG(u,v,3)*2.2+u*2)*TAU),b=blend(blend(rgb('#e6c78c'),rgb('#fbe8bd'),st(.25,.75,n)),rgb('#d2ab6c'),st(.55,1,w)*.35);return blend(b,rgb('#fffaf0'),st(.72,.8,NG((u*4)%1,(v*4)%1,2))*.8)},landRough:.95,cliff:'#d9b277',ramp:[40,170,210],
+ // 조개껍데기를 박은 물빛 모자이크 돌길
+ road:(u,v)=>{const y=v*12,j=Math.floor(y),x=(u*6+(j%2)*.5),i=Math.floor(x),a=x-i,b=y-j,e=Math.min(a,1-a,b,1-b),h=Math.sin(i%6*12.9+j*78.2)*43758.5,k=h-Math.floor(h),n=NF(u,v,5),c=blend(rgb(['#e8d3ae','#f2e2c4','#d9bf94','#a8dcd8','#efd9b8'][Math.floor(k*5)]),rgb('#c9ab7c'),st(.4,.8,n)*.5),r=Math.hypot(a-.5,b-.15),s=k>.9?st(.62,.56,r)*st(0,.1,b-.1):0;return blend(blend(rgb('#9a8160'),c,st(.02,.08,e)),blend([255,150,140],[255,232,220],.5+.5*Math.sin(Math.atan2(b-.1,a-.5)*16)),s)},
+ roadBump:(u,v)=>{const y=v*12,j=Math.floor(y),x=u*6+(j%2)*.5,a=x%1,b=y%1;return st(0,.12,Math.min(a,1-a,b,1-b))*.8+NG(u,v,5)*.2},roadLook:{bumpScale:3,roughness:.5,envMapIntensity:.9},
+ curb:(u,v)=>{const q=(v*4+u*.35)%1;return blend([255,112,92],[255,250,240],half(q))},
+ post:()=>fuse([[put(cy(.13,.17,2.3,10),0,1,0),'#fff4e2'],[put(sp(.46,16,12),0,2.45,0),'#ffe9f4'],[put(tor(.46,.09,TAU,20,8),0,2.2,0,{x:Math.PI/2}),'#ff705c']]),rope:'#fff2dc',
+ bumper:()=>fuse([[put(tor(.95,.42,TAU,34,14),0,0,0,{x:Math.PI/2}),(x,y,z)=>Math.floor((Math.atan2(z,x)/TAU+1)*8)%2?'#ff5a4a':'#ffffff']]),
+ // 굴러다니는 진주
+ roller:()=>fuse([[sp(1.75,36,26),(x,y,z)=>Math.abs(y+Math.sin(x*2)*.12)<.34?'#ffc0dc':'#fff4fb']]),
+ dust:['#f2dcae','#ffffff'],smoke:'#fff6e4',
+ decor(C){const{S,G,rich,rnd,near,used,scatter,set,many,across,ground,paint,M,glossy,matte,EDGE,HALF,N,at,dir,spot,way}=C;
+  const deep=p=>p.y<LEVEL-6,shore=p=>p.y>LEVEL+.6,sc=(n,a,b,w,s0,s1,f)=>scatter(n*2,EDGE+a,EDGE+b,w,s0,s1).filter(f).slice(0,n);
+  // 물: 위에서는 바다, 아래에서는 반짝이는 천장
+  {const map=paint(512,512,(u,v)=>{const n=NF(u,v,5);return blend(blend(rgb('#1fa3cf'),rgb('#52d3dc'),st(.3,.7,n)),[255,255,255],cl(caust(u,v),0,1)*.75)},9,9),o={map,transparent:true,opacity:.86,side:2,depthWrite:false},m=new T.Mesh(new T.PlaneGeometry(1000,1000).rotateX(-Math.PI/2),rich?new T.MeshPhysicalMaterial({...o,roughness:.12,clearcoat:1,envMapIntensity:1.2}):new T.MeshLambertMaterial(o));m.position.y=LEVEL;m.renderOrder=2;S.add(m);sea.water=map;sea.top=m;const bed=new T.Mesh(new T.PlaneGeometry(1100,1100).rotateX(-Math.PI/2),new T.MeshLambertMaterial({color:'#cfae74'}));bed.position.y=-27;S.add(bed)}
+  // 용궁과 넓은 빈자리의 커다란 것들
+  {const h=dir(Math.round(.485*N)).h;set(palace(),[{x:HOME[0],y:-16.6,z:HOME[1],s:1.15,r:h+Math.PI}]);used.push({x:HOME[0],z:HOME[1],w:34})}const free=roomy(C,12,EDGE+13,46,205),low=free.filter(p=>ground(p.x,p.z)<LEVEL-9),high=free.filter(p=>!low.includes(p));
+  low.forEach((p,n)=>{const y=ground(p.x,p.z)-1,R=p.r-EDGE*.6;set([octo(),clam('#ffb0c8','#ff7a9f'),coral('#ff5a7a','#ffd0b0',3),shrimp()][n%4],[{x:p.x,y,z:p.z,s:R/[4,3.4,4,3.6][n%4],r:n}])});
+  // 바다 위 섬: 모래섬에 파라솔과 수박, 떠 있는 튜브
+  high.forEach((p,n)=>{const R=p.r-EDGE*.5;if(n%3==1){many(fuse([[tor(1,.36,TAU,60,20).rotateX(Math.PI/2),(x,y,z)=>Math.floor((Math.atan2(z,x)/TAU+1)*8)%2?'#ff6f8f':'#ffffff']]),glossy,[{x:p.x,y:LEVEL+.6,z:p.z,s:R*.4}]);return}
+    many(turn([[0,3.4],[.5,2.9],[.82,1.4],[1,0],[1.25,-3]].reverse().map(([a,b])=>[a*R*.72,b]),40),new T.MeshStandardMaterial({color:'#f6dfaa',roughness:.95}),[{x:p.x,y:LEVEL+.1,z:p.z}]);const L=[parasol('#ff5a4a','#fff6e6'),X.melon(),parasol('#3f9cf0','#ffffff'),X.basket()];L.forEach((g,k)=>{const a=k*1.6+n,q=R*.3;set(g,[{x:p.x+Math.cos(a)*q,y:LEVEL+2.2,z:p.z+Math.sin(a)*q,s:[1.7,.9,1.5,.8][k],r:a}])})});
+  // 바닷가
+  set(parasol('#ff5a4a','#fff6e6'),sc(12,6,16,4,.9,1.3,shore));set(parasol('#ffb52e','#ffffff'),sc(9,6,16,4,.9,1.3,shore));set(X.melon(),sc(6,8,16,6,.45,.7,shore));set(X.lolly('#45b4ff','#f4fbff'),sc(8,5,14,3,.8,1.1,shore));set(clam('#ffd8c0','#ff9a78'),sc(14,5,16,2.6,.5,.9,shore));set(octo(),sc(8,5,15,3,.7,1.1,shore));set(X.onigiri(),sc(5,8,16,6,.8,1.1,shore));
+  // 바닷속: 산호 숲, 부채산호, 조개, 새우
+  [['#ff4f78','#ffd0c0'],['#ff9a2e','#fff0a8'],['#a86bff','#f0d0ff'],['#2fc6a8','#d8ffe8']].forEach(([a,b],i)=>set(coral(a,b,i*7+3),sc(rich?20:10,5,58,2.6,.8,1.9,deep)));set(fan('#ff7ab0','#ffe0ec'),sc(16,5,46,3.4,.8,1.5,deep));set(fan('#ffc04a','#fff2c0'),sc(14,5,46,3.4,.8,1.5,deep));set(clam('#ffe0f0','#b48bff'),sc(18,5,46,3,.7,1.5,deep));set(shrimp(),sc(9,6,40,3.4,.8,1.3,deep));set(octo(),sc(8,6,40,3.4,.9,1.6,deep));many(fuse([[lump(1.7,3,.24,2,5),(x,y,z,n)=>n>.4?'#b9c7b4':'#7d8f94']]),matte,sc(rich?46:22,5,70,2.4,.8,2.8,deep));
+  // 조개 문
+  const gate=(u,a,b)=>{const L=[],R=EDGE+3.4;for(let i=0;i<=16;i++){const t=i/16*Math.PI;L.push([put(sp(i%2?1.1:1.7,22,16),Math.cos(t)*R,Math.sin(t)*R*.9,0),i%2?a:b])}many(fuse(L),glossy,[across(u,-.4)])};gate(.045,'#ff705c','#fff4ea');gate(.42,'#ffd23f','#ffd0e6');gate(.7,'#7af0dc','#fff4fb');gate(.93,'#ff705c','#fff4ea');
+  set(X.donut(),[{...across(.2,3.6),s:EDGE/11.5}])},
+ grow(C){const{S,rich,calm,many,zone,strew,sway,lawn,O,HALF,EDGE,way,glossy,matte,paint}=C;
+  // 미역과 해초가 물결 따라 흔들린다
+  {const mk=(h,w,a,b)=>{const c=mixer(a,b),L=[];for(let k=0;k<4;k++){const q=new T.PlaneGeometry(w,h,1,8),p=q.attributes.position,t=k*1.7;for(let i=0;i<p.count;i++){const y=p.getY(i)+h/2,x=p.getX(i)*(1-y/h*.55)*(1+.3*Math.sin(y*3+k));p.setXYZ(i,x+Math.sin(y*1.1+k)*.25+Math.cos(t)*.5,y,Math.sin(t)*.5+Math.cos(y*.9+k)*.2)}q.rotateY(t);q.computeVertexNormals();L.push([q,(x,y)=>c(y/h)])}return fuse(L)},m=sway(new T.MeshLambertMaterial({vertexColors:true,side:2}),.018),deep=p=>p.y<LEVEL-5;for(const[g,n,a,b]of[[mk(6,.7,'#1c5a3a','#7ad060'),900,1,1.6],[mk(3.2,.42,'#7a2a5a','#ff9ac0'),700,.8,1.5],[mk(1.5,.16,'#2a8a5a','#c8f080'),2600,.7,1.4]])for(const z of zone(strew((rich?n:n/3)*2|0,HALF+2.4,EDGE+48,a,b).filter(deep),9))lawn.push(many(g,m,z,{cast:false}))}
+  // 조약돌과 조개껍데기
+  const cs=['#ffffff','#ffc8b8','#ffe6a8','#c8f0ec'].map(c=>new T.Color(c));for(const z of zone(strew(rich?1800:500,HALF+1.6,EDGE+18,.7,2),8))lawn.push(many(new T.SphereGeometry(.16,8,6).scale(1,.55,1),new T.MeshLambertMaterial(),z.map(p=>({...p,y:p.y+.06})),{cast:false,tints:i=>cs[i*3%4]}));
+  // 물고기 떼: 용궁 둘레와 길 위를 헤엄친다
+  const F=[['#ff9a2e','#ffffff'],['#ffe04a','#3f7af0'],['#ff6f9f','#ffe0ec']].map(([a,b])=>fishy(a,b)),K=rich?16:7,sh=F.map((g,j)=>{const o=new T.InstancedMesh(g,glossy,K);o.frustumCulled=false;S.add(o);const[a]=way.WARPS[0],[c]=way.WARPS[1],i=Math.round(a+60+(c-a-60)*(j+.5)/3),p=way.spot(i,0,13);return{o,p,j}}),bub=drift(C,sp(.13,10,8),new T.MeshPhysicalMaterial({color:'#dffcff',transparent:true,opacity:.6,roughness:.05}),130,{rise:2.6,box:50,high:18,s0:.5,s1:2}),fly=balloons(C,[['#ff5a4a','#fff3e2',-150,74,90,1.9],['#ffc53a','#ffffff',60,84,120,2.1],['#4db0ff','#fff8ea',190,70,150,1.7]]);
+  const swim=t=>{for(const{o,p,j}of sh){for(let i=0;i<K;i++){const a=t*(.34-.05*j)+i*.13+(i%4)*.05,R=24+j*5+(i%4)*2.4;O.position.set(p.x+Math.cos(a)*R,p.y+Math.sin(t*.7+i)*1.3+(i%5)*1.1,p.z+Math.sin(a)*R);O.rotation.set(0,-a+Math.PI+Math.sin(t*7+i)*.12,0);O.scale.setScalar(.8+(i%3)*.25);O.updateMatrix();o.setMatrixAt(i,O.matrix)}o.instanceMatrix.needsUpdate=true}};swim(0);
+  const lit=sea.top.material;lit.emissive.set('#7fe8f0');lit.emissiveMap=sea.water;lit.needsUpdate=true;return(dt,t,me)=>{const o=way.other(me.i);lit.emissiveIntensity=o?1.1:0;if(calm)return;sea.water.offset.set(t*.008%1,Math.sin(t*.3)*.02+t*.005%1);bub(dt,t,me,o);fly(t);swim(t)}}};

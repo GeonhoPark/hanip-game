@@ -13,4 +13,4 @@ export function createNews(on){let n=0;const mine=[],seen={};return{
   // 친구의 소식 가운데 처음 보는 것만 차례로 넘긴다
   read(slot,v){for(let i=6;i+5<v.length;i+=6){const[id,kind,a,b,c,t]=v.slice(i,i+6);if(id<=(seen[slot]||0))continue;seen[slot]=id;on(slot,{id,kind,a,b,c,t})}}}}
 // 받은 값(s)은 lag초 전의 것이라 빠르기만큼 앞으로 당기고, 어긋난 만큼은 조금씩 맞춘다
-export function follow(k,s,lag,dt){const p=s[0]+cl(s[3],-10,70)*lag;if(k.fresh||Math.abs(p-k.p)>14){k.fresh=false;k.p=p;k.d=s[1];k.turn=s[2]}else{k.p+=cl(s[3],-10,70)*dt;k.p+=(p-k.p)*Math.min(1,dt*3.5);k.d+=(s[1]-k.d)*Math.min(1,dt*12);k.turn+=(s[2]-k.turn)*Math.min(1,dt*12)}k.v=s[3];k.steer=cl(s[4],-1,1);return k}
+export function follow(k,s,lag,dt){const p=s[0]+cl(s[3],-10,70)*lag;if(k.fresh||Math.abs(p-k.p)>14||Math.abs(s[1]-k.d)>50){k.fresh=false;k.p=p;k.d=s[1];k.turn=s[2]}else{k.p+=cl(s[3],-10,70)*dt;k.p+=(p-k.p)*Math.min(1,dt*3.5);k.d+=(s[1]-k.d)*Math.min(1,dt*12);k.turn+=(s[2]-k.turn)*Math.min(1,dt*12)}k.v=s[3];k.steer=cl(s[4],-1,1);return k}

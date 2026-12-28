@@ -14,8 +14,8 @@ const here={get:k=>{try{return localStorage.getItem(k)}catch{return null}}};
 export function myKart(store=here){const of=(k,l,d)=>l.includes(store.get(k))?store.get(k):d,who=of('kart-who',CAST.map(c=>c[0]),'tofu'),ride=of('kart-ride',RIDES.map(r=>r.id),'box'),paint=of('kart-paint',PAINT,'');return{who,ride,paint,color:paint||rideOf(ride).col}}
 // 하나를 바꾼다. 탈것을 바꾸면 그 탈것의 색으로 돌아간다
 export function setKart(store,k,v){if(k=='ride')store.set('kart-paint','');store.set('kart-'+k,v)}
-// 맵과 경주 방식의 이름. 길은 track.js, 로비의 그림은 maps.js
-export const COURSES=[['picnic','소풍 식탁','넓고 시원한 첫 코스'],['ice','빙수 산','얼음길이라 옆으로 쭉 미끄러져요'],['kitchen','한밤의 부엌','구불구불한 길에 토마토가 굴러다녀요']];
+// 맵 [이름표, 이름, 설명, 별(1~5, 난이도)]과 경주 방식의 이름. 별이 많을수록 길고 복잡하다. 길은 track.js, 로비의 그림은 maps.js
+export const COURSES=[['picnic','소풍 식탁','넓고 시원한 첫 코스',1],['ice','빙수 산','얼음길이라 옆으로 쭉 미끄러져요',2],['kitchen','한밤의 부엌','구불구불한 길에 토마토가 굴러다녀요',3],['volcano','떡볶이 화산','꼭대기까지 올라 국물 강을 뛰어넘어요',4],['cloud','솜사탕 하늘','하늘에 뜬 길, 다리와 점프대가 있어요',4],['galaxy','별사탕 은하','블랙홀에 빨려 들면 다른 세상이 나와요',5],['sea','용궁 바다','소용돌이를 지나 깊은 바닷속까지 달려요',5]];
 export const WAYS=[['item','아이템전','꾸러미를 먹고 고추와 완두콩으로 뒤집어요'],['speed','스피드전','아이템 없이, 드리프트로 부스터를 모아요']];
 // 함께 달리는 방의 맵. 방장이 고르지 않는 빠른 시작에서는 출발할 때 정해진 씨앗(seed)으로 모두 같은 맵을 고른다. 아직 모르면 null
 export const courseOf=m=>COURSES.find(c=>c[0]==m.map)||(m.quick?m.seed?COURSES[(m.seed>>>0)%COURSES.length]:null:COURSES[0]);
