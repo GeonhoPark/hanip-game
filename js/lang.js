@@ -3,7 +3,7 @@
 //  tr`${n}님의 방`       값이 들어가는 자리는 {0}, {1}로 찾는다. 번역에서는 순서를 바꿔도 된다
 // 번역이 없으면 한국어가 그대로 나온다. 빠진 글은 tests/lang.js가 찾는다. 사람이 쓴 글(닉네임, 채팅)은 번역하지 않는다.
 // 언어는 js/tongue.js가 가장 먼저 정해서 <html lang>에 적어 둔다. 바꾸면 화면을 새로 연다
-export const lang=globalThis.document?.documentElement.lang=='ja'?'ja':'ko',ja=lang=='ja',locale=ja?'ja-JP':'ko-KR';
+export const lang=globalThis.document?.documentElement?.lang=='ja'?'ja':'ko',ja=lang=='ja',locale=ja?'ja-JP':'ko-KR';
 let words=null;const keys=new WeakMap();
 const keyOf=s=>{let k=keys.get(s);if(k==null)keys.set(s,k=s.reduce((a,x,i)=>a+'{'+(i-1)+'}'+x));return k};
 export function tr(s,...v){
