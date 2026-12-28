@@ -74,7 +74,7 @@ const open=h=>{if(location.hash.slice(1)==h)route();else location.hash=h};
 const home=()=>open(tab=='games'?'games':'');
 $('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t)open(t=='home'?'':t=='friends'?'multi':t)};
 // ---- 비속어 사전에 관리자가 더한 말. 켜고 나서 천천히 받는다
-try{learn(JSON.parse(store.get('words'))||[])}catch{}if(firebase?.databaseURL)setTimeout(()=>fetchWords(store,firebase.databaseURL).catch(e=>console.warn('words',e.message)),1500);
+try{learn(JSON.parse(store.get('words'))||[])}catch{}if(firebase?.databaseURL)setTimeout(()=>fetchWords(store,firebase.databaseURL).catch(e=>{/* 인터넷이 없으면 전에 받아 둔 사전을 그대로 쓴다 */if(/^words/.test(e.message))console.warn(e.message)}),1500);
 // ---- 한입타운. 다 자란 작물이 있으면 탭에 빨간 점이 뜬다. 로그인하지 않은 사람의 한입타운은 이 기기에만 있다. visiting은 놀러 간 친구의 번호
 let farm=null,visiting='';const dot=()=>$('myfarm').classList.toggle('dot',news(store,account.now).ripe>0);
 function closeFarm(){farm?.destroy?.();farm=null;visiting='';$('farm').hidden=true;$('farm').replaceChildren()}
