@@ -26,7 +26,7 @@ o('오늘 숫자',await p.$$eval('.tiles b',l=>l.map(x=>x.textContent)).then(l=>
 await p.click('.day:nth-child(13)');o('막대를 누르면 숫자',/방문 3, 플레이 12/.test(await p.textContent('.box [role=status]')));
 const fits=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);let wide=await fits();
 for(const[t,re]of[['errors',/나쁜두부[^]*Android 15/],['boards',/두부 살려|난이도별/],['people',/부자두부[^]*카카오/],['set',/얼음[^]*사과나무 20[^]*3,000/]]){await p.click(`nav [data-t=${t}]`);o(t+' 화면',re.test(await text()));wide=await fits()&&wide;await p.screenshot({path:OUT+`admin_${t}.png`})}
-await p.click('.pick button:nth-child(3)');o('설정에서 게임 고르기',/참기름/.test(await text()));o('화면 밖으로 넘치지 않음',wide);o('다른 사람 글은 글자로만',!await p.evaluate(()=>window.hacked)&&!await p.$('#view img'));
+await p.locator('.pick button',{hasText:'김밥'}).click();o('설정에서 게임 고르기',/참기름/.test(await text()));o('화면 밖으로 넘치지 않음',wide);o('다른 사람 글은 글자로만',!await p.evaluate(()=>window.hacked)&&!await p.$('#view img'));
 o('새로 고침',await p.click('#again').then(()=>p.waitForSelector('#again:not([disabled])')).then(()=>true));await p.setViewportSize({width:1200,height:850});await p.click('nav [data-t=home]');await p.screenshot({path:OUT+'admin_wide.png'});
 o('게임의 로그인과 따로임',await p.evaluate(()=>!localStorage.me));await p.reload();await p.waitForSelector('.alerts',{timeout:30000});o('다시 열어도 그대로',true);await p.click('#out');await p.waitForSelector('#aid');o('로그아웃',await p.isHidden('#body')&&!await p.$('.alerts'));await p.reload();await p.waitForSelector('#aid');o('로그아웃하면 다시 물음',true);
 // 게임이 방문과 한 판을 센다

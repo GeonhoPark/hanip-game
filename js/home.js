@@ -5,8 +5,9 @@ import {calm} from './prefs.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
 const plain=s=>s.normalize('NFC').toLowerCase().replace(/[\s!?.,]/g,'');
-// 날마다 다음 게임을 추천한다. 모든 사람에게 같은 게임이 나온다
-export const todays=(games,now=new Date())=>games[Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5)%games.length];
+// 날마다 다음 게임을 추천한다. 모든 사람에게 같은 게임이 나온다. 목록의 차례를 바꿔도 추천은 그대로이게 차례를 따로 둔다(새 게임은 저절로 맨 뒤)
+const TURN=['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge','chef','pang','tok'],nth=g=>(TURN.indexOf(g.id)+99)%99;
+export const todays=(games,now=new Date())=>[...games].sort((a,b)=>nth(a)-nth(b))[Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5)%games.length];
 const SHOW=7,pic=(name,cls)=>{const i=h('img',cls);i.src=`art/${name}.webp`;i.alt='';i.decoding='async';return i};
 const ARROW=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,KIND={대결:'fight',피하기:'shield',달리기:'bolt',쌓기:'stack',맞추기:'match'};
 // 홈에서 넘겨 볼 게임. 마지막에 한 게임, 오늘의 추천, 최근에 한 게임, 새 게임 차례로 몇 개만 고른다. 나머지는 게임 탭에 있다
@@ -22,10 +23,10 @@ export function createHome({home,all,store,games,canMulti,go,rank,news,sky}){
 
   // ---- 홈: 스크롤 없이 한 화면. 가운데 캐릭터를 옆으로 밀어 게임을 고른다
   const side=(cls,name,text,f)=>{const b=btn(cls,null,f);b.append(pic('i_'+name),h('span','out',text));return b};
-  const cv=h('canvas'),still=h('img','post'),cup=rankButton('rkbtn','','전체 순위 보기',()=>rank(list[at])),tip=side('tip2 dot','star','추천',()=>turn(list.indexOf(todays(games).id))),reap=side('reap dot','harvest','거두기',()=>go('farm')),left=btn('arr prev',null,()=>turn(at-1)),right=btn('arr next',null,()=>turn(at+1));
+  const cv=h('canvas'),still=h('img','post'),cup=rankButton('rkbtn','','전체 순위 보기',()=>rank(list[at])),reap=side('reap dot','harvest','거두기',()=>go('farm')),left=btn('arr prev',null,()=>turn(at-1)),right=btn('arr next',null,()=>turn(at+1));
   cv.id='lobby';cv.setAttribute('aria-hidden','true');still.alt='';cup.replaceChildren(pic('i_trophy'),h('span','out','순위'));left.innerHTML=ARROW('M15 5l-7 7 7 7');right.innerHTML=ARROW('M9 5l7 7-7 7');left.setAttribute('aria-label','앞 게임');right.setAttribute('aria-label','다음 게임');
   const l=h('div','side l'),r=h('div','side r'),foot=h('section','hero'),name=h('div','name'),chip=h('span','chip'),title=h('h2','out'),line=h('p'),dots=h('div','dots'),acts=h('div','acts'),play=btn('go play','PLAY',()=>{const id=list[at];lobby?.hop();setTimeout(()=>go(id),lobby&&!calm.matches?260:0)}),duo=btn('go sec duo',null,()=>go('multi'));
-  l.append(cup,tip);r.append(reap);reap.hidden=true;foot.setAttribute('aria-label','게임 고르기');name.setAttribute('aria-live','polite');dots.setAttribute('aria-hidden','true');duo.append(pic('i_friends'),'MULTI');duo.setAttribute('aria-label','MULTI, 친구와 함께 하기');duo.hidden=!canMulti;name.append(chip,title,line);acts.append(play,duo);foot.append(name,dots,acts);home.append(cv,still,l,r,left,right,foot);
+  l.append(cup);r.append(reap);reap.hidden=true;foot.setAttribute('aria-label','게임 고르기');name.setAttribute('aria-live','polite');dots.setAttribute('aria-hidden','true');duo.append(pic('i_friends'),'MULTI');duo.setAttribute('aria-label','MULTI, 친구와 함께 하기');duo.hidden=!canMulti;name.append(chip,title,line);acts.append(play,duo);foot.append(name,dots,acts);home.append(cv,still,l,r,left,right,foot);
   let list=[],at=0,lobby=null,asked=false,fade=0,star='';
   function label(){const g=by(list[at]),s=seen(),t=g.top(store);chip.textContent=g.id==star?'오늘의 추천':isNew(g,s)?'새 게임':s.includes(g.id)?'최근에 한 게임':'이 게임은 어때요?';chip.classList.toggle('hot',g.id==star||!!isNew(g,s));title.textContent=g.title;line.textContent=t?best(t):g.tag;play.setAttribute('aria-label',g.title+' PLAY');[...dots.children].forEach((d,i)=>d.classList.toggle('on',i==at));still.src=`art/f_${g.id}.webp`;left.classList.toggle('off',!at);right.classList.toggle('off',at==list.length-1);left.disabled=!at;right.disabled=at==list.length-1}
   function turn(i){if(i<0||i>=list.length||i==at)return;at=i;lobby?.go(i);clearTimeout(fade);if(calm.matches){label();return}name.classList.add('off');fade=setTimeout(()=>{label();name.classList.remove('off');lobby?.hop(.8)},170)}

@@ -6,19 +6,19 @@ const g=(id,kind,title,tag,colors,more)=>({id,kind,title,tag,colors,...more,face
   // 기록이 있는 가장 어려운 난이도
   top:s=>[['Hard','hard'],['Normal','normal'],['Easy','easy']].map(([n,k])=>[n,+s.get(bestKey(id,k))||0]).find(x=>x[1]),
   best:s=>[['Easy','easy'],['Normal','normal'],['Hard','hard']].map(([n,k])=>[n,+s.get(bestKey(id,k))||0]).filter(x=>x[1]).map(([n,v])=>`${n} ${v.toLocaleString()}`).join(', ')});
-// 숨긴 게임까지 모두. 기록과 순위, 관리자 화면은 이것을 쓴다
+// 숨긴 게임까지 모두. 기록과 순위, 관리자 화면은 이것을 쓴다. 게임 탭과 방의 게임 목록에 이 차례로 나온다
 export const all=[
   g('tofu','피하기','두부 살려!','셰프의 칼질을 피해 버티기',['#ff5a45','#ff7a5c','#ffb547','#e3301d','#a92a1b']),
-  g('egg','피하기','계란 탈출','프라이팬에 잡히기 전에 데굴데굴',['#3fb0e8','#63c3f2','#ffd75e','#1673b3','#14598a'],{off:true}),
-  g('kimbap','달리기','김밥 말이 런','굴러가며 재료를 모아 김밥 한 줄',['#22a07a','#3cb88f','#ffe08a','#0f7a5a','#0a5540']),
-  g('pancake','쌓기','팬케이크 탑','딱 맞춰 톡톡, 어디까지 쌓을까',['#ff86a6','#ffa3bb','#ffe08e','#d63a6a','#9c2650']),
-  g('tteok','피하기','떡볶이 숨바꼭질','젓가락을 피해 국물 속으로 쏙',['#ff9d2b','#ffb54d','#ff6a45','#d8400f','#94300c'],{off:true}),
-  g('shrimp','달리기','새우튀김 점프','끓는 기름 위를 폴짝폴짝',['#4f66dc','#6f85ee','#ffc55c','#e2502b','#2b388c']),
   g('mandu','대결','만두 밀치기','통통 부딪쳐 찜기 밖으로!',['#e8573a','#f07a55','#ffd08a','#c23318','#8a2413'],{duo:true,fresh:true}),
-  g('fridge','달리기','냉장고 습격','셰프 몰래 살금살금, 멈춰!',['#6a4fc4','#8a72dc','#9fe0e6','#5a3bb8','#3b2680'],{duo:true,fresh:true}),
   g('chef','대결','셰프는 바로 너!','이번엔 내가 셰프, 두부를 썰어라',['#1f8fa8','#3fb0c4','#ffe0a0','#0f6d84','#0a4c5e'],{duo:true,fresh:true}),
   g('pang','맞추기','한입 팡','셋을 나란히 맞추면 팡팡 터져요',['#ffc22e','#ffd668','#8ed66a','#d2451e','#8a2f12'],{solo:true,fresh:true}),
   g('tok','맞추기','한입 톡톡','국자로 톡 던져 셋을 붙이면 냠냠',['#ff8f7a','#ffa98a','#9ad672','#c8354f','#7d1f3c'],{solo:true,fresh:true}),
+  g('kimbap','달리기','김밥 말이 런','굴러가며 재료를 모아 김밥 한 줄',['#22a07a','#3cb88f','#ffe08a','#0f7a5a','#0a5540']),
+  g('pancake','쌓기','팬케이크 탑','딱 맞춰 톡톡, 어디까지 쌓을까',['#ff86a6','#ffa3bb','#ffe08e','#d63a6a','#9c2650']),
+  g('shrimp','달리기','새우튀김 점프','끓는 기름 위를 폴짝폴짝',['#4f66dc','#6f85ee','#ffc55c','#e2502b','#2b388c']),
+  g('fridge','달리기','냉장고 습격','셰프 몰래 살금살금, 멈춰!',['#6a4fc4','#8a72dc','#9fe0e6','#5a3bb8','#3b2680'],{duo:true,fresh:true}),
+  g('egg','피하기','계란 탈출','프라이팬에 잡히기 전에 데굴데굴',['#3fb0e8','#63c3f2','#ffd75e','#1673b3','#14598a'],{off:true}),
+  g('tteok','피하기','떡볶이 숨바꼭질','젓가락을 피해 국물 속으로 쏙',['#ff9d2b','#ffb54d','#ff6a45','#d8400f','#94300c'],{off:true}),
 ];
 // 화면에 나오는 게임. 시험할 때만 all-games를 켜서 숨긴 게임도 연다
 const every=()=>{try{return typeof document!='undefined'&&localStorage.getItem('all-games')=='1'}catch{return false}};
