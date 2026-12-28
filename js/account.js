@@ -9,7 +9,7 @@ const json=s=>{try{return JSON.parse(s)||{}}catch{return{}}},say=m=>Object.assig
 const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export function createAccount({store,cfg,ids}){
   const L=cfg?.login,K=L?.kakao,on=!!(L&&(K||L.google)),root=on&&`projects/${cfg.projectId}/databases/(default)/documents`,base=on&&`${cfg.firestore||'https://firestore.googleapis.com'}/v1/`;
-  const leaving=[],saving=[],BEST=ids.flatMap(id=>Object.keys(MODES).map(m=>bestKey(id,m))),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
+  let first=null;const leaving=[],saving=[],BEST=ids.flatMap(id=>Object.keys(MODES).map(m=>bestKey(id,m))),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
   let me=on?json(store.get('me')):{},quiet=false,rev=0,timer=0,clock=null,last=0,syncing=null,cached=null,working=false,entering=false,srv=null,taken='';if(!me.uid)me=null;
   const LEFT='아직 저장하지 못한 것이 있어요. 인터넷 연결을 확인하고 다시 해주세요.';
   const state=()=>json(store.get('sync')),keep=o=>set('sync',JSON.stringify({...state(),...o})),set=store.set;
@@ -17,7 +17,7 @@ export function createAccount({store,cfg,ids}){
   if(on)store.set=(k,v)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v))mark()};
   function mark(){rev++;keep({dirty:true});clearTimeout(timer);timer=setTimeout(flush,2500)}
   const flush=()=>sync().catch(e=>{console.warn('save',e);clearTimeout(timer);timer=setTimeout(flush,30000)});
-  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','asks','favs','sync','me','rank-token','skins','face-sent'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
+  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','asks','favs','sync','me','rank-token','skins','face-sent','invited'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
 
   // ---- Firebase 계정
   let boot=null;const sdk=()=>boot??=(async()=>{const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);
@@ -56,6 +56,8 @@ export function createAccount({store,cfg,ids}){
       if(!r.found){if(s.at){if(!entering){await gone();return}
         // 지워진 계정으로 다시 가입했다. 휴대폰에 남은 예전 것은 되살리지 않고 새로 시작한다
         const was=me;wipe();begin(was)}}else if(r.found.updateTime!=s.at||older(r.found.fields?.farm?.stringValue))x=take(r.found);
+      // 초대 링크로 처음 온 사람이면 users를 만들기 전에 적는다(invites.js)
+      if(i==0)await first?.(!!r.found);if(!me)return;
       if(r.found&&!state().dirty)break;try{await push();break}catch(e){
         // 다른 사람이 쓰는 닉네임이면 전에 쓰던 것으로 돌아간다. 없으면 새로 묻는다
         if(e.taken&&i<3){taken=e.taken;x.nick=true;quiet=true;set('nick',srv||'');quiet=false;continue}
@@ -84,6 +86,7 @@ export function createAccount({store,cfg,ids}){
   return{enabled:on,google:!!L?.google,kakao:!!K,get user(){return me},get lastBy(){return store.get('login-by')||''},token,api,root,listen:f=>ears.push(f),
     // 탈퇴할 때 함께 지울 것(문의, 접속 상태). 친구들의 번호를 받는다
     leaving:f=>leaving.push(f),
+    joining:f=>{first=f},
     // 로그아웃하기 전에 서버에 올릴 것(스킨)
     saving:f=>saving.push(f),
     // 서버 시계. 휴대폰 시계를 바꿔도 작물이 빨리 자라지 않는다

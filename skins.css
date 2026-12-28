@@ -47,3 +47,5 @@
 .calm .kshow *{animation:none!important;transition:none!important}.calm .kbit{display:none}
 @media(max-height:480px){.kshow .kcard{display:grid;grid-template-columns:1fr 1fr;align-items:center;width:min(660px,100%)}.kact{height:min(250px,70vh)}.kshow h2{font-size:24px}.kact .khero{width:min(230px,64vh)}.kgift{width:min(180px,52vh)}}
 @media(max-width:345px){.kshow h2{font-size:25px}.kgrid.small{grid-template-columns:repeat(3,minmax(0,1fr))}.ktabs button{font-size:15px}.kdays span{font-size:12px}.kdays img{width:24px;height:24px}.mid h2{padding:0 28px;font-size:24px}.kb1,.kb2{font-size:16px}}
+/* 한정 퀘스트 */
+.qbonus>span>b{display:block}.qlock .qpic{opacity:.75;display:grid;place-items:center;font:900 18px/1 var(--body);font-style:normal;color:#6b4d33}#center .qlock small{font-size:14px}#center .qwhen{margin:0 0 4px;font-size:15px;color:#5b3a1e}.qinv h3{margin-top:0}.qinv .cgo{width:100%;margin:10px 0 6px}.kquest .qsaved,.qbonus .qsaved{color:#1c5a1a;font-weight:900}

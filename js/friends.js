@@ -5,6 +5,8 @@ import {friendLink} from './site.js';
 import {dayOf} from './farm/sea.js';
 import {order,isOn,doing,roomOf} from './online.js';
 import {known,artOf} from './skins.js';
+import {PLAYS} from './invites.js';
+import {WELCOME} from './quests.js';
 import {FRIENDS,newCode,cleanCode,goodCode,showCode,pairOf,pairsOf,faceOf,faceTint} from './social.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
 const say=m=>Object.assign(new Error(m),{say:m}),str=s=>({stringValue:s});
@@ -49,16 +51,18 @@ export function createFriendsUI({account,net,login,ask,visit,waiting,online,stor
     if(sign()!=seen&&!document.querySelector('.pals2 :active'))show()},15000);
   function panel(){look=true;box=h('div','pals2');draw();return box}
   function draw(msg=''){if(!box)return;const my=++run;paint=null;box.replaceChildren();
-    if(!account.user){const c=card('','내 친구');c.append(h('p','','로그인하면 친구를 추가하고 서로의 농장에 놀러 갈 수 있어요.'),btn('go sec','로그인하고 친구 추가',()=>login.open('로그인하면 친구를 추가하고 서로의 농장에 놀러 갈 수 있어요.')));box.append(c);return}
+    if(!account.user){const c=card('','내 친구');c.append(h('p','',draft?`친구가 초대했어요! 처음 가입하고 게임 ${PLAYS}판을 하면 동전 ${WELCOME.toLocaleString()}개를 받아요.`:'로그인하면 친구를 추가하고 서로의 농장에 놀러 갈 수 있어요.'),btn('go sec','로그인하고 친구 추가',()=>login.open('로그인하면 친구를 추가하고 서로의 농장에 놀러 갈 수 있어요.')));box.append(c);return}
     const note=h('p','pnote',msg);note.setAttribute('role','status');const mine=h('div','pcode'),num=h('b','','· · · ·'),share=btn('mini2',null,send),lists=h('div','plist'),c=card('paddbox','친구 추가');share.append(art('i_mail'),'보내기');mine.append(h('small','','내 친구 코드'),num,share);share.disabled=true;
     const wait=card('pwait','내 친구');wait.append(h('p','','불러오는 중'));lists.append(wait);
     const f=h('form','padd'),i=h('input'),go=h('button','mini2','신청');i.id='pcode';i.placeholder='친구 코드 8자리';i.setAttribute('aria-label','친구 코드 8자리');i.autocomplete='off';i.autocapitalize='characters';i.spellcheck=false;i.maxLength=12;i.value=draft;i.oninput=()=>{draft=i.value};
     f.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;go.disabled=true;try{const t=await net.add(draft);draft='';draw(t)}catch(e){note.textContent=fail(e);go.disabled=false}};f.append(i,go);
     c.append(mine,f,btn('plink','내 코드 새로 만들기',()=>ask('코드를 새로 만들까요?','예전 코드로는 더 이상 신청할 수 없어요. 지금 친구는 그대로예요.','새로 만들기',async()=>{await net.makeCode(code);draw('새 코드를 만들었어요.')})));
     box.append(note,...draft?[c,lists]:[lists,c]);
-    async function send(){const d={title:'한입 게임',text:`한입 게임에서 친구 하자! 내 친구 코드 ${showCode(code)}`,url:friendLink(code)};try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e.name=='AbortError')return}
-      try{await navigator.clipboard.writeText(d.text+' '+d.url);note.textContent='친구에게 보낼 글을 복사했어요. 카톡에 붙여넣어 주세요!'}catch{note.textContent='친구에게 코드 '+showCode(code)+' 를 알려주세요'}}
+    async function send(){note.textContent=await share2(code)||note.textContent}
     (async()=>{try{const[c,l,s]=await Promise.all([net.myCode(),net.list(),status()]);if(my!=run)return;code=c;num.textContent=showCode(c);share.disabled=false;friends=l.filter(x=>x.ok);state=s||{};if(s)online?.tidy(friends,s);fill(lists,l,note)}catch(e){if(my==run){note.textContent=fail(e);const b=card('pwait','내 친구');b.append(btn('mini2','다시 불러오기',()=>draw()));lists.replaceChildren(b)}}})()}
+  // 초대 글과 링크를 보낸다. 보내기 창이 없으면 복사하고, 화면에 보일 말을 돌려준다
+  async function share2(code){const d={title:'한입 게임',text:`한입 게임 같이 하자! 처음 가입하고 게임 ${PLAYS}판을 하면 동전 ${WELCOME.toLocaleString()}개를 받아. 내 친구 코드 ${showCode(code)}`,url:friendLink(code)};try{if(navigator.share){await navigator.share(d);return''}}catch(e){if(e.name=='AbortError')return''}
+    try{await navigator.clipboard.writeText(d.text+' '+d.url);return'친구에게 보낼 글을 복사했어요. 카톡에 붙여넣어 주세요!'}catch{return'친구에게 코드 '+showCode(code)+' 를 알려주세요'}}
   const face=(x,cls='')=>{const a=h('i','pface '+cls);const i=h('img');i.alt='';i.src=artOf(x.face||faceOf(x.id));a.style.background=faceTint(x.id,x.face);a.append(i);return a};
   const row=(x,...b)=>{const r=h('div','prow');r.append(face(x),h('span','',x.nick),...b);return r};
   // 친구 한 줄: 접속하면 초록 동그라미와 하는 일, 방에 있으면 같이 하기
@@ -89,4 +93,4 @@ export function createFriendsUI({account,net,login,ask,visit,waiting,online,stor
       if(online?.hidden)list.append(h('p','cnote','접속 상태를 숨기고 있어서 친구의 상태도 보이지 않아요. 설정에서 바꿀 수 있어요.'))};
     el.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')return close();if(e.key=='Tab'){const f=[...el.querySelectorAll('button,input')].filter(x=>x.offsetParent),a=document.activeElement;if(e.shiftKey?a==f[0]:a==f.at(-1)){e.preventDefault();f.at(e.shiftKey?-1:0).focus()}}};
     addEventListener('hashchange',close,{signal:off.signal});head.append(b,title);body.append(find,chips,list);el.append(head,body);page={close,paint:draw};draw();document.body.append(el);b.focus({preventScroll:true})}
-  return{panel,draw,invite(c){draft=c},close:()=>page?.close()}}
+  return{panel,draw,async share(){try{return await share2(code||=await net.myCode())}catch(e){return fail(e)}},invite(c){draft=c},close:()=>page?.close()}}

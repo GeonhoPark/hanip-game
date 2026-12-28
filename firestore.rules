@@ -78,6 +78,18 @@ service cloud.firestore {
       allow create, update: if me(uid) && request.resource.data.keys().hasOnly(['code']) && request.resource.data.code is string
         && getAfter(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.uid == uid;
     }
+    // 초대 링크로 처음 가입한 사람. 가입(users)하기 전에 한 번만 만들 수 있어서 이미 있던 사람은 세지 않는다. js/invites.js
+    match /invites/{uid} {
+      allow get, list: if me(uid) || (signed() && resource.data.by == my());
+      allow create: if me(uid) && !exists(user(uid))
+        && request.resource.data.keys().hasOnly(['by', 'code', 'n']) && request.resource.data.n == 0
+        && request.resource.data.by != uid && request.resource.data.code is string && request.resource.data.code.matches('^[2-9A-HJ-NP-Z]{8}$')
+        && get(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.uid == request.resource.data.by;
+      // 한 판에 하나씩, 세 판까지
+      allow update: if me(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+        && request.resource.data.n is int && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 3;
+      allow delete: if me(uid) || (signed() && resource.data.by == my());
+    }
     // 친구 신청과 친구. 신청하려면 상대의 코드를 알아야 하고, 받아들이는 것은 상대만 할 수 있다
     match /pairs/{id} {
       allow get, list: if signed() && my() in resource.data.users;

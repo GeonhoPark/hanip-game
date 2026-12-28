@@ -63,7 +63,7 @@ export const pack=d=>({own:mapOf(d.own,I),wear:mapOf(d.wear,S),rep:S(d.rep),at:I
 export const unpack=f=>{const t=back(f?.stamp);return clean({own:back(f?.own),wear:back(f?.wear),rep:f?.rep?.stringValue,at:+f?.at?.integerValue,n:back(f?.n),stamp:[t.n,t.d]})};
 
 // changed: 스킨이 바뀌면 부른다. endless: 동전이 줄지 않는 시험 계정인지
-export function createSkins({store,account=null,clock=()=>account?.now()??Date.now(),endless=()=>false,changed=()=>{},paid=PAID}){
+export function createSkins({store,account=null,wore=()=>{},clock=()=>account?.now()??Date.now(),endless=()=>false,changed=()=>{},paid=PAID}){
   const get=()=>load(store),today=()=>dayOf(clock());let timer=0,busy=null,dirty=true,last=0,who='';
   const put=d=>{store.set(KEY,text(d));dirty=true;clearTimeout(timer);if(account?.user)timer=setTimeout(soon,2000);changed()},soon=()=>sync().catch(e=>{console.warn('skins',e.message);clearTimeout(timer);timer=setTimeout(soon,30000)});
   const has=(id,d=get())=>!!skin(id)&&(!id.includes('_')||!!d.own[id]);
@@ -102,5 +102,5 @@ export function createSkins({store,account=null,clock=()=>account?.now()??Date.n
     nameOf:id=>skin(id)?.name||'',
     // 달 선물. 그달의 스킨이 없거나 이미 있으면 동전을 준다
     award(month){const id=monthly(month%12+1),d=get();if(!id||has(id,d)){createPlan(store,clock,endless()).earn(PRIZE);return{coin:PRIZE}}grant(d,id);put(d);return{skin:id}},
-    wear(id){const x=skin(id),d=get();if(!x||!has(id,d))return;if(id==x.char)delete d.wear[x.char];else d.wear[x.char]=id;d.at=Math.max(d.at+1,Math.round(clock()));put(d)},
+    wear(id){const x=skin(id),d=get();if(!x||!has(id,d))return;if(id==x.char)delete d.wear[x.char];else d.wear[x.char]=id;d.at=Math.max(d.at+1,Math.round(clock()));put(d);if(id!=x.char)wore()},
     lead(c){const d=get();if(!own(CHARS,c))return;d.rep=c;d.at=Math.max(d.at+1,Math.round(clock()));put(d)}}}
