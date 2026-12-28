@@ -20,6 +20,8 @@ import {createFriends,createFriendsUI} from './friends.js';
 import {createInvites} from './invites.js';
 import {createOnline} from './online.js';
 import {createCalls} from './calls.js';
+import {createChat} from './chat.js';
+import {fetchWords,learn} from './words.js';
 import {createSkins,artOf} from './skins.js';
 import {keep,freshen} from './update.js';
 import {createReport} from './report.js';
@@ -71,6 +73,8 @@ const light=t=>{for(const b of $('tabs').children)b.dataset.tab==t?b.setAttribut
 const open=h=>{if(location.hash.slice(1)==h)route();else location.hash=h};
 const home=()=>open(tab=='games'?'games':'');
 $('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t)open(t=='home'?'':t=='friends'?'multi':t)};
+// ---- 비속어 사전에 관리자가 더한 말. 켜고 나서 천천히 받는다
+try{learn(JSON.parse(store.get('words'))||[])}catch{}if(firebase?.databaseURL)setTimeout(()=>fetchWords(store,firebase.databaseURL).catch(e=>console.warn('words',e.message)),1500);
 // ---- 한입타운. 다 자란 작물이 있으면 탭에 빨간 점이 뜬다. 로그인하지 않은 사람의 한입타운은 이 기기에만 있다. visiting은 놀러 간 친구의 번호
 let farm=null,visiting='';const dot=()=>$('myfarm').classList.toggle('dot',news(store,account.now).ripe>0);
 function closeFarm(){farm?.destroy?.();farm=null;visiting='';$('farm').hidden=true;$('farm').replaceChildren()}
@@ -92,12 +96,14 @@ const pals=friends&&createFriendsUI({account,net:friends,login,ask:login.ask,onl
 // 게임을 하는 중에는 초대를 띄우지 않는다. 시작 화면, 멈춤 화면, 결과 화면에서는 띄운다
 const playing=()=>!!cur&&(!cur.inst||!!cur.multi||!['#start','#over','#pausebox'].some(s=>$('stage').querySelector(s)?.offsetParent));
 const calls=pals&&canMulti?createCalls({url:firebase.databaseURL,account,face:pals.face,names:Object.fromEntries(all.map(g=>[g.id,g.title])),here:()=>rooms.code||'',busy:()=>playing()||!$('gate').hidden,join:code=>open('r'+code)}):null;if(calls)account.leaving(calls.purge);
+// ---- 채팅방. 누구나 보고, 로그인한 사람만 말한다
+const chat=account.enabled&&canMulti?createChat({el:$('chat'),url:firebase.databaseURL,store,account,nick:()=>entered,face:()=>skins.face,login,sheet:login.sheet,report}):null;if(chat)account.leaving(chat.purge);$('chattab').hidden=!chat;
 let peeked='';function peek(){const id=account.user?.uid||'';if(!friends||peeked==id)return;peeked=id;$('friends').classList.remove('dot');if(id)invites?.read().catch(e=>console.warn('invites',e.message));if(id)friends.list().then(l=>{if(peeked==id)$('friends').classList.toggle('dot',l.some(x=>!x.ok&&!x.mine))}).catch(e=>{peeked='';console.warn('friends',e)})}
 // ---- 로그인이 바뀌었을 때 화면을 맞춘다
-const again=()=>{if(!$('gate').hidden||cur||!entered)return;peek();if(farm){const id=visiting;closeFarm();openFarm(id)}else if(!$('hub').hidden)view.show(tab);else if(/^#multi$/.test(location.hash))pals?.draw();drawWho();dot()};
+const again=()=>{if(!$('gate').hidden||cur||!entered)return;peek();if(farm){const id=visiting;closeFarm();openFarm(id)}else if(!$('hub').hidden)view.show(tab);else if(/^#multi$/.test(location.hash))pals?.draw();chat?.user();drawWho();dot()};
 account.listen((what,x)=>{const n=nickOf(store);if(what=='in')look();
   if(what=='sync'){document.querySelector('.fnet')?.remove();if(x.nick&&!naming){entered=n;if(!n){if(!x.entering)ask(()=>route());return}drawWho()}if(x.farm&&farm&&!visiting)again();peek();if(x.lost&&!cur&&!rooms.room&&$('gate').hidden)login.swap();return}
-  if(what=='out'){login.close();desk?.close();closet?.close();book?.close();pals?.close();mark(0);entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
+  if(what=='out'){login.close();desk?.close();closet?.close();book?.close();pals?.close();mark(0);entered=n;if(n)drawWho();if(!n){chat?.close();closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
   // 처음 로그인한 사람은 닉네임을 정한 다음에 순위로 옮긴다
   entered=n;const go=()=>{rank.carry(ids,account.bests()).then(()=>{for(const b of document.querySelectorAll('.rkin')){b.disabled=true;b.textContent='순위에 올렸어요'}}).catch(e=>console.warn('carry',e));again()};if(!n){const f=after;ask(()=>{(f||(()=>route()))();go()});return}
   drawWho();if(!$('gate').hidden){$('gate').hidden=true;const f=after;after=null;f?.()}go()});
@@ -115,9 +121,10 @@ async function route(data){
   const g=games.find(x=>x.id==h);
   // 이미 열었거나 불러오는 중인 게임이면 그대로 둔다. 번호(token)를 올리면 불러오던 것이 버려져 화면이 멈춘다
   if(g&&cur&&!cur.multi&&cur.id==g.id)return;
-  const my=++token;music.play(g?g.id:h=='farm'||/^visit-/.test(h)?'farm':'home');if(h!='farm'||visiting)closeFarm();dot();
+  const my=++token;music.play(g?g.id:h=='farm'||/^visit-/.test(h)?'farm':'home');if(h!='farm'||visiting)closeFarm();if(h!='chat')chat?.close();dot();
   if(canMulti&&/^(multi|r\d{4})$/.test(h)){if(h.slice(1)!=rooms.code||h=='multi')rooms.drop();stop();$('hub').hidden=true;drawCoins();light('friends');h=='multi'?rooms.entry():rooms.open(h.slice(1));return}
   rooms.drop();if(cur?.multi)stop();
+  if(chat&&h=='chat'){stop();$('hub').hidden=true;drawCoins();light('chat');chat.open();return}
   if(cur&&cur.id==g?.id)return;
   cur?.inst?.destroy();cur=null;$('stage').innerHTML='';
   if(h=='farm'){$('hub').hidden=$('stage').hidden=true;if(!farm)openFarm();return}
@@ -133,7 +140,7 @@ async function route(data){
 const paint=g=>{const s=$('stage').style;s.setProperty('--t',g.colors[3]);s.setProperty('--d',g.colors[4])};
 function stop(){cur?.inst?.destroy();cur=null;$('stage').innerHTML='';$('stage').hidden=true}
 // ---- 친구와 함께. make가 있으면 방에서 시작한 판이다
-async function launch(g,make){const my=++token;music.play(g?g.id:'home');stop();closeFarm();if(!g)return;view.played(g.id);$('hub').hidden=true;$('stage').hidden=false;$('stage').innerHTML=WAIT(g);paint(g);cur={id:g.id,multi:true};
+async function launch(g,make){const my=++token;music.play(g?g.id:'home');stop();closeFarm();chat?.close();if(!g)return;view.played(g.id);$('hub').hidden=true;$('stage').hidden=false;$('stage').innerHTML=WAIT(g);paint(g);cur={id:g.id,multi:true};
   try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,rank,match:make,back:rooms.back,leave:rooms.leave})}
   catch(e){console.error(e);report('game',e);if(my==token)rooms.back()}}
 const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,face:()=>skins.face,wear:()=>skins.worns,store,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,solo:id=>open(id),below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report,call:calls,crew:async()=>account.user&&pals?(await pals.crew()).map(x=>({...x,face2:pals.face(x,x.on?'on':x.text?'off':'')})):null});

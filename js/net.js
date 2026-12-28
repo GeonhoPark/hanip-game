@@ -39,9 +39,10 @@ async function enter({code,nick,face='',wear='',kart='',game='tofu',quick=false,
   let offset=0;const subs=[];const listen=(ref,f)=>subs.push(d.onValue(ref,f,e=>console.warn('room',e)));
   listen(d.ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);
   const now=()=>Date.now()+offset;
-  if(!code){for(let i=0;;i++){if(i>12)throw fail('방을 만들지 못했어요. 잠시 뒤 다시 해주세요.');code=String(Math.floor(Math.random()*10000)).padStart(4,'0');
+  // by: 방을 만든 사람의 닉네임(관리자 페이지에서 본다). 서버 규칙이 아직 모르면 빼고 만든다
+  let bare=false;if(!code){for(let i=0;;i++){if(i>12)throw fail('방을 만들지 못했어요. 잠시 뒤 다시 해주세요.');code=String(Math.floor(Math.random()*10000)).padStart(4,'0');
       const s=(await late(d.get(at()))).val();if(s?.meta&&s.meta.created>now()-OLD)continue;
-      try{if(s)await d.remove(at());await late(d.set(at('meta'),{host:uid,game,mode:'easy',state:'lobby',round:firstRound,created:d.serverTimestamp(),...quick&&{quick:true}}));break}catch(e){if(e.message=='timeout')throw e}}}
+      try{if(s)await d.remove(at());await late(d.set(at('meta'),{host:uid,game,mode:'easy',state:'lobby',round:firstRound,created:d.serverTimestamp(),...quick&&{quick:true},...bare?{}:{by:nick}}));break}catch(e){if(e.message=='timeout')throw e;bare=true}}}
   else{const s=(await late(d.get(at()))).val();if(!s?.meta||s.meta.created<now()-OLD||!s.players)throw fail('그런 방이 없어요. 번호를 확인해 주세요.');const old=versionNote(s.meta.round);if(old)throw fail(old);if(s.ban?.[uid])throw fail(OUT);if(quick&&(!s.meta.quick||s.meta.state!='lobby'||Object.keys(s.players).length>=CROWD))throw fail('그새 방이 찼어요.')}
   const room={code,uid,slot:-1,meta:null,players:{},now,closed:false,last:{},onLock:null,get host(){return room.meta?.host==uid}};
   const mine=()=>({uid,nick,ready:false,...face&&{face},...wear&&{wear},...kart&&{kart}});
