@@ -94,6 +94,7 @@ function pick(k){dk=k;G.D={k,...MODES[k]};store.set('mode-'+def.id,k);for(const 
 function menu(){clear();show('menu');pick(dk)}
 // ---- 입력
 const keys=new Set();let jid=null,ox=0,oy=0,px=0,jx=0,jz=0;
+G.key=(...c)=>c.some(x=>keys.has(x));
 const pause=()=>{if(MP)drop();else if(G.mode=='play')show('pause')};
 const live=()=>G.mode=='play'&&!(MP&&(G.out||MP.time()<0));
 on('keydown',e=>{if(/^(Arrow|Space)/.test(e.code)&&G.mode=='play')e.preventDefault();if(e.repeat)return;keys.add(e.code);if(live())g.key?.(e.code);if(G.mode=='play'&&(e.code=='Space'||def.anyKey&&/^(Arrow|Key[WASD])/.test(e.code))){G.hold=true;if(live())def.act?e.code=='Space'&&g.act():g.tap?.()}
@@ -101,7 +102,7 @@ on('keydown',e=>{if(/^(Arrow|Space)/.test(e.code)&&G.mode=='play')e.preventDefau
 on('keyup',e=>{keys.delete(e.code);if(e.code=='Space')G.hold=false});on('blur',pause);
 document.addEventListener('visibilitychange',()=>document.hidden&&pause(),{signal:off.signal});
 $('cv').addEventListener('pointerdown',e=>{if(G.mode=='end'){if(endT>1)endT=Math.max(endT,def.endLen);return}if(G.mode!='play')return;audio();if(jid!==null){if(def.act&&live())g.act();return}jid=e.pointerId;ox=e.clientX;oy=e.clientY;px=ox;G.hold=true;if(live()){g.tap?.();g.down?.(e)}if(def.stick&&!G.out){const s=$('stick');s.hidden=false;s.style.left=ox+'px';s.style.top=oy+'px';$('knob').style.transform=''}});
-on('pointermove',e=>{if(e.pointerId!==jid)return;if(live())g.move?.(e);G.mx+=(e.clientX-px)/Math.min(innerWidth,560);px=e.clientX;if(!def.stick)return;let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),k=l>48?48/l:1;x*=k;y*=k;jx=l<7?0:x/48;jz=l<7?0:y/48;$('knob').style.transform=`translate(${x}px,${y}px)`});
+on('pointermove',e=>{if(e.pointerId!==jid)return;if(live())g.move?.(e);G.mx+=(e.clientX-px)/Math.min(innerWidth,560);px=e.clientX;if(!def.stick)return;let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),k=l>48?48/l:1;if(def.follow&&l>48){ox+=x*(1-k);oy+=y*(1-k);$('stick').style.left=ox+'px';$('stick').style.top=oy+'px'}x*=k;y*=k;jx=l<7?0:x/48;jz=l<7?0:y/48;$('knob').style.transform=`translate(${x}px,${y}px)`});
 for(const n of['pointerup','pointercancel'])on(n,e=>{if(e.pointerId===jid){g.up?.(e);jid=null;jx=jz=0;G.hold=false;$('stick').hidden=true}});
 if(MP)multiUI(root,back,leave);attachGuide(root,def.id,!!MP);if(!MP){$('play').onclick=$('again').onclick=go;$('lesson').onclick=learn;$('pause').onclick=pause;$('resume').onclick=()=>{audio();show('play')};
 $('diff').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');$('diff').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
@@ -121,7 +122,7 @@ function camera(dt){const c=g.camera(G.mode),f=G.snap?1:1-Math.exp(-dt*(def.camS
  const w=innerWidth,h=innerHeight;
  // 아래쪽 안내 카드가 캐릭터를 가리는 게임(tipLift)은 카드가 떠 있는 동안 장면을 살짝 올린다
  if(def.tipLift)lift+=((G.mode=='play'&&G.tall&&$('tip')&&!$('tip').hidden?1:0)-lift)*(1-Math.exp(-dt*7));if(G.mode=='over')w>=800?cam.setViewOffset(w,h,w*.23,0,w,h):cam.setViewOffset(w,h,0,h*.28,w,h);else if(G.mode=='menu'&&w<800)cam.setViewOffset(w,h,0,h*.13,w,h);else if(lift>.002)cam.setViewOffset(w,h,0,h*def.tipLift*lift,w,h);else cam.clearViewOffset();
- const z=g.focus?.()||0;L?sun.position.set(-8*L.k,G.lift+13*L.k,z+5.5*L.k):sun.position.set(-6,15,z+8);sun.target.position.set(0,L?G.lift:0,z)}
+ const f0=g.focus?.()||0,[fx,fy,z]=Array.isArray(f0)?f0:[0,L?G.lift:0,f0];L?sun.position.set(fx-8*L.k,fy+13*L.k,z+5.5*L.k):sun.position.set(fx-6,fy+15,z+8);sun.target.position.set(fx,fy,z)}
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;G.wide=cl(1.15/cam.aspect,1,1.8);G.tall=cam.aspect<.8;cam.updateProjectionMatrix();G.snap=true}
 on('resize',size);size();
 const Q=L&&createQuality(store,q=>{sharp=[gameSharp(),1.6,1.25][q];L.level(q);const s=G.snap;size();G.snap=s});

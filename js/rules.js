@@ -35,17 +35,19 @@ const TUNE={
     easy:{d:'친구가 다섯만 나와서 맞추기 쉬워요.',kinds:5,window:3.4,pts:10},normal:{d:'친구가 여섯! 콤보를 조금 더 서둘러요.',kinds:6,window:2.8,pts:14},hard:{d:'친구가 일곱! 한눈에 찾아야 해요.',kinds:7,window:2.4,pts:20}},
   // kinds: 나오는 친구 수, start: 처음 줄 수, row: 새 줄이 내려오는 간격(초), quick: 줄마다 간격이 줄어드는 비율, guide: 겨누는 점선의 길이, pts: 하나에 받는 점수
   tok:{all:{fever:{first:25,every:45,last:9}},
-    easy:{d:'친구가 넷만 나오고 점선이 끝까지 보여요.',kinds:4,start:4,row:14,quick:.955,guide:99,pts:10},normal:{d:'친구가 다섯! 줄이 더 자주 내려와요.',kinds:5,start:5,row:11.5,quick:.95,guide:99,pts:14},hard:{d:'친구가 여섯! 점선이 짧아서 눈대중이 필요해요.',kinds:6,start:5,row:10,quick:.945,guide:5.5,pts:20}}};
+    easy:{d:'친구가 넷만 나오고 점선이 끝까지 보여요.',kinds:4,start:4,row:14,quick:.955,guide:99,pts:10},normal:{d:'친구가 다섯! 줄이 더 자주 내려와요.',kinds:5,start:5,row:11.5,quick:.95,guide:99,pts:14},hard:{d:'친구가 여섯! 점선이 짧아서 눈대중이 필요해요.',kinds:6,start:5,row:10,quick:.945,guide:5.5,pts:20}},
+  // top: 내 빠르기, foe: 상대의 빠르기(나를 1로), laps: 바퀴 수, use: 상대가 아이템을 쓰기까지 기다리는 시간(초)
+  kart:{easy:{d:'느긋하게 달려요. 상대도 조금 천천히 가요.',top:33,foe:.92,laps:2,use:3},normal:{d:'더 빨라지고 상대도 잘 달려요.',top:36,foe:.965,laps:2,use:2},hard:{d:'아주 빨라요! 세 바퀴를 달려요.',top:39,foe:.99,laps:3,use:1.2}}};
 export const MODES=BASE;
 const over=(a,b)=>{const r={...a};for(const k in b||{})r[k]=b[k]&&typeof b[k]=='object'?{...a[k],...b[k]}:b[k];return r};
 export const rules=id=>Object.fromEntries(Object.entries(BASE).map(([k,b])=>[k,{k,...over(over(b,TUNE[id]?.all),TUNE[id]?.[k])}]));
 // 아이템 하나의 숫자: 종류 기본값에 아이템별 값을 덮어쓴다
 export const numbers=(D,item)=>{const r={life:0,last:0,uses:0,cap:0,...D[item.kind],...D[item.id]};return{spread:r.every*.15,first:r.every*.6,...r}};
 // 결과 화면의 칭호. 게임마다 적어 둔 점수 기준에 난이도별 배수(easy, normal, hard)를 곱한다. 어느 난이도든 비슷한 실력이면 비슷한 칭호를 받는다
-const GRADE={tofu:[1,1,.6],kimbap:[2,1.3,.8],pancake:[1.3,1,.7],shrimp:[3,2.4,1.6],mandu:[4,1.6,.9],fridge:[2.6,2,1.2],chef:[1.2,.65,.55],pang:[1,1,.85],tok:[1,.85,.7]};
+const GRADE={tofu:[1,1,.6],kimbap:[2,1.3,.8],pancake:[1.3,1,.7],shrimp:[3,2.4,1.6],mandu:[4,1.6,.9],fridge:[2.6,2,1.2],chef:[1.2,.65,.55],pang:[1,1,.85],tok:[1,.85,.7],kart:[1,1,1]};
 export const titleOf=(id,k,ranks,s)=>{const q=GRADE[id]?.[Object.keys(BASE).indexOf(k)]??1;return ranks.filter(r=>s>=Math.round(r[0]*q/10)*10).pop()[1]};
 // 순위에 올릴 수 있는 가장 큰 점수. firestore.rules의 top과 같아야 한다 (tests/rank-rules.mjs가 확인)
-export const TOP={tofu:100000,egg:40000,kimbap:100000,pancake:30000,tteok:40000,shrimp:30000,mandu:40000,fridge:60000,chef:60000,pang:200000,tok:200000};
+export const TOP={tofu:100000,egg:40000,kimbap:100000,pancake:30000,tteok:40000,shrimp:30000,mandu:40000,fridge:60000,chef:60000,pang:200000,tok:200000,kart:20000};
 // 규칙이 크게 바뀌면 시즌을 올려 순위와 최고 기록을 새로 시작한다. 예전 기록은 지우지 않는다. firestore.rules에도 시즌을 추가해야 한다
 const SEASON='s2';
 export const board=(id,k)=>`${id}-${k}-${SEASON}`,bestKey=(id,k)=>`${id}-best-${k}-${SEASON}`;

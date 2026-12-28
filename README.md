@@ -33,6 +33,7 @@
 - 친구: `js/friends.js`(신청, 목록, 화면), `js/social.js`(자료 모양. 탈퇴와 확인 서버도 함께 씀), `friends.css`. 농장 저장 모양을 크게 바꾸면 `v`를 올리고 `firestore.rules`의 농장 줄도 맞춥니다
 - 접속 상태: `js/online.js`. 내 휴대폰이 45초마다(하는 일이 바뀌면 바로) Realtime Database의 `online/<친구>/<나>`에 적고, 자기 칸은 자기만 봅니다. 110초 넘게 소식이 없으면 나간 것으로 봅니다. 설정에서 숨기면 적은 것을 지웁니다. 즐겨찾기는 이 기기의 `favs`에만 있습니다. `tests/online.mjs`, `tests/online-rules.mjs`, `tests/friends.js`가 확인합니다
 - 게임이 끝나면 `js/cheer.js`가 `played` 소식을 보내고, `js/app.js`가 게임마다 하루 첫 판에 농장 동전을 줍니다
+- 한입 카트: 길(곡선 하나로 길, 지도, 상대의 운전을 모두 정함)과 점수는 `games/kart/track.js`, 달리기와 아이템은 `games/kart/game.js`, 풍경은 `games/kart/stage.js`, 카트의 모습은 `games/kart/cars.js`. `tests/kart.mjs`와 `tests/kart.js`가 확인합니다. 지금은 혼자 하기만 있습니다
 - 한입 톡톡: 판 규칙과 던지는 길은 `games/tok/board.js`, 화면과 손가락은 `games/tok/game.js`, 야시장과 셰프 두부는 `games/tok/stage.js`. `tests/tok.mjs`와 `tests/tok.js`가 확인합니다. 지금은 혼자 하기만 있습니다
 - 한입 팡: 판 규칙은 `games/pang/board.js`(화면 없이 칸만 다룸. 넷이 나란하거나 2×2 네모면 화살표, 다섯이면 젓가락), 화면과 손가락은 `games/pang/game.js`, 아이템(화살표와 젓가락)의 모양과 움직임은 `games/pang/items.js`, 풀밭과 응원단장은 `games/pang/stage.js`. `tests/pang.mjs`와 `tests/pang.js`가 확인합니다. 함께 하기를 붙일 때는 `js/games.js`의 `solo`를 지우고 `database.rules.json`의 방 게임 목록에 더합니다
 - 배경 음악: `js/music.js`. 소리 파일 없이 `SONGS`의 악보를 그 자리에서 연주합니다(홈과 농장, 달리기, 숨기, 겨루기, 맞추기 다섯 곡). 새 게임은 `OF`에 어떤 곡을 쓸지 한 칸 더합니다. `tests/music.js`가 확인합니다

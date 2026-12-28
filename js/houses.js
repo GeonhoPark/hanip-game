@@ -44,6 +44,14 @@ const B={
   for(let i=0;i<9;i++){const c=st[i%2],x=(i-4)*.56;rot(add(box(.56,.1,2.6,.02),c,x,4.35,.85),.34);rot(add(cy(.28,.28,.1,20),c,x,3.9,2.07),Math.PI/2)}add(box(5.2,.2,.3,.08),w,0,4.86,-.4);
   for(const s of[-1,1]){add(cy(.02,.02,.4,8),'#5a2f3a',s*2.5,3.55,2.0);add(sp(.34),wet('#ff7a3c',.3),s*2.5,3.1,2.0).scale.y=1.12;for(const q of[-1,1])add(cy(.16,.16,.09,16),'#5a2f3a',s*2.5,3.1+q*.38,2.0)}
   const l=grp(-.2,5.3,-.1);l.rotation.z=.3;rot(add(cy(.09,.09,2.6,14),steel,0,0,0,l),0,0,Math.PI/2);sc(add(sp(.62,28,18),steel,1.6,.1,0,l),1,.72,1);sc(add(sp(.5,20,14),'#fffaf0',1.6,.42,0,l),1,.8,1)},
+ // 피크닉 바구니 차고: 바구니를 엮은 벽, 체크무늬 지붕, 김밥 타이어, 결승 깃발
+ kart(){const wk=['#d9a25c','#c98d47','#e2b06c'],rd=wet('#ea4433',.3),wh=wet('#fff6e6',.35);add(box(5,.24,3.7,.1),'#c9c2b2',0,.12,.1);add(box(1.9,.05,3.9,.02),'#6f6a72',0,.25,.35);for(const s of[-1,1])add(box(.12,.07,3.8,.03),'#ffd23f',s*.98,.26,.35);
+  for(const s of[-1,1])for(let r=0;r<6;r++)for(let c=0;c<3;c++)add(box(.46,.4,1.9,.12),wk[(r+c)%3],s*(1.32+c*.42),.48+r*.4,-.35+((r+c)&1?.05:0));for(let c=0;c<5;c++)add(box(.5,.44,1.9,.12),wk[c%3],(c-2)*.44,2.72,-.35+(c&1?.05:0));add(box(2.1,2.2,.2,.05),m('#4a2a1c'),0,1.4,-1.1);
+  add(box(4.9,.24,2.35,.1),wood,0,3.02,-.35);for(let i=0;i<9;i++)rot(add(box(.55,.1,2.5,.02),i%2?wh:rd,(i-4)*.55,3.42,.3),.42);for(let i=0;i<9;i++)rot(add(cy(.275,.275,.1,20),i%2?wh:rd,(i-4)*.55,2.92,1.44),Math.PI/2);
+  const sign=grp(0,4.35,-.2);add(box(2.7,.95,.2,.16),rd,0,0,0,sign);add(box(2.45,.72,.22,.1),wh,0,0,.03,sign);for(let i=0;i<8;i++)for(let j=0;j<2;j++)add(box(.29,.3,.24,.02),(i+j)%2?'#3a2119':'#fff',(i-3.5)*.29,(j-.5)*.3,.04,sign);for(const s of[-1,1])add(cy(.06,.06,.8,10),gold,s*.9,-.6,0,sign);
+  const tire=(x,y,z,a)=>{const g=grp(x,y,z);g.rotation.set(a?0:Math.PI/2,0,0);for(const[c,r,h]of[['#22402f',.46,.34],['#fffdf5',.36,.37],['#ff8a2b',.15,.4],['#3f9b3f',.09,.41]]){const o=add(cy(r,r,h,30),c,c=='#3f9b3f'?.2:0,0,0,g);if(!a)o.rotation.x=0}};tire(-2.15,.42,1.5,1);tire(-2.1,.79,1.45,1);tire(-2.18,1.16,1.5,1);tire(-1.45,.7,1.75,0);
+  for(const s of[-1,1]){const f=grp(s*2.45,2.9,-.2);rot(f,0,0,-s*.2);add(cy(.05,.05,2.6,10),woodD,0,.6,0,f);for(let i=0;i<4;i++)for(let j=0;j<3;j++)add(box(.26,.26,.05,.01),(i+j)%2?'#3a2119':'#fff',s*(.18+i*.26),1.7-j*.26,Math.sin(i*1.2)*.06,f)}
+  const c=grp(1.95,.25,1.55);add(cy(.42,.34,.85,28),wet('#ffb62e',.25),0,.42,0,c);add(cy(.45,.45,.1,28),wh,0,.88,0,c);rot(add(cy(.05,.05,.9,10),rd,.1,1.2,0,c),0,0,-.25)},
  rank(){add(cy(1.35,1.5,.3,8),'#cfc8b8',0,.15,0);add(cy(1.05,1.15,.3,8),'#e2dccd',0,.45,0);add(box(1.05,.8,1.05,.1),'#b8432c',0,.98,0);add(box(.7,.36,.06,.06),gold,0,1,.55);add(la([[0,0],[.42,0],[.42,.1],[.14,.22],[.12,.5],[.3,.66],[.62,.95],[.72,1.55],[.78,1.58],[.7,1.62],[.6,1.5],[.5,1.05],[0,.8]]),gold,0,1.38,0);for(const s of[-1,1])rot(add(new T.TorusGeometry(.32,.075,10,24,3.6),gold,s*.72,2.55,0),0,0,s>0?-1.75:1.35)},
 };
 return{glow,B,m,wet,lit,cy,sp,cap,la,box,rot,sc,wood,woodD,bam,bamD,gold}}

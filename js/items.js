@@ -90,7 +90,17 @@ export const ITEMS={
     {id:'mix',kind:'power',made:'한 번에 열 넘게 먹으면',name:'비빔밥',text:'한 번에 열 넘게 먹으면 나와요. 닿은 친구들을 종류마다 한 무리씩 모두 먹어요.',
       icon:svg(`<path d="M5 22h38q0 19-19 19T5 22z" fill="#4a3a36" ${K}/><ellipse cx="24" cy="21" rx="19" ry="9" fill="#fff" ${K}/><path d="M9 21q4-7 12-7l3 7zM39 21q-4-7-12-7l-3 7z" fill="#3f9b3f"/><path d="M13 25l11-4 11 4q-11 6-22 0z" fill="#ff8a2b"/><circle cx="24" cy="20" r="5" fill="#ffc42e" stroke="#5b2a10" stroke-width="2.5"/>`)},
     {id:'fever',kind:'event',name:'야식 타임',shout:'야식 타임! 점수 2배!',text:'등불이 환해지는 동안 받는 점수가 두 배예요. 많이 떨어뜨리세요!',
-      icon:svg(`<path d="M24 3v6M24 39v6" ${K}/><ellipse cx="24" cy="24" rx="16" ry="15" fill="#ff6a3d" ${K}/><path d="M18 10q-5 14 0 28M30 10q5 14 0 28" fill="none" stroke="#5b2a10" stroke-width="2.5"/><path d="M16 9h16M16 39h16" ${K}/><path d="M13 19q2-5 5-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)}]};
+      icon:svg(`<path d="M24 3v6M24 39v6" ${K}/><ellipse cx="24" cy="24" rx="16" ry="15" fill="#ff6a3d" ${K}/><path d="M18 10q-5 14 0 28M30 10q5 14 0 28" fill="none" stroke="#5b2a10" stroke-width="2.5"/><path d="M16 9h16M16 39h16" ${K}/><path d="M13 19q2-5 5-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)}],
+  // 카트의 아이템은 길 위의 꾸러미에서 나온다. 효과는 games/kart/game.js에 있다
+  kart:[
+    {id:'chili',kind:'power',made:'꾸러미를 지나면',name:'매운 고추',text:'화르르! 잠깐 동안 아주 빨라져요. 풀밭에서도 안 느려져요.',
+      icon:svg(`<path d="M33 13q6 14-6 22-9 6-20 5 13-5 15-14 1-9 11-13z" fill="#f0402a" ${K}/><path d="M33 14q0-6 6-8" fill="none" stroke="#3f9b3f" stroke-width="5" stroke-linecap="round"/>`)},
+    {id:'pea',kind:'power',made:'꾸러미를 지나면',name:'완두콩',text:'앞으로 굴러가요. 맞은 친구는 빙글 돌아요.',
+      icon:svg(`<path d="M4 27q12 15 40-9 1 27-23 24Q8 40 4 27z" fill="#3f9b3f" ${K}/><circle cx="16" cy="27" r="6.5" fill="#9be35c" stroke="#5b2a10" stroke-width="2.5"/><circle cx="29" cy="23" r="6.5" fill="#9be35c" stroke="#5b2a10" stroke-width="2.5"/>`)},
+    {id:'oil',kind:'power',made:'꾸러미를 지나면',name:'참기름',text:'뒤에 뿌려요. 밟은 친구는 미끄러져 빙글 돌아요.',
+      icon:svg(`<path d="M24 5q14 17 14 26a14 12 0 0 1-28 0Q10 22 24 5z" fill="#e0a02a" ${K}/><path d="M17 31q1 6 7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)},
+    {id:'lid',kind:'power',made:'꾸러미를 지나면',name:'냄비 뚜껑',text:'6초 동안 완두콩과 참기름을 한 번 막아 줘요.',
+      icon:svg(`<path d="M5 32a19 17 0 0 1 38 0z" fill="#a9bccd" ${K}/><rect x="3" y="31" width="42" height="7" rx="3.5" fill="#6f879c" ${K}/><circle cx="24" cy="12" r="5" fill="#e2402a" ${K}/>`)}]};
 export const itemsOf=(id,multi)=>(ITEMS[id]||[]).filter(x=>multi||!x.multi);
 
 // 한 판의 진행. 나오는 순간은 따로 둔 난수로만 정하고 내가 먹었는지에 영향받지 않아서, 함께 하기에서도 모두 같은 순간에 나온다.
