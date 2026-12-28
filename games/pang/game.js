@@ -4,7 +4,7 @@ import {character} from '../../js/chars.js';
 import {merge} from '../../js/farm/models.js';
 import {createBoard,W,H} from './board.js';
 import {createStage,TURN} from './stage.js';
-import {createItems} from './items.js';
+import {createItems,NAVY} from './items.js';
 import {createParts} from '../../js/parts.js';
 // 난이도가 오르면 뒤쪽 친구가 하나씩 더 나온다. 흰 친구끼리 헷갈리지 않게 접시 색을 모두 다르게 한다
 // [친구, 연한 접시 색, 튀는 조각 색, 화살표의 진한 색]. 접시는 연하게, 화살표만 진하게 해서 아이템이 눈에 띈다
@@ -13,7 +13,7 @@ const WHO=[['tofu','#8fb8e8','#fffdf6','#2f7fe0'],['kimbap','#f2cf7a','#3f9b3f',
 const LOW={pancake:.025,fridge:.03};
 const LONG=60,SWAP=.13,POP=.2,WAVE=.05,GRAV=62;
 export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡',bg:'#ffcf5c',ground:'#d98a3a',rich:true,endLen:3.4,camSpeed:7,
- how:['자리를 바꿔 셋을 나란히 맞추면 팡!','60초 동안 이어 맞추면 콤보가 쌓여요.','넷을 맞추면 화살표, 다섯이면 젓가락!'],
+ how:['자리를 바꿔 셋을 나란히 맞추면 팡!','60초 동안 이어 맞추면 콤보가 쌓여요.','넷이 나란하거나 네모면 화살표, 다섯은 젓가락!'],
  ranks:[[0,'한 입 간식'],[1500,'꼬마 도시락'],[4000,'든든한 도시락'],[8000,'삼단 도시락'],[14000,'잔칫상 도시락'],[24000,'전설의 도시락']]},G=>{
  const{S,add,group,box,rbox,cyl,sph,mat,glow,sfx,tone,hiss}=G,N=W*H*2,O=new T.Object3D(),Z=new T.Matrix4().makeScale(0,0,0),col=new T.Color(),calm=G.calm;
  const X=x=>x-(W-1)/2,Y=y=>y+.5;
@@ -28,11 +28,11 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
  const inst=(g,m,n=N,cast=true)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=cast;o.receiveShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);S.add(o);return o};
  const skin=G.look?new T.MeshPhysicalMaterial({vertexColors:true,roughness:.42,clearcoat:.45,clearcoatRoughness:.3}):new T.MeshStandardMaterial({vertexColors:true,roughness:.6});
  const dish=inst(rbox(.9,.9,.2,.09),mat('#fff',{roughness:1}),N,false),rim=inst(rbox(.76,.76,.05,.022),glow('#fff'),N,false);for(const m of[dish,rim])for(let i=0;i<N;i++)m.setColorAt(i,col.set('#fff'));
- const tint=WHO.map(w=>new T.Color(w[1])),pale=WHO.map(w=>new T.Color(w[1]).lerp(new T.Color('#fff'),.38));
+ const navy=NAVY.map(c=>new T.Color(c)),tint=WHO.map(w=>new T.Color(w[1])),pale=WHO.map(w=>new T.Color(w[1]).lerp(new T.Color('#fff'),.38));
  // 얼굴이 정면을 보게 세우고 한 칸 크기에 맞춘다
  const face=(id,mood)=>{const[g,look]=character(id);look(mood,false);g.children[0].rotation.y*=.45;const q=merge(g);q.computeBoundingBox();const b=q.boundingBox,s=.71/Math.max(b.max.x-b.min.x,b.max.y-b.min.y);q.translate(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2+(LOW[id]||0)/s,-(b.max.z+b.min.z)/2);q.scale(s,s,s*.8);return q};
  const calmly=WHO.map(([id])=>inst(face(id,'idle'),skin)),happy=WHO.map(([id])=>inst(face(id,'happy'),skin));
- const items=createItems(G,{inst,max:W*H,W,H,plate:pale,deep:WHO.map(w=>w[3])}),all=[dish,rim,...calmly,...happy];
+ const items=createItems(G,{inst,max:W*H,W,H,deep:WHO.map(w=>w[3])}),all=[dish,rim,...calmly,...happy];
  // 고른 칸과 힌트를 알려주는 테두리
  const frame=()=>{const s=new T.Shape(),r=(p,a,k)=>{const q=a-k;p.moveTo(-q,-a);p.lineTo(q,-a);p.quadraticCurveTo(a,-a,a,-q);p.lineTo(a,q);p.quadraticCurveTo(a,a,q,a);p.lineTo(-q,a);p.quadraticCurveTo(-a,a,-a,q);p.lineTo(-a,-q);p.quadraticCurveTo(-a,-a,-q,-a)};r(s,.52,.2);const h=new T.Path();r(h,.43,.13);s.holes.push(h);return new T.ShapeGeometry(s,8)},edge=frame();
  const ring=[0,1,2].map(i=>{const m=add(edge,glow(i==2?'#ffffff':'#fff7c2',{transparent:true}),0,0,.12,S,false);m.receiveShadow=false;m.visible=false;return m});
@@ -73,8 +73,8 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
   for(const p of P){let s=1,z=p.lift||0,rot=0,glad=p==sel||p.w;p.s+=(1-p.s)*Math.min(1,dt*14);s=seg(H-.05-p.py,0,.5);if(!s)continue;if(p.t>=0){const u=p.t/POP;if(u>=1)continue;glad=true;s=u<.35?1+u*.75:1.26*(1-seg(u,.35,1));z=.3*Math.sin(Math.min(1,u)*3.14)+(p.eat?.35:0);rot=(u*u)*.7*(p.x%2?1:-1)}
    p.j=Math.max(0,p.j-dt*5);const q=calm?0:Math.sin(p.j*6.28)*p.j*.13,idle=calm?0:Math.sin(t*2.2+p.ph)*.012,sx=s*p.s*(1+q),sy=s*p.s*(1-q);let x=X(p.px),y=Y(p.py);
    if(p.w&&!calm){const k=Math.max(0,Math.sin(t*5))*.13;x+=p.w[0]*k;y+=p.w[1]*k}if(p==sel&&!calm)rot=Math.sin(t*9)*.06;if(p==sel)z+=.14;
+   O.rotation.set(0,0,rot);O.position.set(x,y,z);O.scale.set(sx,sy,1);O.updateMatrix();dish.setMatrixAt(nd,O.matrix);dish.setColorAt(nd,tint[p.k]??navy[0]);O.position.z=z+.085;O.updateMatrix();rim.setMatrixAt(nd,O.matrix);rim.setColorAt(nd++,pale[p.k]??navy[1]);
    if(p.sp){items.draw(p,t,x,y,z,rot,sx,sy);continue}
-   O.rotation.set(0,0,rot);O.position.set(x,y,z);O.scale.set(sx,sy,1);O.updateMatrix();dish.setMatrixAt(nd,O.matrix);dish.setColorAt(nd,tint[p.k]);O.position.z=z+.085;O.updateMatrix();rim.setMatrixAt(nd,O.matrix);rim.setColorAt(nd++,pale[p.k]);
    O.position.set(x-(x-eye.x)*lean,y+idle*s-(y-eye.y)*lean,z+.34);O.scale.set(sx,sy*(1+idle),s*p.s);O.updateMatrix();glad?happy[p.k].setMatrixAt(c1[p.k]++,O.matrix):calmly[p.k].setMatrixAt(c0[p.k]++,O.matrix);}
   dish.count=rim.count=nd;calmly.forEach((m,i)=>m.count=c0[i]);happy.forEach((m,i)=>m.count=c1[i]);for(const m of all)m.instanceMatrix.needsUpdate=true;dish.instanceColor.needsUpdate=rim.instanceColor.needsUpdate=true;
   const at=(m,p,o)=>{m.visible=!!p;if(p){m.position.set(X(p.px),Y(p.py),.62);m.material.opacity=o;m.scale.setScalar(1+(calm?0:Math.sin(t*6)*.025))}},play=G.mode=='play';at(ring[0],play&&(sel||hint?.[0]),.95);at(ring[1],play&&!sel&&hint?.[1],.95);at(ring[2],play&&!sel&&cur&&B.at(cur.x,cur.y),1);
@@ -118,6 +118,6 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
   status:()=>'남은 시간 '+Math.max(0,Math.ceil(LONG-G.t))+'초',stat:()=>`${pops}개 팡, 최고 ${best}콤보`,net:()=>[combo],
   // 자동 조종: 잠깐 생각하고 가장 많이 터지는 자리를 고른다
   bot(){if(ph=='idle'&&!over&&(think+=1/60)>.45){think=0;if(G.tut&&want)trade(...want);else{let m=null,n=0;for(const[a,b]of B.moves()){B.flip(a,b);const h=B.hit([a,b]);B.flip(a,b);if(h&&h.pop.size>n){n=h.pop.size;m=[a,b]}}if(m)trade(...m)}}return{}},
-  tut:[{text:'깜박이는 두 친구의 자리를 밀어서 바꿔 보세요. 셋이 나란하면 팡! (또는 화살표와 스페이스)',...lesson(3,'',()=>pops>0)},{text:'이번엔 넷을 맞춰요. 넷을 맞추면 화살표가 생겨요!',...lesson(4,'',()=>P.some(p=>p.sp))},{text:'화살표는 색이 같은 친구와 짝이에요. 맞추면 화살표 방향으로 한 줄이 팡!',...lesson(3,'row',()=>ate=='arrow')},{text:'다섯을 맞추면 생기는 젓가락이에요. 옆 친구와 바꾸면 같은 친구를 모두 먹어요!',...lesson(3,'stick',()=>ate=='stick')}],
+  tut:[{text:'깜박이는 두 친구의 자리를 밀어서 바꿔 보세요. 셋이 나란하면 팡! (또는 화살표와 스페이스)',...lesson(3,'',()=>pops>0)},{text:'이번엔 넷을 나란히 맞춰요. 화살표가 생겨요!',...lesson(4,'',()=>P.some(p=>p.sp))},{text:'넷이 네모로 모여도 팡! 역시 화살표가 생겨요.',...lesson(4,'box',()=>P.some(p=>p.sp))},{text:'화살표는 색이 같은 친구와 짝이에요. 맞추면 화살표 방향으로 한 줄이 팡!',...lesson(3,'row',()=>ate=='arrow')},{text:'다섯을 맞추면 생기는 젓가락이에요. 옆 친구와 바꾸면 같은 친구를 모두 먹어요!',...lesson(3,'stick',()=>ate=='stick')}],
   get board(){return B},get phase(){return ph},get combo(){return combo}};
  let hero=[];return g});
