@@ -1,6 +1,7 @@
 // 게임 파일을 휴대폰에 저장하고(내주는 일은 sw.js), 새 버전이 나오면 놀이를 방해하지 않는 때에 바꾼다.
 // files.json에 파일마다 내용으로 만든 번호가 있다. 바뀐 파일만 받고, 하나라도 어긋나면 예전 버전을 그대로 쓴다.
 // 개발용 미리보기(포트가 있는 주소)에서는 켜지 않는다. 시험은 저장소의 sw-test를 '1'로 두고 켠다
+import {korean} from './lang.js';
 import {native} from './native.js';
 const BOX='hanip',WAYS=6,EVERY=60e3;
 let gone=false,ask=null,touched=false,boot=true,ready='',last=0,working=null,busy=()=>true;
@@ -17,7 +18,7 @@ const olds=async v=>(await caches.keys()).filter(k=>k.startsWith(BOX+'-')&&k!=BO
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
 async function fill({v,files}){const from=await Promise.all((await olds(v)).map(k=>caches.open(k))),to=await caches.open(BOX+'-'+v),todo=Object.entries(files);
   const one=async(path,hash)=>{for(const c of[to,...from]){const r=await c.match(path);if(r?.headers.get('x-hash')==hash){if(c!=to)await to.put(path,r);return}}
-    const r=await fetch(path+'?'+hash,{cache:'no-cache'}),b=await r.arrayBuffer();if(!r.ok||hex(await crypto.subtle.digest('SHA-256',b))!=hash)throw new Error('다른 버전의 파일 '+path);
+    const r=await fetch(path+'?'+hash,{cache:'no-cache'}),b=await r.arrayBuffer();if(!r.ok||hex(await crypto.subtle.digest('SHA-256',b))!=hash)throw new Error(korean`다른 버전의 파일 ${path}`);
     await to.put(path,new Response(b,{headers:{'content-type':r.headers.get('content-type')||'','x-hash':hash}}))};
   await Promise.all(Array.from({length:WAYS},async()=>{let f;while(f=todo.shift())await one(...f)}))}
 // 새 버전이 있는지 보고 받아 둔다. 처음이면 바로 쓰고, 아니면 바꿀 때를 기다린다

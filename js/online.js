@@ -1,12 +1,13 @@
 // 친구의 접속 상태. Realtime Database의 online/<받는 사람>/<보낸 사람> {t: 시각, d: 하는 일, r: 방 번호}.
 // 내 휴대폰이 친구마다 그 친구의 칸에 적는다. 자기 칸은 자기만 볼 수 있어서 친구가 아니면 아무도 못 본다. d가 없으면 나간 것이고 t가 마지막 접속이다.
+import {tr} from './lang.js';
 export const BEAT=45000,LOST=110000;
 const NOW={'.sv':'timestamp'},MIN=60000,HOUR=60*MIN,DAY=24*HOUR;
 export const isOn=(s,now)=>!!s?.d&&now-s.t<LOST;
 // 화면에 보일 글. 게임 이름은 names에서 찾는다
-export function doing(s,now,names={}){if(!s?.t)return'';if(isOn(s,now))return s.d=='room'?'방에서 노는 중':s.d=='farm'?'한입타운 가꾸는 중':Object.hasOwn(names,s.d)?names[s.d]+' 하는 중':'접속 중';
+export function doing(s,now,names={}){if(!s?.t)return'';if(isOn(s,now))return s.d=='room'?tr('방에서 노는 중'):s.d=='farm'?tr('한입타운 가꾸는 중'):Object.hasOwn(names,s.d)?tr`${names[s.d]} 하는 중`:tr('접속 중');
   const x=Math.max(0,now-s.t),day=t=>Math.floor((t+9*HOUR)/DAY),d=day(now)-day(s.t);
-  return(x<5*MIN?'방금 전':x<HOUR?Math.floor(x/MIN)+'분 전':x<6*HOUR||d<1?Math.floor(x/HOUR)+'시간 전':d<2?'어제':d<14?d+'일 전':d<60?Math.floor(d/7)+'주 전':'오래전')+' 접속'}
+  return tr`${x<5*MIN?tr('방금 전'):x<HOUR?tr`${Math.floor(x/MIN)}분 전`:x<6*HOUR||d<1?tr`${Math.floor(x/HOUR)}시간 전`:d<2?tr('어제'):d<14?tr`${d}일 전`:d<60?tr`${Math.floor(d/7)}주 전`:tr('오래전')} 접속`}
 export const roomOf=(s,now)=>isOn(s,now)&&s.d=='room'&&/^\d{4}$/.test(s.r||'')?s.r:'';
 // 접속 중, 즐겨찾기, 최근에 접속한 차례
 export const order=(l,st,fav,now)=>[...l].sort((a,b)=>isOn(st[b.id],now)-isOn(st[a.id],now)||fav.has(b.id)-fav.has(a.id)||(isOn(st[a.id],now)?0:(+st[b.id]?.t||0)-(+st[a.id]?.t||0))||a.nick.localeCompare(b.nick,'ko'));

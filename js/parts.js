@@ -1,5 +1,6 @@
 // 게임이 함께 쓰는 재료, 그릇, 주방 물건. 고화질이면 질감과 윤기를 입히고, 기본 화질이면 같은 모양에 단순한 재질을 쓴다.
 // 보이는 것만 만든다. 게임 규칙이나 함께 하기 난수(G.rnd)에는 닿지 않는다
+import {tr,SIGN} from './lang.js';
 import * as T from '../vendor/three.module.min.js';
 import {bake} from './bake.js';
 import {painter,noise,mix,st,rgb,blend} from './look.js';
@@ -47,7 +48,7 @@ const green=wet('#4f9f35',.45,.4),pale=wet('#dcecaa',.45,.4);
 const RG=[[.2,.155,.13],[.125,.085,.14]].map(([a,b,h])=>lathe([[b,0],[a,0],[a+.008,h/2],[a,h],[b,h],[b,0]],14));
 const rings=(at,p)=>RG.forEach((g,k)=>many(g,k?pale:green,at,p,!k));
 const seedG=sph(.055,6),seedM=wet('#fbe6b4',.45,.3),sesame=(at,p)=>many(seedG,seedM,at.map((a,i)=>[a[0],a[1],a[2],0,i*1.7,1.35,a[3]??1,1.9]),p,false);
-const label=(s,c,bg='#fff6df',w=256,h=128,px=54)=>tex(w,h,g=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=c;g.lineWidth=5;g.strokeRect(-9,9,w+18,h-18);g.fillStyle=c;g.font=px+'px "Black Han Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,w/2,h/2+2)});
+const label=(s,c,bg='#fff6df',w=256,h=128,px=54)=>tex(w,h,g=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=c;g.lineWidth=5;g.strokeRect(-9,9,w+18,h-18);g.fillStyle=c;g.font=px+`px ${SIGN},sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,w/2,h/2+2)});
 // 테두리에 색 줄이 있는 접시
 function dish(r,p,line='#2f5fe0',c='#fffaf2'){add(lathe([[0,0],[r*.6,0],[r*.68,.05],[r*.95,.27],[r,.33],[r*.98,.37],[r*.93,.35],[r*.7,.15],[r*.62,.11],[0,.11]],56),wet(c,.22,1,{side:2}),0,0,0,p);const l=add(new T.TorusGeometry(r*.87,.02,6,64),wet(line),0,.302,0,p,false);l.rotation.x=Math.PI/2}
 const bowl=(r,h,c,p,y=0)=>add(lathe([[0,0],[r*.45,0],[r*.48,h*.1],[r*.78,h*.4],[r*.97,h*.86],[r,h],[r*.94,h],[r*.72,h*.48],[r*.4,h*.2],[0,h*.18]],48),wet(c,.22,1,{side:2}),0,y,0,p);
@@ -56,10 +57,10 @@ const eggG=(r,n=24)=>{const g=sph(r,n),p=g.attributes.position;for(let i=0;i<p.c
 const prop={
  pot:proto(g=>{const s=steel(.24,{side:2}),d=wet('#2b1512',.4);add(lathe([[0,0],[1.35,0],[1.45,.1],[1.45,1.5],[1.54,1.56],[1.45,1.63]],48),s,0,0,0,g);add(lathe([[1.5,0],[1.3,.2],[.6,.42],[0,.47]],48),s,0,1.6,0,g);add(sph(.19,16),d,0,2.2,0,g);[-1,1].forEach(q=>{const h=add(new T.TorusGeometry(.28,.08,10,20),d,q*1.6,1.15,0,g);h.rotation.x=Math.PI/2})}),
  bowls:proto(g=>['#2f5fe0','#fffaf2','#ffc62e','#fffaf2'].forEach((c,i)=>{bowl(1.25,.85,c,g,i*.26).rotation.y=i})),
- milk:proto(g=>{const w=food('#fffdf6',{roughness:.45}),b=food('#3f7be0',{roughness:.45});add(rbox(1.3,1.9,1.3,.06),w,0,.95,0,g);add(rbox(1.32,.6,1.32,.06),b,0,.36,0,g);const r=add(new T.CylinderGeometry(.75,.75,1.28,3,1),b,0,2.06,0,g);r.rotation.set(Math.PI/2,0,Math.PI/2);r.scale.set(1,1,.62);add(rbox(1.3,.36,.09,.03),w,0,2.52,0,g);const l=add(new T.PlaneGeometry(1.1,.55),food('#fff',{map:label('우유','#2457c5','#fffdf6'),roughness:.5}),0,1.22,.655,g,false)}),
+ milk:proto(g=>{const w=food('#fffdf6',{roughness:.45}),b=food('#3f7be0',{roughness:.45});add(rbox(1.3,1.9,1.3,.06),w,0,.95,0,g);add(rbox(1.32,.6,1.32,.06),b,0,.36,0,g);const r=add(new T.CylinderGeometry(.75,.75,1.28,3,1),b,0,2.06,0,g);r.rotation.set(Math.PI/2,0,Math.PI/2);r.scale.set(1,1,.62);add(rbox(1.3,.36,.09,.03),w,0,2.52,0,g);const l=add(new T.PlaneGeometry(1.1,.55),food('#fff',{map:label(tr('우유'),'#2457c5','#fffdf6'),roughness:.5}),0,1.22,.655,g,false)}),
  eggs:proto(g=>{const t=food('#b9a48c',{roughness:.95,bumpMap:M.crumb,bumpScale:1});add(rbox(3,.42,2.05,.12),t,0,.21,0,g);const e=eggG(.4),A=[wet('#f6dcc0',.5,.25),wet('#e9bd92',.5,.25)];for(let i=0;i<6;i++){const x=(i%3-1)*.95,z=(i>>1)%1?0:(i<3?-.48:.48);add(lathe([[.36,0],[.46,.2],[.4,.22]],20),t,x,.38,z,g);add(e,A[(i*3+1)%4>1?1:0],x,.72,z,g).rotation.z=Math.sin(i*3)*.12}}),
  fruit:proto(g=>{bowl(1.6,.95,'#fffaf2',g);const r=wet('#e5301f',.2),l=wet('#ffd62e',.4,.5,{bumpMap:M.crumb,bumpScale:.4}),t=lump(sph(.56,22),.02,4);[[-.6,.95,.3,0],[.55,.95,.45,0],[.05,1,-.6,1],[-.1,1.5,.1,1],[.75,1.2,-.35,0]].forEach(([x,y,z,k],i)=>{const m=add(k?eggG(.45):t,k?l:r,x,y,z,g);m.rotation.set(k*1.4,i,0);if(!k){m.scale.y=.86;for(let j=0;j<5;j++){const a=j*1.257,f=add(new T.ConeGeometry(.05,.26,5),green,x+Math.cos(a)*.11,y+.47,z+Math.sin(a)*.11,g);f.rotation.set(0,-a,-1.3,'YXZ')}}})}),
- flour:proto(g=>{const p=food('#efe0c4',{roughness:.95,bumpMap:M.crumb,bumpScale:.8});add(lump(rbox(1.9,2.3,1.2,.32),.035,2.2),p,0,1.15,0,g);add(lump(rbox(1.75,.42,.5,.16),.05,3),p,0,2.42,0,g).rotation.x=.25;add(new T.PlaneGeometry(1.3,.8),food('#fff',{map:label('밀가루','#c8462a','#fff4d9',256,150),roughness:.8}),0,1.2,.66,g,false)}),
+ flour:proto(g=>{const p=food('#efe0c4',{roughness:.95,bumpMap:M.crumb,bumpScale:.8});add(lump(rbox(1.9,2.3,1.2,.32),.035,2.2),p,0,1.15,0,g);add(lump(rbox(1.75,.42,.5,.16),.05,3),p,0,2.42,0,g).rotation.x=.25;add(new T.PlaneGeometry(1.3,.8),food('#fff',{map:label(tr('밀가루'),'#c8462a','#fff4d9',256,150),roughness:.8}),0,1.2,.66,g,false)}),
  // 간장 종지와 젓가락
  sauce:proto(g=>{add(lathe([[0,0],[.5,0],[.62,.1],[.85,.42],[.88,.5],[.82,.5],[.7,.26],[0,.2]],40),wet('#2f5fe0',.22,1,{side:2}),0,0,0,g);add(cyl(.76,.72,.04,36),wet('#3a1708',.08),0,.36,0,g,false);rings([[.2,.36,.1,.8,0,0],[-.25,.36,.2,.8,.1,0],[0,.36,-.3,.7,0,.1]].map(a=>[a[0],a[1],a[2],0,0,0,a[3]]),g)}),
 };

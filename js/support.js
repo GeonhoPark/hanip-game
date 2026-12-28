@@ -1,10 +1,11 @@
 // 고객센터의 문의. Realtime Database의 tickets/<번호>에 두고, 아무도 짐작할 수 없는 32글자 번호를 아는 휴대폰만 볼 수 있다(database.rules.json).
 // 내 문의 번호는 이 기기의 asks에 둔다. 로그인했으면 box/<사용자>에도 적어서 다른 휴대폰에서도 보이고, 탈퇴하면 문의도 함께 지운다.
+import {tr,korean} from './lang.js';
 import {browser} from './report.js';
 import {version} from './update.js';
 import {native,appVersion} from './native.js';
 import {dayOf} from './stats.js';
-export const KINDS={bug:'오류',login:'계정·로그인',farm:'한입타운·동전',user:'사용자 신고',idea:'제안',etc:'기타'};
+export const KINDS={bug:tr('오류'),login:tr('계정·로그인'),farm:tr('한입타운·동전'),user:tr('사용자 신고'),idea:tr('제안'),etc:tr('기타')};
 export const ASK=500,KEEP=20,TURNS=28;
 const NOW={'.sv':'timestamp'},ID=/^[0-9a-f]{32}$/,say=m=>Object.assign(new Error(m),{say:m});
 const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -13,7 +14,7 @@ export const lines=t=>Object.entries(t?.log||{}).sort(([a],[b])=>a<b?-1:1).map((
 export const answers=t=>lines(t).filter(x=>x.w=='a').length;
 export const fresh=t=>answers(t)>(+t?.seen||0);
 export const next=t=>'m'+String(lines(t).length).padStart(2,'0');
-export const appName=async()=>{try{if(native){const v=await appVersion();if(v)return'앱 '+v}return(await version()).slice(0,12)}catch{return''}};
+export const appName=async()=>{try{if(native){const v=await appVersion();if(v)return korean`앱 ${v}`}return(await version()).slice(0,12)}catch{return''}};
 export function createSupport({store,url,account,nick,day=()=>dayOf(account.now())}){
   const at=(p,token)=>{const u=new URL(url);u.pathname=`/${p}.json`;if(token)u.searchParams.set('auth',token);return u};
   const call=async(method,p,body,token)=>{const r=await fetch(at(p,token),{method,...body!==undefined&&{body:JSON.stringify(body)},signal:AbortSignal.timeout?.(12000)});if(!r.ok)throw Object.assign(new Error('support '+r.status),{status:r.status});return r.json()};
@@ -28,7 +29,7 @@ export function createSupport({store,url,account,nick,day=()=>dayOf(account.now(
   return{list,
     // 읽지 않은 답변 수
     waiting:async()=>account.user||ids().length?(await list()).filter(fresh).length:0,
-    async send({k,x,info}){if(ids().length>=KEEP)throw say('문의가 많이 쌓였어요. 내 문의함에서 지난 문의를 지우고 다시 보내 주세요.');const id=rand(),d=day(),t={k,nick:nick().slice(0,20),at:NOW,up:NOW,log:{m00:{w:'u',x,t:NOW}}};
+    async send({k,x,info}){if(ids().length>=KEEP)throw say(tr('문의가 많이 쌓였어요. 내 문의함에서 지난 문의를 지우고 다시 보내 주세요.'));const id=rand(),d=day(),t={k,nick:nick().slice(0,20),at:NOW,up:NOW,log:{m00:{w:'u',x,t:NOW}}};
       if(info)Object.assign(t,{v:await appName(),b:browser(navigator.userAgent)});await call('PATCH','',{['tickets/'+id]:t,['asks/'+d]:{n:{'.sv':{increment:1}},id}});keep([...ids(),id]);
       const b=await mine().catch(()=>null);if(b)await gather().then(g=>g.b&&put(g.b,g.l)).catch(e=>console.warn('box',e));return id},
     more:(t,x)=>call('PATCH','tickets/'+t.id,{['log/'+next(t)]:{w:'u',x,t:NOW},up:NOW,end:false}),

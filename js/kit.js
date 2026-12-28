@@ -1,4 +1,5 @@
 // 미니게임 공통 엔진: 3D 장면, 입력, 소리, 난이도, 튜토리얼, 결과 화면
+import {tr} from './lang.js';
 import * as T from '../vendor/three.module.min.js';
 import {tutorial,firstTime} from './tutorial.js';
 import {createRivals} from './rival.js';
@@ -16,20 +17,20 @@ export const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const HTML=`<canvas id="cv"></canvas>
 <div id="hud" hidden><div id="top"><div><div id="score">0</div><div id="clock"></div><div id="lives" role="img"></div><div id="extra"></div></div>
-<div id="btns"><button id="mute" aria-label="소리 켜고 끄기"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d=""/></svg></button><button id="pause" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
+<div id="btns"><button id="mute" aria-label="${tr('소리 켜고 끄기')}"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d=""/></svg></button><button id="pause" aria-label="${tr('일시정지')}"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
 <div id="stick" hidden><div id="knob"></div></div></div>
 <div id="msg" role="status"></div>
-<section class="panel" id="start"><button id="back">나가기</button><h1></h1><div class="card"><div class="how"></div><div id="diff" role="group" aria-label="난이도"></div><p id="dtext"></p><button class="go" id="play">시작하기</button><div class="sub"><button id="lesson">조작 연습하기</button></div></div></section>
-<section class="panel mid" id="pausebox" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="go" id="resume">계속하기</button><div class="sub"><button data-menu>처음으로</button><button data-home>나가기</button></div></div></section>
-<section class="panel" id="over" hidden><div class="card"><p class="eyebrow">오늘의 요리</p><h2 id="dish"></h2><div id="final">0</div><p id="stats"></p><div id="rank" aria-live="polite"></div><button class="go" id="again">한 그릇 더!</button><div class="sub"><button data-menu>난이도 바꾸기</button><button data-home>나가기</button></div></div></section>`;
+<section class="panel" id="start"><button id="back">${tr('나가기')}</button><h1></h1><div class="card"><div class="how"></div><div id="diff" role="group" aria-label="${tr('난이도')}"></div><p id="dtext"></p><button class="go" id="play">${tr('시작하기')}</button><div class="sub"><button id="lesson">${tr('조작 연습하기')}</button></div></div></section>
+<section class="panel mid" id="pausebox" hidden><div class="card"><h2>${tr('잠깐 쉬는 중')}</h2><button class="go" id="resume">${tr('계속하기')}</button><div class="sub"><button data-menu>${tr('처음으로')}</button><button data-home>${tr('나가기')}</button></div></div></section>
+<section class="panel" id="over" hidden><div class="card"><p class="eyebrow">${tr('오늘의 요리')}</p><h2 id="dish"></h2><div id="final">0</div><p id="stats"></p><div id="rank" aria-live="polite"></div><button class="go" id="again">${tr('한 그릇 더!')}</button><div class="sub"><button data-menu>${tr('난이도 바꾸기')}</button><button data-home>${tr('나가기')}</button></div></div></section>`;
 
 // 함께 하기 화면: 메뉴 대신 방으로 돌아가는 버튼을 쓴다
-export function multiUI(root,back,leave){const q=s=>root.querySelector(s);root.classList.add('multi');q('#start').remove();q('#pausebox h2').textContent='게임은 계속되고 있어요';q('#pausebox .sub').innerHTML='<button data-out>방 나가기</button>';q('#over .card>p').textContent='함께 한 결과';q('#again').textContent='대기실로';q('#over .sub').innerHTML='<button data-out>방 나가기</button>';
- q('#again').onclick=back;root.querySelectorAll('[data-out]').forEach(b=>b.onclick=leave);q('#pause').setAttribute('aria-label','메뉴');q('#pause').onclick=()=>q('#pausebox').hidden=false;q('#resume').onclick=()=>q('#pausebox').hidden=true}
+export function multiUI(root,back,leave){const q=s=>root.querySelector(s);root.classList.add('multi');q('#start').remove();q('#pausebox h2').textContent=tr('게임은 계속되고 있어요');q('#pausebox .sub').innerHTML=`<button data-out>${tr('방 나가기')}</button>`;q('#over .card>p').textContent=tr('함께 한 결과');q('#again').textContent=tr('대기실로');q('#over .sub').innerHTML=`<button data-out>${tr('방 나가기')}</button>`;
+ q('#again').onclick=back;root.querySelectorAll('[data-out]').forEach(b=>b.onclick=leave);q('#pause').setAttribute('aria-label',tr('메뉴'));q('#pause').onclick=()=>q('#pausebox').hidden=false;q('#resume').onclick=()=>q('#pausebox').hidden=true}
 export function createGame(root,{home,store,rank,match,back,leave},def,build){
 const MODES=rules(def.id),MP=match?.(def.multi);if(MP&&def.multi.free)def={...def,lives:0}; // free: 함께 할 때는 목숨 없이 끝까지 한다
 root.innerHTML=HTML;root.dataset.game=def.id;root.style.background=def.bg;
-root.querySelector('h1').textContent=def.title;root.querySelector('h1').style.fontSize=`min(${Math.floor(94/def.title.length)}vw,${def.title.length>6?76:92}px)`;$('cv').setAttribute('aria-label',def.title+' 게임 화면');
+root.querySelector('h1').textContent=def.title;root.querySelector('h1').style.fontSize=`min(${Math.floor(94/def.title.length)}vw,${def.title.length>6?76:92}px)`;$('cv').setAttribute('aria-label',tr`${def.title} 게임 화면`);
 root.querySelector('.how').innerHTML=def.how.map(()=>'<p></p>').join('');[...root.querySelectorAll('.how p')].forEach((p,i)=>p.textContent=def.how[i]);
 const off=new AbortController(),on=(n,f)=>window.addEventListener(n,f,{signal:off.signal});
 if(def.act){const b=document.createElement('button');b.id='jump';b.textContent=def.act;$('hud').append(b);b.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(live())g.act()});b.addEventListener('click',e=>{if(e.detail==0&&live())g.act()})}
@@ -75,24 +76,24 @@ const G={mp:MP,look:L,lift:0,badge:createBadges(def.id),out:false,rand:MP?MP.ran
  say(s){const m=$('msg');m.textContent=s;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')},
  // 목숨을 잃는다. 튜토리얼에서는 실패 표시만 한다. 게임이 끝나면 true
  hurt(msg,all){if(G.out)return true;G.shake=.5;sfx.bad();if(G.tut){G.failed=true;return false}G.lives=all?0:G.lives-1;hud();const l=$('lives');l.classList.remove('hit');void l.offsetWidth;l.classList.add('hit');if(G.lives<=0){G.end();return true}G.say(msg);return false},
- end(){if(G.mode!='play'||G.tut)return;if(MP){bow('탈락!');return}G.items.out();show('end');endT=0;g.endStart?.()},
+ end(){if(G.mode!='play'||G.tut)return;if(MP){bow(tr('탈락!'));return}G.items.out();show('end');endT=0;g.endStart?.()},
  extra(h){if($('extra').innerHTML!==h)$('extra').innerHTML=h}};
 const g=build(G);
 G.items=createItems({id:def.id,mp:MP,hooks:g.items||{},ui:itemUI(root,store,def.id,{say:s=>G.say(s),sound:k=>sfx[k]?.()})});
 const bid=()=>g.rankId?.()||def.id,bk=()=>bestKey(bid(),dk);let dk=MODES[store.get('mode-'+def.id)]?store.get('mode-'+def.id):'easy';
 // 함께 하기에서 내 판이 끝났다. 화면은 앞선 친구를 따라간다
 G.bow=bow;function bow(msg){if(G.out)return;G.out=true;G.items.out();MP.finish(G.score,G.t);G.say(msg)}
-function hud(){$('score').textContent=Math.floor(G.score).toLocaleString();$('clock').textContent=MP?g.clock?g.clock():(G.out?'구경 중, ':'')+'남은 시간 '+mmss(Math.ceil(MP.left())):G.D.n+' '+(g.status?.()??mmss(G.t));const k=G.lives+'';if(def.lives&&shown!==k){shown=k;$('lives').innerHTML=[...Array(def.lives)].map((_,i)=>`<i style="--a:${def.life[0]};--b:${def.life[1]};--r:${def.life[2]}"${i<G.lives?'':' class="off"'}></i>`).join('');$('lives').setAttribute('aria-label',`남은 목숨 ${G.lives}개`)}}
+function hud(){$('score').textContent=Math.floor(G.score).toLocaleString();$('clock').textContent=MP?g.clock?g.clock():tr`${G.out?tr('구경 중, '):''}남은 시간 ${mmss(Math.ceil(MP.left()))}`:G.D.n+' '+(g.status?.()??mmss(G.t));const k=G.lives+'';if(def.lives&&shown!==k){shown=k;$('lives').innerHTML=[...Array(def.lives)].map((_,i)=>`<i style="--a:${def.life[0]};--b:${def.life[1]};--r:${def.life[2]}"${i<G.lives?'':' class="off"'}></i>`).join('');$('lives').setAttribute('aria-label',tr`남은 목숨 ${G.lives}개`)}}
 function drop(){keys.clear();G.ax=G.az=G.mx=0;G.hold=false;jid=null;jx=jz=0;rest()}
 // 조이스틱을 제자리로. fixed인 게임은 늘 같은 자리에 보이고, 아니면 숨긴다
 function rest(){$('stick').hidden=!def.fixed;$('knob').style.transform=''}
 function show(m){G.mode=m;music.level(m=='play'?1:m=='pause'?.3:.7);if(m!='play')music.drive(1);if(!MP)$('start').hidden=m!='menu';$('hud').hidden=m!='play';$('pausebox').hidden=m!='pause';$('over').hidden=m!='over';if($('tut'))$('tut').hidden=m!='play';drop()}
 function clear(){tut?.close();tut=null;G.tut=G.failed=false;G.t=G.score=0;G.lives=def.lives||0;G.shake=0;G.snap=true;endT=0;cs.forEach((o,i)=>{o.l=0;cr.setMatrixAt(i,M.makeScale(0,0,0))});G.items.reset(G.D);g.reset()}
-function play(){audio();clear();show('play');hud();if(!def.opening)G.say('시작!');document.activeElement?.blur()}
+function play(){audio();clear();show('play');hud();if(!def.opening)G.say(tr('시작!'));document.activeElement?.blur()}
 function learn(){audio();clear();G.tut=true;show('play');hud();const touch=matchMedia('(pointer:coarse)').matches;document.activeElement?.blur();tut=tutorial(root,store,def.id,g.tut.map(s=>({...s,text:touch?s.text.replace(/\(또는[^)]*\)/g,''):s.text,begin(){G.failed=false;s.begin?.call(this)}})),play)}
 const go=()=>firstTime(store,def.id)?learn():play();
-function finish(){if(MP){show('over');cheer(root,def.id,MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(G.score),b=+store.get(bk())||0,rec=s>b;if(rec){store.set(bk(),s);dispatchEvent(new CustomEvent('record',{detail:{id:def.id,mode:dk}}))}$('dish').textContent=titleOf(def.id,dk,def.ranks,s);$('final').textContent=s.toLocaleString();$('stats').textContent=`${G.D.n}, ${g.stat()}. `+(rec?'최고 기록!':`최고 ${b.toLocaleString()}점`);rank.show($('rank'),bid(),dk,s);root.classList.toggle('record',rec);show('over');cheer(root,def.id,{party:rec});$('again').focus({preventScroll:true})}
-function pick(k){dk=k;G.D={k,...MODES[k]};store.set('mode-'+def.id,k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=+store.get(bk())||0;$('dtext').textContent=G.D.d+(b?` 최고 ${b.toLocaleString()}점`:'')}
+function finish(){if(MP){show('over');cheer(root,def.id,MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(G.score),b=+store.get(bk())||0,rec=s>b;if(rec){store.set(bk(),s);dispatchEvent(new CustomEvent('record',{detail:{id:def.id,mode:dk}}))}$('dish').textContent=titleOf(def.id,dk,def.ranks,s);$('final').textContent=s.toLocaleString();$('stats').textContent=`${G.D.n}, ${g.stat()}. `+(rec?tr('최고 기록!'):tr`최고 ${b.toLocaleString()}점`);rank.show($('rank'),bid(),dk,s);root.classList.toggle('record',rec);show('over');cheer(root,def.id,{party:rec});$('again').focus({preventScroll:true})}
+function pick(k){dk=k;G.D={k,...MODES[k]};store.set('mode-'+def.id,k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=+store.get(bk())||0;$('dtext').textContent=G.D.d+(b?tr` 최고 ${b.toLocaleString()}점`:'')}
 function menu(){clear();show('menu');pick(dk)}
 // ---- 입력
 const keys=new Set();let jid=null,ox=0,oy=0,px=0,jx=0,jz=0;
@@ -131,8 +132,8 @@ on('resize',size);size();
 const Q=L&&createQuality(store,q=>{sharp=[gameSharp(),1.6,1.25][q];L.level(q);g.level?.(q);const s=G.snap;size();G.snap=s});
 // 함께 하기: 모두 같은 시각에 같은 1/60초를 진행한다
 function together(dt){const T=MP.time();
- if(G.mode=='play'){MP.hud(root,def.multi.how||def.how);if(T<0){G.clock=T;G.mx=0;g.pose?.()}else{let n=MP.steps();if(n&&!G.t){G.clock=0;G.say('시작!')}while(n-->0)step(1/60);
-   if(!G.out){if(MP.away)bow('자리를 비웠어요');else if(MP.timeUp())bow('시간 끝!');else if(MP.won())bow('끝까지 버텼어요!')}
+ if(G.mode=='play'){MP.hud(root,def.multi.how||def.how);if(T<0){G.clock=T;G.mx=0;g.pose?.()}else{let n=MP.steps();if(n&&!G.t){G.clock=0;G.say(tr('시작!'))}while(n-->0)step(1/60);
+   if(!G.out){if(MP.away)bow(tr('자리를 비웠어요'));else if(MP.timeUp())bow(tr('시간 끝!'));else if(MP.won())bow(tr('끝까지 버텼어요!'))}
    if(!G.out)MP.send(G.score,def.lives?G.lives:-1,g.net());else if(MP.over()){G.items.out(true);show('end');endT=0;g.endStart?.()}}hud()}
  else step(dt);
  G.rivals?.frame(dt,G.mode=='play')}

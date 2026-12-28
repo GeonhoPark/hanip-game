@@ -5,7 +5,8 @@
 - `js/games.js`: 게임 목록. 새 게임은 `games/<id>/game.js`와 `face.webp`(목록 캐릭터의 정지 그림)를 만들고, `js/chars.js`에 캐릭터를, 여기에 색, 종류(`kind`)와 함께 한 줄 추가합니다. 새 게임은 `fresh:true`(해보기 전까지 NEW 표시), 여럿이 하기 좋으면 `duo:true`, 아직 혼자서만 하면 `solo:true`(친구 방의 목록에 안 나옴)를 적습니다.
 - `js/home.js`: 첫 화면(홈에서 캐릭터를 넘겨 게임 고르기, 게임 탭의 그림 카드와 종류, 찾기), `home.css`. 홈은 스크롤 없는 한 화면이고 게임을 7개까지만 보여줍니다. 나머지는 게임 탭에 있습니다. 게임이 늘면 `js/games.js`를 보고 저절로 채웁니다. 아래쪽 탭은 `js/app.js`가 바꿉니다. `tests/home.js`가 확인합니다
 - 안드로이드 앱: `app/`와 `js/native.js`. 만드는 법, 스토어 글, 올리는 순서는 `APP.md`에 있습니다
-- 로그인: `js/account.js`(계정과 서버 저장), `js/login.js`(화면), `server/worker.js`(카카오 확인 서버). 켜는 순서와 구조는 `LOGIN.md`에 있습니다. `js/config.js`의 `login`이 `null`이면 꺼집니다
+- 언어: 코드에는 한국어를 그대로 적고 `tr('…')`이나 tr`…${값}…`으로 감쌉니다. 일본어는 `js/lang/ja.js`에 한국어와 짝지어 적습니다. `js/tongue.js`가 맨 먼저 언어를 정하고(설정 > 언어, 자동은 휴대폰의 언어), 바꾸면 화면을 새로 엽니다. 다른 기기로 보내는 정해진 말은 `later`, 운영자에게만 가는 글은 `korean`을 씁니다. 글을 고치면 `node tests/lang.js --todo`로 번역할 것을 보고, `FONTS=1 node tests/ja.js`로 화면을 봅니다. 약관과 개인정보 안내는 `terms_ja.html`, `privacy_ja.html`도 같이 고칩니다. 채팅방은 한국어(`chat/log`)와 일본어(`chat/ja`)가 따로이고 규칙은 같습니다
+- 로그인: `js/account.js`(계정과 서버 저장), `js/login.js`(화면), `server/worker.js`(카카오와 라인 확인 서버). 켜는 순서와 구조는 `LOGIN.md`에 있습니다. `js/config.js`의 `login`이 `null`이면 꺼집니다
 - 한입타운: `js/farm/plan.js`(규칙과 저장. 값, 자라는 시간, 개수 한도는 여기 한 곳), `js/farm/models.js`(3D 모양), `js/farm/farm.js`(화면과 손가락), `farm.css`. 새 작물은 `CROPS`에 한 줄과 같은 이름의 모양을, 새 장식은 `THINGS`에 한 줄과 모양을 더하고 `farm.js`의 가방 목록에 이름을 적습니다. `farm` 칸에 저장하고, 로그인했으면 서버에도 올립니다. `tests/farm.mjs`와 `tests/farm.js`가 확인합니다
 - 심기는 밭마다 작물을 고르고 심기 단추를 눌러야 됩니다. 앞에서 고른 작물을 다음 밭에 이어 쓰지 않습니다
 - 항구: `js/farm/sea.js`(규칙. 여는 값, 배, 물고기, 무역선, 낚시, 손 흔들기 값은 모두 여기), `js/farm/coast.js`(바다, 부두, 배, 안개 그리기), `js/farm/dock.js`(항구 창), `js/farm/seashapes.js`(배, 등대, 물고기 모양). 바다 칸은 y가 음수라서 한입타운 땅과 겹치지 않습니다. 새 물고기는 `FISH`에 한 줄과 같은 이름의 모양을 더하면 됩니다. 시험은 `tests/sea.mjs`와 `tests/sea.js`
@@ -13,7 +14,7 @@
 - 한입타운 땅은 `LANDS`(22칸까지는 정사각형, 그 뒤로는 바닷가를 따라 44×28칸까지. 왼쪽 칸 번호는 음수), 물건 종류는 `CATS`, 숲 모양은 `models.js`의 `WOOD`, 시각별 빛은 `farm.js`의 `SKY`(서울 시각)에 있습니다. 로그인하지 않은 사람의 한입타운은 그 기기에만 저장됩니다
 - 홈의 3D 거리: `js/lobby.js`(카메라, 넘기기, 화질), `js/houses.js`(게임마다 하나씩 있는 건물. 새 게임을 만들면 `B`에 건물을 더합니다). 3D가 안 되면 `art/f_*.webp` 그림으로 바뀝니다
 - 그림: `art/`(`i_` 단추 아이콘, `f_` 얼굴, `c_` 카드, `w_` 넓은 카드). 손으로 그리지 않고 `tests/mock/art.html`의 3D 모양을 `node tests/mock/art.js`로 찍습니다
-- 단추는 모두 투명하게 둡니다. 풍경 위는 색 없이, 흰 카드 안은 비치는 색으로(카카오와 구글만 예외). 단추의 비치는 정도, 글자 가운데 맞춤, 눌리는 움직임: `glass.css`와 `js/press.js`에 모여 있고 `tests/mid.js`가 확인합니다. 새 단추를 만들면 여기에 색을 더합니다
+- 단추는 모두 투명하게 둡니다. 풍경 위는 색 없이, 흰 카드 안은 비치는 색으로(카카오, 구글, 라인만 예외). 단추의 비치는 정도, 글자 가운데 맞춤, 눌리는 움직임: `glass.css`와 `js/press.js`에 모여 있고 `tests/mid.js`가 확인합니다. 새 단추를 만들면 여기에 색을 더합니다
 - 글꼴: 큰 글자는 Black Han Sans(흰 글자에 짙은 테두리, `.out`), 읽는 글은 Noto Sans KR
 - 게임 탭 배경: `js/scene.js`(언덕 그림, 시각에 맞는 하늘), `scene.css`(낮·새벽·노을·밤 색)
 - 설정: `js/prefs.js`(기기마다 저장하는 값), `js/settings.js`(화면), `settings.css`. 새 설정은 `settings.js`의 `ROWS`에 한 줄을 더합니다

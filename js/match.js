@@ -1,4 +1,5 @@
 // 한 판의 동기화. 모든 기기가 같은 시작 시각과 같은 난수로 1/60초씩 똑같이 진행하고, 상대는 0.2초 전 위치를 이어서 그린다.
+import {tr} from './lang.js';
 import {wornBy} from './skins.js';
 import {courseOf,readKart} from '../games/kart/garage.js';
 export const COLORS=['#d93a26','#1f4fd8','#2f9e4f','#8a3fd1','#c96a00','#0b8585','#c2318a','#5f4a3a'];
@@ -56,14 +57,14 @@ export function createMatch(room,limit,byTime,race){
     hud(root,how){let el=root.querySelector('#riv'),c=root.querySelector('#count');
       if(!el){el=document.createElement('div');el.id='riv';for(const p of m.others){const r=document.createElement('div'),i=document.createElement('i'),n=document.createElement('span'),b=document.createElement('b');i.style.background=p.color;n.textContent=p.nick;r.append(i,n,b);el.append(r)}root.querySelector('#top').firstElementChild.append(el);
         c=document.createElement('div');c.id='count';c.innerHTML='<b></b><div></div>';for(const h of how){const p=document.createElement('p');p.textContent=h;c.lastChild.append(p)}root.append(c)}
-      const T=time();c.hidden=T>=0;if(T<0){/* 게임이 count를 정하면 그 수부터 센다 */const s=Math.ceil(-T),far=s>(m.count||3),x=far?'준비':String(s);c.classList.toggle('far',far);if(c.firstChild.textContent!=x)c.firstChild.textContent=x}
+      const T=time();c.hidden=T>=0;if(T<0){/* 게임이 count를 정하면 그 수부터 센다 */const s=Math.ceil(-T),far=s>(m.count||3),x=far?tr('준비'):String(s);c.classList.toggle('far',far);if(c.firstChild.textContent!=x)c.firstChild.textContent=x}
       if(performance.now()-(m.h||0)<200)return;m.h=performance.now();res();presence();
       // 친구가 많으면 앞선 세 명과 내 순위만 보여준다
       const many=m.others.length>3,top=many?m.order().filter(s=>s!=room.slot).slice(0,3):null;
-      m.others.forEach((p,i)=>{const r=el.children[i],s=st[p.slot],out=m.isOut(p.slot);r.className=out?'out':'';r.hidden=many&&!top.includes(p.slot);if(many)r.style.order=top.indexOf(p.slot);const x=(race?s.res?m.label(s.res.score,s.res.t):m.order().indexOf(p.slot)+1+'등':(s.res?.score??s.score).toLocaleString())+(s.gone?' 나감':out?race?'':' 탈락':s.lives>0?' ♥'+s.lives:'');if(r.lastChild.textContent!=x)r.lastChild.textContent=x});
-      if(many){let e=el.querySelector('.sum');if(!e){e=document.createElement('p');e.className='sum';el.append(e)}const x=`나 ${m.order().indexOf(room.slot)+1}등, ${m.alive().length}명 ${race?'달리는 중':'남음'}`;if(e.textContent!=x)e.textContent=x}},
+      m.others.forEach((p,i)=>{const r=el.children[i],s=st[p.slot],out=m.isOut(p.slot);r.className=out?'out':'';r.hidden=many&&!top.includes(p.slot);if(many)r.style.order=top.indexOf(p.slot);const x=(race?s.res?m.label(s.res.score,s.res.t):tr`${m.order().indexOf(p.slot)+1}등`:(s.res?.score??s.score).toLocaleString())+(s.gone?tr(' 나감'):out?race?'':tr(' 탈락'):s.lives>0?' ♥'+s.lives:'');if(r.lastChild.textContent!=x)r.lastChild.textContent=x});
+      if(many){let e=el.querySelector('.sum');if(!e){e=document.createElement('p');e.className='sum';el.append(e)}const x=tr`나 ${m.order().indexOf(room.slot)+1}등, ${m.alive().length}명 ${race?tr('달리는 중'):tr('남음')}`;if(e.textContent!=x)e.textContent=x}},
     // 결과 카드 채우기
-    results(root){m.close();const q=s=>root.querySelector(s),r=m.table(),me=r.findIndex(x=>x.me),out=x=>race&&m.retired(x.score);q('#dish').textContent=out(r[0])?'아무도 완주하지 못했어요':me==0?'내가 1등!':r[0].nick+' 님이 1등!';q('#final').textContent=race?m.label(r[me].score,r[me].t):r[me].score.toLocaleString();q('#stats').textContent=out(r[me])?'다음에는 꼭 결승선까지!':`${r.length}명 중 ${me+1}등`;
-      const ol=document.createElement('ol');r.forEach((x,i)=>{const li=document.createElement('li');if(x.me)li.className='me';const b=document.createElement('b'),n=document.createElement('span'),s=document.createElement('i');b.className='p'+(out(x)?9:i+1);b.textContent=out(x)?'-':i+1;n.textContent=x.nick;s.textContent=x.left?'나감':race?m.label(x.score,x.t):(byTime?Math.floor(x.t)+'초, ':'')+x.score.toLocaleString();li.append(b,n,s);ol.append(li)});q('#rank').replaceChildren(ol);const win=me==0&&!out(r[0]);return{first:win,party:win,last:me>0&&me==r.length-1}}};
+    results(root){m.close();const q=s=>root.querySelector(s),r=m.table(),me=r.findIndex(x=>x.me),out=x=>race&&m.retired(x.score);q('#dish').textContent=out(r[0])?tr('아무도 완주하지 못했어요'):me==0?tr('내가 1등!'):tr`${r[0].nick} 님이 1등!`;q('#final').textContent=race?m.label(r[me].score,r[me].t):r[me].score.toLocaleString();q('#stats').textContent=out(r[me])?tr('다음에는 꼭 결승선까지!'):tr`${r.length}명 중 ${me+1}등`;
+      const ol=document.createElement('ol');r.forEach((x,i)=>{const li=document.createElement('li');if(x.me)li.className='me';const b=document.createElement('b'),n=document.createElement('span'),s=document.createElement('i');b.className='p'+(out(x)?9:i+1);b.textContent=out(x)?'-':i+1;n.textContent=x.nick;s.textContent=x.left?tr('나감'):race?m.label(x.score,x.t):(byTime?tr`${Math.floor(x.t)}초, `:'')+x.score.toLocaleString();li.append(b,n,s);ol.append(li)});q('#rank').replaceChildren(ol);const win=me==0&&!out(r[0]);return{first:win,party:win,last:me>0&&me==r.length-1}}};
   return m;
 }

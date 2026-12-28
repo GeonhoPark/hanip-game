@@ -1,10 +1,11 @@
+import {tr} from '../../js/lang.js';
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts} from '../../js/parts.js';
 import {createLiving} from '../../js/living.js';
 import {outfit,dressed} from '../../js/suit.js';
-const def={id:'pancake',title:'팬케이크 탑',bg:'#f59bb0',ground:'#e0a070',rich:true,multi:{limit:75},endLen:4.4,anyKey:true,camSpeed:4,
- how:['화면을 톡 누르면 팬케이크가 쌓여요.','어긋난 만큼 잘려서 작아져요.','딱 맞추면 퍼펙트! 연속이면 다시 커져요.'],
- ranks:[[0,'한입 팬케이크'],[250,'아침 팬케이크'],[600,'카페 팬케이크'],[1200,'수플레 팬케이크'],[2100,'호텔 조식 팬케이크'],[3300,'하늘까지 팬케이크']]};
+const def={id:'pancake',title:tr('팬케이크 탑'),bg:'#f59bb0',ground:'#e0a070',rich:true,multi:{limit:75},endLen:4.4,anyKey:true,camSpeed:4,
+ how:[tr('화면을 톡 누르면 팬케이크가 쌓여요.'),tr('어긋난 만큼 잘려서 작아져요.'),tr('딱 맞추면 퍼펙트! 연속이면 다시 커져요.')],
+ ranks:[[0,tr('한입 팬케이크')],[250,tr('아침 팬케이크')],[600,tr('카페 팬케이크')],[1200,tr('수플레 팬케이크')],[2100,tr('호텔 조식 팬케이크')],[3300,tr('하늘까지 팬케이크')]]};
 export const mount=(root,env)=>createGame(root,env,def,G=>{
 const {S,add,group,mat,box,cyl,sph,rbox,sfx,look:L}=G,H=.46,R0=2;
 let wall,tbl,mug,syM,side,tops,topGeo,crust,topBerry;if(L)rich();else{
@@ -54,8 +55,8 @@ function rich(){const{paint,food,gloss,shade,noise,mix,st,rgb,blend}=L,n1=noise(
  // 벽: 아래부터 창문, 선반, 시계, 액자가 번갈아 걸린다
  const Z=-15.85,pic=(x,y,w,h,draw,c)=>{add(rbox(w+.5,h+.5,.25,.08),wet(c,.35,.6),x,y,Z+.05);add(new T.PlaneGeometry(w,h),food('#fff',{roughness:.7,map:G.tex(256,256,draw)}),x,y,Z+.19,S,false)};
  const cakes=g=>{g.fillStyle='#fff3d6';g.fillRect(0,0,256,256);for(let i=0;i<4;i++){g.fillStyle='#d58a3a';g.beginPath();g.roundRect(48,176-i*30,160,26,13);g.fill();g.fillStyle='#f6d08c';g.fillRect(58,184-i*30,140,9)}g.fillStyle='#8a3a0c';g.beginPath();g.ellipse(128,84,74,13,0,0,7);g.fill();g.fillRect(90,84,14,44);g.fillStyle='#ffe27a';g.beginPath();g.roundRect(108,58,42,24,5);g.fill()},berry=g=>{g.fillStyle='#d8f0f2';g.fillRect(0,0,256,256);g.fillStyle='#e8344a';g.beginPath();g.moveTo(128,212);g.bezierCurveTo(20,150,50,60,128,84);g.bezierCurveTo(206,60,236,150,128,212);g.fill();g.fillStyle='#ffe08a';for(let i=0;i<14;i++){g.beginPath();g.ellipse(84+i*37%92,104+i*23%72,3,5,0,0,7);g.fill()}g.fillStyle='#4f9a38';for(let i=0;i<5;i++){g.beginPath();g.ellipse(128+(i-2)*18,80-Math.abs(i-2)*-4,8,20,(i-2)*.5,0,7);g.fill()}},cof=g=>{g.fillStyle='#ffe7c2';g.fillRect(0,0,256,256);g.fillStyle='#2f62e6';g.beginPath();g.roundRect(70,108,104,88,18);g.fill();g.lineWidth=12;g.strokeStyle='#2f62e6';g.beginPath();g.arc(180,146,24,-1.3,1.3);g.stroke();g.strokeStyle='#b58a5c';g.lineWidth=7;for(const x of[96,122,148]){g.beginPath();g.moveTo(x,92);g.bezierCurveTo(x-14,74,x+14,62,x,42);g.stroke()}};
- V.pane(S,-9.6,5.2,Z,{w:6,h:6.2,frame:'#fff6ea',dot:'#ff8fa6'});V.clock(S,-2.6,7.2,Z,1.25,'#e2607a');pic(-15.6,6.2,2.6,2.6,berry,'#f2b632');V.shelf(S,3.8,6.4,Z+.7,5.4,[['jar',-1.8,'#f2d9a4','밀'],['jar',-.5,'#8a4a24','코코아'],['plant',1.4,.85,'#fffaf0',1]]);
- for(let i=0;i<4;i++){const y=14+i*11;V.shelf(S,-9.8,y,Z+.7,7,i%2?[['plant',-2.4,.95,'#4f86d8'],['book',-1],['jar',1,'#ff9ab0','딸기'],['jar',2.3,'#fff3d0','설탕']]:[['jar',-2.5,'#c98a3a','꿀'],['bowl',-1,'#2f62e6'],['plant',.8,1,'#ffcf4a',1],['jar',2.5,'#5a3a8f','블루']]);pic(-13.4,y+6.2,2.7,2.7,[cakes,cof,berry,cakes][i],['#2f62e6','#e2607a','#f2b632','#5fae6a'][i]);pic(-7,y+5.7,2.2,2.2,[cof,berry,cakes,cof][i],['#fffaf0','#a9673c','#fffaf0','#e2607a'][i]);if(i%2)V.pane(S,-1.6,y+5,Z,{w:3.8,h:4,frame:'#fff6ea',dot:'#8fb8ff'});else V.clock(S,-2,y+5.5,Z,1,'#2f62e6')}
+ V.pane(S,-9.6,5.2,Z,{w:6,h:6.2,frame:'#fff6ea',dot:'#ff8fa6'});V.clock(S,-2.6,7.2,Z,1.25,'#e2607a');pic(-15.6,6.2,2.6,2.6,berry,'#f2b632');V.shelf(S,3.8,6.4,Z+.7,5.4,[['jar',-1.8,'#f2d9a4',tr('밀')],['jar',-.5,'#8a4a24',tr('코코아')],['plant',1.4,.85,'#fffaf0',1]]);
+ for(let i=0;i<4;i++){const y=14+i*11;V.shelf(S,-9.8,y,Z+.7,7,i%2?[['plant',-2.4,.95,'#4f86d8'],['book',-1],['jar',1,'#ff9ab0',tr('딸기')],['jar',2.3,'#fff3d0',tr('설탕')]]:[['jar',-2.5,'#c98a3a',tr('꿀')],['bowl',-1,'#2f62e6'],['plant',.8,1,'#ffcf4a',1],['jar',2.5,'#5a3a8f',tr('블루')]]);pic(-13.4,y+6.2,2.7,2.7,[cakes,cof,berry,cakes][i],['#2f62e6','#e2607a','#f2b632','#5fae6a'][i]);pic(-7,y+5.7,2.2,2.2,[cof,berry,cakes,cof][i],['#fffaf0','#a9673c','#fffaf0','#e2607a'][i]);if(i%2)V.pane(S,-1.6,y+5,Z,{w:3.8,h:4,frame:'#fff6ea',dot:'#8fb8ff'});else V.clock(S,-2,y+5.5,Z,1,'#2f62e6')}
  // 식탁: 냅킨 위의 포크와 나이프, 버터, 시럽 병, 꽃병
  V.towel(S,-3.7,-.5,4.3,{ry:.95,c:'#7fa8e8',s:.92});{const g=group(-3.7,-.14,4.3);g.rotation.y=.95+Math.PI/2;const m=steel(.18);for(const s of[-1,1]){const c=group(s*.34,0,0,g);add(rbox(.13,.06,1.7,.03),m,0,.03,.4,c);if(s<0){add(rbox(.34,.06,.36,.03),m,0,.03,-.55,c);for(let i=0;i<4;i++)add(rbox(.055,.05,.5,.02),m,(i-1.5)*.092,.03,-.9,c)}else add(rbox(.24,.045,1.15,.022),m,.03,.03,-.85,c)}bake(g)}
  {const g=group(1.9,-.5,5.6);K.dish(1.05,g,'#e2607a');const b=wet('#ffe07a',.3,.5);add(rbox(.95,.42,.62,.06),b,-.08,.34,0,g);const c=add(rbox(.12,.42,.62,.04),b,.55,.32,.04,g);c.rotation.z=-.35;bake(g);V.shade(1.9,-.488,5.6,1.5,.6,S)}
@@ -78,12 +79,12 @@ const choc=L?L.gloss('#4a2412',{roughness:.35,clearcoat:.6}):mat('#4a2412'),bery
 function next(){const g=cake(r,n);axis=n%2;phase=-1;cur={g,s:-3.7,d:1,sp:G.tut?null:jobs.shift()};const k=cur.sp;if(!k)return;const b=cur.b=G.badge(k,1.5);b.position.y=1.75;g.add(b);top3(g,k)}
 function top3(g,k){for(let i=0;i<7;i++){const a=i*2.4,q=Math.sqrt(i/7)*r*.75,p=[Math.cos(a)*q,H+.08,Math.sin(a)*q];if(k=='choco')add(chipG,choc,...p,g);if(k=='berry')add(beryG,bery,...p,g).rotation.x=Math.PI;}if(k=='syrup')add(cyl(r*.8,r*.8,.05,40),syM,0,H+.02,0,g)}
 // 특별한 장을 무사히 쌓았다
-function bonus(k,y){if(k=='choco'){G.score+=50;G.say('초코칩! +50')}if(k=='berry'){r=Math.min(R0,r+.45);G.say('탑이 커졌다!')}G.spray(cx,y+.5,cz,16,k=='choco'?'#5a2f1a':k=='berry'?'#ff4d5e':'#ffd34d',5,y);G.items.take(k)}
+function bonus(k,y){if(k=='choco'){G.score+=50;G.say(tr('초코칩! +50'))}if(k=='berry'){r=Math.min(R0,r+.45);G.say(tr('탑이 커졌다!'))}G.spray(cx,y+.5,cz,16,k=='choco'?'#5a2f1a':k=='berry'?'#ff4d5e':'#ffd34d',5,y);G.items.take(k)}
 function place(){if(!cur||dropLock>0)return;const p=axis?'z':'x',c=axis?cz:cx,off=cur.s,d=Math.abs(off),tol=G.tut?.3:.14/Math.sqrt(G.D.sp),y=H0();
  if(d>=r*1.7||r-d/2<.28){if(G.tut){free(cur.g);G.failed=true;next();return}lost=cur;lost.vy=0;lost.y=y;cur=null;sfx.bad();G.shake=.4;setMiss=.7;return}
  const sp=cur.sp,glue=d>=tol&&!G.tut&&G.items.use('syrup');free(cur.g);n++;const old=r;
- if(glue){G.say('착! +20');sfx.plop();G.score+=20;G.spray(cx,y+.3,cz,12,'#a34a0c',4,y)}
- else if(d<tol){combo++;perf++;if(combo>=3)r=Math.min(R0,r+.13);G.say(combo>1?`퍼펙트 x${combo}`:'퍼펙트!');sfx.good();if(!G.tut)G.score+=20+Math.min(combo,8)*10;G.spray(cx,y+.3,cz,12,'#ffe08a',5,y)}
+ if(glue){G.say(tr('착! +20'));sfx.plop();G.score+=20;G.spray(cx,y+.3,cz,12,'#a34a0c',4,y)}
+ else if(d<tol){combo++;perf++;if(combo>=3)r=Math.min(R0,r+.13);G.say(combo>1?tr`퍼펙트 x${combo}`:tr('퍼펙트!'));sfx.good();if(!G.tut)G.score+=20+Math.min(combo,8)*10;G.spray(cx,y+.3,cz,12,'#ffe08a',5,y)}
  else{combo=0;r=old-d/2;const nc=c+off/2;
   // 새 팬케이크에서 겹친 원을 뺀 초승달 조각이 떨어진다
   const s=new T.Shape();s.absarc(0,0,old,0,6.2831,false);const h=new T.Path(),m=-off/2;h.absarc(axis?0:m,axis?-m:0,r*.992,0,6.2831,true);s.holes.push(h);
@@ -118,14 +119,14 @@ return{
  idle(dt){this.move(dt*.6)},tap(){if(G.mode=='play')place()},
  net:()=>[n,r,cx,cz,cur?cur.s:0],
  step(dt){this.move(dt);if(setMiss>0&&(setMiss-=dt)<=0)G.end()},
- endStart(){if(cur){free(cur.g);cur=null}topR=r;topY=H0();G.say('버터 올리고...')},
+ endStart(){if(cur){free(cur.g);cur=null}topR=r;topY=H0();G.say(tr('버터 올리고...'))},
  ending(t,dt){this.move(dt);fc.mood(t>1.6?2:1);const u=seg(t,.7,1.15),b=ease(seg(t,1.3,2));butter.visible=t>.7;butter.scale.setScalar(cl(topR*.75,.3,1));butter.position.set(cx,topY+.24+(1-u*u)*5,cz);butter.rotation.y=.5;
   pool.visible=b>0;pool.scale.set(topR*.92*b+.01,1,topR*.92*b+.01);pool.position.set(cx,topY+.05,cz);
   drips.forEach((g,i)=>{const a=i/9*6.283+.25,s=cl(topR/1.5,.3,1),l=ease(seg(t,1.8+i%3*.12,3.1))*Math.min(topY*.75+.3,(.7+(i*7%5)*.42)*(1+Math.min(topY,7)*.12)*(.35+s*.65));g.visible=l>.02&&(topR>.8||i%2==0);g.scale.set((L?.62:1)*s,1,s);g.position.set(cx+Math.cos(a)*(topR+.02),topY+.06,cz+Math.sin(a)*(topR+.02));g.children[0].scale.y=l;g.children[0].position.y=-l/2;g.userData.b.position.y=-l;g.userData.b.scale.y=(L?1.35:1)*s});
-  if(t>1.15&&this.b!=G.t){this.b=G.t;sfx.plop();sq=.25}if(t>2.9&&this.w!=G.t){this.w=G.t;sfx.win();G.say(`팬케이크 ${n}층 완성!`)}},
+  if(t>1.15&&this.b!=G.t){this.b=G.t;sfx.plop();sq=.25}if(t>2.9&&this.w!=G.t){this.w=G.t;sfx.win();G.say(tr`팬케이크 ${n}층 완성!`)}},
  camera(m){const w=G.wide,y=H0();if(m=='end'||m=='over'){const d=Math.max(5.6,topY*1.15+3.6)*Math.min(w,1.7);return[d*.45,topY*.55+d*.42,d*.95,0,topY*.5+(m=='over'&&innerWidth<800?Math.max(0,topY-6)*.3:0),0]}const q=seat();if(q)return[q[0]+3.2*w,q[1]+3.4*w,q[2]+5*w,q[0],q[1]-.8,q[2]];return[4.2*w,y+4.3*w,6.6*w,0,y-.9,0]},
- status:()=>n+'층',stat:()=>`${n}층, 퍼펙트 ${perf}번`,get cur(){return cur},
+ status:()=>tr`${n}층`,stat:()=>tr`${n}층, 퍼펙트 ${perf}번`,get cur(){return cur},
  bot(){return{tap:cur&&dropLock<=0&&Math.abs(cur.s+cur.d*rnd(-.42,.42))<.1}},
- tut:[{text:'움직이는 팬케이크가 탑 위에 왔을 때 화면을 톡(또는 스페이스) 눌러 보세요.',hand:'tap',begin(){this.n=n},done(){return G.failed?'retry':n>this.n}},
-  {text:'어긋나면 잘려서 작아져요. 정확히 맞춰서 두 번 더 쌓아 보세요.',hand:'tap',begin(){this.n=n},done(){return G.failed?'retry':n>=this.n+2}}]};
+ tut:[{text:tr('움직이는 팬케이크가 탑 위에 왔을 때 화면을 톡(또는 스페이스) 눌러 보세요.'),hand:'tap',begin(){this.n=n},done(){return G.failed?'retry':n>this.n}},
+  {text:tr('어긋나면 잘려서 작아져요. 정확히 맞춰서 두 번 더 쌓아 보세요.'),hand:'tap',begin(){this.n=n},done(){return G.failed?'retry':n>=this.n+2}}]};
 });

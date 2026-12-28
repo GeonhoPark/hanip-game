@@ -1,0 +1,33 @@
+{
+  "name": "ひとくちゲーム",
+  "short_name": "ひとくちゲーム",
+  "description": "とうふ、たまご、キンパが主人公の3Dミニゲームと、自分だけのひとくちタウン",
+  "lang": "ja",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#8fd3f4",
+  "theme_color": "#8fd3f4",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icons/192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

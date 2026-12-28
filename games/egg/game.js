@@ -1,8 +1,9 @@
+import {tr} from '../../js/lang.js';
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,noise,st,rgb,blend} from '../../js/parts.js';
-const def={id:'egg',title:'계란 탈출',bg:'#6cc3e8',ground:'#d9a86a',rich:true,multi:{limit:90},lives:3,life:['#fffdf6','#ffe9b8','50%'],stick:true,endLen:4.2,
- how:['계란을 굴려 주방을 탈출해요.','세게 부딪히면 금이 가요.','뒤에서 프라이팬이 쫓아와요!'],
- ranks:[[0,'반숙 계란프라이'],[500,'서니사이드업'],[1100,'치즈 오믈렛'],[2000,'폭신한 계란찜'],[3200,'에그 베네딕트'],[5000,'탈출한 황금알']]};
+const def={id:'egg',title:tr('계란 탈출'),bg:'#6cc3e8',ground:'#d9a86a',rich:true,multi:{limit:90},lives:3,life:['#fffdf6','#ffe9b8','50%'],stick:true,endLen:4.2,
+ how:[tr('계란을 굴려 주방을 탈출해요.'),tr('세게 부딪히면 금이 가요.'),tr('뒤에서 프라이팬이 쫓아와요!')],
+ ranks:[[0,tr('반숙 계란프라이')],[500,tr('서니사이드업')],[1100,tr('치즈 오믈렛')],[2000,tr('폭신한 계란찜')],[3200,tr('에그 베네딕트')],[5000,tr('탈출한 황금알')]]};
 export const mount=(root,env)=>createGame(root,env,def,G=>{
 const {S,add,group,mat,glow,box,cyl,sph,rbox,tex,sfx}=G,LEN=14,r=.62,K=createParts(G,'egg'),{L,food,wet,steel,lathe,lump,many,proto,M,prop}=K;L?.reach(1.5);S.fog=new T.Fog(def.bg,34,88);
 // 배경: 조리대 아래 바닥과 벽
@@ -28,7 +29,7 @@ let bonus=0,picks=[],flying=[],leap=null;
 let panZ=9,secs=[],nextI=0,far=0,useP=true;
 // 길이 되는 도마와 쟁반: 밝은 나무, 대리석, 짙은 나무, 노란 도마, 쇠쟁반
 const looks=[M.wood('#f0bd78',.5),M.marble(),M.wood('#b8743f',.42),wet('#ffd04a',.42,.35,{bumpMap:M.crumb,bumpScale:.35}),steel(.34,L?{bumpMap:M.crumb,bumpScale:.2,color:'#dfe6ee'}:{})],plank=M.wood('#ee5a42',.45);
-const jarT=[['토마토','#d93226','#d93226'],['피클','#6da63a','#4f8f2f'],['간장','#3f1c0c','#7a3a1c'],['겨자','#f0b323','#c98a10']].map(([s,c,t])=>proto(g=>{const lb=food('#fff',{map:K.label(s,t,'#fff6df',640,100,62),roughness:.6}),lid=steel(.25,{color:'#e9c768'});add(lathe([[0,0],[.5,0],[.56,.06],[.56,1.1],[.5,1.24],[.44,1.3]],36),wet(c,.1),0,0,0,g);const l=add(cyl(.572,.572,.56,36),lb,0,.62,0,g,false);l.rotation.y=Math.PI;add(cyl(.49,.49,.22,30),lid,0,1.4,0,g);add(cyl(.46,.49,.06,30),lid,0,1.54,0,g);for(let i=0;i<20;i++)add(box(.03,.2,.03),lid,Math.cos(i*.314)*.49,1.4,Math.sin(i*.314)*.49,g,false)}));
+const jarT=[[tr('토마토'),'#d93226','#d93226'],[tr('피클'),'#6da63a','#4f8f2f'],[tr('간장'),'#3f1c0c','#7a3a1c'],[tr('겨자'),'#f0b323','#c98a10']].map(([s,c,t])=>proto(g=>{const lb=food('#fff',{map:K.label(s,t,'#fff6df',640,100,62),roughness:.6}),lid=steel(.25,{color:'#e9c768'});add(lathe([[0,0],[.5,0],[.56,.06],[.56,1.1],[.5,1.24],[.44,1.3]],36),wet(c,.1),0,0,0,g);const l=add(cyl(.572,.572,.56,36),lb,0,.62,0,g,false);l.rotation.y=Math.PI;add(cyl(.49,.49,.22,30),lid,0,1.4,0,g);add(cyl(.46,.49,.06,30),lid,0,1.54,0,g);for(let i=0;i<20;i++)add(box(.03,.2,.03),lid,Math.cos(i*.314)*.49,1.4,Math.sin(i*.314)*.49,g,false)}));
 const pinT=proto(g=>{const w=M.wood('#f3c98d',.5),h=wet('#d93a26',.3);const a=add(lathe([[0,-1.1],[.36,-1.1],[.42,-1.03],[.42,1.03],[.36,1.1],[0,1.1]],36),w,0,0,0,g);a.rotation.x=Math.PI/2;for(const k of[-1,1]){const b=add(lathe([[0,0],[.1,0],[.1,.14],[.15,.2],[.17,.42],[.13,.66],[0,.72]],22),h,0,0,k*1.1,g);b.rotation.x=k*Math.PI/2}});
 const whiskT=proto(g=>{const w=steel(.2),h=wet('#d93a26',.3);const a=add(lathe([[0,-.62],[.24,-.6],[.3,-.45],[.24,0],[.3,.45],[.24,.6],[0,.62]],28),h,0,0,0,g);a.rotation.z=Math.PI/2;for(const k of[-1,1]){const n=add(cyl(.13,.17,1,18),w,k*1.05,0,0,g);n.rotation.z=Math.PI/2;for(let i=0;i<5;i++){const s=[[.85,0],[1.25,.16],[1.75,.42],[2.2,.42],[2.42,0],[2.2,-.42],[1.75,-.42],[1.25,-.16],[.85,0]].map(([x,y])=>[k*x,y,0]);add(K.stalk(s,.028,()=>1,26,6),w,0,0,0,g).rotation.x=i*.628}}});
 const segHit=(o)=>{const dx=o.bx-o.ax,dz=o.bz-o.az,l=dx*dx+dz*dz,u=l?cl(((E.x-o.ax)*dx+(E.z-o.az)*dz)/l,0,1):0;return[o.ax+dx*u,o.az+dz*u]};
@@ -60,13 +61,13 @@ let ex=0,ez=0;
 function drop1(k){const z=E.z-15,s=at(z),b=G.badge(k,1.8);b.position.set(s.cx+rnd(-1,1)*(s.w/2-.9),1,z);S.add(b);picks.push({k,b})}
 const unpick=p=>S.remove(p.b);
 // 버터 미끄럼: 부딪힌 물건이 볼링핀처럼 날아간다
-function bowl(o){o.gone=true;flying.push({g:o.g,x:E.vx*.5+rnd(-3,3),y:rnd(7,10),z:-rnd(8,16),r:rnd(-9,9),t:0});bonus+=20;G.say('스트라이크! +20');sfx.thud();G.tone(500,900,.14,.25,'triangle');G.spray(E.x,.9,E.z-.5,14,'#ffe45c',6);G.shake=Math.max(G.shake,.2)}
+function bowl(o){o.gone=true;flying.push({g:o.g,x:E.vx*.5+rnd(-3,3),y:rnd(7,10),z:-rnd(8,16),r:rnd(-9,9),t:0});bonus+=20;G.say(tr('스트라이크! +20'));sfx.thud();G.tone(500,900,.14,.25,'triangle');G.spray(E.x,.9,E.z-.5,14,'#ffe45c',6);G.shake=Math.max(G.shake,.2)}
 // 프라이팬 점프: 빨간 동그라미를 보여준 뒤 내리찍고 다시 뛰어오른다
 const AIM=1,STAY=.35,LEAP=1.8,PR=2,ring=add(new T.RingGeometry(PR-.22,PR,44),glow('#ff1f0f',{transparent:true,opacity:.95,depthWrite:false}),0,.03,0,S,false),disc=add(new T.CircleGeometry(PR,44),glow('#ff1f0f',{transparent:true,opacity:.25,depthWrite:false}),0,.025,0,S,false);ring.rotation.x=disc.rotation.x=-Math.PI/2;ring.visible=disc.visible=false;
 function stomp(dt){const l=leap;if((l.t+=dt)>=LEAP||l.t==dt){l.t=l.t==dt?dt:0;l.hit=false;l.x=E.x+E.vx*.7+rnd(-.8,.8);l.z=E.z+E.vz*.7+rnd(-.8,.8)}
  const u=l.t/AIM,on=l.t<AIM;ring.visible=disc.visible=on;ring.position.set(l.x,.03,l.z);disc.position.set(l.x,.025,l.z);disc.scale.setScalar(Math.max(.05,u));pan.visible=true;pan.rotation.y=.6;
  pan.position.lerp(ax.set(l.x,on?(u<.86?8:8*(1-(u-.86)/.14))+.1:l.t<AIM+STAY?.1:.1+(l.t-AIM-STAY)*18,l.z),u>.8&&l.t<AIM+STAY?1:Math.min(1,dt*9));
- if(!on&&!l.hit){l.hit=true;G.shake=.45;sfx.thud();G.hiss(1200,200,.2,.8);G.spray(l.x,.1,l.z,16,'#e2ad64',6);if(E.inv<=0&&!E.fall&&!G.items.active('butter')&&Math.hypot(E.x-l.x,E.z-l.z)<PR+.25){E.inv=1.4;return G.hurt('쾅! 금이 갔어요')}}}
+ if(!on&&!l.hit){l.hit=true;G.shake=.45;sfx.thud();G.hiss(1200,200,.2,.8);G.spray(l.x,.1,l.z,16,'#e2ad64',6);if(E.inv<=0&&!E.fall&&!G.items.active('butter')&&Math.hypot(E.x-l.x,E.z-l.z)<PR+.25){E.inv=1.4;return G.hurt(tr('쾅! 금이 갔어요'))}}}
 G.ghosts((p,i)=>{const g=group(),m=add(shell.geometry,shell.material,0,0,0,g);let l=null;const d=new T.Vector3();return{g,top:1.5,v0:[[-1.6,1.6,0,-.9,.9,-2.4,2.4][i],0,[-2,-2,-.9,-3,-3,-1,-1][i],15],draw(v){if(l){d.set(v[2]-l[2],0,-(v[0]-l[0]));const w=d.length();if(w>.0005&&w<2)m.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(d.divideScalar(w),w/r))}l=v;g.position.set(v[0],v[1]+r*1.05,v[2])}}});
 return{
  items:{butter:{spawn:()=>drop1('butter'),start(){E.inv=0;shell.material.emissive.set('#8a6a00')},end(){E.inv=Math.max(E.inv,1);shell.material.emissive.set('#000')}},grease:{spawn:()=>drop1('grease'),start(){G.spray(E.x,.3,E.z,16,'#ffd75e',4)}},
@@ -82,26 +83,26 @@ return{
   E.x+=E.vx*dt;E.z=Math.min(E.z+E.vz*dt,3>0?-.6:0);
   if(B&&!E.fall){const m=s.w/2-.3;if(Math.abs(E.x-s.cx)>m){E.x+=(cl(E.x,s.cx-m,s.cx+m)-E.x)*Math.min(1,dt*14);E.vx*=.8}if(Math.random()<.5)G.spray(E.x,.2,E.z+.5,1,'#ffe45c',2)}
   else if(!E.fall&&Math.abs(E.x-s.cx)>s.w/2+.08){E.fall=true;E.vy=0}
-  if(E.fall&&E.y<-6){E.fall=false;E.y=0;E.vx=E.vz=E.vy=0;E.x=s.cx;E.inv=1.6;panZ=Math.max(panZ,E.z+9);sfx.thud();if(G.hurt('쨍!'))return}
-  if(!E.fall)for(const c of secs)if(Math.abs(c.z-LEN/2-E.z)<LEN)for(const o of c.obs){if(o.gone)continue;const[x,z]=segHit(o),dx=E.x-x,dz=E.z-z,l=Math.hypot(dx,dz)||.01,R=o.r+r*.95;if(l>=R+(B?.35:0))continue;if(B){bowl(o);continue}const nx=dx/l,nz=dz/l;E.x=x+nx*R;E.z=z+nz*R;const[a,b]=o.vel(x,z),vn=(E.vx-a)*nx+(E.vz-b)*nz;if(vn<0){E.vx-=1.55*vn*nx;E.vz-=1.55*vn*nz;if(-vn>3.6&&E.inv<=0){E.inv=1.2;G.spray(E.x,.8,E.z,12,'#fff4e0');if(G.hurt('쩍! 금이 갔어요'))return}else if(-vn>1)sfx.thud()}}
+  if(E.fall&&E.y<-6){E.fall=false;E.y=0;E.vx=E.vz=E.vy=0;E.x=s.cx;E.inv=1.6;panZ=Math.max(panZ,E.z+9);sfx.thud();if(G.hurt(tr('쨍!')))return}
+  if(!E.fall)for(const c of secs)if(Math.abs(c.z-LEN/2-E.z)<LEN)for(const o of c.obs){if(o.gone)continue;const[x,z]=segHit(o),dx=E.x-x,dz=E.z-z,l=Math.hypot(dx,dz)||.01,R=o.r+r*.95;if(l>=R+(B?.35:0))continue;if(B){bowl(o);continue}const nx=dx/l,nz=dz/l;E.x=x+nx*R;E.z=z+nz*R;const[a,b]=o.vel(x,z),vn=(E.vx-a)*nx+(E.vz-b)*nz;if(vn<0){E.vx-=1.55*vn*nx;E.vz-=1.55*vn*nz;if(-vn>3.6&&E.inv<=0){E.inv=1.2;G.spray(E.x,.8,E.z,12,'#fff4e0');if(G.hurt(tr('쩍! 금이 갔어요')))return}else if(-vn>1)sfx.thud()}}
   far=Math.max(far,-E.z-2);if(!G.tut)G.score=far*5+bonus;paint(3-G.lives);
   if(leap){panZ=E.z+11;if(stomp(dt))return}
   else if(useP){const v=Math.min(6,(2.5+G.t*.03)*G.D.sp)*(G.tut?.6:cl(G.t-2.5,0,1));panZ=Math.min(panZ-v*dt,E.z+12);if(E.z>panZ-2.3){if(G.tut){panZ=E.z+9;G.failed=true}else{G.hurt('',true);return}}}
   if(!leap){pan.visible=useP;pan.position.set(E.x*.7,.35+Math.sin(G.clock*9)*.06,panZ)}fire.forEach((f,i)=>f.scale.set(1,.7+Math.sin(G.clock*17+i*2)*.35,1));
   ax.set(E.vz,0,-E.vx);const w=ax.length();if(w>.01)q.premultiply(new T.Quaternion().setFromAxisAngle(ax.divideScalar(w),w*dt/r));
   egg.quaternion.copy(q);egg.position.set(E.x,E.y+r*1.05,E.z);egg.visible=!(E.inv>0&&Math.sin(G.clock*38)<-.2);world()},
- endStart(){picks.forEach(unpick);picks=[];ex=E.x;ez=E.z;egg.visible=true;fire.forEach(f=>f.visible=false);secs.forEach(s=>s.g.children.forEach((c,i)=>{if(i)c.visible=false}));G.say('으악!');pan.visible=true},
+ endStart(){picks.forEach(unpick);picks=[];ex=E.x;ez=E.z;egg.visible=true;fire.forEach(f=>f.visible=false);secs.forEach(s=>s.g.children.forEach((c,i)=>{if(i)c.visible=false}));G.say(tr('으악!'));pan.visible=true},
  ending(t){const u=ease(seg(t,0,.6));pan.position.set(ex,.45,ez);pan.rotation.y=2.3;pan.scale.setScalar(1);
   egg.visible=t<.8;egg.position.set(ex+Math.sin(t*50)*.05*seg(t,.3,.7),r+u*2.6,ez);egg.quaternion.slerp(new T.Quaternion(),.2);
   half.forEach((h,i)=>{const k=ease(seg(t,.8,1.5)),s=i?1:-1;h.visible=t>=.8;h.position.set(ex+s*k*2.6,r+2.6+Math.sin(k*3.1)*.7-seg(t,1.3,2)**2*3.3,ez+k*.4);h.rotation.z=-s*k*1.9});
   const f=seg(t,.85,1.25);yolk.visible=t>.85;yolk.position.set(ex,3.2-(2.62*f*f)+(t>2.2?Math.sin(G.clock*4)*.02:0),ez);const j=1+Math.sin(cl(t-1.25,0,9)*16)*.18*Math.exp(-cl(t-1.25,0,9)*3);yolk.scale.set(1/j,j,1/j);
   const w=ease(seg(t,1.2,1.7));albumen.visible=w>0;albumen.scale.set(w,w,1);albumen.position.set(ex,.5,ez);yf.mood(t>1.9?2:1);
   if(t>1.2&&t<3.6&&Math.random()<.12){G.spray(ex+rnd(-1.3,1.3),.6,ez+rnd(-1.3,1.3),1,'#ffe9a8',1.6,.5);sfx.sizzle()}
-  if(t>2.1&&this.w!=G.t){this.w=G.t;sfx.win();G.say('계란프라이 완성!')}},
+  if(t>2.1&&this.w!=G.t){this.w=G.t;sfx.win();G.say(tr('계란프라이 완성!'))}},
  camera(m){const w=G.wide;if(m=='end'||m=='over')return[ex,5.2*Math.min(w,1.4),ez+5.4*Math.min(w,1.4),ex,.9,ez];if(m=='menu')return[0,4.6*w,5+4*w,0,.4,-2];return[E.x*.7,6.4*w,E.z+7.6*w,E.x*.7,0,E.z-3.4]},
- focus:()=>E.z-2,status:()=>Math.floor(far)+'m',stat:()=>`${Math.floor(far)}m 탈출`,E,
+ focus:()=>E.z-2,status:()=>Math.floor(far)+'m',stat:()=>tr`${Math.floor(far)}m 탈출`,E,
  bot(){const s=at(E.z-1.6),o=secs.flatMap(c=>c.obs).filter(o=>!o.gone&&Math.max(o.az,o.bz)<E.z+1.4&&Math.min(o.az,o.bz)>E.z-3.6);let bx=s.cx,bs=1e9;for(let x=s.cx-s.w/2+.7;x<=s.cx+s.w/2-.69;x+=.35){let c=Math.abs(x-E.x)*.35+Math.abs(x-s.cx)*.1;for(const p of picks)if(p.b.position.z<E.z+.5&&p.b.position.z>E.z-7)c+=Math.abs(x-p.b.position.x)*.8;if(leap&&leap.t<1.1)c+=Math.max(0,3-Math.abs(x-leap.x))*3;for(const p of o){const m=(p.ax+p.bx)/2+p.vel(p.bx,p.bz)[0]*.3;c+=Math.max(0,1.5+Math.abs(p.ax-p.bx)*.3-Math.abs(x-m))*4}if(c<bs){bs=c;bx=x}}return{x:cl((bx-E.x)*1.5-E.vx*.2,-1,1),z:-.75}},
- tut:[{text:'화면을 끌어서(또는 방향키로) 계란을 굴려 보세요.',hand:'drag',begin(){this.d=0},done(dt){this.d+=Math.hypot(E.vx,E.vz)*dt;return this.d>4}},
-  {text:'유리병에 세게 부딪히면 금이 가요. 병을 피해 위로 지나가세요.',hand:'drag',begin(){E.z=-12;E.x=0;E.vx=E.vz=0},done(){return G.failed?'retry':E.z<-LEN-11.5}},
-  {text:'프라이팬이 쫓아와요! 잡히기 전에 앞으로 도망가세요.',hand:'drag',begin(){useP=true;panZ=E.z+7;this.z=E.z},done(){return G.failed?'retry':E.z<this.z-14}}]};
+ tut:[{text:tr('화면을 끌어서(또는 방향키로) 계란을 굴려 보세요.'),hand:'drag',begin(){this.d=0},done(dt){this.d+=Math.hypot(E.vx,E.vz)*dt;return this.d>4}},
+  {text:tr('유리병에 세게 부딪히면 금이 가요. 병을 피해 위로 지나가세요.'),hand:'drag',begin(){E.z=-12;E.x=0;E.vx=E.vz=0},done(){return G.failed?'retry':E.z<-LEN-11.5}},
+  {text:tr('프라이팬이 쫓아와요! 잡히기 전에 앞으로 도망가세요.'),hand:'drag',begin(){useP=true;panZ=E.z+7;this.z=E.z},done(){return G.failed?'retry':E.z<this.z-14}}]};
 });

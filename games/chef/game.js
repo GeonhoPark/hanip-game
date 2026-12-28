@@ -1,3 +1,4 @@
+import {tr} from '../../js/lang.js';
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
 import {createChef,createKnife} from '../../js/chef.js';
@@ -5,12 +6,12 @@ import {createLiving} from '../../js/living.js';
 import {outfit,dressed} from '../../js/suit.js';
 // 셰프는 바로 너! 혼자면 내가 셰프가 되어 두부를 썰고, 함께 하면 차례로 셰프가 된다
 const TURNS=n=>n<=2?4:n==3?6:n;
-const def={id:'chef',title:'셰프는 바로 너!',bg:'#7fcdd6',ground:'#b0764a',rich:true,multi:{limit:n=>TURNS(n)*15,free:true},stick:true,act:'썰기!',endLen:4.4,camSpeed:4,
- how:['끌어서 칼을 옮기고, 썰기!로 내리쳐요.','좌우로 끌면 세로, 위아래는 가로 썰기.','파란 언두부는 두 번 쳐야 깨져요.'],
- ranks:[[0,'칼 잡은 초보'],[600,'보조 요리사'],[1500,'두부 요리사'],[3000,'수석 요리사'],[5000,'총주방장'],[8000,'전설의 칼잡이']]};
+const def={id:'chef',title:tr('셰프는 바로 너!'),bg:'#7fcdd6',ground:'#b0764a',rich:true,multi:{limit:n=>TURNS(n)*15,free:true},stick:true,act:tr('썰기!'),endLen:4.4,camSpeed:4,
+ how:[tr('끌어서 칼을 옮기고, 썰기!로 내리쳐요.'),tr('좌우로 끌면 세로, 위아래는 가로 썰기.'),tr('파란 언두부는 두 번 쳐야 깨져요.')],
+ ranks:[[0,tr('칼 잡은 초보')],[600,tr('보조 요리사')],[1500,tr('두부 요리사')],[3000,tr('수석 요리사')],[5000,tr('총주방장')],[8000,tr('전설의 칼잡이')]]};
 const BX=5.2,BZ=3.6,ROUND=60;
 export const mount=(root,env)=>createGame(root,env,def,G=>{
-const {S,add,group,glow,cyl,sph,rbox,box,sfx}=G,MP=G.mp;if(MP)root.querySelectorAll('#count p').forEach((p,i)=>i?p.remove():p.textContent='돌아가며 셰프가 돼요. 셰프는 썰기!, 두부는 빨간 줄을 피해 구르기!');
+const {S,add,group,glow,cyl,sph,rbox,box,sfx}=G,MP=G.mp;if(MP)root.querySelectorAll('#count p').forEach((p,i)=>i?p.remove():p.textContent=tr('돌아가며 셰프가 돼요. 셰프는 썰기!, 두부는 빨간 줄을 피해 구르기!'));
 const K=createParts(G,'chef'),{L,food,wet,lathe,proto,M,prop}=K;L?.reach(1.5);S.fog=new T.Fog(def.bg,40,85);
 // ---- 부엌: 앞 조리대와 도마, 셰프 뒤로 가스불과 창문이 있는 뒤 조리대
 const V=createLiving(G,K),TY=-.72,deco=group(),stone=V.stoneM(9,4,'#f7efe2','#dccbb0','#a99478');G.live=dt=>V.live(dt);
@@ -24,8 +25,8 @@ add(rbox(BX*2+1.3,.7,BZ*2+1.2,.22),M.wood('#cf9455',.55),0,-.36,0,deco);[-1,1].f
 if(L){L.shade(0,TY+.014,.15,1,.8).scale.set(8.4,6.2,1);L.shade(0,TY+.012,-3.7,1,.4).scale.set(3.6,1.7,1)}
 // 뒤 조리대
 V.stove(S,-4.75,.25,-10.8,{s:1.04,mist:.62});V.rail(S,-4.6,6.6,-12.45,6.2,[['ladle',-1.9],['turner',-.55],['whisk',.75],['mitt',2.05]]);
-V.pane(S,5.15,6.1,-12.6,{w:3.9,h:4.1,dot:'#ff8f5c'});{const g=group(4.5,.25,-10.7,deco);for(let i=0;i<4;i++)K.bowl(.98,.62,['#e8573f','#fffaf2','#f2b632','#fffaf2'][i],g,i*.2)}V.bottle(S,6.6,.25,-11,{l:'참기름',c:'#7a3a10',cap:'#f2b632',s:.7,ry:-.2});
-V.pan(S,9.9,.25,-10.8,{ry:.5});V.shelf(S,-11,5.6,-12,5.4,[['jar',-1.9,'#e8c274','콩'],['jar',-.6,'#c8361f','고추'],['jar',.7,'#f7ecd2','깨'],['plant',1.95,.75,'#fffaf0',1]]);V.shelf(S,12.4,6.4,-12,4.6,[['bowl',-1.4,'#2f5fe0'],['book',-.2],['plant',1.5,.8]]);
+V.pane(S,5.15,6.1,-12.6,{w:3.9,h:4.1,dot:'#ff8f5c'});{const g=group(4.5,.25,-10.7,deco);for(let i=0;i<4;i++)K.bowl(.98,.62,['#e8573f','#fffaf2','#f2b632','#fffaf2'][i],g,i*.2)}V.bottle(S,6.6,.25,-11,{l:tr('참기름'),c:'#7a3a10',cap:'#f2b632',s:.7,ry:-.2});
+V.pan(S,9.9,.25,-10.8,{ry:.5});V.shelf(S,-11,5.6,-12,5.4,[['jar',-1.9,'#e8c274',tr('콩')],['jar',-.6,'#c8361f',tr('고추')],['jar',.7,'#f7ecd2',tr('깨')],['plant',1.95,.75,'#fffaf0',1]]);V.shelf(S,12.4,6.4,-12,4.6,[['bowl',-1.4,'#2f5fe0'],['book',-.2],['plant',1.5,.8]]);
 [['bowls',-9.4,-2.9,1.1],['milk',9.6,-2.4,1.1],['eggs',-9.8,1.9,1.05],['fruit',9.2,2.2,1]].forEach(([k,x,z,s])=>{const p=prop[k]();p.position.set(x,TY,z);p.scale.setScalar(s);p.rotation.y=x>0?-.4:.4;S.add(p);if(L)L.shade(0,.012,0,1.9,.55,p)});
 // 앞쪽 가까이: 행주, 송송 썬 파, 당근, 마늘과 고추
 V.towel(S,-3.2,TY,6.45,{c:'#2f7fbf'});V.scallion(S,3.15,TY,6.15,{s:.92});V.garlic(S,-.2,TY,6.1,{s:.85});V.carrot(S,-1.9,TY,9.3,{s:.95});V.leek(S,7.9,TY,5.6,{ry:.5});V.leek(S,-8.4,TY,5.4,{ry:-.2});V.bottle(S,-7.4,TY,-2.6,{ry:.4});
@@ -58,9 +59,9 @@ const local=()=>G.t-turn*len;
 function swing(){if(A.cool>0||A.stun>0||(MP&&(local()<1.8||local()>len-.9)))return;const lead=MP?.82/Math.sqrt(G.D.sp):.4,c={ax:A.ax,x:A.x,z:A.z,at:G.t+lead,tw:G.items.active('bean'),by:MP?MP.slot:0};A.cool=(MP?1:.72)*(rush()?.5:1);cuts.push(c);A.cn++;A.last=c;MP?.push();G.hiss(500,2200,.2,.4);if(G.tut)c.at=G.clock+lead}
 const now=()=>G.tut?G.clock:G.t;
 function land(c){c.done=.3;fl=1;linesOf(c).forEach(([ax,v],i)=>{const m=flash[i];m.scale.x=(ax?BX:BZ)*2+.4;m.rotation.y=ax?0:Math.PI/2;m.position.set(ax?0:v,1.32,ax?v:0);m.userData.on=!G.calm});if(!c.tw)flash[1].userData.on=false;sfx.thud();G.hiss(2600,500,.09,.6);G.shake=Math.max(G.shake,.22);for(const[ax,v]of linesOf(c)){lay(scars[scarI++%20],ax,v,.012+scarI%20*.0006);for(let i=0;i<4;i++)G.spray(ax?rnd(-BX,BX):v,.1,ax?v:rnd(-BZ,BZ),2,'#e8c088',2.5)}
- if(MP){if(isChef()||G.out)grab(c);else if(P.stun<=0&&P.inv<=0){const d=over(c,P);if(d<REACH){if(G.items.active('bean')){clang(P);G.say('탱! 막았다')}else{P.stun=1.5;P.inv=2.7;P.hn++;P.by=c.by;me.sv+=9;MP.push();sfx.bad();G.shake=.4;G.spray(P.x,.8,P.z,16,'#fffdf6',5);G.say('싹둑!')}}else if(d<1.35){G.score+=10;G.say('아슬아슬! +10');sfx.good()}}return}
- let n=0;for(const b of foes){if(b.stun>0||b.gone||over(c,b)>=REACH*(b.k=='mini'?.82:1))continue;if(b.k=='ice'&&!b.crack){b.crack=true;b.life=Math.max(b.life,6);paint(b.v,crackM);b.v.sv+=6;clang(b);A.stun=.7;combo=0;G.say('쩍! 한 번 더!');continue}
-  if(b.k=='ice'){clang(b);G.spray(b.x,.9,b.z,16,'#9fdcff',6)}n++;b.stun=9;b.gone=.75;V.poof(b.x,.5,b.z,'#fffdf4',4,.8);b.v.sv+=9;combo++;sliced++;const p=Math.round((b.k=='mini'?100:50)*Math.min(3,1+Math.floor(combo/4)*.5))*(rush()?2:1);if(!G.tut)G.score+=p;G.spray(b.x,.8,b.z,14,'#fffdf6',5);sfx.good();G.say(n>1?`${n}모 한 번에! +${p}`:combo>3?`연속 ${combo}모! +${p}`:'+'+p)}
+ if(MP){if(isChef()||G.out)grab(c);else if(P.stun<=0&&P.inv<=0){const d=over(c,P);if(d<REACH){if(G.items.active('bean')){clang(P);G.say(tr('탱! 막았다'))}else{P.stun=1.5;P.inv=2.7;P.hn++;P.by=c.by;me.sv+=9;MP.push();sfx.bad();G.shake=.4;G.spray(P.x,.8,P.z,16,'#fffdf6',5);G.say(tr('싹둑!'))}}else if(d<1.35){G.score+=10;G.say(tr('아슬아슬! +10'));sfx.good()}}return}
+ let n=0;for(const b of foes){if(b.stun>0||b.gone||over(c,b)>=REACH*(b.k=='mini'?.82:1))continue;if(b.k=='ice'&&!b.crack){b.crack=true;b.life=Math.max(b.life,6);paint(b.v,crackM);b.v.sv+=6;clang(b);A.stun=.7;combo=0;G.say(tr('쩍! 한 번 더!'));continue}
+  if(b.k=='ice'){clang(b);G.spray(b.x,.9,b.z,16,'#9fdcff',6)}n++;b.stun=9;b.gone=.75;V.poof(b.x,.5,b.z,'#fffdf4',4,.8);b.v.sv+=9;combo++;sliced++;const p=Math.round((b.k=='mini'?100:50)*Math.min(3,1+Math.floor(combo/4)*.5))*(rush()?2:1);if(!G.tut)G.score+=p;G.spray(b.x,.8,b.z,14,'#fffdf6',5);sfx.good();G.say(n>1?tr`${n}모 한 번에! +${p}`:combo>3?tr`연속 ${combo}모! +${p}`:'+'+p)}
  if(!n&&A.stun<=0)combo=0;grab(c)}
 const clang=b=>{G.tone(1900,1500,.3,.35,'triangle');G.tone(2700,2300,.2,.2);G.spray(b.x,1.1,b.z,14,'#bfe9ff',6);G.shake=.35};
 // ---- 아이템: 셰프는 썰고 두부는 먹는다
@@ -93,9 +94,9 @@ function draw(dt){const mine=isChef()&&!G.out,q=mine?A:far,tw=mine?G.items.activ
  if(MP){me.g.visible=!mine&&!G.out&&!(P.inv>0&&P.stun<=0&&Math.sin(G.clock*36)<-.3)&&turn>=0;if(me.gold!=(G.items.active('bean')&&!mine)){me.gold=G.items.active('bean')&&!mine;paint(me,me.gold?goldM:milk)}pose(me,P,dt)}}
 // ---- 함께 하기: 차례, 소식
 const seen={};
-if(MP)MP.onMove=(slot,v)=>{const q=seen[slot]??={cn:0,hn:0};if((v[4]||0)>q.cn){q.cn=v[4];if(slot==chefSlot)cuts.push({ax:v[5],x:v[6],z:v[7],at:Math.max(v[8],G.t+.3),tw:v[9]>.5,by:slot})}if((v[10]||0)>q.hn){q.hn=v[10];if(v[11]==MP.slot&&!G.out){sliced++;const p=40*(rush()?2:1);G.score+=p;sfx.good();G.say(`${nick(slot)} 썰었다! +${p}`)}}};
+if(MP)MP.onMove=(slot,v)=>{const q=seen[slot]??={cn:0,hn:0};if((v[4]||0)>q.cn){q.cn=v[4];if(slot==chefSlot)cuts.push({ax:v[5],x:v[6],z:v[7],at:Math.max(v[8],G.t+.3),tw:v[9]>.5,by:slot})}if((v[10]||0)>q.hn){q.hn=v[10];if(v[11]==MP.slot&&!G.out){sliced++;const p=40*(rush()?2:1);G.score+=p;sfx.good();G.say(tr`${nick(slot)} 썰었다! +${p}`)}}};
 function turns(){const i=Math.min(TURNS(MP.roster.length)-1,Math.floor(G.t/len));if(i!=turn){turn=i;chefSlot=order[i%order.length];cuts=[];items.forEach(o=>S.remove(o.b));items=[];Object.assign(A,{x:0,z:0,ax:0,cool:0,stun:0,last:null});const k=MP.roster.findIndex(p=>p.slot==MP.slot),a=k/MP.roster.length*6.283;Object.assign(P,{x:Math.cos(a)*3,z:Math.sin(a)*2,vx:0,vz:0,stun:0,inv:2,roll:0});
-  const R=G.fork(500+i);robot=[...Array(10)].map((_,j)=>({at:2.9+j*1.25,ax:R()<.5?0:1,x:(R()*2-1)*(BX-.6),z:(R()*2-1)*(BZ-.5),tw:R()<.2,by:-2}));if(!G.out)G.say(isChef()?'내가 셰프다!':nick(chefSlot)+' 셰프!');sfx.power();G.label(isChef()?'썰기!':'구르기')}
+  const R=G.fork(500+i);robot=[...Array(10)].map((_,j)=>({at:2.9+j*1.25,ax:R()<.5?0:1,x:(R()*2-1)*(BX-.6),z:(R()*2-1)*(BZ-.5),tw:R()<.2,by:-2}));if(!G.out)G.say(isChef()?tr('내가 셰프다!'):tr`${nick(chefSlot)} 셰프!`);sfx.power();G.label(isChef()?tr('썰기!'):tr('구르기'))}
  // 셰프 차례인 친구가 나갔으면 정해진 순서로 칼이 저절로 움직인다
  if(chefSlot!=MP.slot?MP.isOut(chefSlot):G.out)for(const r of robot)if(!r.on&&local()>r.at-.85){r.on=true;if(r.at-local()>.3)cuts.push({...r,at:r.at+turn*len})}
  if(!isChef()){const v=MP.sample(chefSlot),w=MP.raw(chefSlot);if(v&&v.length>13){far.x=v[12];far.z=v[13];far.ax=w[5]||0;far.tw=w[14]>.5}}}
@@ -110,17 +111,17 @@ return{P,A,swing,get foes(){return foes},get cuts(){return cuts},get chefSlot(){
  reset(){wipe();combo=sliced=made=wait=0;left=ROUND;turn=-1;chefSlot=MP?-1:0;Object.assign(A,{x:0,z:0,ax:0,cool:0,stun:0,cn:0,last:null,hold:0});Object.assign(P,{x:0,z:1.5,vx:0,vz:0,dir:0,stun:0,inv:0,roll:0,cool:0,hn:0,by:-1});if(MP){len=MP.limit/TURNS(MP.roster.length);order=MP.roster.map(p=>p.slot);const R=G.fork(9);for(let i=order.length;i-->1;){const j=Math.floor(R()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}scars.forEach(m=>m.visible=false);din.visible=false;me.g.visible=false;chef.g.visible=true;chef.g.position.set(0,-1.1,-7.2);knives.forEach(k=>k.position.set(0,2.5,0));if(!MP&&!G.tut)for(let i=0;i<4;i++)foe('plain');draw(.02)},
  idle(dt){A.x=Math.sin(G.clock*.7)*2.6;A.ax=0;cuts=[];foes=foes.filter(b=>brain(b,dt)||S.remove(b.v.g)&&0);draw(dt)},
  pose(){draw(.016)},
- status:()=>`${Math.ceil(left)}초 남음`,
+ status:()=>tr`${Math.ceil(left)}초 남음`,
  step(dt){if(MP)turns();if(!G.out)isChef()?aim(dt):runner(dt);for(const c of cuts){if(c.done)c.done-=dt;else if(now()>=c.at)land(c)}cuts=cuts.filter(c=>c.done===undefined||c.done>0);if(A.last&&!cuts.includes(A.last)&&A.last.done!==undefined)A.last.done=A.last.done||.0001;
   if(!MP){foes=foes.filter(b=>{if(brain(b,dt))return true;S.remove(b.v.g);return false});if(!G.tut){left-=dt;wait-=dt;const n=Math.min(8,4+Math.floor(G.t/14));if(foes.filter(b=>!b.gone&&b.k!='ice').length<n&&wait<=0){foe();wait=.45/G.D.sp}if(left<=5&&left>0&&Math.ceil(left)!=Math.ceil(left+dt))G.tone(700,690,.12,.3,'square');if(left<=0){left=0;draw(dt);G.end();return}}}
   loot(dt);draw(dt)},
- endStart(){wipe();me.g.visible=false;aimL.forEach(m=>m.visible=false);warnL.forEach(w=>w.a.visible=w.b.visible=false);scars.forEach(m=>m.visible=false);G.rivals?.list.forEach(x=>x.g.visible=false);knives.forEach(k=>k.visible=false);G.say('주문하신 두부 나왔습니다!')},
- ending(t){din.visible=true;const u=ease(seg(t,.2,1.1));din.position.set(0,.05+(1-u)*7,.6);if(u>=1&&!this.w){this.w=1;sfx.thud();G.spray(0,.5,.6,20,'#ffd447',6)}if(t<.2)this.w=0;chef.mood(0,true);chef.step(G.clock,.016);chef.head.rotation.set(.2,0,Math.sin(G.clock*4)*.08);chef.g.position.x*=.95;hl.set(-2.4,3.4+Math.sin(G.clock*6)*.2,1.6);hr.set(2.4,3.4+Math.cos(G.clock*6)*.2,1.6);chef.hands(hl,hr);if(t>2.2&&this.w==1){this.w=2;sfx.win();G.say('두부 한 접시 완성!')}},
+ endStart(){wipe();me.g.visible=false;aimL.forEach(m=>m.visible=false);warnL.forEach(w=>w.a.visible=w.b.visible=false);scars.forEach(m=>m.visible=false);G.rivals?.list.forEach(x=>x.g.visible=false);knives.forEach(k=>k.visible=false);G.say(tr('주문하신 두부 나왔습니다!'))},
+ ending(t){din.visible=true;const u=ease(seg(t,.2,1.1));din.position.set(0,.05+(1-u)*7,.6);if(u>=1&&!this.w){this.w=1;sfx.thud();G.spray(0,.5,.6,20,'#ffd447',6)}if(t<.2)this.w=0;chef.mood(0,true);chef.step(G.clock,.016);chef.head.rotation.set(.2,0,Math.sin(G.clock*4)*.08);chef.g.position.x*=.95;hl.set(-2.4,3.4+Math.sin(G.clock*6)*.2,1.6);hr.set(2.4,3.4+Math.cos(G.clock*6)*.2,1.6);chef.hands(hl,hr);if(t>2.2&&this.w==1){this.w=2;sfx.win();G.say(tr('두부 한 접시 완성!'))}},
  camera(m){const w=G.wide;if(m=='end'||m=='over'){const k=Math.min(w,1.65);return[0,1.5+5*k,1.5+7*k,0,1.1,-.6]}if(m=='menu')return[0,7.4*w,11*w,0,1.2,-2];return G.tall?[0,12.4*w,9.6*w,0,0,-.5]:[0,12.6*w,12*w,0,.4,-1.5]},
- stat:()=>`두부 ${sliced}모`,
+ stat:()=>tr`두부 ${sliced}모`,
  bot(){if(isChef()){const t=(MP?MP.others.filter(o=>!MP.isOut(o.slot)).map(o=>MP.sample(o.slot)).filter(Boolean).map(v=>({x:v[0],z:v[1]})):foes.filter(b=>!b.gone&&b.k!='ice')).sort((a,b)=>Math.abs(a.x-A.x)-Math.abs(b.x-A.x))[0];if(!t)return{x:G.tut?1:0,z:0};if(G.tut&&g3.n===0){if(A.ax!=1||Math.abs(t.z-A.z)>.3)return{x:0,z:Math.sign(t.z-A.z)||1};this.act();return{x:0,z:0}}const d=t.x-A.x;if(Math.abs(d)<.3){this.act();return{x:0,z:0}}return{x:Math.sign(d),z:0}}
   const c=cuts.find(c=>!c.done&&over(c,P)<1.1);if(!c)return{x:Math.sin(G.clock),z:Math.cos(G.clock*.7)};const[ax,v]=linesOf(c)[0],e=ax?P.z-v:P.x-v,l=ax?BZ:BX,s=Math.abs(ax?P.z:P.x)>l-1?-Math.sign(ax?P.z:P.x):Math.sign(e||1);return ax?{x:0,z:s}:{x:s,z:0}},
- tut:[{text:'화면을 좌우로 끌어서(또는 방향키) 칼을 옮겨 보세요.',hand:'side',begin(){this.x=A.x;this.d=0},done(){this.d=Math.max(this.d,Math.abs(A.x-this.x));return this.d>2}},
-  {text:'두부 위에서 썰기! 버튼(또는 스페이스)을 누르세요.',hand:'',begin(){wipe();sliced=0;foe('plain')},done(){return sliced>0}},
-  {text:'이번엔 위아래로 끌면 칼이 가로로 돌아가요. 가로로 썰어 보세요!',hand:'',begin(){g3=this;wipe();this.n=0;sliced=0;foe('plain');foe('plain')},done(){const c=cuts.find(c=>c.done);if(c&&c.ax==1)this.n=1;if(!foes.length&&!this.n)return'retry';return!!this.n}}]};
+ tut:[{text:tr('화면을 좌우로 끌어서(또는 방향키) 칼을 옮겨 보세요.'),hand:'side',begin(){this.x=A.x;this.d=0},done(){this.d=Math.max(this.d,Math.abs(A.x-this.x));return this.d>2}},
+  {text:tr('두부 위에서 썰기! 버튼(또는 스페이스)을 누르세요.'),hand:'',begin(){wipe();sliced=0;foe('plain')},done(){return sliced>0}},
+  {text:tr('이번엔 위아래로 끌면 칼이 가로로 돌아가요. 가로로 썰어 보세요!'),hand:'',begin(){g3=this;wipe();this.n=0;sliced=0;foe('plain');foe('plain')},done(){const c=cuts.find(c=>c.done);if(c&&c.ax==1)this.n=1;if(!foes.length&&!this.n)return'retry';return!!this.n}}]};
 });

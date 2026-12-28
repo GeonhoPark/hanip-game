@@ -1,5 +1,6 @@
 // 방 초대: Realtime Database의 calls/<받는 사람>/<보낸 사람> {t: 시각, r: 방 번호}. 받은 사람만 볼 수 있고, 친구가 아닌 사람이 보낸 것은 보이지 않고 지운다.
 // 이름과 캐릭터는 보낸 글이 아니라 내 친구 목록에서 찾는다. 화면을 보고 있을 때만 몇 초마다 확인한다(무료 서버는 한꺼번에 100대까지만 붙어 있을 수 있어서 계속 붙어 있지 않는다)
+import {tr} from './lang.js';
 export const LIFE=120000,EVERY=5000;
 // 지금 보여줄 초대와 지울 초대. pals는 내 친구, here는 지금 있는 방
 export function sort(box,pals,now,here=''){const ok=[],bad=[];for(const[id,c]of Object.entries(box||{})){const p=pals.find(x=>x.id==id);p&&/^\d{4}$/.test(c?.r||'')&&c.r!=here&&now-c.t<LIFE?ok.push({id,p,r:c.r,t:c.t}):bad.push(id)}return{ok:ok.sort((a,b)=>b.t-a.t),bad}}
@@ -17,8 +18,8 @@ export function createCalls({url,account,face,names,here,busy,join}){
       // 방이 이미 닫혔으면 보여주지 않는다
       const m=await ask(`rooms/${c.r}/meta`);if(id!=me()||busy())return;if(!m){wipe([c.id]);return}show(c,names[m.game]||'')}
     catch(e){rest=Date.now()+30000;console.warn('calls',e.message)}finally{run=false}}
-  function show(c,game){hide();shown=c;el=h('div');el.id='call';el.setAttribute('role','alertdialog');el.setAttribute('aria-label',c.p.nick+' 님의 초대');const t=h('span');t.append(h('b','',c.p.nick+' 님의 초대'),h('small','',game?game+' 같이 해요':'같이 놀아요'));t.setAttribute('role','status');
-    const no=btn('mini2','나중에',()=>{wipe([c.id]);hide()}),yes=btn('mini2 cyes','참가',()=>{wipe([c.id]);hide();join(c.r)});el.append(face(c.p),t,no,yes);document.body.append(el)}
+  function show(c,game){hide();shown=c;el=h('div');el.id='call';el.setAttribute('role','alertdialog');el.setAttribute('aria-label',tr`${c.p.nick} 님의 초대`);const t=h('span');t.append(h('b','',tr`${c.p.nick} 님의 초대`),h('small','',game?tr`${game} 같이 해요`:tr('같이 놀아요')));t.setAttribute('role','status');
+    const no=btn('mini2',tr('나중에'),()=>{wipe([c.id]);hide()}),yes=btn('mini2 cyes',tr('참가'),()=>{wipe([c.id]);hide();join(c.r)});el.append(face(c.p),t,no,yes);document.body.append(el)}
   if(typeof document!='undefined'){setInterval(tick,EVERY);document.addEventListener('visibilitychange',()=>document.hidden||tick())}
   return{know(l){fresh();pals=l},
     // 친구 한 명을 부른다. 같은 친구는 8초에 한 번만 된다(보안 규칙)

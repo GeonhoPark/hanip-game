@@ -1,9 +1,10 @@
 // 휴대폰에서 난 오류를 모은다. 누구인지는 보내지 않는다: 닉네임, 계정, 방 번호, 친구 코드, 주소의 물음표 뒤는 뺀다.
 // Realtime Database의 errors/<번호>에 둔다. 같은 오류는 번호가 같아서 한 칸에 횟수만 늘고, 칸은 4096개를 넘지 않는다.
 // 모인 것은 tests에서 npm run errors로 본다. 인터넷이 끊겨 못 보낸 것은 저장해 두었다가 다음에 보낸다.
+import {korean} from './lang.js';
 import {version} from './update.js';
 const LIMIT=5,json=s=>{try{const a=JSON.parse(s);return Array.isArray(a)?a:[]}catch{return[]}};
-export const clean=s=>String(s??'').replace(/https?:\/\/[^\s/)]+/g,'').replace(/[?#][^\s:)]*/g,'').replace(/[\w.+-]+@[\w.-]+/g,'(메일)').replace(/visit-\w+|add-\w+/g,'').replace(/[\w-]{24,}/g,'(긴 글자)');
+export const clean=s=>String(s??'').replace(/https?:\/\/[^\s/)]+/g,'').replace(/[?#][^\s:)]*/g,'').replace(/[\w.+-]+@[\w.-]+/g,korean('(메일)')).replace(/visit-\w+|add-\w+/g,'').replace(/[\w-]{24,}/g,korean('(긴 글자)'));
 export const place=h=>/^#?(r\d+|multi)$/.test(h)?'room':h.replace(/^#/,'').split('-')[0].replace(/[^a-z]/g,'').slice(0,12)||'home';
 export const slot=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return((h^h>>>12^h>>>24)&4095).toString(16).padStart(3,'0')};
 export const browser=ua=>[/(iPhone|iPad|Android|Mac|Windows)/.exec(ua)?.[1],/(?:iPhone OS|CPU OS|Android) ([\d_.]+)/.exec(ua)?.[1],(/(KAKAOTALK|NAVER|SamsungBrowser)\/?[ ]?([\d]+)?/i.exec(ua)||/(CriOS|Chrome|Version)\/?[ ]?([\d]+)?/i.exec(ua))?.slice(1,3).join(' ')].filter(Boolean).join(' ').slice(0,60);

@@ -1,6 +1,7 @@
 // 로그인과 서버 저장. 카카오나 구글로 로그인하면 닉네임, 최고 기록, 한입타운을 Firestore의 users/<사용자 번호>에 둔다. 스킨은 skins.js가 skins/<사용자 번호>에 둔다.
 // 이 기기의 저장소(store)가 먼저 바뀌고, 바뀐 것을 조금 뒤에 서버로 올린다. 서버 쪽이 더 새로우면 서버 것을 받는다.
 // js/config.js의 login이 null이면 전부 꺼진다. 함께 하기의 방은 로그인과 상관없이 기기마다 따로 익명으로 들어간다(net.js).
+import {tr,lang} from './lang.js';
 import {MODES,bestKey,allBoards} from './rules.js';
 import {socialDocs,palsIn} from './social.js';
 import {nameKey} from './names.js';
@@ -8,10 +9,10 @@ import {native,googleToken} from './native.js';
 const json=s=>{try{return JSON.parse(s)||{}}catch{return{}}},say=m=>Object.assign(new Error(m),{say:m});
 const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export function createAccount({store,cfg,ids}){
-  const L=cfg?.login,K=L?.kakao,on=!!(L&&(K||L.google)),root=on&&`projects/${cfg.projectId}/databases/(default)/documents`,base=on&&`${cfg.firestore||'https://firestore.googleapis.com'}/v1/`;
+  const L=cfg?.login,K=L?.kakao,N=L?.line?.key?L.line:null,SITES={kakao:K&&{...K,to:K.authorize||'https://kauth.kakao.com/oauth/authorize'},line:N&&{...N,to:N.authorize||'https://access.line.me/oauth2/v2.1/authorize'}},on=!!(L&&(K||N||L.google)),root=on&&`projects/${cfg.projectId}/databases/(default)/documents`,base=on&&`${cfg.firestore||'https://firestore.googleapis.com'}/v1/`;
   let first=null;const leaving=[],saving=[],BEST=ids.flatMap(id=>Object.keys(MODES).map(m=>bestKey(id,m))),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
   let me=on?json(store.get('me')):{},quiet=false,rev=0,timer=0,clock=null,last=0,syncing=null,cached=null,working=false,entering=false,srv=null,taken='';if(!me.uid)me=null;
-  const LEFT='아직 저장하지 못한 것이 있어요. 인터넷 연결을 확인하고 다시 해주세요.';
+  const LEFT=tr('아직 저장하지 못한 것이 있어요. 인터넷 연결을 확인하고 다시 해주세요.');
   const state=()=>json(store.get('sync')),keep=o=>set('sync',JSON.stringify({...state(),...o})),set=store.set;
   // 게임과 한입타운은 지금처럼 store에 적기만 하면 된다. 계정에 속한 것이 바뀌면 여기서 알아채고 올린다
   if(on)store.set=(k,v)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v))mark()};
@@ -22,8 +23,8 @@ export function createAccount({store,cfg,ids}){
   // ---- Firebase 계정
   let boot=null;const sdk=()=>boot??=(async()=>{const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);
     const app=a.initializeApp({apiKey:cfg.apiKey,projectId:cfg.projectId,authDomain:cfg.authDomain||cfg.projectId+'.firebaseapp.com'},'account'),auth=u.initializeAuth(app,{persistence:[u.indexedDBLocalPersistence,u.browserLocalPersistence,u.inMemoryPersistence],popupRedirectResolver:u.browserPopupRedirectResolver});
-    if(cfg.authEmulator)u.connectAuthEmulator(auth,cfg.authEmulator,{disableWarnings:true});auth.languageCode='ko';await auth.authStateReady();return{u,auth}})().catch(e=>{boot=null;throw e});
-  async function token(){const{auth}=await sdk(),q=auth.currentUser;if(!q){lost();throw say('로그인이 필요해요')}return cached={uid:q.uid,token:await q.getIdToken()}}
+    if(cfg.authEmulator)u.connectAuthEmulator(auth,cfg.authEmulator,{disableWarnings:true});auth.languageCode=lang;await auth.authStateReady();return{u,auth}})().catch(e=>{boot=null;throw e});
+  async function token(){const{auth}=await sdk(),q=auth.currentUser;if(!q){lost();throw say(tr('로그인이 필요해요'))}return cached={uid:q.uid,token:await q.getIdToken()}}
   async function api(path,body,method='POST',o={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),{token:k}=o.keepalive&&cached||await token();
     try{const r=await fetch(base+path,{method,signal:c.signal,keepalive:!!o.keepalive,headers:{'content-type':'application/json',authorization:'Bearer '+k},body:JSON.stringify(body)});if(!r.ok)throw Object.assign(new Error('users '+r.status),{status:r.status});return await r.json()}finally{clearTimeout(t)}}
 
@@ -76,14 +77,15 @@ export function createAccount({store,cfg,ids}){
   // 앱에서는 휴대폰의 계정 고르기 창이 준 표로 들어간다
   const viaApp=async u=>{const t=await googleToken(L.googleClient);return t&&u.GoogleAuthProvider.credential(t)};
   const once=f=>async(...a)=>{if(working)return;working=true;try{return await f(...a)}finally{working=false}};
-  const popup=e=>/popup-closed|cancelled-popup|user-cancelled/.test(e.code)?null:/popup-blocked|not-supported/.test(e.code)?say('로그인 창이 막혔어요. 크롬이나 사파리에서 열어 주세요.'):/user-mismatch/.test(e.code)?say('지금 로그인한 계정과 다른 계정이에요.'):(console.warn(e),say('로그인하지 못했어요. 잠시 뒤 다시 해주세요.'));
+  const popup=e=>/popup-closed|cancelled-popup|user-cancelled/.test(e.code)?null:/popup-blocked|not-supported/.test(e.code)?say(tr('로그인 창이 막혔어요. 크롬이나 사파리에서 열어 주세요.')):/user-mismatch/.test(e.code)?say(tr('지금 로그인한 계정과 다른 계정이에요.')):(console.warn(e),say(tr('로그인하지 못했어요. 잠시 뒤 다시 해주세요.')));
 
   // 카카오는 카카오 화면으로 갔다가 돌아온다. 돌아오면 finish가 이어받는다
-  function toKakao(leave=false){const state=rand(),nonce=rand();set('kakao',JSON.stringify({state,nonce,leave:leave?me.uid:'',hash:location.hash,t:Date.now()}));
-      location.assign((K.authorize||'https://kauth.kakao.com/oauth/authorize')+'?'+new URLSearchParams({client_id:K.key,redirect_uri:location.origin+'/',response_type:'code',scope:'openid',state,nonce}))}
+  // 카카오나 라인의 로그인 화면으로 갔다가 돌아온다
+  function toSite(by,leave=false){const K=SITES[by],state=rand(),nonce=rand();set('kakao',JSON.stringify({by,state,nonce,leave:leave?me.uid:'',hash:location.hash,t:Date.now()}));
+      location.assign(K.to+'?'+new URLSearchParams({client_id:K.key,redirect_uri:location.origin+'/',response_type:'code',scope:'openid',state,nonce}))}
 
   if(on&&typeof document!='undefined'){document.addEventListener('visibilitychange',()=>{if(!me)return;if(document.hidden){if(state().dirty&&cached&&!syncing){clearTimeout(timer);syncing=push({keepalive:true}).catch(()=>{}).finally(()=>{syncing=null})}}else if(state().dirty||slept()||performance.now()-last>30000)flush()});setInterval(()=>{if(me&&!document.hidden&&!syncing&&slept())flush()},5000);addEventListener('online',()=>me&&flush())}
-  return{enabled:on,google:!!L?.google,kakao:!!K,get user(){return me},get lastBy(){return store.get('login-by')||''},token,api,root,listen:f=>ears.push(f),
+  return{enabled:on,google:!!L?.google,kakao:!!K,line:!!N,get user(){return me},get lastBy(){return store.get('login-by')||''},token,api,root,listen:f=>ears.push(f),
     // 탈퇴할 때 함께 지울 것(문의, 접속 상태). 친구들의 번호를 받는다
     leaving:f=>leaving.push(f),
     joining:f=>{first=f},
@@ -98,7 +100,7 @@ export function createAccount({store,cfg,ids}){
     // 닉네임 바꾸기. 다른 사람이 쓰고 있으면 false. 로그인하지 않았으면 겹치는지만 보고, 인터넷이 안 되면 그냥 쓰게 한다
     async rename(n){if(!on)return true;const was=store.get('nick')||'';
       if(!me){try{const r=await fetch(`${base}${root}/names/${encodeURIComponent(nameKey(n))}?key=${cfg.apiKey}`,{signal:AbortSignal.timeout?.(2500)});if(r.ok)return false}catch{/* 확인하지 못했다 */}store.set('nick',n);return true}
-      const net=say('연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.');try{await sync()}catch(e){console.warn(e);throw net}if(!me)throw net;
+      const net=say(tr('연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.'));try{await sync()}catch(e){console.warn(e);throw net}if(!me)throw net;
       store.set('nick',n);try{await sync();if(me&&srv!==n&&store.get('nick')===n)await sync()}catch(e){console.warn(e);if(me)store.set('nick',was);throw net}
       taken='';return store.get('nick')===n},
     // 한입타운을 열기 전에 서버와 한 번은 맞춘다
@@ -113,20 +115,21 @@ export function createAccount({store,cfg,ids}){
     soon(){clearTimeout(timer);timer=setTimeout(flush,8000)},
     async start(){if(!me)return;const{auth}=await sdk();if(auth.currentUser?.uid!=me.uid)return lost();await sync()},
     withGoogle:once(async()=>{const{u,auth}=await sdk();let r;try{if(native){const c=await viaApp(u);if(!c)return false;r=await u.signInWithCredential(auth,c)}else r=await u.signInWithPopup(auth,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}await enter(r.user,'google');return true}),
-    withKakao:()=>toKakao(),
-    // 카카오에서 돌아온 주소면 로그인을 마친다. 아니면 null
-    returning:()=>!!K&&/[?&]state=/.test(location.search)&&/[?&](code|error)=/.test(location.search),
-    async finish(){const q=new URLSearchParams(location.search),w=json(store.get('kakao'));set('kakao','');history.replaceState(null,'',location.pathname+(/^#[\w-]*$/.test(w.hash)?w.hash:''));
-      if(q.get('error')=='access_denied')return'cancel';
+    withKakao:()=>toSite('kakao'),
+    withLine:()=>toSite('line'),
+    // 카카오나 라인에서 돌아온 주소면 로그인을 마친다. 아니면 null
+    returning:()=>!!(K||N)&&/[?&]state=/.test(location.search)&&/[?&](code|error)=/.test(location.search),
+    async finish(){const q=new URLSearchParams(location.search),w=json(store.get('kakao')),by=SITES[w.by]?w.by:'kakao',K=SITES[by];set('kakao','');history.replaceState(null,'',location.pathname+(/^#[\w-]*$/.test(w.hash)?w.hash:''));
+      if(/^access_denied$/i.test(q.get('error')||''))return'cancel';
       // 이미 로그인했는데 돌아온 주소가 한 번 더 열린 것이면 그냥 둔다. 다른 브라우저(카카오톡 안 등)에서 열렸으면 까닭을 알려준다
-      if(!w.state){if(me){this.start().catch(e=>console.warn('account',e));return'in'}throw say('로그인을 시작한 곳과 다른 화면에서 열렸어요. 여기서 카카오 로그인을 한 번 더 누르거나, 크롬이나 사파리에서 열어 주세요.')}
-      if(w.state!=q.get('state')||Date.now()-w.t>6e5||!q.get('code'))throw say('로그인이 끝나지 않았어요. 다시 해주세요.');
-      let r;try{r=await fetch(K.server+'/kakao',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:q.get('code'),nonce:w.nonce,...w.leave&&{leave:w.leave}}),signal:AbortSignal.timeout?.(15000)})}catch{throw say('카카오 로그인 서버에 연결하지 못했어요. 다시 해주세요.')}
-      const d=await r.json().catch(()=>({}));if(!r.ok||!d.token)throw say(d.error=='other-account'?'지금 로그인한 계정과 다른 카카오 계정이에요.':'카카오 로그인을 마치지 못했어요. 다시 해주세요.');
-      const{u,auth}=await sdk(),c=await u.signInWithCustomToken(auth,d.token);if(w.leave){if(me?.uid!=c.user.uid)throw say('지금 로그인한 계정과 다른 카카오 계정이에요.');await erase();return'left'}await enter(c.user,'kakao');return'in'},
+      if(!w.state){if(me){this.start().catch(e=>console.warn('account',e));return'in'}throw say(tr('로그인을 시작한 곳과 다른 화면에서 열렸어요. 여기서 로그인을 한 번 더 누르거나, 크롬이나 사파리에서 열어 주세요.'))}
+      if(w.state!=q.get('state')||Date.now()-w.t>6e5||!q.get('code'))throw say(tr('로그인이 끝나지 않았어요. 다시 해주세요.'));
+      let r;try{r=await fetch(K.server+'/'+by,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:q.get('code'),nonce:w.nonce,...w.leave&&{leave:w.leave}}),signal:AbortSignal.timeout?.(15000)})}catch{throw say(tr('로그인 서버에 연결하지 못했어요. 다시 해주세요.'))}
+      const d=await r.json().catch(()=>({}));if(!r.ok||!d.token)throw say(d.error=='other-account'?tr('지금 로그인한 계정과 다른 계정이에요.'):tr('로그인을 마치지 못했어요. 다시 해주세요.'));
+      const{u,auth}=await sdk(),c=await u.signInWithCustomToken(auth,d.token);if(w.leave){if(me?.uid!=c.user.uid)throw say(tr('지금 로그인한 계정과 다른 계정이에요.'));await erase();return'left'}await enter(c.user,by);return'in'},
     // 저장하지 못한 것이 있으면 로그아웃하지 않고 알려준다. 로그아웃하면 이 기기에서 내 기록을 치운다
     out:once(async()=>{if(state().dirty)try{await sync();if(state().dirty)await sync()}catch(e){console.warn(e);throw say(LEFT)}try{for(const f of saving)await f()}catch(e){console.warn(e);throw say(LEFT)}await gone()}),
     // 탈퇴: 본인인지 한 번 더 확인한 다음 순위, 한입타운, 기록, 계정을 모두 지운다
-    leave:once(async()=>{if(me.by=='kakao'){toKakao(true);return false}const{u,auth}=await sdk();try{if(native){const c=await viaApp(u);if(!c)return false;await u.reauthenticateWithCredential(auth.currentUser,c)}else await u.reauthenticateWithPopup(auth.currentUser,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}
-      try{await erase()}catch(e){console.warn(e);throw say('탈퇴를 마치지 못했어요. 인터넷 연결을 확인하고 다시 해주세요.')}return true}),
+    leave:once(async()=>{if(SITES[me.by]){toSite(me.by,true);return false}const{u,auth}=await sdk();try{if(native){const c=await viaApp(u);if(!c)return false;await u.reauthenticateWithCredential(auth.currentUser,c)}else await u.reauthenticateWithPopup(auth.currentUser,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}
+      try{await erase()}catch(e){console.warn(e);throw say(tr('탈퇴를 마치지 못했어요. 인터넷 연결을 확인하고 다시 해주세요.'))}return true}),
     bests:()=>ids.flatMap(id=>Object.keys(MODES).map(m=>[id,m,+store.get(bestKey(id,m))||0])).filter(x=>x[2]>0)}}

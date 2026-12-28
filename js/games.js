@@ -1,6 +1,7 @@
 // 미니게임 목록. 새 게임은 games/<id>/game.js(js/kit.js의 createGame 사용)와 face.webp를 만들고, js/chars.js에 캐릭터를, 여기에 한 줄을 추가하면 됩니다.
 // kind: 게임 탭에서 고르는 종류. 새 종류를 적으면 버튼이 저절로 생긴다. duo: 친구와 하기 좋은 게임, fresh: 해보기 전까지 NEW를 붙일 새 게임, solo: 아직 혼자서만 하는 게임(친구 방의 게임 목록에 안 나온다), off: 잠시 숨긴 게임. 지우면 다시 나온다
 // colors: 하늘, 먼 언덕, 앞 언덕, 제목, 제목 그림자
+import {tr} from './lang.js';
 import {bestKey} from './rules.js';
 // 게임 하나의 순위표들. 경주 방식과 맵이 여럿이면 방식+맵마다 따로다(kart, kartspeedice)
 export const boardsOf=g=>g.ways?g.maps.flatMap(m=>g.ways.map(w=>w[0]+m[0])):[g.id];
@@ -12,18 +13,18 @@ const g=(id,kind,title,tag,colors,more)=>({id,kind,title,tag,colors,...more,face
   best:s=>[['Easy','easy'],['Normal','normal'],['Hard','hard']].map(([n,k])=>[n,record(id,more,s,k)]).filter(x=>x[1]).map(([n,v])=>`${n} ${v.toLocaleString()}`).join(', ')});
 // 숨긴 게임까지 모두. 기록과 순위, 관리자 화면은 이것을 쓴다. 게임 탭과 방의 게임 목록에 이 차례로 나온다
 export const all=[
-  g('tofu','피하기','두부 살려!','셰프의 칼질을 피해 버티기',['#ff5a45','#ff7a5c','#ffb547','#e3301d','#a92a1b']),
-  g('mandu','대결','만두 밀치기','통통 부딪쳐 찜기 밖으로!',['#e8573a','#f07a55','#ffd08a','#c23318','#8a2413'],{duo:true,fresh:true}),
-  g('chef','대결','셰프는 바로 너!','이번엔 내가 셰프, 두부를 썰어라',['#1f8fa8','#3fb0c4','#ffe0a0','#0f6d84','#0a4c5e'],{duo:true,fresh:true}),
-  g('pang','맞추기','한입 팡','셋을 나란히 맞추면 팡팡 터져요',['#ffc22e','#ffd668','#8ed66a','#d2451e','#8a2f12'],{solo:true,fresh:true}),
-  g('tok','맞추기','한입 톡톡','국자로 톡 던져 셋을 붙이면 냠냠',['#ff8f7a','#ffa98a','#9ad672','#c8354f','#7d1f3c'],{solo:true,fresh:true}),
-  g('kart','달리기','한입 카트','별 다섯 난이도까지 맵 일곱 개',['#38a9e8','#63c2f2','#9ad672','#d8351f','#8a2413'],{duo:true,fresh:true,ways:[['kart','아이템전'],['kartspeed','스피드전']],maps:[['','소풍 식탁'],['ice','빙수 산'],['kitchen','한밤의 부엌'],['volcano','떡볶이 화산'],['cloud','솜사탕 하늘'],['galaxy','별사탕 은하'],['sea','용궁 바다']]}),
-  g('kimbap','달리기','김밥 말이 런','굴러가며 재료를 모아 김밥 한 줄',['#22a07a','#3cb88f','#ffe08a','#0f7a5a','#0a5540']),
-  g('pancake','쌓기','팬케이크 탑','딱 맞춰 톡톡, 어디까지 쌓을까',['#ff86a6','#ffa3bb','#ffe08e','#d63a6a','#9c2650']),
-  g('shrimp','달리기','새우튀김 점프','끓는 기름 위를 폴짝폴짝',['#4f66dc','#6f85ee','#ffc55c','#e2502b','#2b388c']),
-  g('fridge','달리기','냉장고 습격','셰프 몰래 살금살금, 멈춰!',['#6a4fc4','#8a72dc','#9fe0e6','#5a3bb8','#3b2680'],{duo:true,fresh:true}),
-  g('egg','피하기','계란 탈출','프라이팬에 잡히기 전에 데굴데굴',['#3fb0e8','#63c3f2','#ffd75e','#1673b3','#14598a'],{off:true}),
-  g('tteok','피하기','떡볶이 숨바꼭질','젓가락을 피해 국물 속으로 쏙',['#ff9d2b','#ffb54d','#ff6a45','#d8400f','#94300c'],{off:true}),
+  g('tofu',tr('피하기'),tr('두부 살려!'),tr('셰프의 칼질을 피해 버티기'),['#ff5a45','#ff7a5c','#ffb547','#e3301d','#a92a1b']),
+  g('mandu',tr('대결'),tr('만두 밀치기'),tr('통통 부딪쳐 찜기 밖으로!'),['#e8573a','#f07a55','#ffd08a','#c23318','#8a2413'],{duo:true,fresh:true}),
+  g('chef',tr('대결'),tr('셰프는 바로 너!'),tr('이번엔 내가 셰프, 두부를 썰어라'),['#1f8fa8','#3fb0c4','#ffe0a0','#0f6d84','#0a4c5e'],{duo:true,fresh:true}),
+  g('pang',tr('맞추기'),tr('한입 팡'),tr('셋을 나란히 맞추면 팡팡 터져요'),['#ffc22e','#ffd668','#8ed66a','#d2451e','#8a2f12'],{solo:true,fresh:true}),
+  g('tok',tr('맞추기'),tr('한입 톡톡'),tr('국자로 톡 던져 셋을 붙이면 냠냠'),['#ff8f7a','#ffa98a','#9ad672','#c8354f','#7d1f3c'],{solo:true,fresh:true}),
+  g('kart',tr('달리기'),tr('한입 카트'),tr('별 다섯 난이도까지 맵 일곱 개'),['#38a9e8','#63c2f2','#9ad672','#d8351f','#8a2413'],{duo:true,fresh:true,ways:[['kart',tr('아이템전')],['kartspeed',tr('스피드전')]],maps:[['',tr('소풍 식탁')],['ice',tr('빙수 산')],['kitchen',tr('한밤의 부엌')],['volcano',tr('떡볶이 화산')],['cloud',tr('솜사탕 하늘')],['galaxy',tr('별사탕 은하')],['sea',tr('용궁 바다')]]}),
+  g('kimbap',tr('달리기'),tr('김밥 말이 런'),tr('굴러가며 재료를 모아 김밥 한 줄'),['#22a07a','#3cb88f','#ffe08a','#0f7a5a','#0a5540']),
+  g('pancake',tr('쌓기'),tr('팬케이크 탑'),tr('딱 맞춰 톡톡, 어디까지 쌓을까'),['#ff86a6','#ffa3bb','#ffe08e','#d63a6a','#9c2650']),
+  g('shrimp',tr('달리기'),tr('새우튀김 점프'),tr('끓는 기름 위를 폴짝폴짝'),['#4f66dc','#6f85ee','#ffc55c','#e2502b','#2b388c']),
+  g('fridge',tr('달리기'),tr('냉장고 습격'),tr('셰프 몰래 살금살금, 멈춰!'),['#6a4fc4','#8a72dc','#9fe0e6','#5a3bb8','#3b2680'],{duo:true,fresh:true}),
+  g('egg',tr('피하기'),tr('계란 탈출'),tr('프라이팬에 잡히기 전에 데굴데굴'),['#3fb0e8','#63c3f2','#ffd75e','#1673b3','#14598a'],{off:true}),
+  g('tteok',tr('피하기'),tr('떡볶이 숨바꼭질'),tr('젓가락을 피해 국물 속으로 쏙'),['#ff9d2b','#ffb54d','#ff6a45','#d8400f','#94300c'],{off:true}),
 ];
 // 모든 순위표 이름
 export const boards=all.flatMap(boardsOf);

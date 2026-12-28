@@ -1,5 +1,6 @@
 // 방: Firebase Realtime Database의 rooms/<코드>. 자리는 0~7번이라서 최대 8명이다.
 //  meta(방장이 씀), players/<자리>, live/<자리>(경기 중에는 위치를 초당 10회, 대기실에서는 yard.js의 글), lock/<자리>(셰프가 노린 자리 확정)
+import {tr} from './lang.js';
 import {apart} from './names.js';
 import {firstRound,versionNote} from './site.js';
 import {firebase as cfg} from './config.js';
@@ -20,7 +21,7 @@ export const CROWD=4,FRESH=70000,BEAT=25000;
 export function waiting(v,now,game='',not=''){const l=[];for(const[g,rooms]of Object.entries(v||{}))if(!game||g==game)for(const[code,x]of Object.entries(rooms||{}))if(/^\d{4}$/.test(code)&&code!=not&&x&&x.t>now-FRESH&&x.n>=1&&x.n<CROWD)l.push({game:g,code,n:x.n,at:+x.at||0,any:!!x.a});return l.sort((a,b)=>b.n-a.n||a.at-b.at||(a.code<b.code?-1:1))}
 // 둘이 동시에 방을 만들어 따로 기다릴 때 누가 옮길지. 모두 같은 답을 얻는다: 아무 게임이나 고른 사람이 먼저 옮기고, 그다음은 늦게 만든 사람
 export const yields=(me,you)=>me.any!=you.any?me.any:you.at<me.at||you.at==me.at&&you.code<me.code;
-const OLD=6*3600e3,OUT='방장이 내보낸 방이라 다시 들어갈 수 없어요.';
+const OLD=6*3600e3,OUT=tr('방장이 내보낸 방이라 다시 들어갈 수 없어요.');
 
 // 방에 있을 때만 서버에 붙어 있는다. 무료 서버는 한꺼번에 100대까지만 붙을 수 있다
 let using=0;
@@ -28,7 +29,7 @@ async function rest(){using--;const{d,db}=await sdk();setTimeout(()=>{if(!using)
 export async function openRoom(o){const{d,db}=await late(sdk());using++;d.goOnline(db);try{return await enter(o)}catch(e){rest();throw e}}
 
 export async function quickRoom({games,any=false,...o}){const{d,db}=await late(sdk());using++;d.goOnline(db);
-  try{let v;try{v=(await late(d.get(d.ref(db,'open')))).val()}catch(e){if(e.message=='timeout')throw e;console.warn('quick',e.message);throw fail('빠른 시작은 아직 준비하고 있어요. 조금 뒤에 다시 해주세요.')}
+  try{let v;try{v=(await late(d.get(d.ref(db,'open')))).val()}catch(e){if(e.message=='timeout')throw e;console.warn('quick',e.message);throw fail(tr('빠른 시작은 아직 준비하고 있어요. 조금 뒤에 다시 해주세요.'))}
     const skew=await late(new Promise(f=>d.onValue(d.ref(db,'.info/serverTimeOffset'),s=>f(s.val()||0),{onlyOnce:true}))),l=waiting(v,Date.now()+skew).filter(x=>games.includes(x.game));
     for(const x of l.slice(0,5))try{return await enter({...o,code:x.code,quick:true,any})}catch(e){if(!e.say)throw e}
     return await enter({...o,code:'',game:games[Math.floor(Math.random()*games.length)],quick:true,any})}catch(e){rest();throw e}}
@@ -40,15 +41,15 @@ async function enter({code,nick,face='',wear='',kart='',game='tofu',quick=false,
   listen(d.ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);
   const now=()=>Date.now()+offset;
   // by: 방을 만든 사람의 닉네임(관리자 페이지에서 본다). 서버 규칙이 아직 모르면 빼고 만든다
-  let bare=false;if(!code){for(let i=0;;i++){if(i>12)throw fail('방을 만들지 못했어요. 잠시 뒤 다시 해주세요.');code=String(Math.floor(Math.random()*10000)).padStart(4,'0');
+  let bare=false;if(!code){for(let i=0;;i++){if(i>12)throw fail(tr('방을 만들지 못했어요. 잠시 뒤 다시 해주세요.'));code=String(Math.floor(Math.random()*10000)).padStart(4,'0');
       const s=(await late(d.get(at()))).val();if(s?.meta&&s.meta.created>now()-OLD)continue;
       try{if(s)await d.remove(at());await late(d.set(at('meta'),{host:uid,game,mode:'easy',state:'lobby',round:firstRound,created:d.serverTimestamp(),...quick&&{quick:true},...bare?{}:{by:nick}}));break}catch(e){if(e.message=='timeout')throw e;bare=true}}}
-  else{const s=(await late(d.get(at()))).val();if(!s?.meta||s.meta.created<now()-OLD||!s.players)throw fail('그런 방이 없어요. 번호를 확인해 주세요.');const old=versionNote(s.meta.round);if(old)throw fail(old);if(s.ban?.[uid])throw fail(OUT);if(quick&&(!s.meta.quick||s.meta.state!='lobby'||Object.keys(s.players).length>=CROWD))throw fail('그새 방이 찼어요.')}
+  else{const s=(await late(d.get(at()))).val();if(!s?.meta||s.meta.created<now()-OLD||!s.players)throw fail(tr('그런 방이 없어요. 번호를 확인해 주세요.'));const old=versionNote(s.meta.round);if(old)throw fail(old);if(s.ban?.[uid])throw fail(OUT);if(quick&&(!s.meta.quick||s.meta.state!='lobby'||Object.keys(s.players).length>=CROWD))throw fail(tr('그새 방이 찼어요.'))}
   const room={code,uid,slot:-1,meta:null,players:{},now,closed:false,last:{},onLock:null,get host(){return room.meta?.host==uid}};
   const mine=()=>({uid,nick,ready:false,...face&&{face},...wear&&{wear},...kart&&{kart}});
   async function claim(){const p=(await late(d.get(at('players')))).val()||{};const free=[...Array(SEATS).keys()].filter(s=>!p[s]);if(room.slot>=0&&free.includes(room.slot))free.unshift(room.slot);
     for(const s of free){const w=wear,c=kart;/* 서버 규칙이 아직 카트나 옷을 모르면 같은 자리에 그것 없이 들어간다 */for(const[x,y]of[[w,c],[w,''],['','']])try{wear=x;kart=y;await late(d.set(at('players/'+s),mine()));room.slot=s;return true}catch(e){if(e.message=='timeout')throw e}wear=w;kart=c}return false}
-  if(!await claim()){subs.forEach(f=>f());throw fail('방이 꽉 찼어요. 최대 '+SEATS+'명이에요.')}
+  if(!await claim()){subs.forEach(f=>f());throw fail(tr`방이 꽉 찼어요. 최대 ${SEATS}명이에요.`)}
   // 연결이 끊기면 서버가 내 자리를 비우고, 혼자 남은 방장이 나가면 방도 지운다
   let armed='';
   async function arm(force){const alone=Object.keys(room.players).length<=1&&room.host,k=room.slot+'/'+alone;if(!force&&k==armed||room.closed)return;armed=k;
@@ -65,12 +66,12 @@ async function enter({code,nick,face='',wear='',kart='',game='tofu',quick=false,
   const change=()=>{if(!room.closed)onChange(room)};
   const close=why=>{if(room.closed)return;room.closed=true;hush();clearTimeout(heir);subs.forEach(f=>f());d.onDisconnect(at()).cancel().catch(()=>{}).finally(rest);onChange(room,why)};
   // 방장이 나를 내보냈다
-  listen(at('ban/'+uid),s=>{if(s.val())close('방장이 방에서 내보냈어요.')});
+  listen(at('ban/'+uid),s=>{if(s.val())close(tr('방장이 방에서 내보냈어요.'))});
   listen(d.ref(db,'.info/connected'),async s=>{room.connected=!!s.val();if(!s.val()||room.closed)return;if(first){first=false;arm(true);return}
     // 다시 연결됨: 자리를 되찾는다
-    if(busy)return;busy=true;try{const v=(await late(d.get(at()))).val();if(!v?.meta)close('방이 사라졌어요.');else{if(v.players?.[room.slot]?.uid!=uid&&!await claim())close('자리가 다 찼어요.');arm(true);tell(true)}}catch(e){console.warn(e)}busy=false});
-  listen(at('meta'),s=>{const v=s.val();if(!v){if(room.meta&&room.connected)close('방이 닫혔어요.');return}if(v.roster)for(const s in v.roster)v.roster[s]=cleanNick(v.roster[s])||'이름 없음';room.meta=v;if(v.quick&&!beat)beat=setInterval(tell,5000);arm();tell();change()});
-  listen(at('players'),s=>{room.players=s.val()||{};if(Array.isArray(room.players))room.players=Object.fromEntries(Object.entries(room.players).filter(x=>x[1]));for(const p of Object.values(room.players))p.nick=cleanNick(p.nick)||'이름 없음';apart(room.players);arm();tell();
+    if(busy)return;busy=true;try{const v=(await late(d.get(at()))).val();if(!v?.meta)close(tr('방이 사라졌어요.'));else{if(v.players?.[room.slot]?.uid!=uid&&!await claim())close(tr('자리가 다 찼어요.'));arm(true);tell(true)}}catch(e){console.warn(e)}busy=false});
+  listen(at('meta'),s=>{const v=s.val();if(!v){if(room.meta&&room.connected)close(tr('방이 닫혔어요.'));return}if(v.roster)for(const s in v.roster)v.roster[s]=cleanNick(v.roster[s])||tr('이름 없음');room.meta=v;if(v.quick&&!beat)beat=setInterval(tell,5000);arm();tell();change()});
+  listen(at('players'),s=>{room.players=s.val()||{};if(Array.isArray(room.players))room.players=Object.fromEntries(Object.entries(room.players).filter(x=>x[1]));for(const p of Object.values(room.players))p.nick=cleanNick(p.nick)||tr('이름 없음');apart(room.players);arm();tell();
     clearTimeout(heir);heir=setTimeout(()=>{const p=room.players,ids=Object.keys(p).sort();if(!room.closed&&room.meta&&!ids.some(i=>p[i].uid==room.meta.host)&&+ids[0]==room.slot&&p[room.slot]?.uid==uid)d.set(at('meta/host'),uid).catch(()=>{})},1500);change()});
   for(const[n,cb]of[['live','onLive'],['lock','onLock']]){const f=s=>{const v=s.val();if(typeof v=='string'&&+s.key!=room.slot){if(n=='live')room.last[s.key]=v;room[cb]?.(+s.key,v)}};subs.push(d.onChildAdded(at(n),f),d.onChildChanged(at(n),f))}
   subs.push(d.onChildRemoved(at('live'),s=>{delete room.last[s.key]}));

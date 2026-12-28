@@ -1,4 +1,5 @@
 // 닉네임과 순위표. 순위는 게임별, 난이도별이고 한 사람은 최고 점수 하나로 겨룬다.
+import {tr} from './lang.js';
 import {firebase} from './config.js';
 import {board,bestKey,allBoards,TOP} from './rules.js';
 import {tidy} from './words.js';
@@ -32,7 +33,7 @@ export function online(store,{apiKey,projectId,firestore='https://firestore.goog
     if(!s){const r=await post('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+apiKey,{returnSecureToken:true});s={uid:r.localId,token:r.idToken,refresh:r.refreshToken}}
     store.set('rank-token',s.refresh);return session={...s,until:Date.now()+50*60e3};
   }
-  const parse=d=>({nick:cleanNick(d.fields?.nick?.stringValue)||'이름 없음',score:+(d.fields?.score?.integerValue??0),id:d.name.split('/').pop()});
+  const parse=d=>({nick:cleanNick(d.fields?.nick?.stringValue)||tr('이름 없음'),score:+(d.fields?.score?.integerValue??0),id:d.name.split('/').pop()});
   // 전체 순위. 보기만 할 때는 로그인하지 않는다. 마지막으로 본 사람 다음부터 이어서 가져온다
   async function list(b){
     const parent=`${root}/boards/${b}`,from=[{collectionId:'scores'}],desc=p=>({field:{fieldPath:p},direction:'DESCENDING'});let last=null,done=false;
@@ -61,24 +62,24 @@ export function createRank(store,cfg=firebase,account=null){
     async carry(ids,bests){if(!net||guest())return;const nick=nickOf(store);if(!nick)return;for(const[id,m,s]of bests)await net.raise(board(id,m),nick,s);if(store.get('rank-token'))await net.forget(ids)},
     // 전체 순위 보기: 이 기기의 최고 기록이 있으면 먼저 올려서 내 순위도 함께 보여준다
     async browse(game,mode){
-      const b=board(game,mode),nick=nickOf(store)||'손님',best=+store.get(bestKey(game,mode))||0;let me=best?await mine.submit(b,nick,best):null;
+      const b=board(game,mode),nick=nickOf(store)||tr('손님'),best=+store.get(bestKey(game,mode))||0;let me=best?await mine.submit(b,nick,best):null;
       if(net)try{let on=null,sent=!best||guest();if(best&&!guest())try{on=await net.submit(b,nick,best);sent=true}catch(e){console.warn('online rank unavailable',e)}
         const l=await net.list(b);if(sent||l.total)return Object.create(l,{mine:{value:on},live:{value:true},guest:{value:guest()}})}catch(e){console.warn('online rank unavailable',e)}
       return Object.create(await mine.list(b,nick),{mine:{value:me},live:{value:false}})},
     // 결과 카드의 순위 칸을 채운다. 닉네임은 다른 사람이 쓴 글자라서 textContent로만 넣는다
     async show(el,game,mode,score){
       const my=++run,put=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
-      el.replaceChildren(put('p','rk','순위 확인 중'));
+      el.replaceChildren(put('p','rk',tr('순위 확인 중')));
       try{
-        const b=board(game,mode),nick=nickOf(store)||'손님';let r=await mine.submit(b,nick,Math.floor(score)),live=false;
+        const b=board(game,mode),nick=nickOf(store)||tr('손님');let r=await mine.submit(b,nick,Math.floor(score)),live=false;
         // 기기의 최고 점수를 보내므로, 연결이 끊겼을 때 낸 기록도 다음 판에 함께 올라간다
         if(net&&!guest())try{r=await net.submit(b,nick,r.best);live=true}catch(e){console.warn('online rank unavailable',e)}
         if(my!=run)return;
-        const head=put('p','rk',`내 순위 ${r.rank.toLocaleString()}위`);head.append(put('small','',`${r.total.toLocaleString()}명 중${live?'':', 이 휴대폰 기준'}`));
+        const head=put('p','rk',tr`내 순위 ${r.rank.toLocaleString()}위`);head.append(put('small','',tr`${r.total.toLocaleString()}명 중${live?'':tr(', 이 휴대폰 기준')}`));
         const ol=document.createElement('ol');let place=0,prev=null;r.top.forEach((x,i)=>{if(x.score!==prev){place=i+1;prev=x.score}const li=document.createElement('li');if(x.me)li.className='me';li.append(put('b','p'+place,place),put('span','',x.nick),put('i','',x.score.toLocaleString()));ol.append(li)});
-        if(this.open){const a=put('button','rkall','전체 보기');a.type='button';a.onclick=()=>this.open(game,mode);head.append(a)}
+        if(this.open){const a=put('button','rkall',tr('전체 보기'));a.type='button';a.onclick=()=>this.open(game,mode);head.append(a)}
         el.replaceChildren(head,ol);
-        if(guest()&&this.login){const a=put('button','rkin','로그인하고 순위 올리기');a.type='button';a.onclick=()=>this.login();ol.before(a)}
-      }catch(e){console.warn(e);if(my==run)el.replaceChildren(put('p','rk','순위를 불러오지 못했어요'))}
+        if(guest()&&this.login){const a=put('button','rkin',tr('로그인하고 순위 올리기'));a.type='button';a.onclick=()=>this.login();ol.before(a)}
+      }catch(e){console.warn(e);if(my==run)el.replaceChildren(put('p','rk',tr('순위를 불러오지 못했어요')))}
     }};
 }

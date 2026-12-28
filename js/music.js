@@ -2,6 +2,7 @@
 //  play(곡 이름이나 게임 id), level(크기 0~1), drive(빠르기, 신나는 때인지), refresh()는 설정을 바꾼 뒤에 부른다
 //  휴대폰은 손을 한 번 대기 전에는 소리를 못 내서, 첫 손가락에 켠다. 다른 앱으로 가면 멈춘다
 // 끄기: 'tofu-mute'='1'은 모든 소리, 'set-music'='1'은 음악만
+import {korean} from './lang.js';
 const get=k=>{try{return localStorage.getItem(k)||''}catch{return''}},off=()=>get('tofu-mute')=='1'||get('set-music')=='1';
 // ---- 악보. 한 마디는 8칸(8분음표). 가락은 음 이름, '-'는 쉼. 화음은 한 마디에 하나
 //  beat: 북 모양, soft: 가락의 악기(0 실로폰, 1 피리, 2 뜯는 줄), swing: 뒤 박을 늦추는 정도
@@ -28,7 +29,7 @@ export const SONGS={
     'a5 a5 - f5 a5 - d6 -','c6 c6 - a5 e5 - - -','bb5 bb5 - g5 bb5 - d6 -','c6 - a5 - f5 - - -','d6 - bb5 - f5 - bb5 -','c6 - g5 - e5 - g5 -','f5 - a5 - c6 - a5 -','g5 - c5 d5 e5 - g5 -']}};
 const OF={farm:'home',tofu:'sneak',tteok:'sneak',fridge:'sneak',egg:'run',kimbap:'run',shrimp:'run',mandu:'duel',chef:'duel',pancake:'pop',pang:'pop',tok:'pop',kart:'run'};
 export const songOf=id=>SONGS[id]?id:OF[id]||'home';
-const N={c:0,d:2,e:4,f:5,g:7,a:9,b:11},pitch=s=>{const m=/^([a-g])([#b]?)(\d)$/.exec(s);if(!m)throw Error('음 이름: '+s);return N[m[1]]+(m[2]=='#'?1:m[2]=='b'?-1:0)+12*(m[3]-4)},hz=n=>261.63*2**(n/12);
+const N={c:0,d:2,e:4,f:5,g:7,a:9,b:11},pitch=s=>{const m=/^([a-g])([#b]?)(\d)$/.exec(s);if(!m)throw Error(korean`음 이름: ${s}`);return N[m[1]]+(m[2]=='#'?1:m[2]=='b'?-1:0)+12*(m[3]-4)},hz=n=>261.63*2**(n/12);
 const chord=s=>{const m=/^([A-G])([#b]?)(m?)$/.exec(s),r=N[m[1].toLowerCase()]+(m[2]=='#'?1:m[2]=='b'?-1:0);return[r,r+(m[3]?3:4),r+7]};
 const read=s=>s.sheet??={ch:s.chords.split(' ').map(chord),lead:s.lead.map(b=>b.split(' ').map(x=>x=='-'?null:pitch(x)))};
 export const sheet=read;

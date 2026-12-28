@@ -1,17 +1,18 @@
-// 카카오 로그인 확인 서버 (Cloudflare Workers). 아무것도 저장하지 않는다.
+// 카카오와 라인 로그인 확인 서버 (Cloudflare Workers). 아무것도 저장하지 않는다.
 //  /kakao         카카오가 준 일회용 코드를 확인하고, Firebase에 들어갈 수 있는 짧은 표(custom token)를 만들어 준다
+//  /line          라인도 똑같이 한다. 라인은 연결을 끊어도 알려주지 않아서, 탈퇴는 게임 안에서만 할 수 있다
 //  /kakao/events  누군가 카카오 쪽에서 연결을 끊으면 카카오가 알려준다. 그 사람의 순위, 기록, 농장, 스킨, 친구, 문의, 채팅방의 글, 접속 상태, 계정을 지운다
 import {allBoards} from '../js/rules.js';
 import {socialDocs,palsIn} from '../js/social.js';
 // js/games.js의 게임과 같아야 한다. tests/login.mjs가 확인한다
 export const GAMES=['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge','chef','pang','tok','kart','kartspeed','kartice','kartspeedice','kartkitchen','kartspeedkitchen','kartvolcano','kartspeedvolcano','kartcloud','kartspeedcloud','kartgalaxy','kartspeedgalaxy','kartsea','kartspeedsea'];
-// 비밀값(KAKAO_SECRET, FIREBASE_KEY, ID_SALT)은 Cloudflare에만 있고 이 저장소에는 넣지 않는다.
+// 비밀값(KAKAO_SECRET, LINE_SECRET, FIREBASE_KEY, ID_SALT)은 Cloudflare에만 있고 이 저장소에는 넣지 않는다.
 const enc=new TextEncoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),part=o=>b64(enc.encode(JSON.stringify(o)));
 const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),read=(t,i=1)=>JSON.parse(new TextDecoder().decode(bytes(t.split('.')[i])));
 class No extends Error{constructor(status,code){super(code);this.status=status}}
 
-// 우리 사용자 번호. 카카오 회원번호가 순위표에 드러나지 않게 암호로 바꾼다. ID_SALT가 바뀌면 모두 새 사용자가 되므로 절대 바꾸지 않는다
-export async function userId(sub,salt){const k=await crypto.subtle.importKey('raw',enc.encode(salt),{name:'HMAC',hash:'SHA-256'},false,['sign']),h=new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode('kakao:'+sub)));return'k'+[...h.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+// 우리 사용자 번호. 카카오와 라인의 회원번호가 순위표에 드러나지 않게 암호로 바꾼다. ID_SALT가 바뀌면 모두 새 사용자가 되므로 절대 바꾸지 않는다
+export async function userId(sub,salt,by='kakao'){const k=await crypto.subtle.importKey('raw',enc.encode(salt),{name:'HMAC',hash:'SHA-256'},false,['sign']),h=new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(by+':'+sub)));return by[0]+[...h.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
 let made=null;
 async function ticket(uid,json){
@@ -19,17 +20,26 @@ async function ticket(uid,json){
   const iat=Math.floor(Date.now()/1000),t=part({alg:'RS256',typ:'JWT'})+'.'+part({iss:made.mail,sub:made.mail,aud:'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',iat,exp:iat+600,uid});
   return t+'.'+b64(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',made.key,enc.encode(t)))}
 
-async function login(q,env,origin){
+// 로그인하는 곳. key와 secret은 우리 앱의 번호와 비밀값, cut은 탈퇴할 때 그쪽의 연결도 끊는 일
+const form=(url,o,h={})=>fetch(url,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded;charset=utf-8',...h},body:new URLSearchParams(o)});
+const SITES={
+  kakao:{key:'KAKAO_KEY',secret:'KAKAO_SECRET',iss:'https://kauth.kakao.com',token:env=>(env.KAKAO_AUTH||'https://kauth.kakao.com')+'/oauth/token',
+    cut:async(at,env)=>(await fetch((env.KAKAO_API||'https://kapi.kakao.com')+'/v1/user/unlink',{method:'POST',headers:{authorization:'Bearer '+at}})).ok},
+  line:{key:'LINE_KEY',secret:'LINE_SECRET',iss:'https://access.line.me',token:env=>(env.LINE_API||'https://api.line.me')+'/oauth2/v2.1/token',
+    // 라인은 우리 앱의 짧은 표를 먼저 받아서 그것으로 끊는다. 끊지 못해도 탈퇴는 막지 않는다: 우리 자료는 모두 지워지고, 라인 설정에서도 끊을 수 있다
+    cut:async(at,env)=>{try{const L=env.LINE_API||'https://api.line.me',r=await form(L+'/oauth2/v3/token',{grant_type:'client_credentials',client_id:env.LINE_KEY,client_secret:env.LINE_SECRET}),k=await r.json().catch(()=>({}));
+      const d=k.access_token&&await fetch(L+'/user/v1/deauthorize',{method:'POST',headers:{authorization:'Bearer '+k.access_token,'content-type':'application/json'},body:JSON.stringify({userAccessToken:at})});if(!d?.ok)console.log('line 연결 끊기',r.status,d?.status)}catch(e){console.log('line 연결 끊기',e.name)}return true}}};
+async function login(by,q,env,origin){const s=SITES[by];
   const{code,nonce,leave}=await q.json().catch(()=>null)||{};
   if(typeof code!='string'||!code||code.length>1000||typeof nonce!='string'||nonce.length<16||nonce.length>100||leave!=null&&typeof leave!='string')throw new No(400,'bad-request');
-  const r=await fetch((env.KAKAO_AUTH||'https://kauth.kakao.com')+'/oauth/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded;charset=utf-8'},body:new URLSearchParams({grant_type:'authorization_code',client_id:env.KAKAO_KEY,client_secret:env.KAKAO_SECRET,redirect_uri:origin+'/',code})}),k=await r.json().catch(()=>({}));
-  if(!r.ok){console.log('kakao',r.status,k.error_code||k.error);throw new No(401,'kakao-refused')}
-  // 카카오 서버에서 직접 받은 것이라 서명 대신 보낸 곳, 받는 앱, 시간, 이번 로그인의 표시를 확인한다
+  const r=await form(s.token(env),{grant_type:'authorization_code',client_id:env[s.key],client_secret:env[s.secret],redirect_uri:origin+'/',code}),k=await r.json().catch(()=>({}));
+  if(!r.ok){console.log(by,r.status,k.error_code||k.error);throw new No(401,by+'-refused')}
+  // 그쪽 서버에서 직접 받은 것이라 서명 대신 보낸 곳, 받는 앱, 시간, 이번 로그인의 표시를 확인한다
   if(!k.id_token){console.log('OpenID Connect가 꺼져 있어요');throw new No(500,'no-id-token')}
-  const c=read(k.id_token);if(c.iss!='https://kauth.kakao.com'||c.aud!=env.KAKAO_KEY||!c.sub||c.exp*1000<Date.now()||c.nonce!==nonce)throw new No(401,'bad-token');
-  const uid=await userId(c.sub,env.ID_SALT);
-  // 탈퇴: 지금 계정이 맞을 때만 카카오와의 연결도 끊는다
-  if(leave){if(leave!=uid)throw new No(409,'other-account');const u=await fetch((env.KAKAO_API||'https://kapi.kakao.com')+'/v1/user/unlink',{method:'POST',headers:{authorization:'Bearer '+k.access_token}});if(!u.ok)throw new No(502,'unlink-failed')}
+  const c=read(k.id_token);if(c.iss!=s.iss||c.aud!=env[s.key]||!c.sub||!(c.exp*1000>Date.now())||c.nonce!==nonce)throw new No(401,'bad-token');
+  const uid=await userId(c.sub,env.ID_SALT,by);
+  // 탈퇴: 지금 계정이 맞을 때만 그쪽과의 연결도 끊는다
+  if(leave){if(leave!=uid)throw new No(409,'other-account');if(!await s.cut(k.access_token,env))throw new No(502,'unlink-failed')}
   return{token:await ticket(uid,env.FIREBASE_KEY)}}
 
 // ---- 카카오 쪽에서 연결을 끊었을 때
@@ -57,8 +67,8 @@ async function forget(uid,when,env){
   if(env.FIREBASE_DB){const db=async(method,path,body,q={})=>{const u=new URL(env.FIREBASE_DB);u.pathname=`/${path}.json`;u.searchParams.set('auth',s.idToken);for(const k in q)u.searchParams.set(k,q[k]);const r=await fetch(u,{method,body:body&&JSON.stringify(body)});if(!r.ok)throw new Error('db '+r.status);return r.json()},l=String(await db('GET','box/'+uid)||'').split(',').filter(x=>/^[0-9a-f]{32}$/.test(x));
     await Promise.all(l.map(id=>db('DELETE','tickets/'+id)));if(l.length)await db('DELETE','box/'+uid);
     // 채팅방에 쓴 글(js/chat.js), 접속 상태(js/online.js)와 방 초대(js/calls.js). 친구들의 칸에 있는 내 것과 내 칸
-    const said=Object.keys(await db('GET','chat/log',null,{orderBy:'"u"',equalTo:JSON.stringify(uid)})||{});
-    await db('PATCH','',{['online/'+uid]:null,['calls/'+uid]:null,['chat/last/'+uid]:null,...Object.fromEntries([...said.map(k=>'chat/log/'+k),...palsIn(pals,uid).flatMap(f=>[`online/${f}/${uid}`,`calls/${f}/${uid}`])].map(k=>[k,null]))})}
+    const said=(await Promise.all(['chat/log','chat/ja'].map(async r=>Object.keys(await db('GET',r,null,{orderBy:'"u"',equalTo:JSON.stringify(uid)})||{}).map(k=>r+'/'+k)))).flat();
+    await db('PATCH','',{['online/'+uid]:null,['calls/'+uid]:null,['chat/last/'+uid]:null,...Object.fromEntries([...said,...palsIn(pals,uid).flatMap(f=>[`online/${f}/${uid}`,`calls/${f}/${uid}`])].map(k=>[k,null]))})}
   await ask(root+':commit',{writes:[`${root}/users/${uid}`,`${root}/skins/${uid}`,`${root}/faces/${uid}`,...pals,...allBoards(GAMES).map(b=>`${root}/boards/${b}/scores/${uid}`)].map(d=>({delete:d}))});
   await post(auth+'delete'+k,{idToken:s.idToken})}
 
@@ -70,6 +80,6 @@ export default{async fetch(q,env){
   const origin=q.headers.get('origin')||'',ok=(env.ORIGINS||'').split(',').includes(origin),h={'content-type':'application/json','cache-control':'no-store',vary:'origin',...ok&&{'access-control-allow-origin':origin,'access-control-allow-methods':'POST','access-control-allow-headers':'content-type','access-control-max-age':'86400'}},send=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:h});
   if(!ok)return send({error:'origin'},403);
   if(q.method=='OPTIONS')return new Response(null,{status:204,headers:h});
-  if(q.method!='POST'||new URL(q.url).pathname!='/kakao')return send({error:'not-found'},404);
-  if(!ready(env))return send({error:'not-ready'},500);
-  try{return send(await login(q,env,origin))}catch(e){if(e instanceof No)return send({error:e.message},e.status);console.log('login',e?.name,e?.message);return send({error:'server'},500)}}};
+  const by=new URL(q.url).pathname.slice(1);if(q.method!='POST'||!Object.hasOwn(SITES,by))return send({error:'not-found'},404);
+  if(!ready(env)||!env[SITES[by].key]||!env[SITES[by].secret])return send({error:'not-ready'},500);
+  try{return send(await login(by,q,env,origin))}catch(e){if(e instanceof No)return send({error:e.message},e.status);console.log('login',e?.name,e?.message);return send({error:'server'},500)}}};

@@ -51,3 +51,4 @@
 .qbonus>span>b{display:block}.qlock .qpic{opacity:.75;display:grid;place-items:center;font:900 18px/1 var(--body);font-style:normal;color:#6b4d33}#center .qlock small{font-size:14px}#center .qwhen{margin:0 0 4px;font-size:15px;color:#5b3a1e}.qinv h3{margin-top:0}.qinv .cgo{width:100%;margin:10px 0 6px}.kquest .qsaved,.qbonus .qsaved{color:#1c5a1a;font-weight:900}
 
 .ktile.hid img,.kbig.hid{filter:brightness(0) drop-shadow(0 0 10px #ffcf33);opacity:.75}
+:root:lang(ja) .ktabs button{padding:0 4px;letter-spacing:-.02em}@media(max-width:345px){:root:lang(ja) .ktabs button{font-size:13px;padding:0 2px}}

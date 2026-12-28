@@ -1,5 +1,6 @@
 // 캐릭터 스킨의 목록과 규칙. 모습은 dress.js, 화면은 closet.js에 있다. 스킨은 모습만 바꾸고 게임 실력에는 영향이 없다.
 // 새 스킨은 SKINS에 한 줄, dress.js에 모습 하나를 더하고 tests에서 `node mock/art.js s_`로 그림을 만든다. 이름은 <캐릭터>_<이름>, 영어 소문자
+import {tr} from './lang.js';
 import {createPlan} from './farm/plan.js';
 import {bestKey,MODES} from './rules.js';
 import {dayOf} from './farm/sea.js';
@@ -7,30 +8,30 @@ import {PRIZE} from './quests.js';
 // 별사탕(candy.js)으로 팔 스킨과 값(별사탕 수). 지금은 시험 기간이라 모두 무료다. 있던 스킨도 여기에 적으면 유료로 바뀌고, 그전에 얻은 사람은 그대로 가진다.
 // 예) {tofu_king:20}. firestore.rules의 paid에도 똑같이 적어 게시해야 한다 (tests/skins.mjs가 확인). 결제가 이어지기 전에는 살 수 없다고 나온다
 export const PAID={};
-export const CHARS={tofu:'두부',mandu:'만두',chef:'셰프 두부',pang:'도시락',tok:'주먹밥',kimbap:'김밥',pancake:'팬케이크',shrimp:'새우',fridge:'푸딩'};
+export const CHARS={tofu:tr('두부'),mandu:tr('만두'),chef:tr('셰프 두부'),pang:tr('도시락'),tok:tr('주먹밥'),kimbap:tr('김밥'),pancake:tr('팬케이크'),shrimp:tr('새우'),fridge:tr('푸딩')};
 export const STAMPS=7,TIP=10;
-const base={tofu:'말랑말랑하고 잘 웃어요. 칼 소리가 나면 제일 먼저 달아나요.',mandu:'속이 꽉 찬 만두예요. 통통 튀는 배로 누구든 밀어내요.',chef:'두부인데 셰프예요. 모자가 구겨지는 것을 가장 싫어해요.',pang:'칸마다 맛있는 것이 가득해요. 뚜껑은 늘 어디 있는지 몰라요.',tok:'김 띠를 두른 동글동글 주먹밥이에요. 깨를 솔솔 뿌렸어요.',kimbap:'구르는 것이 제일 빨라요. 속 재료를 자랑하고 다녀요.',pancake:'폭신폭신 네 장을 쌓았어요. 버터가 미끄러질까 늘 조심해요.',shrimp:'튀김옷이 바삭해요. 뜨거운 것은 여전히 무서워해요.',fridge:'찰랑찰랑 커스터드 푸딩이에요. 셰프가 돌아보면 얼음이 돼요.'};
+const base={tofu:tr('말랑말랑하고 잘 웃어요. 칼 소리가 나면 제일 먼저 달아나요.'),mandu:tr('속이 꽉 찬 만두예요. 통통 튀는 배로 누구든 밀어내요.'),chef:tr('두부인데 셰프예요. 모자가 구겨지는 것을 가장 싫어해요.'),pang:tr('칸마다 맛있는 것이 가득해요. 뚜껑은 늘 어디 있는지 몰라요.'),tok:tr('김 띠를 두른 동글동글 주먹밥이에요. 깨를 솔솔 뿌렸어요.'),kimbap:tr('구르는 것이 제일 빨라요. 속 재료를 자랑하고 다녀요.'),pancake:tr('폭신폭신 네 장을 쌓았어요. 버터가 미끄러질까 늘 조심해요.'),shrimp:tr('튀김옷이 바삭해요. 뜨거운 것은 여전히 무서워해요.'),fridge:tr('찰랑찰랑 커스터드 푸딩이에요. 셰프가 돌아보면 얼음이 돼요.')};
 const s=(id,name,short,text,get)=>({id,char:id.split('_')[0],name,short,text,get});
 // get: 얻는 방법. stamp 출석 도장, best [게임, 난이도, 점수], count [세는 것, 몇 번], coin 한입타운 동전, free 상점에서 무료, month 그달의 퀘스트 선물(1~12월), invite 친구를 몇 명 초대하면 받는 히든 스킨(얻기 전에는 ???로 보인다)
 export const SKINS=[
-  s('tofu_bee','꿀벌 두부','꿀벌','꿀을 너무 좋아해서 꿀벌이 된 두부예요. 날개는 있지만 아직 날지는 못해요.',{best:['tofu','normal',800]}),
-  s('tofu_sleep','잠꾸러기 두부','잠꾸러기','잠자는 모자를 벗은 적이 없어요. 칼 소리에도 하품부터 해요.',{stamp:STAMPS}),
-  s('tofu_bean','검은콩 두부','검은콩','검은콩으로 만든 고소한 두부예요. 밭에서 갓 돋은 새싹이 자랑이에요.',{count:['reap',20]}),
-  s('tofu_straw','딸기우유 두부','딸기우유','딸기우유에 퐁당 빠졌다 나왔어요. 가까이 가면 달콤한 냄새가 나요.',{coin:800}),
-  s('tofu_king','임금님 두부','임금님','왕관이 무거워서 고개를 못 숙여요. 망토는 식탁보로 만들었대요.',{free:1}),
-  s('tofu_space','우주 비행사 두부','우주 비행사','달에서 콩을 심는 것이 꿈이에요. 헬멧 안에서는 자기 숨소리가 들려요.',{free:1}),
-  s('tofu_gold','황금 두부','황금','친구를 셋이나 데려와서 온몸이 반짝반짝해졌어요. 무겁지만 자랑하느라 쉬지 않아요.',{invite:3}),
-  s('mandu_kim','김치 만두','김치','매콤한 김치를 가득 넣었어요. 화난 것이 아니라 원래 얼굴이 빨개요.',{count:['mandu',10]}),
-  s('tok_run','운동회 주먹밥','운동회','빨간 머리띠를 두르면 힘이 솟아요. 달리기는 늘 꼴찌지만 응원은 일등이에요.',{count:['multi',5]}),
-  s('kimbap_cap','선장 김밥','선장','배는 없지만 모자는 있어요. 어디로 굴러가든 앞장서요.',{coin:1200}),
-  s('pancake_day','생일 팬케이크','생일','날마다 생일이라고 우겨요. 촛불은 바람이 불어도 안 꺼져요.',{free:1}),
-  s('shrimp_sun','여름휴가 새우','여름휴가','햇볕에 노릇노릇 익었어요. 밀짚모자를 쓰고 바다로 떠나는 중이에요.',{free:1}),
-  s('tofu_snow','눈사람 두부','눈사람','첫눈이 오면 제일 먼저 밖으로 나가요. 목도리는 두부 한 모보다 길어요.',{month:1}),
-  s('pancake_choco','초콜릿 팬케이크','초콜릿','누구에게 줄지 고민하다가 초콜릿이 다 녹아 버렸어요. 그래도 마음은 그대로예요.',{month:2}),
-  s('tok_bloom','벚꽃 주먹밥','벚꽃','소풍날만 기다리는 분홍 주먹밥이에요. 바람이 불면 꽃잎이 하나씩 붙어요.',{month:3})];
+  s('tofu_bee',tr('꿀벌 두부'),tr('꿀벌'),tr('꿀을 너무 좋아해서 꿀벌이 된 두부예요. 날개는 있지만 아직 날지는 못해요.'),{best:['tofu','normal',800]}),
+  s('tofu_sleep',tr('잠꾸러기 두부'),tr('잠꾸러기'),tr('잠자는 모자를 벗은 적이 없어요. 칼 소리에도 하품부터 해요.'),{stamp:STAMPS}),
+  s('tofu_bean',tr('검은콩 두부'),tr('검은콩'),tr('검은콩으로 만든 고소한 두부예요. 밭에서 갓 돋은 새싹이 자랑이에요.'),{count:['reap',20]}),
+  s('tofu_straw',tr('딸기우유 두부'),tr('딸기우유'),tr('딸기우유에 퐁당 빠졌다 나왔어요. 가까이 가면 달콤한 냄새가 나요.'),{coin:800}),
+  s('tofu_king',tr('임금님 두부'),tr('임금님'),tr('왕관이 무거워서 고개를 못 숙여요. 망토는 식탁보로 만들었대요.'),{free:1}),
+  s('tofu_space',tr('우주 비행사 두부'),tr('우주 비행사'),tr('달에서 콩을 심는 것이 꿈이에요. 헬멧 안에서는 자기 숨소리가 들려요.'),{free:1}),
+  s('tofu_gold',tr('황금 두부'),tr('황금'),tr('친구를 셋이나 데려와서 온몸이 반짝반짝해졌어요. 무겁지만 자랑하느라 쉬지 않아요.'),{invite:3}),
+  s('mandu_kim',tr('김치 만두'),tr('김치'),tr('매콤한 김치를 가득 넣었어요. 화난 것이 아니라 원래 얼굴이 빨개요.'),{count:['mandu',10]}),
+  s('tok_run',tr('운동회 주먹밥'),tr('운동회'),tr('빨간 머리띠를 두르면 힘이 솟아요. 달리기는 늘 꼴찌지만 응원은 일등이에요.'),{count:['multi',5]}),
+  s('kimbap_cap',tr('선장 김밥'),tr('선장'),tr('배는 없지만 모자는 있어요. 어디로 굴러가든 앞장서요.'),{coin:1200}),
+  s('pancake_day',tr('생일 팬케이크'),tr('생일'),tr('날마다 생일이라고 우겨요. 촛불은 바람이 불어도 안 꺼져요.'),{free:1}),
+  s('shrimp_sun',tr('여름휴가 새우'),tr('여름휴가'),tr('햇볕에 노릇노릇 익었어요. 밀짚모자를 쓰고 바다로 떠나는 중이에요.'),{free:1}),
+  s('tofu_snow',tr('눈사람 두부'),tr('눈사람'),tr('첫눈이 오면 제일 먼저 밖으로 나가요. 목도리는 두부 한 모보다 길어요.'),{month:1}),
+  s('pancake_choco',tr('초콜릿 팬케이크'),tr('초콜릿'),tr('누구에게 줄지 고민하다가 초콜릿이 다 녹아 버렸어요. 그래도 마음은 그대로예요.'),{month:2}),
+  s('tok_bloom',tr('벚꽃 주먹밥'),tr('벚꽃'),tr('소풍날만 기다리는 분홍 주먹밥이에요. 바람이 불면 꽃잎이 하나씩 붙어요.'),{month:3})];
 // 그달의 퀘스트 선물. 아직 없는 달이면 빈 글
 export const monthly=m=>SKINS.find(x=>x.get.month==m)?.id||'';
-const own=(o,k)=>Object.hasOwn(o,k),by=Object.fromEntries([...Object.keys(CHARS).map(c=>({id:c,char:c,name:'기본 '+CHARS[c],short:'기본',text:base[c],get:{base:1}})),...SKINS].map(x=>[x.id,x]));
+const own=(o,k)=>Object.hasOwn(o,k),by=Object.fromEntries([...Object.keys(CHARS).map(c=>({id:c,char:c,name:tr`기본 ${CHARS[c]}`,short:tr('기본'),text:base[c],get:{base:1}})),...SKINS].map(x=>[x.id,x]));
 // 아직 얻지 못한 히든 스킨은 이름과 모습을 숨긴다
 export const secret=(x,has)=>!!x.get.invite&&!has;
 export const skin=id=>own(by,id)?by[id]:null;
@@ -40,9 +41,9 @@ export const ALL=Object.keys(CHARS).flatMap(c=>[by[c],...SKINS.filter(x=>x.char=
 export const known=id=>typeof id=='string'&&own(by,id)?id:'';
 export const artOf=id=>`art/${id.includes('_')?'s':'f'}_${id}.webp`;
 export const wayOf=(x,paid=PAID)=>own(paid,x.id)?'paid':Object.keys(x.get)[0];
-const TITLE={tofu:'두부 살려!',mandu:'만두 밀치기'};
+const TITLE={tofu:tr('두부 살려!'),mandu:tr('만두 밀치기')};
 // 얻는 방법을 적은 글
-export function howOf(x,paid=PAID){const w=wayOf(x,paid),v=x.get[w],n=(+v||0).toLocaleString();return w=='paid'?`상점에서 별사탕 ${paid[x.id].toLocaleString()}개`:w=='base'?'처음부터 함께해요':w=='stamp'?`출석 도장 ${v}번 찍기`:w=='best'?`${TITLE[v[0]]} ${MODES[v[1]].n}에서 ${v[2].toLocaleString()}점 넘기`:w=='coin'?`상점에서 한입타운 동전 ${n}개`:w=='free'?'상점에서 무료로 받기':w=='month'?`${v}월 퀘스트 도장 모으기`:w=='invite'?`친구 ${v}명 초대하기`:v[0]=='reap'?`한입타운에서 작물 ${v[1]}개 거두기`:v[0]=='multi'?`친구와 함께 하기 ${v[1]}판`:`${TITLE[v[0]]} ${v[1]}판 하기`}
+export function howOf(x,paid=PAID){const w=wayOf(x,paid),v=x.get[w],n=(+v||0).toLocaleString();return w=='paid'?tr`상점에서 별사탕 ${paid[x.id].toLocaleString()}개`:w=='base'?tr('처음부터 함께해요'):w=='stamp'?tr`출석 도장 ${v}번 찍기`:w=='best'?tr`${TITLE[v[0]]} ${MODES[v[1]].n}에서 ${v[2].toLocaleString()}점 넘기`:w=='coin'?tr`상점에서 한입타운 동전 ${n}개`:w=='free'?tr('상점에서 무료로 받기'):w=='month'?tr`${v}월 퀘스트 도장 모으기`:w=='invite'?tr`친구 ${v}명 초대하기`:v[0]=='reap'?tr`한입타운에서 작물 ${v[1]}개 거두기`:v[0]=='multi'?tr`친구와 함께 하기 ${v[1]}판`:tr`${TITLE[v[0]]} ${v[1]}판 하기`}
 
 // ---- 저장: {own: {스킨: 얻은 날}, wear: {캐릭터: 스킨}, rep: 대표 캐릭터, at: 옷이나 대표를 바꾼 시각, n: {세는 것: 횟수}, stamp: [도장 수, 마지막 날]}
 const KEY='skins',int=(v,b=1e9)=>Number.isInteger(v)&&v>0?Math.min(v,b):0,obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{};
@@ -101,7 +102,7 @@ export function createSkins({store,account=null,wore=()=>{},clock=()=>account?.n
     // 도장을 찍는다. {coin} 또는 {skin}
     stamp(){const d=get();if(!stampable(d))return null;d.stamp=[d.stamp[0]+1,today()];const x=d.stamp[0]>=STAMPS&&SKINS.find(x=>wayOf(x,paid)=='stamp'&&!has(x.id,d));if(x)grant(d,x.id);else createPlan(store,clock).earn(TIP);put(d);return x?{skin:x.id}:{coin:TIP}},
     // 얻는다. 안 되면 까닭을 돌려준다
-    take(id){const x=skin(id),d=get(),w=x&&wayOf(x,paid);if(!x||has(id,d))return'이미 갖고 있어요.';if(w=='paid')return'별사탕 결제는 아직 준비하고 있어요.';if(w=='coin'){const why=createPlan(store,clock,endless()).pay(x.get.coin);if(why)return why}else if(w!='free'&&!ready(x,d))return'아직 조건을 채우지 못했어요.';grant(d,id);put(d);return''},
+    take(id){const x=skin(id),d=get(),w=x&&wayOf(x,paid);if(!x||has(id,d))return tr('이미 갖고 있어요.');if(w=='paid')return tr('별사탕 결제는 아직 준비하고 있어요.');if(w=='coin'){const why=createPlan(store,clock,endless()).pay(x.get.coin);if(why)return why}else if(w!='free'&&!ready(x,d))return tr('아직 조건을 채우지 못했어요.');grant(d,id);put(d);return''},
     nameOf:id=>skin(id)?.name||'',
     // 달 선물. 그달의 스킨이 없거나 이미 있으면 동전을 준다
     award(month){const id=monthly(month%12+1),d=get();if(!id||has(id,d)){createPlan(store,clock,endless()).earn(PRIZE);return{coin:PRIZE}}grant(d,id);put(d);return{skin:id}},

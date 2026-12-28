@@ -1,7 +1,7 @@
 # 로그인 켜는 순서
 
 로그인 기능은 `js/config.js`의 `login`이 `null`인 동안 꺼져 있습니다. 아래를 마치고 값을 넣으면 켜집니다.
-비밀값 세 개(카카오 클라이언트 시크릿, Firebase 열쇠 파일, ID_SALT)는 **채팅, 저장소, 메모에 적지 않습니다.** Cloudflare에만 넣습니다.
+비밀값 네 개(카카오 클라이언트 시크릿, 라인 채널 시크릿, Firebase 열쇠 파일, ID_SALT)는 **채팅, 저장소, 메모에 적지 않습니다.** Cloudflare에만 넣습니다.
 
 ## 1. 구글 로그인 켜기 (2분)
 
@@ -63,6 +63,31 @@ https://hanip-login.hanipgame.workers.dev/kakao/events
 
 `js/rules.js`(시즌), `js/social.js`(친구 자료), 게임 목록을 바꾸면 `server/worker.js`의 `GAMES`를 맞추고 확인 서버도 다시 올립니다: `npx --yes wrangler@4 deploy`
 
+## 라인 로그인 켜기 (10분)
+
+코드는 들어 있고, `js/config.js`의 `line.key`가 비어 있는 동안 단추가 나오지 않습니다. 가입, 약관 동의, 채널 만들기는 직접 합니다.
+
+1. [LINE Developers 콘솔](https://developers.line.biz/console/)에 라인 계정으로 들어가 개발자 이름과 이메일을 적습니다.
+2. **Create a new provider**를 누르고 이름을 적습니다. 로그인할 때 사용자에게 보이는 운영자 이름입니다. 채널은 나중에 다른 provider로 옮길 수 없습니다.
+3. **Create a LINE Login channel**을 고르고 이렇게 적습니다.
+   - Region to provide the service: **Japan** (만들 때만 고를 수 있습니다)
+   - Channel name: `ひとくちゲーム` (LINE이라는 말은 넣을 수 없습니다)
+   - App types: **Web app**
+   - Privacy policy URL: `https://mini-bddfc.web.app/privacy_ja.html`, Terms of use URL: `https://mini-bddfc.web.app/terms_ja.html`
+4. **LINE Login** 탭의 **Callback URL**에 아래를 그대로 넣습니다. 끝의 `/`까지 같아야 합니다.
+
+   ```
+   https://mini-bddfc.web.app/
+   ```
+
+5. **Basic settings**의 **Channel ID**는 공개되는 값이라 알려줘도 됩니다. `js/config.js`의 `line.key`와 `server/wrangler.toml`의 `LINE_KEY`에 똑같이 넣습니다.
+6. 같은 화면의 **Channel secret**은 알려주지 않습니다. `server` 폴더에서 `npx --yes wrangler@4 secret put LINE_SECRET`을 하고 직접 붙여넣습니다.
+7. 확인 서버를 올리고(`npx --yes wrangler@4 deploy`) 사이트를 올립니다. 처음에는 **Developing**이라 만든 사람만 로그인할 수 있습니다. 로그인과 탈퇴를 해 본 다음 **Published**로 바꿉니다. 되돌릴 수 없습니다.
+
+- 라인은 사용자가 라인 설정에서 연결을 끊어도 알려주지 않습니다. 그래서 자료를 지우려면 게임에서 탈퇴해야 하고, 개인정보 안내에도 그렇게 적었습니다.
+- 탈퇴하면 라인의 연결도 끊습니다. 채널을 만든 뒤 처음 탈퇴할 때 Cloudflare 기록에 `line 연결 끊기`가 남는지 확인합니다. 남으면 라인 쪽 연결만 남은 것이고 우리 자료는 지워집니다.
+- 공식 라인 그림은 [버튼 안내](https://developers.line.biz/en/docs/line-login/login-button/)에서 받은 파일만 쓸 수 있어서 지금은 글만 있습니다.
+
 ## 6. 켜기
 
 1. `js/config.js`의 `login`에 REST API 키와 서버 주소를 넣습니다.
@@ -73,8 +98,8 @@ https://hanip-login.hanipgame.workers.dev/kakao/events
 
 - `js/account.js`: 로그인과 저장. `store`에 적힌 닉네임, 최고 기록, 한입타운이 바뀌면 2.5초 뒤 `users/<사용자 번호>`로 올립니다. 두 기기가 엇갈리면 서버의 한입타운이 이기고, 기록은 높은 쪽이 남습니다.
 - `js/login.js`, `login.css`: 로그인 창과 내 정보 창.
-- `server/worker.js`: 카카오 확인 서버. 아무것도 저장하지 않습니다.
-- 카카오와 구글은 서로 다른 계정입니다. 나중에 이으려면 구글은 Firebase의 계정 연결로, 카카오는 확인 서버에 회원과 사용자 번호의 짝을 저장해서 할 수 있습니다.
+- `server/worker.js`: 카카오와 라인 확인 서버. 아무것도 저장하지 않습니다.
+- 카카오, 구글, 라인은 서로 다른 계정입니다. 나중에 이으려면 구글은 Firebase의 계정 연결로, 카카오는 확인 서버에 회원과 사용자 번호의 짝을 저장해서 할 수 있습니다.
 - 함께 하기의 방은 로그인과 상관없이 기기마다 익명으로 들어갑니다. 그래서 Firebase의 익명 로그인은 끄지 않습니다.
 - 한입타운 값 자체를 고쳐 보내는 것은 막지 않습니다. 한입타운 동전으로 남과 겨루게 되면 서버에서 계산해야 합니다.
 

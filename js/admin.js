@@ -10,7 +10,7 @@ import {CROPS,CATS,THINGS,LANDS,GIFT,FIELDS,MAX} from './farm/plan.js?a';
 import {tester} from './testers.js?a';
 import {rude,tidy,learn,cleanWord} from './words.js?a';
 import {WORDS} from './badwords.js?a';
-import {read as chatRead} from './chat.js?a';
+import {read as chatRead,ROOMS} from './chat.js?a';
 import {TOGETHER} from './site.js?a';
 import {dayOf} from './stats.js?a';
 import {watch,LIMITS} from './watch.js?a';
@@ -32,7 +32,7 @@ const send=(method,path,v)=>live(path,{},{method,...v!==undefined&&{body:JSON.st
 const root=`projects/${cfg.projectId}/databases/(default)/documents`,FS=(cfg.firestore||'https://firestore.googleapis.com')+'/v1/'+root;
 const PAGES=5;async function users(){const l=[];let next='',i=0;do{const u=new URL(FS+'/users');u.searchParams.set('pageSize','300');for(const f of['nick','farm','best'])u.searchParams.append('mask.fieldPaths',f);if(next)u.searchParams.set('pageToken',next);const r=await call(u,{headers:{authorization:'Bearer '+await token()}});l.push(...r.documents||[]);next=r.nextPageToken}while(next&&++i<PAGES);
   const out=await Promise.all(l.map(async d=>{const f=d.fields||{},uid=d.name.split('/').pop(),farm=f.farm?.stringValue||'';let x=null;try{x=farm&&JSON.parse(farm)}catch{}
-    return{uid,nick:clean(f.nick?.stringValue),by:/^k[0-9a-f]{32}$/.test(uid)?'카카오':'구글',made:Date.parse(d.createTime),saved:Date.parse(d.updateTime),coins:+x?.coins||0,items:x?.items?.length||0,best:Object.keys(f.best?.mapValue?.fields||{}).length,broken:!!farm&&!(x&&Array.isArray(x.items)),tester:await tester(uid)}}));
+    return{uid,nick:clean(f.nick?.stringValue),by:/^k[0-9a-f]{32}$/.test(uid)?'카카오':/^l[0-9a-f]{32}$/.test(uid)?'라인':'구글',made:Date.parse(d.createTime),saved:Date.parse(d.updateTime),coins:+x?.coins||0,items:x?.items?.length||0,best:Object.keys(f.best?.mapValue?.fields||{}).length,broken:!!farm&&!(x&&Array.isArray(x.items)),tester:await tester(uid)}}));
   out.more=!!next;return out.sort((a,b)=>b.made-a.made)}
 const boards=()=>Promise.all(games.flatMap(g=>Object.keys(MODES).map(async m=>{const r=await call(`${FS}/boards/${board(g.id,m)}:runQuery`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:5}})});
   return{id:g.id,title:g.title,mode:MODES[m].n,top:TOP[g.id],list:r.filter(x=>x.document).map(({document:{fields:f}})=>({nick:clean(f.nick?.stringValue),score:+f.score?.integerValue||0}))}})));
@@ -42,7 +42,7 @@ const DEAD=6*36e5,EMPTY=6e5,dead=x=>D.at-x.created>DEAD||!x.people&&D.at-x.creat
 async function rooms(){D.at=Date.now();const l=Object.keys(await live('rooms',{shallow:'true'})||{}).slice(0,200),R=(await Promise.all(l.map(async code=>{const[m,p]=await Promise.all([live(`rooms/${code}/meta`),live(`rooms/${code}/players`)]);const P=Object.values(p||{}).filter(Boolean),host=P.find(x=>x.uid==m?.host);return m?{code,by:clean(m.by||host?.nick||P[0]?.nick),names:P.map(x=>clean(x.nick)),game:games.find(g=>g.id==m.game)?.title||'?',mode:MODES[m.mode]?.n||'?',play:m.state=='play',created:m.created,people:P.length}:{code,by:'',names:[],game:'?',mode:'?',created:0,people:0}}))).sort((a,b)=>b.created-a.created),gone=R.filter(dead);
   if(gone.length)try{await shut(gone.map(x=>x.code));swept+=gone.length;return R.filter(x=>!dead(x))}catch(e){console.warn('sweep',e.message)}return R}
 const words=async()=>{const l=Object.entries(await live('words')||{}).map(([id,x])=>({id,w:clean(x.w)})).sort((a,b)=>a.w.localeCompare(b.w,'ko'));learn(l.map(x=>x.w));return l};
-const chat=async()=>{const[l,b]=await Promise.all([live('chat/log',{orderBy:'"t"',limitToLast:'100'}),live('chat/ban')]);return{list:chatRead(l).map(m=>({...m,x:tidy(m.x)})).reverse(),raw:l||{},ban:Object.entries(b||{}).map(([u,x])=>({u,n:clean(x.n),t:x.t}))}};
+const chat=async()=>{const q={orderBy:'"t"',limitToLast:'100'},[l,j,b]=await Promise.all([live(ROOMS.ko,q),live(ROOMS.ja,q),live('chat/ban')]),row=(o,r)=>chatRead(o).map(m=>({...m,x:tidy(m.x),r}));return{list:[...row(l,'ko'),...row(j,'ja')].sort((a,b)=>b.t-a.t),raw:{...l,...j},ban:Object.entries(b||{}).map(([u,x])=>({u,n:clean(x.n),t:x.t}))}};
 const errors=async()=>Object.entries(await live('errors',{orderBy:'"t"',limitToLast:'200'})||{}).map(([id,x])=>({id,...x})).sort((a,b)=>b.t-a.t);
 const days=async()=>await live('stats',{orderBy:'"$key"',limitToLast:'30'})||{};
 // 문의. 마지막 글에서 1년이 지난 것은 개인정보 안내에 적은 대로 여기서 지운다
@@ -83,7 +83,7 @@ const VIEW={
     f.onsubmit=e=>{e.preventDefault();if(!d.t.trim()||!d.x.trim()){why.textContent='제목과 내용을 모두 적어 주세요';return}act(b,why,'notices',async()=>{await send('PUT','notices/'+Date.now(),{t:d.t.trim(),x:d.x.trim()});delete drafts.notice})};
     return[el('h2','','새 공지'),note('올리면 모든 사람이 고객센터의 공지사항에서 바로 볼 수 있어요.'),f,el('h2','',`올린 공지 ${n0(D.notices.length)}개`),...D.notices.length?D.notices.map(n=>{const why=bad();return el('div','box err',el('b','',clean(n.t)),note(when(+n.id)),el('p','',clean(n.x)),why,twice('지우기',b=>act(b,why,'notices',()=>send('DELETE','notices/'+n.id))))}):[el('p','box','아직 없어요')]]},
   chat(){if(!D.chat)return[el('p','box',FAIL)];const{list,ban,raw}=D.chat,no=new Set(ban.map(x=>x.u));
-    return[el('h2','',`채팅방의 최근 글 ${n0(list.length)}개`),note('비속어는 가려서 보여요. 글은 사흘이 지나면 지워져요. "막기"를 누른 사람은 채팅방에 글을 쓸 수 없어요.'),...list.length?list.map(m=>{const why=bad(),x=el('div','box err',el('b','',m.n),note(when(m.t)+(no.has(m.u)?' · 막은 사람':'')),el('p','',m.x));if(clean(raw[m.id]?.x)!=m.x)x.append(el('details','',el('summary','','원래 글 보기'),el('p','',clean(raw[m.id]?.x))));x.append(why,el('div','pick',twice('글 지우기',b=>act(b,why,'chat',()=>send('DELETE','chat/log/'+m.id))),...no.has(m.u)?[]:[twice('이 사람 막기',b=>act(b,why,'chat',()=>send('PUT','chat/ban/'+m.u,{n:m.n,t:Date.now()})),'정말 막을까요?')]));return x}):[el('p','box','아직 글이 없어요')],
+    return[el('h2','',`채팅방의 최근 글 ${n0(list.length)}개`),note('비속어는 가려서 보여요. 글은 사흘이 지나면 지워져요. "막기"를 누른 사람은 채팅방에 글을 쓸 수 없어요.'),...list.length?list.map(m=>{const why=bad(),x=el('div','box err',el('b','',m.n),note(when(m.t)+(m.r=='ja'?' · 일본어 방':'')+(no.has(m.u)?' · 막은 사람':'')),el('p','',m.x));if(clean(raw[m.id]?.x)!=m.x)x.append(el('details','',el('summary','','원래 글 보기'),el('p','',clean(raw[m.id]?.x))));x.append(why,el('div','pick',twice('글 지우기',b=>act(b,why,'chat',()=>send('DELETE',ROOMS[m.r]+'/'+m.id))),...no.has(m.u)?[]:[twice('이 사람 막기',b=>act(b,why,'chat',()=>send('PUT','chat/ban/'+m.u,{n:m.n,t:Date.now()})),'정말 막을까요?')]));return x}):[el('p','box','아직 글이 없어요')],
       el('h2','',`막은 사람 ${n0(ban.length)}명`),...ban.length?ban.map(x=>{const why=bad(),b=el('button','','풀어 주기');b.type='button';b.onclick=()=>act(b,why,'chat',()=>send('DELETE','chat/ban/'+x.u));return el('div','box err',el('b','',x.n||'이름 없음'),note(when(x.t)+'에 막음'),why,b)}):[el('p','box','없어요')]]},
   words(){if(!D.words)return[el('p','box',FAIL)];const d=drafts.word??={t:'',x:''},t=el('input'),why=bad(),b=el('button','main','사전에 더하기'),f=el('form','box write',t,why,b),base=WORDS.map(x=>Array.isArray(x)?x[0]:x);t.value=d.t;t.maxLength=20;t.placeholder='가릴 말';t.setAttribute('aria-label','가릴 말');t.oninput=()=>{d.t=t.value};
     f.onsubmit=e=>{e.preventDefault();const w=cleanWord(d.t);if([...w].length<2){why.textContent='두 글자 이상 적어 주세요. 한 글자는 멀쩡한 말도 가려요';return}if(base.includes(w)||D.words.some(x=>x.w==w)){why.textContent='이미 사전에 있어요';return}act(b,why,'words',async()=>{await send('PUT','words/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6).padEnd(4,'0'),{w});delete drafts.word})};
@@ -99,7 +99,7 @@ const VIEW={
       el('h2','','한입타운 작물'),table(['작물','씨앗 값','받는 동전','자라는 시간'],Object.values(CROPS).map(c=>[c.name,n0(c.cost),n0(c.pay),c.min<60?c.min+'분':c.min/60+'시간']),[1,2,3]),
       el('h2','','한입타운 물건 값'),table(['종류','물건과 값'],CATS.map(([k,t])=>[t,Object.values(THINGS).filter(x=>x.c==k).map(x=>`${x.name} ${x.cost}`).join(', ')])),
       el('h2','','땅 넓히기'),table(['크기','값'],LANDS.map(([n,c,d=n])=>[`${n}×${d}칸`,n0(c)]),[1]),
-      el('h2','','그 밖의 값'),table(['이름','값'],[['게임마다 하루 첫 판 선물',`동전 ${GIFT}`],['밭 개수 한도',FIELDS],['한입타운 물건 한도',MAX],['함께 하기 버전',TOGETHER],['순위 시즌',board('x','easy').split('-').pop()],['로그인',[cfg.login?.kakao&&'카카오',cfg.login?.google&&'구글'].filter(Boolean).join(', ')||'꺼짐']],[1])]}};
+      el('h2','','그 밖의 값'),table(['이름','값'],[['게임마다 하루 첫 판 선물',`동전 ${GIFT}`],['밭 개수 한도',FIELDS],['한입타운 물건 한도',MAX],['함께 하기 버전',TOGETHER],['순위 시즌',board('x','easy').split('-').pop()],['로그인',[cfg.login?.kakao&&'카카오',cfg.login?.google&&'구글',cfg.login?.line?.key&&'라인'].filter(Boolean).join(', ')||'꺼짐']],[1])]}};
 // 쓰던 글은 화면을 다시 그려도 남는다
 const drafts={},bad=()=>{const p=el('p','bad');p.setAttribute('role','alert');return p};
 function area(d,max,label){const x=el('textarea');x.rows=4;x.maxLength=max;x.value=d.x;x.setAttribute('aria-label',label);x.oninput=()=>{d.x=x.value};return x}

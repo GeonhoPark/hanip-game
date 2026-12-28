@@ -2,24 +2,25 @@
 // 풍경과 캐릭터는 square.js가 3D로 그리고, 여기 있는 칸(li)은 그 위의 이름표와 말풍선, 누르는 자리다. 3D를 못 쓰면 얼굴 그림이 대신 나온다.
 // 경기 때 위치를 보내는 live/<자리> 칸을 같이 쓴다. 움직이는 내내 보내지 않고 갈 곳만 보내서 데이터를 거의 쓰지 않는다.
 //   L,x,y,점프 시각,찌른 시각,찌른 자리,말한 시각,말   (x,y는 0~1. 'L'로 시작해서 match.js는 이 글을 무시한다)
+import {tr,later} from './lang.js';
 import {COLORS} from './match.js';
 import {tidy} from './words.js';
 import {known,artOf} from './skins.js';
 // 대표 캐릭터를 정하지 않은 사람은 자리마다 정해진 캐릭터로 나온다
 const SEAT=['tofu','egg','kimbap','tteok','pancake','shrimp','mandu','tok'];
-const SPEED=190,SAY=5000,MAX=30,GAP=140,R=50,LOW=44,HELLO='바닥을 누르면 걷고, 나를 누르면 점프!';
+const SPEED=190,SAY=5000,MAX=30,GAP=140,R=50,LOW=44,HELLO=tr('바닥을 누르면 걷고, 나를 누르면 점프!');
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),home=s=>[s%4/3,s<4?.85:.08];
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 export const cleanSay=s=>tidy([...String(s??'').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,' ').replace(/\s+/g,' ').trim()].slice(0,MAX).join('').trim());
 // 모르는 사람과 만나는 빠른 시작 방에서는 정해진 말만 주고받는다. 다른 말은 받아도 보여주지 않는다
-export const CALLS=['안녕하세요!','반가워요!','잘 부탁해요!','잘했어요!','아깝다!','한 판 더 해요!'];
+export const CALLS=[later('안녕하세요!'),later('반가워요!'),later('잘 부탁해요!'),later('잘했어요!'),later('아깝다!'),later('한 판 더 해요!')];
 export function createYard(room){const calm=!!room.meta?.quick;
-  const el=h('div','yardbox'),ul=h('ul','yard'),form=h('form','say'),input=h('input'),ok=h('button','','보내기'),hint=h('p','yhint'),field=h('div','yfield'),log=h('div','sr'),bg=h('div','ybg');
+  const el=h('div','yardbox'),ul=h('ul','yard'),form=h('form','say'),input=h('input'),ok=h('button','',tr('보내기')),hint=h('p','yhint'),field=h('div','yfield'),log=h('div','sr'),bg=h('div','ybg');
   // hushed: 내가 가린 사람. said: 신고할 때 함께 보낼 마지막 말
-  const hushed=new Set(),said={},nameOf=p=>hushed.has(p.uid)?'가린 사람':p.nick;
+  const hushed=new Set(),said={},nameOf=p=>hushed.has(p.uid)?tr('가린 사람'):p.nick;
   const who={};let active=false,raf=0,last=0,sent=0,timer=0,talked=0,nth=0,me={hop:0,poke:0,to:0,say:0,text:''};
-  ul.tabIndex=0;ul.setAttribute('aria-label','놀이터. 화살표 키로 움직이고 스페이스로 점프해요');input.id='rsay';input.maxLength=60;input.autocomplete='off';input.enterKeyHint='send';input.placeholder='친구에게 한마디';input.setAttribute('aria-label','채팅');log.setAttribute('role','log');log.setAttribute('aria-label','채팅 기록');
-  if(calm){form.classList.add('calls');for(const t of CALLS){const b=h('button','',t);b.type='button';b.onclick=()=>talk(t);form.append(b)}}else form.append(input,ok);hint.setAttribute('role','status');field.append(ul,hint);el.append(field,form,log);
+  ul.tabIndex=0;ul.setAttribute('aria-label',tr('놀이터. 화살표 키로 움직이고 스페이스로 점프해요'));input.id='rsay';input.maxLength=60;input.autocomplete='off';input.enterKeyHint='send';input.placeholder=tr('친구에게 한마디');input.setAttribute('aria-label',tr('채팅'));log.setAttribute('role','log');log.setAttribute('aria-label',tr('채팅 기록'));
+  if(calm){form.classList.add('calls');for(const t of CALLS){const b=h('button','',tr(t));b.type='button';b.onclick=()=>talk(t);form.append(b)}}else form.append(input,ok);hint.setAttribute('role','status');field.append(ul,hint);el.append(field,form,log);
   // 놀이터 위쪽 한 줄 안내. 처음 움직이면 사라진다
   let hid=0;const note=(t,ms=4000)=>{clearTimeout(hid);hint.textContent=t;hint.hidden=false;hid=setTimeout(()=>hint.hidden=true,ms)};note(HELLO,8000);
   // 여럿이 좁은 놀이터에 모이면 캐릭터가 작아지고 위쪽까지 쓴다
@@ -46,7 +47,7 @@ export function createYard(room){const calm=!!room.meta?.quick;
     if(n[3]!=p.poke){p.poke=n[3];if(fresh(n[3],2500))who[n[4]]?.act?.poke()}
     if(n[5]!=p.say){p.say=n[5];const t=cleanSay(a.slice(7).join(','));if(t&&(!calm||CALLS.includes(t))&&fresh(n[5],SAY))bubble(+s,t)}wake()}
   // 다른 사람이 쓴 글자라서 textContent로만 넣는다
-  function bubble(s,t){const p=who[s];if(!p)return;said[p.uid]=t;if(hushed.has(p.uid))return;clearTimeout(p.off);p.nth=++nth;p.say1.textContent=t;p.say1.hidden=false;p.say1.style.animation='none';void p.say1.offsetWidth;p.say1.style.animation='';p.act?.hop(.5);place(p);const l=h('p','',`${p.nick}: ${t}`);log.append(l);while(log.children.length>20)log.firstChild.remove();p.off=setTimeout(()=>{p.say1.hidden=true;place(p)},SAY)}
+  function bubble(s,t){const p=who[s];if(!p)return;if(CALLS.includes(t))t=tr(t);said[p.uid]=t;if(hushed.has(p.uid))return;clearTimeout(p.off);p.nth=++nth;p.say1.textContent=t;p.say1.hidden=false;p.say1.style.animation='none';void p.say1.offsetWidth;p.say1.style.animation='';p.act?.hop(.5);place(p);const l=h('p','',`${p.nick}: ${t}`);log.append(l);while(log.children.length>20)log.firstChild.remove();p.off=setTimeout(()=>{p.say1.hidden=true;place(p)},SAY)}
   // ---- 그리기
   function place(p){const W=ul.clientWidth,H=ul.clientHeight;if(!W)return;const x=R+p.x*(W-2*R),y=TOP+p.y*(H-TOP-LOW);p.li.style.transform=`translate(${x}px,${y}px)`;p.li.style.zIndex=p.say1.hidden?Math.round(y):1000+p.nth;
     const big=BIG*(.8+p.y*.26);p.li.style.setProperty('--b',big+'px');if(p.act){const r=ul.getBoundingClientRect(),b=bg.getBoundingClientRect();sq.put(p.act,r.left-b.left+x,r.top-b.top+y,big,p.dir)}if(!p.say1.hidden){const w=p.say1.offsetWidth/2,d=cl(x,w+4,Math.max(w+4,W-w-4))-x;p.say1.style.setProperty('--dx',d+'px')}}
@@ -69,7 +70,7 @@ export function createYard(room){const calm=!!room.meta?.quick;
   return{el,bg,note,said,hushed:u=>hushed.has(u),
     hush(u,on){on?hushed.add(u):hushed.delete(u);for(const p of Object.values(who))if(p.uid==u){p.say1.hidden=true;p.li.querySelector('b').textContent=nameOf(p)}},
     update(){const ps=room.players;const many=Object.keys(ps).length>4;ul.classList.toggle('many',many);fit();for(const s in who)if(ps[s]?.uid!=who[s].uid)part(s);
-      for(const s in ps){const p=ps[s],o=who[s]||join(+s,p),host=p.uid==room.meta.host,k=host||p.ready;o.nick=p.nick;o.li.querySelector('b').textContent=nameOf(p);const t=o.li.querySelector('small');t.textContent=(+s==room.slot?'나, ':'')+(host?'방장':p.ready?(many?'준비!':'준비 완료!'):many?'대기 중':'기다리는 중');t.className=k?'ok':'';if(k&&o.was===false)o.act?.hop();o.was=!!k;place(o)}
+      for(const s in ps){const p=ps[s],o=who[s]||join(+s,p),host=p.uid==room.meta.host,k=host||p.ready;o.nick=p.nick;o.li.querySelector('b').textContent=nameOf(p);const t=o.li.querySelector('small');t.textContent=(+s==room.slot?tr('나, '):'')+(host?tr('방장'):p.ready?(many?tr('준비!'):tr('준비 완료!')):many?tr('대기 중'):tr('기다리는 중'));t.className=k?'ok':'';if(k&&o.was===false)o.act?.hop();o.was=!!k;place(o)}
       if(!active){active=true;room.onLive=hear;for(const s in room.last)if(s!=room.slot)hear(s,room.last[s]);push();wake()}},
     // 경기가 시작되면 live 칸을 경기에 넘긴다
     stop(){active=false;drag=null;clearTimeout(timer);timer=0;cancelAnimationFrame(raf);raf=0;input.blur()},

@@ -2,17 +2,18 @@
 // BASE: 모든 게임의 기본값. TUNE: 특정 게임만 다르게 할 값. all은 모든 난이도에, easy/normal/hard는 그 난이도에만 덮어쓴다 (적은 것만 바뀐다)
 //   power/event/bonus/prank: 종류별 기본값. 아이템 id로 적으면 그 아이템만 바뀐다. 예) kimbap:{hard:{oil:{last:3}}}
 //   every: 나오는 간격(초), spread: 간격의 흔들림(±초), first: 첫 등장(초), last: 효과 지속(초), uses: 시간 대신 쓰는 횟수, life: 안 먹으면 사라지는 시간(초), cap: 횟수로 쓰는 아이템도 이 시간(초)이 지나면 끝난다, even: true면 뒤처진 사람도 똑같이 받는다
+import {tr} from './lang.js';
 const BASE={
-  easy:{n:'Easy',d:'느긋하게 익히기 좋아요.',sp:.82,power:{every:15,last:6},event:{every:45,last:7},bonus:{every:22},prank:{every:18,first:14,last:5}},
-  normal:{n:'Normal',d:'적당히 바쁜 주방이에요.',sp:1,power:{every:20,last:5},event:{every:36,last:7},bonus:{every:29},prank:{every:18,first:14,last:5}},
-  hard:{n:'Hard',d:'주문이 밀린 주방! 아주 빨라요.',sp:1.25,power:{every:28,last:4},event:{every:28,last:7},bonus:{every:40},prank:{every:18,first:14,last:5}}};
+  easy:{n:'Easy',d:tr('느긋하게 익히기 좋아요.'),sp:.82,power:{every:15,last:6},event:{every:45,last:7},bonus:{every:22},prank:{every:18,first:14,last:5}},
+  normal:{n:'Normal',d:tr('적당히 바쁜 주방이에요.'),sp:1,power:{every:20,last:5},event:{every:36,last:7},bonus:{every:29},prank:{every:18,first:14,last:5}},
+  hard:{n:'Hard',d:tr('주문이 밀린 주방! 아주 빨라요.'),sp:1.25,power:{every:28,last:4},event:{every:28,last:7},bonus:{every:40},prank:{every:18,first:14,last:5}}};
 const TUNE={
   // aim: 조준 시간, lock: 멈추는 시간, sweep: 베기 속도, from: 시작 단계, dual: 쌍칼 단계
   tofu:{
     all:{bean:{life:7},ice:{uses:1,cap:10,even:true,life:7},chili:{life:7,last:8},dark:{last:7.5}},
-    easy:{d:'칼 하나로 천천히 시작해요.',aim:1,lock:1,sweep:1,from:0,dual:99,bean:{every:22,spread:4,first:10.8}},
-    normal:{d:'더 빨라지고, 24초부터 쌍칼 등장!',aim:.86,lock:.9,sweep:1.15,from:1,dual:3,bean:{every:29,spread:5,first:14.4}},
-    hard:{d:'처음부터 쌍칼로 십자 썰기까지!',aim:.72,lock:.78,sweep:1.3,from:3,dual:0,bean:{every:40,spread:6,first:20.4}}},
+    easy:{d:tr('칼 하나로 천천히 시작해요.'),aim:1,lock:1,sweep:1,from:0,dual:99,bean:{every:22,spread:4,first:10.8}},
+    normal:{d:tr('더 빨라지고, 24초부터 쌍칼 등장!'),aim:.86,lock:.9,sweep:1.15,from:1,dual:3,bean:{every:29,spread:5,first:14.4}},
+    hard:{d:tr('처음부터 쌍칼로 십자 썰기까지!'),aim:.72,lock:.78,sweep:1.3,from:3,dual:0,bean:{every:40,spread:6,first:20.4}}},
   // 한 판이 짧은 게임은 조금 일찍 나온다
   egg:{all:{butter:{first:7},stomp:{first:18,last:5.4}}},
   kimbap:{all:{rain:{last:5}}},
@@ -24,20 +25,20 @@ const TUNE={
   shrimp:{all:{coat:{uses:1},gold:{every:22,first:11},late:{from:90,thin:.0015,fast:.006}},easy:{late:{from:60,thin:.002,fast:.01}}},
   // foes: 처음 만두 수(from), 가장 많을 때(most), 하나씩 느는 간격 초(every), chase: 나를 노리는 정도, rush: 돌진하는 정도, push: 미는 힘, wind: 돌진하기 전에 움츠리는 시간(초) (모두 혼자 할 때만 쓴다)
   mandu:{all:{king:{first:6,life:8},sticks:{first:18,every:30},oil:{life:8}},
-    easy:{d:'만두가 한둘만 나와요. 밀치기를 익히기 좋아요.',foes:{from:1,most:2,every:40},chase:.45,rush:.8,push:.6,wind:.55},normal:{d:'만두가 셋까지 늘어나요.',foes:{from:1,most:3,every:30},chase:.55,rush:1.3,push:.72,wind:.45},hard:{d:'젓가락도 만두도 정신없이 빨라요!',foes:{from:1,most:4,every:18},chase:.6,rush:1.4,push:.74,wind:.42}},
+    easy:{d:tr('만두가 한둘만 나와요. 밀치기를 익히기 좋아요.'),foes:{from:1,most:2,every:40},chase:.45,rush:.8,push:.6,wind:.55},normal:{d:tr('만두가 셋까지 늘어나요.'),foes:{from:1,most:3,every:30},chase:.55,rush:1.3,push:.72,wind:.45},hard:{d:tr('젓가락도 만두도 정신없이 빨라요!'),foes:{from:1,most:4,every:18},chase:.6,rush:1.4,push:.74,wind:.42}},
   fridge:{all:{foil:{first:7,last:5},berry:{every:9,first:3},rage:{first:20,every:32}},
-    easy:{d:'셰프가 느긋하게 뒤돌아봐요.'},normal:{d:'가끔 속임수도 써요. 조심!'},hard:{d:'셰프가 눈치 백단이에요!'}},
+    easy:{d:tr('셰프가 느긋하게 뒤돌아봐요.')},normal:{d:tr('가끔 속임수도 써요. 조심!')},hard:{d:tr('셰프가 눈치 백단이에요!')}},
   // flee: 두부가 칼을 피해 달아나는 빠르기, react: 알아차리는 데 걸리는 시간의 배수 (혼자 할 때만 쓴다)
   chef:{all:{bean:{first:7,life:7,last:5},rush:{first:18,every:30},glue:{life:7}},
-    easy:{d:'두부들이 느긋해요. 시원하게 썰어요.',flee:2.54,react:1.22},normal:{d:'두부들이 눈치가 빨라져요.',flee:3.1,react:1},hard:{d:'두부들이 정말 빠르고 날쌔요!',flee:3,react:.95}},
+    easy:{d:tr('두부들이 느긋해요. 시원하게 썰어요.'),flee:2.54,react:1.22},normal:{d:tr('두부들이 눈치가 빨라져요.'),flee:3.1,react:1},hard:{d:tr('두부들이 정말 빠르고 날쌔요!'),flee:3,react:.95}},
   // kinds: 나오는 친구 수, window: 콤보가 이어지는 시간(초), pts: 하나에 받는 점수
   pang:{all:{fire:{first:20,every:60,last:8}},
-    easy:{d:'친구가 다섯만 나와서 맞추기 쉬워요.',kinds:5,window:3.4,pts:10},normal:{d:'친구가 여섯! 콤보를 조금 더 서둘러요.',kinds:6,window:2.8,pts:14},hard:{d:'친구가 일곱! 한눈에 찾아야 해요.',kinds:7,window:2.4,pts:20}},
+    easy:{d:tr('친구가 다섯만 나와서 맞추기 쉬워요.'),kinds:5,window:3.4,pts:10},normal:{d:tr('친구가 여섯! 콤보를 조금 더 서둘러요.'),kinds:6,window:2.8,pts:14},hard:{d:tr('친구가 일곱! 한눈에 찾아야 해요.'),kinds:7,window:2.4,pts:20}},
   // kinds: 나오는 친구 수, start: 처음 줄 수, row: 새 줄이 내려오는 간격(초), quick: 줄마다 간격이 줄어드는 비율, guide: 겨누는 점선의 길이, pts: 하나에 받는 점수
   tok:{all:{fever:{first:25,every:45,last:9}},
-    easy:{d:'친구가 넷만 나오고 점선이 끝까지 보여요.',kinds:4,start:4,row:14,quick:.955,guide:99,pts:10},normal:{d:'친구가 다섯! 줄이 더 자주 내려와요.',kinds:5,start:5,row:11.5,quick:.95,guide:99,pts:14},hard:{d:'친구가 여섯! 점선이 짧아서 눈대중이 필요해요.',kinds:6,start:5,row:10,quick:.945,guide:5.5,pts:20}},
+    easy:{d:tr('친구가 넷만 나오고 점선이 끝까지 보여요.'),kinds:4,start:4,row:14,quick:.955,guide:99,pts:10},normal:{d:tr('친구가 다섯! 줄이 더 자주 내려와요.'),kinds:5,start:5,row:11.5,quick:.95,guide:99,pts:14},hard:{d:tr('친구가 여섯! 점선이 짧아서 눈대중이 필요해요.'),kinds:6,start:5,row:10,quick:.945,guide:5.5,pts:20}},
   // top: 내 빠르기, foe: 상대의 빠르기(나를 1로), laps: 바퀴 수, use: 상대가 아이템을 쓰기까지 기다리는 시간(초)
-  kart:{easy:{d:'느긋하게 달려요. 상대도 조금 천천히 가요.',top:33,foe:.92,laps:2,use:3},normal:{d:'더 빨라지고 상대도 잘 달려요.',top:36,foe:.965,laps:2,use:2},hard:{d:'아주 빨라요! 세 바퀴를 달려요.',top:39,foe:.99,laps:3,use:1.2}}};
+  kart:{easy:{d:tr('느긋하게 달려요. 상대도 조금 천천히 가요.'),top:33,foe:.92,laps:2,use:3},normal:{d:tr('더 빨라지고 상대도 잘 달려요.'),top:36,foe:.965,laps:2,use:2},hard:{d:tr('아주 빨라요! 세 바퀴를 달려요.'),top:39,foe:.99,laps:3,use:1.2}}};
 export const MODES=BASE;
 const over=(a,b)=>{const r={...a};for(const k in b||{})r[k]=b[k]&&typeof b[k]=='object'?{...a[k],...b[k]}:b[k];return r};
 export const rules=id=>Object.fromEntries(Object.entries(BASE).map(([k,b])=>[k,{k,...over(over(b,TUNE[id]?.all),TUNE[id]?.[k])}]));

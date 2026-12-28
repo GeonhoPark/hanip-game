@@ -1,5 +1,6 @@
 /* 테마: 말랑한 스티커 + 분식집. 큰 글자는 Black Han Sans, 읽는 글은 Noto Sans KR 굵은 글씨 */
 :root{--sun:#ffc93d;--red:#ff5a45;--brown:#5b2a10;--pop:"Black Han Sans","Noto Sans KR","Apple SD Gothic Neo",sans-serif;--paper:#fffef8}
+/* 일본어. 한자와 가나는 일본어 글꼴이 먼저다. 띄어쓰기가 없어서 keep-all이면 줄이 안 바뀐다. 되는 브라우저에서는 문절에서 나눈다 */:root:lang(ja){--best:"新記録";--boost:"押したままスタートでブースト！";--pop:"Black Han Sans","Dela Gothic One","Hiragino Kaku Gothic StdN",sans-serif;--body:"Noto Sans JP","Hiragino Sans","Noto Sans KR",sans-serif}:root:lang(ja) *{word-break:normal!important;word-break:auto-phrase!important;line-break:strict}
 .sticker,#start h1,#gate h2,.rtop h2{font-family:var(--pop);font-weight:400;-webkit-text-stroke:10px #fff;paint-order:stroke fill;stroke-linejoin:round;color:var(--t,#e3301d);text-shadow:none;filter:drop-shadow(0 6px 0 var(--d,#a92a1b))}
 /* 젤리 버튼 */
 .go,.sub button,#btns button,#back,.rback,#who,#diff button,.rmode button,#tskip,#jump{transition:transform .22s cubic-bezier(.3,2.2,.5,1)}
@@ -47,7 +48,7 @@ html.calm :is(.wbg,#splash i::after){animation:none}html.calm #splash.off{transf
 #rank{background:none;border-radius:0;padding:9px 0 0;margin-bottom:14px}.rk{font-family:var(--pop);font-size:22px;font-weight:400}.rk small{font-family:var(--body)}
 #rank ol{margin-top:6px;display:grid;gap:5px}#rank li{border-radius:99px;padding:5px 16px 5px 6px;background:#fff0c9;font-size:18px}#rank li.me{background:var(--red);color:#fff}#rank li b{width:28px;height:28px;color:var(--brown);font-family:var(--pop)}
 #over .go{font-size:26px;min-height:62px}#over .sub{margin-top:12px}
-.record #over .card::after{content:"최고 기록";position:absolute;right:16px;top:20px;width:66px;height:66px;box-sizing:border-box;padding:9px 6px 0;border-radius:50%;border:5px double #d9321f;color:#d9321f;font:17px/1.1 var(--pop);text-align:center;transform:rotate(14deg);word-break:keep-all}
+.record #over .card::after{content:var(--best,"최고 기록");position:absolute;right:16px;top:20px;width:66px;height:66px;box-sizing:border-box;padding:9px 6px 0;border-radius:50%;border:5px double #d9321f;color:#d9321f;font:17px/1.1 var(--pop);text-align:center;transform:rotate(14deg);word-break:keep-all}
 #buddy{position:absolute;left:-2px;top:-44px;width:112px;pointer-events:none}#buddy canvas{width:112px;height:112px}#buddy svg{position:absolute;left:32px;top:-14px;width:50px;rotate:-10deg;fill:#ffcf33;stroke:var(--brown);stroke-width:5;stroke-linejoin:round;animation:breath .6s ease-in-out infinite}
 .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}.confetti i{position:absolute;top:-20px;width:11px;height:17px;border-radius:3px;animation:fall 2.4s ease-in both}@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
 /* 친구와 함께 */
@@ -143,3 +144,5 @@ html.calm :is(.wbg,#splash i::after){animation:none}html.calm #splash.off{transf
 @media(max-height:760px) and (orientation:portrait){.rgames.lots .game.game:nth-child(n){aspect-ratio:auto;height:clamp(70px,calc((100dvh - 240px)/4),118px)}}
 /* 카트 방은 한 줄이 더 많아서, 짧은 휴대폰에서는 줄 사이를 좁힌다 */
 @media(max-height:600px) and (orientation:portrait){.rrest:has(.rkart){gap:7px;padding-top:10px;padding-bottom:12px}.rrest:has(.rkart) .rnow{min-height:48px}.rrest:has(.rkart) .rnow img{width:40px;height:40px}.rrest .rkmap,.rrest .rkmine{min-height:44px;padding-top:2px;padding-bottom:2px}.rrest:has(.rkart) :is(#rstart,#rready){min-height:50px}}
+:root:lang(ja) #diff button{padding-left:2px;padding-right:2px;letter-spacing:-.03em}
+:root:lang(ja) .rgames .game:not(.big):nth-child(n) .gt b{font-size:12px;letter-spacing:-.05em}:root:lang(ja) #gift{white-space:normal;width:max-content;max-width:calc(100vw - 24px);border-radius:22px;line-height:1.3;font-size:14px}

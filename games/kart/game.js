@@ -1,4 +1,5 @@
 // 한입 카트: 음식 친구 여섯이 음식 나라 세 곳을 달리는 경주. 길은 track.js, 풍경은 stage.js와 land_*.js, 카트의 모습은 cars.js에 있다
+import {tr} from '../../js/lang.js';
 import {createGame,cl} from '../../js/kit.js';
 import {ITEMS} from '../../js/items.js';
 import {dressed} from '../../js/skins.js';
@@ -14,16 +15,16 @@ import {createNews,follow,packState,readState,OIL,PEA,GONE} from './mates.js';
 // 출발: 앞모습을 SHOW초 보여주고 LEAD초를 센다. 드리프트를 누른 채 출발하면 시작 부스터
 const mix=(a,b,k)=>a+(b-a)*k,st=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const LAST=10,LEAD=5,SHOW=2.6,ICON=Object.fromEntries(ITEMS.kart.map(x=>[x.id,x]));
-export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카트',bg:'#9fdcf4',ground:'#cfe0a0',rich:true,endLen:3.2,camSpeed:15,opening:true,stick:true,follow:true,fixed:true,
+export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 카트'),bg:'#9fdcf4',ground:'#cfe0a0',rich:true,endLen:3.2,camSpeed:15,opening:true,stick:true,follow:true,fixed:true,
  // 함께 달리기. 1등이 들어오고 LAST초 뒤에 끝난다
- multi:{limit:240,race:true,how:['조이스틱으로 돌고, 굽은 길에서는 DRIFT!','1등이 들어오면 10초 안에 결승선을 지나야 해요']},
+ multi:{limit:240,race:true,how:[tr('조이스틱으로 돌고, 굽은 길에서는 DRIFT!'),tr('1등이 들어오면 10초 안에 결승선을 지나야 해요')]},
  how:[],
- ranks:[[0,'도시락 배달'],[2600,'골목 배달왕'],[4200,'소풍길 단골'],[5200,'도마 위의 바람'],[6200,'번개 도시락'],[7600,'전설의 카트']]},G=>{
+ ranks:[[0,tr('도시락 배달')],[2600,tr('골목 배달왕')],[4200,tr('소풍길 단골')],[5200,tr('도마 위의 바람')],[6200,tr('번개 도시락')],[7600,tr('전설의 카트')]]},G=>{
  const{T,S,cam,sfx,tone,hiss,calm,mp:MP}=G,$=s=>root.querySelector(s),store=env.store;cam.near=.3;cam.far=620;G.look?.reach(4);
  const cars=createRides(G),fx=createFx(G);let film=G.look&&!G.look.q?createFilm(G.R):null,raced=false;
  // ---- 화면 단추와 지도
  const mk=(tag,id,html,label)=>{const e=document.createElement(tag);e.id=id;if(html)e.innerHTML=html;if(label)e.setAttribute('aria-label',label);$('#hud').append(e);return e};
- const map=mk('canvas','kmap'),slide=mk('button','kslide','DRIFT<i><b></b></i>'),item=mk('button','kitem','','아이템 없음'),mc=map.getContext('2d');map.width=map.height=208;map.setAttribute('aria-hidden','true');slide.type=item.type='button';
+ const map=mk('canvas','kmap'),slide=mk('button','kslide','DRIFT<i><b></b></i>'),item=mk('button','kitem','',tr('아이템 없음')),mc=map.getContext('2d');map.width=map.height=208;map.setAttribute('aria-hidden','true');slide.type=item.type='button';
  let held=false;slide.onpointerdown=e=>{e.preventDefault();held=true;try{slide.setPointerCapture(e.pointerId)}catch{}};slide.onpointerup=slide.onpointercancel=slide.onlostpointercapture=()=>held=false;item.onpointerdown=e=>{e.preventDefault();useItem(me)};slide.oncontextmenu=item.oncontextmenu=e=>e.preventDefault();item.onclick=e=>{if(!e.detail)useItem(me)};
  // 로비에서 고른 것. 스피드전은 아이템 없이 드리프트로 모은 부스터만 쓴다
  let turnTo=.75,twist=0;const lobby=createLobby({root,store,changed(k){if(k=='map')visit(set.map);if(k!='way')reset();hand()},spin(v){turnTo+=v;twist=v}}),set=MP?Object.assign(lobby.set,MP.roster.find(p=>p.slot==MP.slot).kart,{map:MP.course,way:MP.way}):lobby.set,speed=()=>!G.tut&&set.way=='speed',hand=()=>$('#hud').classList.toggle('lefty',!!set.hand),
@@ -51,13 +52,13 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카�
  let beat=9;const left=()=>G.tut||G.mode!='play'?0:MP?Math.max(0,-MP.time()):wait,press=()=>held||G.key('ShiftLeft','ShiftRight');
  function count(dt){const l=left(),n=Math.ceil(l),on=l>0&&l<=LEAD;if(n<beat&&on){if(!MP)G.say(String(n));tone(440,440,.15,.3,'triangle')}beat=n;$('#hud').classList.toggle('show',l>LEAD);slide.classList.toggle('ready',on);if(l>0)slide.classList.toggle('on',on&&press());if(on&&press())for(const a of[-1.08,1.08])if(R()<dt*(l<1?60:18)){const s=Math.sin(me.h),c=Math.cos(me.h);fx.puff(me.x-s*1.2+c*a,me.y+.2,me.z-c*1.2-s*a,{vx:-s*3+j(2),vy:1+R(),vz:-c*3+j(2),s:.5,e:2,life:.6,a:.4,c:LAND.smoke});if(l<1)fx.puff(me.x-s*1.4+c*a,me.y+.25,me.z-c*1.4-s*a,{vx:-s*5+j(4),vy:2+R()*3,vz:-c*5+j(4),g:12,s:.2,e:.05,life:.4,a:1,add:1,c:'#ff7a1a',hot:1.7})}}
  // 출발하는 순간. 상대도 가끔 시작 부스터에 성공한다
- function launch(){slide.classList.remove('ready','on');tone(880,880,.4,.35,'triangle');if(!MP)for(const k of K)if(!k.me&&G.rand()<.3)k.boost=.8;if(press()){me.boost=1.5;G.say('시작 부스터!');hiss(500,3200,.5,.4);tone(400,1200,.25,.3,'triangle')}else G.say('출발!')}
+ function launch(){slide.classList.remove('ready','on');tone(880,880,.4,.35,'triangle');if(!MP)for(const k of K)if(!k.me&&G.rand()<.3)k.boost=.8;if(press()){me.boost=1.5;G.say(tr('시작 부스터!'));hiss(500,3200,.5,.4);tone(400,1200,.25,.3,'triangle')}else G.say(tr('출발!'))}
  function reset(){held=false;grid();time=0;wait=G.tut||MP?0:LEAD+SHOW;beat=9;G.snap=true;shown='';slides=ended=bot=0;fake=null;tried=[0,0];taught=0;hand();if(G.tut){for(const k of K)if(!k.me)k.g.visible=false}G.snap=true;ch=null;fx.clear();hud(true)}
  const solo=()=>G.tut?[me]:K,laps=()=>G.D.laps||2,full=()=>N*laps(),place=(p,d,y=0)=>{const i=Math.floor(p);return spot(i,d,y).lerp(spot(i+1,d,y),p-i)};
  // ---- 친구들과 주고받기. first: 첫 사람이 들어온 시각
  let first=0;const news=MP&&createNews((slot,e)=>{const by=K.find(k=>k.slot==slot);if(!by)return;const old=cl(time-e.t,0,30);
   if(e.kind==OIL&&traps.length<60)spill(by,e.a,e.b,.4-old,25-old,slot+':'+e.id);
-  if(e.kind==PEA&&shots.length<40){const to=K.find(k=>k.slot==e.c);shots.push({o:G.add(G.sph(.75,22),peaM),by,i:e.a+62*old,d:e.b,l:3.2-old,to,id:slot+':'+e.id});if(to==me&&!me.end){G.say('뒤에서 완두콩!');tone(1200,900,.12,.3,'square')}}
+  if(e.kind==PEA&&shots.length<40){const to=K.find(k=>k.slot==e.c);shots.push({o:G.add(G.sph(.75,22),peaM),by,i:e.a+62*old,d:e.b,l:3.2-old,to,id:slot+':'+e.id});if(to==me&&!me.end){G.say(tr('뒤에서 완두콩!'));tone(1200,900,.12,.3,'square')}}
   if(e.kind==GONE)drop(e.a+':'+e.b)});
  if(MP){MP.rank=()=>[...rank].sort((a,b)=>!!a.away-!!b.away).map(k=>k.slot);MP.onMove=(slot,v)=>news.read(slot,v);MP.label=(s,t)=>s>=full()?Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0'):'RETIRE';MP.retired=s=>s<full()}
  function drop(id){for(const l of[traps,shots])for(const q of l)if(q.id==id){q.l=0;G.spray(q.o.position.x,q.o.position.y+.5,q.o.position.z,6,l==traps?'#e0a22a':'#7fd048',4,q.o.position.y-.5)}}
@@ -67,14 +68,14 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카�
  function mirror(k,dt){const r=MP.res(k.slot);if(r&&!k.end&&r.score>=full()){k.end=r.t;k.p=Math.max(k.p,full());k.far=false;k.boost=k.charge=k.drift=0;k.h=k.m=dir(k.i).h;Object.assign(k,(({x,y,z})=>({x,y,z}))(place(k.p,k.d)));lead(k);return}
   const s=MP.sample(k.slot),raw=MP.raw(k.slot),out=MP.gone(k.slot)&&!r;k.g.visible=!out;k.away=out;if(!s||s.length<6||out)return;follow(k,s,MP.lag,dt);if(r)k.p=Math.min(k.p,r.score+1);const q=place(k.p,k.d),i=Math.floor(k.p),f=dir(i,k.d),b=readState(raw[5]);Object.assign(k,{x:q.x,y:q.y,z:q.z,i,up:f.up,h:f.h+k.turn,m:f.h+k.turn,boost:b.boost,guard:b.guard,hot:b.hot,charge:b.charge});if(b.drift&&!k.drift)k.hop=.5;k.drift=b.drift;if(b.spinning){if(!k.was){k.spin=1.1;G.spray(k.x,k.y+1.5,k.z,12,'#ffd23f',6,k.y)}else k.spin=Math.max(.02,k.spin-dt)}else k.spin=0;k.was=b.spinning}
  // 누가 처음 들어오면 남은 시간을 센다
- function lead(k){if(first&&first<=k.end)return;const news=!first;first=k.end;if(news&&!k.me&&!me.end&&!G.out)G.say(`${k.name} 님 도착! ${LAST}초 남았어요`)}
+ function lead(k){if(first&&first<=k.end)return;const news=!first;first=k.end;if(news&&!k.me&&!me.end&&!G.out)G.say(tr`${k.name} 님 도착! ${LAST}초 남았어요`)}
  const rest=()=>Math.max(0,Math.min(MP.left(),first?Math.min(LAST,first+LAST-time):1e9)),order=(a,b)=>a.end&&b.end?a.end-b.end:a.end?-1:b.end?1:b.p-a.p;
  function useItem(k){if(MP&&(G.out||MP.time()<0))return;if(speed()){if(k.tank<1||k.spin>0||wait>0||G.mode!='play'&&k.me)return;k.tank--;k.boost=Math.max(k.boost,1.6);k.hold=1;if(k.me)sfx.power();return}const it=k.item;if(!it||k.spin>0||wait>0||G.mode!='play'&&k.me)return;k.item='';if(k.me)taught++;
   if(it=='chili'){k.boost=Math.max(k.boost,1.7);k.hot=1.7;if(k.me)sfx.power()}
   if(it=='lid'){k.guard=6;if(k.me)tone(520,1040,.25,.3,'triangle')}
   if(it=='oil'){if(MP){const q=locate(k.x-Math.sin(k.h)*4,k.z-Math.cos(k.h)*4,k.i,10,18,k.d),n=news.tell(OIL,q.p,q.d,0,time);spill(k,q.p,q.d,.4,25,k.slot+':'+n);MP.push()}else{const o=G.add(G.cyl(1.7,1.7,.06,26),oilM,k.x-Math.sin(k.h)*4,k.y+.08,k.z-Math.cos(k.h)*4,S,false);traps.push({o,by:k,t:.4,l:25})}if(k.me)sfx.plop()}
   if(it=='pea'){const o=G.add(G.sph(.75,22),peaM),q={o,by:k,i:k.i+3,d:k.d,l:3.2};if(MP){/* 던지는 사람이 바로 앞 친구를 노린다. 맞았는지는 그 친구의 기기가 정한다 */q.to=K.filter(x=>x!=k&&!x.away&&!x.end&&wrapN(x.p-k.p)>1&&wrapN(x.p-k.p)<75).sort((a,b)=>wrapN(a.p-k.p)-wrapN(b.p-k.p))[0];q.id=k.slot+':'+news.tell(PEA,q.i,q.d,q.to?.slot??-1,time);MP.push()}shots.push(q);if(k.me)tone(300,900,.15,.3,'triangle')}}
- function hit(k){if(k.guard>0){k.guard=0;G.spray(k.x,k.y+2,k.z,10,'#bfe8ff',6,k.y);if(k.me)tone(1200,900,.25,.4,'triangle');return}if(k.spin>0||k.safe>0||k.end)return;k.spin=1.1;k.boost=k.drift=k.charge=0;G.spray(k.x,k.y+1.5,k.z,12,'#ffd23f',6,k.y);if(k.me){G.say('빙글!');sfx.bad();if(!calm)G.shake=.5}}
+ function hit(k){if(k.guard>0){k.guard=0;G.spray(k.x,k.y+2,k.z,10,'#bfe8ff',6,k.y);if(k.me)tone(1200,900,.25,.4,'triangle');return}if(k.spin>0||k.safe>0||k.end)return;k.spin=1.1;k.boost=k.drift=k.charge=0;G.spray(k.x,k.y+1.5,k.z,12,'#ffd23f',6,k.y);if(k.me){G.say(tr('빙글!'));sfx.bad();if(!calm)G.shake=.5}}
  function free(k){const c=k.charge;k.drift=k.charge=0;if(c<=.65)return;k.boost=Math.max(k.boost,c>1.5?1.35:.75);if(k.me){slides++;tone(400,1200,.2,.3,'triangle');hiss(600,3000,.35,.3)}}
  // 상대의 운전. bot이 켜져 있으면 나도 이것으로 달린다
  function pilot(k,dt){const c=cut(k),t=spot(Math.round(k.i+(9+k.v*.3)*(c?(c.b-c.a)/c.L:1)),c?c.base:cl(k.lane,-5,5)*HALF/7.4),w=wrap(Math.atan2(t.x-k.x,t.z-k.z)-k.h-(grip?wrap(k.m-k.h)*.6:0));k.lane+=Math.sin(time*.5+k.skill*900)*dt*1.2;for(const o of traps)if(Math.hypot(o.o.position.x-t.x,o.o.position.z-t.z)<6)k.lane+=dt*9*(k.lane>0?-1:1);for(const r of ROLL){const l=wrapN(r.i-mod(k.i));if(l>2&&l<48){const q=roll({EDGE},r,time+l/Math.max(9,k.v)).d*7.4/HALF;if(Math.abs(k.lane-q)<2.8)k.lane+=dt*(k.lane>q?12:-12)}}k.lane=cl(k.lane,-5,5);
@@ -90,12 +91,12 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카�
   // 얼음 위에서는 바라보는 쪽보다 늦게 따라가서 옆으로 미끄러진다
   if(grip)k.m+=wrap(k.h-k.m)*Math.min(1,dt*grip*(icy(k.i)?.45:1));else k.m=k.h;k.x+=Math.sin(k.m)*k.v*dt;k.z+=Math.cos(k.m)*k.v*dt;Object.assign(k,locate(k.x,k.z,k.i,10,18,k.d));const f=dir(k.i,k.d),D0=beside(k),wall=cut(k)?cut(k).half-.7:EDGE-.8;
   if(Math.abs(D0)>wall){const o=D0-Math.sign(D0)*wall;k.x+=f.z*o;k.z-=f.x*o;k.d-=o;k.h+=wrap(f.h-k.h)*Math.min(1,dt*7);k.m+=wrap(f.h-k.m)*Math.min(1,dt*9);k.v*=1-dt*1.4}
-  if(k.drift&&k.spin<=0){const c=k.charge;k.charge+=dt*pw.slip;if(speed()&&k.tank<2&&(k.fuel+=dt*.36*pw.slip)>=1){k.tank++;k.fuel=k.tank<2?k.fuel-1:0;k.hold=.4+G.rand();if(k.me){G.say('부스터!');tone(660,1320,.18,.3,'triangle')}}if(k.me)for(const q of[.65,1.5])if(c<q&&k.charge>=q)tone(q>1?880:660,q>1?1100:800,.1,.25,'triangle')}
+  if(k.drift&&k.spin<=0){const c=k.charge;k.charge+=dt*pw.slip;if(speed()&&k.tank<2&&(k.fuel+=dt*.36*pw.slip)>=1){k.tank++;k.fuel=k.tank<2?k.fuel-1:0;k.hold=.4+G.rand();if(k.me){G.say(tr('부스터!'));tone(660,1320,.18,.3,'triangle')}}if(k.me)for(const q of[.65,1.5])if(c<q&&k.charge>=q)tone(q>1?880:660,q>1?1100:800,.1,.25,'triangle')}
   const m=mod(k.i);for(const q of PADS)if(Math.abs(m-q.i)<3.6&&Math.abs(k.d-q.d)<q.w+1){if(k.me&&k.boost<.3){hiss(500,3200,.4,.4)}k.boost=Math.max(k.boost,.8)}
   // 굴 속에서는 누구나 쑥 빨려 들어간다
   if(k.d<CUT/2&&warp(k.i)){k.boost=Math.max(k.boost,.25);if(k.me&&!k.suck){tone(180,900,.9,.3,'sine');hiss(300,2600,.9,.35)}k.suck=true}else k.suck=false;
   if(!speed()&&!(MP&&(!k.me||G.out)))for(const q of boxes)if(q.wait<=0&&Math.abs(wrapN(m-q.i))<4&&Math.hypot(q.g.position.x-k.x,q.g.position.z-k.z)<2.4){q.wait=5;q.g.visible=false;G.spray(k.x,k.y+1.5,k.z,8,'#a88bff',5,k.y);if(!k.item){const n=rank.indexOf(k),l=n<1?['oil','lid','oil']:n<3?['pea','oil','chili','lid']:['chili','pea','chili'];k.item=l[Math.floor(luck()*l.length)];k.hold=.8+G.rand()*(G.D.use||2)*1.5;if(k.me){G.say(ICON[k.item].name+'!');sfx.good()}}}
-  if(!k.end&&!G.tut&&!(MP&&(G.out||!k.me))&&k.p>=N*laps()){k.end=time;if(MP){lead(k);G.score=full();const n=K.filter(x=>x.end&&x.end<=time).length;n<3?sfx.win():sfx.good();G.bow(n+'등!');MP.push()}else if(k.me){const T=lobby.timeKey(G.D.k),was=+store.get(T);if(!was||time<was)store.set(T,time.toFixed(2));const n=rank.indexOf(k);G.say(n+1+'등!');G.score=score()+points(n,time,laps(),slides,N);n<3?sfx.win():sfx.good();ended=1.1}}}
+  if(!k.end&&!G.tut&&!(MP&&(G.out||!k.me))&&k.p>=N*laps()){k.end=time;if(MP){lead(k);G.score=full();const n=K.filter(x=>x.end&&x.end<=time).length;n<3?sfx.win():sfx.good();G.bow(tr`${n}등!`);MP.push()}else if(k.me){const T=lobby.timeKey(G.D.k),was=+store.get(T);if(!was||time<was)store.set(T,time.toFixed(2));const n=rank.indexOf(k);G.say(tr`${n+1}등!`);G.score=score()+points(n,time,laps(),slides,N);n<3?sfx.win():sfx.good();ended=1.1}}}
  const wrapN=d=>d-Math.round(d/N)*N,score=()=>MP?cl(Math.floor(me.p),0,full()-1):Math.max(0,Math.floor(Math.min(me.p,N*laps())));
  function pose(k,dt){const air=lift(k.p,k.d);if(k.me&&dt){if(air>2&&!k.fly){k.fly=true;hiss(700,2400,.6,.3)}if(k.fly&&air<.5){k.fly=false;sfx.thud();if(!calm)G.shake=.25;G.spray(k.x,k.y+.3,k.z,10,LAND.dust[0],5,k.y)}}k.air=air;if(k.tag){k.tag.visible=k.g.visible&&G.mode=='play';const w=cl(Math.hypot(k.x-cam.position.x,k.z-cam.position.z)*.2,4.2,11);k.tag.position.set(k.x,k.y+air+4.4+w*.09,k.z);k.tag.scale.set(w,w*.2187,1)}k.g.position.set(k.x,k.y+.1+air+(k.hop=Math.max(0,k.hop-dt*2.6)),k.z);k.yaw+=(-k.drift*.42-k.yaw)*Math.min(1,dt*9);k.g.rotation.set(-Math.atan(k.up+(air>0?(lift(k.p+1,k.d)-lift(k.p-1,k.d))*.35:0))*Math.cos(k.yaw),k.h+k.yaw+(k.spin>0?k.spin*11.4:0),0,'YXZ');k.body.rotation.z=k.steer*.07+k.drift*.05;k.c.rotation.z=k.steer*.16;k.c.position.y=1.85+(calm?0:Math.sin(G.clock*13+k.skill*500)*.03*Math.min(1,k.v/9));k.lid.visible=k.guard>0&&G.mode=='play';k.wheels.forEach((w,i)=>{w.rotation.order='YXZ';w.rotation.x+=k.v*dt*2;if(i<2)w.rotation.y=-k.steer*.42});cars.pose?.(k,dt,time)}
  // 보이는 것에만 쓰는 난수라서 규칙의 난수(G.rand)와 섞지 않는다
@@ -113,8 +114,8 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카�
   rank=[...K].sort(order);if(MP&&!G.out&&G.mode=='play'&&rest()<=0){G.score=score();G.bow('RETIRE')}for(const k of L){pose(k,dt);dust(k,dt)}}
  function world(dt){fx.step(dt,(G.R.domElement.height||800)*.9);if(film)film.rush+=((me.boost>0&&G.mode=='play'&&!calm?1:0)-film.rush)*Math.min(1,dt*7);for(const b of boxes)b.g.rotation.y+=dt*1.6;stage.step(dt,me,K,time)}
  const near=()=>Math.floor(cl(me.p,0,N*laps()-1)/N)+1;
- function hud(force){const n=rank.filter(k=>!k.away).indexOf(me)+1,l=near();G.extra(G.tut?'':`<div class="kpos${n<4?' g'+n:''}">${n}<small>등</small></div>`);if(l!=shown){if(l==laps()&&shown&&l>1&&!G.tut)G.say('마지막 바퀴!');shown=l}
-  if(speed()){const f=me.tank>1?1:me.fuel;item.style.setProperty('--f',f.toFixed(2)*100+'%');const i='s'+me.tank;if(force||item.dataset.i!=i){item.dataset.i=i;item.className='fuel'+(me.tank?' has':'');item.innerHTML=FLAME+(me.tank?`<b>${me.tank}</b>`:'');item.setAttribute('aria-label',`부스터 ${me.tank}개`)}}else if(force||item.dataset.i!=me.item){item.dataset.i=me.item;item.className=me.item?'has':'';item.innerHTML=me.item?ICON[me.item].icon:'';item.setAttribute('aria-label',me.item?ICON[me.item].name+' 쓰기':'아이템 없음')}
+ function hud(force){const n=rank.filter(k=>!k.away).indexOf(me)+1,l=near();G.extra(G.tut?'':`<div class="kpos${n<4?' g'+n:''}">${n}<small>${tr('등')}</small></div>`);if(l!=shown){if(l==laps()&&shown&&l>1&&!G.tut)G.say(tr('마지막 바퀴!'));shown=l}
+  if(speed()){const f=me.tank>1?1:me.fuel;item.style.setProperty('--f',f.toFixed(2)*100+'%');const i='s'+me.tank;if(force||item.dataset.i!=i){item.dataset.i=i;item.className='fuel'+(me.tank?' has':'');item.innerHTML=FLAME+(me.tank?`<b>${me.tank}</b>`:'');item.setAttribute('aria-label',tr`부스터 ${me.tank}개`)}}else if(force||item.dataset.i!=me.item){item.dataset.i=me.item;item.className=me.item?'has':'';item.innerHTML=me.item?ICON[me.item].icon:'';item.setAttribute('aria-label',me.item?tr`${ICON[me.item].name} 쓰기`:tr('아이템 없음'))}
   const b=slide.querySelector('b');b.style.width=cl(me.charge/1.5,0,1)*100+'%';b.className=me.charge>1.5?'hot':'';slide.classList.toggle('on',!!me.drift);
   const X=x=>104+(x-plan[0])*plan[2],Z=z=>104+(z-plan[1])*plan[2];mc.clearRect(0,0,208,208);mc.lineJoin='round';for(const[w,c]of[[23,'#43200f'],[16,'#fff']]){mc.lineWidth=w;mc.strokeStyle=c;mc.beginPath();for(let i=0;i<N;i+=6)mc.lineTo(X(P[i].x),Z(P[i].z));mc.closePath();mc.stroke();for(const q of CUTS){mc.lineWidth=w*.6;mc.beginPath();for(let i=0;i<=q.L;i+=5)mc.lineTo(X(q.at(i).x),Z(q.at(i).z));mc.stroke()}}for(const k of[...K.filter(k=>k!=me&&!G.tut),me]){if(k.away)continue;mc.fillStyle=k.me?'#e23c20':MP?k.paint:CAST.find(c=>c[0]==k.id)[2]+'cc';mc.beginPath();mc.arc(X(k.x),Z(k.z),k.me?12:7,0,7);mc.fill();if(k.me){mc.lineWidth=4;mc.strokeStyle='#fff';mc.stroke()}}}
  // ---- 보기
@@ -140,11 +141,11 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카�
   // 그림자가 떨리지 않게 해가 비추는 자리를 그림자 한 점의 크기만큼씩 옮긴다
   focus(){const play=G.mode=='play',q=v.set(me.x+Math.sin(me.h)*(play?16:0),me.y,me.z+Math.cos(me.h)*(play?16:0)),u=64/1024,a=q.dot(LX),b=q.dot(LY);q.addScaledVector(LX,Math.round(a/u)*u-a).addScaledVector(LY,Math.round(b/u)*u-b);return[q.x,q.y,q.z]},
   tempo:()=>[near()==laps()&&laps()>1?1.12:1,me.boost>0],
-  status:()=>`${near()}/${laps()} 바퀴`,stat:()=>`${rank.indexOf(me)+1}등, ${(me.end||time).toFixed(1)}초, 드리프트 ${slides}번`,// 출발을 세는 동안에도 카트와 풍경을 그린다
-  pose(){if(MP)MP.count=LEAD;count(1/60);for(const k of K)pose(k,0);world(1/60);hud()},clock:()=>(G.out?'친구들을 기다리는 중':`${near()}/${laps()} 바퀴`)+(first||MP.left()<30?`, ${Math.ceil(rest())}초 남음`:''),
+  status:()=>tr`${near()}/${laps()} 바퀴`,stat:()=>tr`${rank.indexOf(me)+1}등, ${(me.end||time).toFixed(1)}초, 드리프트 ${slides}번`,// 출발을 세는 동안에도 카트와 풍경을 그린다
+  pose(){if(MP)MP.count=LEAD;count(1/60);for(const k of K)pose(k,0);world(1/60);hud()},clock:()=>(G.out?tr('친구들을 기다리는 중'):tr`${near()}/${laps()} 바퀴`)+(first||MP.left()<30?tr`, ${Math.ceil(rest())}초 남음`:''),
   net:()=>[me.p,me.d,wrap(me.h-dir(me.i,me.d).h),me.v,me.steer,packState(me),...news.list()],
   bot(){if(!G.tut){bot=.1;return{}}const i=mini.tutI;fake=i==0?{x:Math.floor(time)%2?1:-1,d:false}:i==1?{x:1,d:time%2.4<1.3}:null;if(i==2)useItem(me);return{}},
-  tut:[{text:'동그란 조이스틱을 좌우로 밀어 보세요. 왼쪽과 오른쪽으로 한 번씩 돌면 돼요! (또는 좌우 화살표)',hand:'side',begin(){tried=[0,0]},done:()=>tried[0]>.35&&tried[1]>.35},{text:'돌면서 "DRIFT"를 꾹 누르고 있다가 파란 불꽃이 나오면 떼세요. 쌩 하고 빨라져요! (또는 Shift)',begin(){slides=0},done:()=>slides>0},{text:'보자기 꾸러미를 지나면 아이템이 생겨요. 고추 단추를 눌러 써 보세요! (또는 스페이스)',begin(){taught=0;me.item='chili'},done:()=>taught>0}],
+  tut:[{text:tr('동그란 조이스틱을 좌우로 밀어 보세요. 왼쪽과 오른쪽으로 한 번씩 돌면 돼요! (또는 좌우 화살표)'),hand:'side',begin(){tried=[0,0]},done:()=>tried[0]>.35&&tried[1]>.35},{text:tr('돌면서 "DRIFT"를 꾹 누르고 있다가 파란 불꽃이 나오면 떼세요. 쌩 하고 빨라져요! (또는 Shift)'),begin(){slides=0},done:()=>slides>0},{text:tr('보자기 꾸러미를 지나면 아이템이 생겨요. 고추 단추를 눌러 써 보세요! (또는 스페이스)'),begin(){taught=0;me.item='chili'},done:()=>taught>0}],
   lobby,seat:o=>Object.assign(SEAT,o),get me(){return me},get K(){return K},get rank(){return rank},get time(){return time},get first(){return first},get full(){return full()},
   // 시험용: 카트를 길 위의 한 자리로 옮긴다, 기름 앞으로 간다
   at(k,p,d=0){const q=place(p,d),i=Math.floor(p),f=dir(i,d);Object.assign(k,{x:q.x,y:q.y,z:q.z,i,p,d,h:f.h,m:f.h,spin:0,safe:0,drift:0})},toTrap(){const o=traps[0]?.o.position,q=o&&locate(o.x,o.z,me.i,300,300);if(q){this.at(me,q.p-6,q.d)}},get traps(){return traps.length},get shots(){return shots.length},get wait(){return left()},skipWait(){wait=.001},give(k,it){k.item=it},useItem,hit};

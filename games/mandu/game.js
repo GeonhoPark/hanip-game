@@ -1,12 +1,13 @@
+import {tr} from '../../js/lang.js';
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
 import {createLiving} from '../../js/living.js';
 import {outfit,dressed} from '../../js/suit.js';
 // 만두 밀치기. 찜기 크기는 끝까지 그대로고, 젓가락이 만두를 집어 간다
-const def={id:'mandu',title:'만두 밀치기',bg:'#f3a765',ground:'#b5532c',rich:true,multi:{limit:90,byTime:true},lives:3,life:['#fff3df','#eccfa0','50% 50% 42% 42%'],stick:true,act:'돌진!',endLen:4.4,camSpeed:4,
- how:['끌어서 움직이고, 돌진!으로 부딪쳐요.','다른 만두를 찜기 밖으로 미세요.','빨간 원은 젓가락! 얼른 피하세요.'],
- ranks:[[0,'물만두'],[300,'찐만두'],[800,'군만두'],[1600,'갈비만두'],[2800,'왕만두'],[4500,'만두계의 천하장사']]};
-const RINGS=[5.7,4.8,3.9,3.1],KIND=[['고기만두','#fff1da'],['김치만두','#f6a878'],['시금치만두','#c5de93'],['군만두','#e6b05c'],['새우만두','#ffc6bd'],['호박만두','#ffd45e'],['먹물만두','#77707c'],['자색고구마만두','#c69ade']];
+const def={id:'mandu',title:tr('만두 밀치기'),bg:'#f3a765',ground:'#b5532c',rich:true,multi:{limit:90,byTime:true},lives:3,life:['#fff3df','#eccfa0','50% 50% 42% 42%'],stick:true,act:tr('돌진!'),endLen:4.4,camSpeed:4,
+ how:[tr('끌어서 움직이고, 돌진!으로 부딪쳐요.'),tr('다른 만두를 찜기 밖으로 미세요.'),tr('빨간 원은 젓가락! 얼른 피하세요.')],
+ ranks:[[0,tr('물만두')],[300,tr('찐만두')],[800,tr('군만두')],[1600,tr('갈비만두')],[2800,tr('왕만두')],[4500,tr('만두계의 천하장사')]]};
+const RINGS=[5.7,4.8,3.9,3.1],KIND=[[tr('고기만두'),'#fff1da'],[tr('김치만두'),'#f6a878'],[tr('시금치만두'),'#c5de93'],[tr('군만두'),'#e6b05c'],[tr('새우만두'),'#ffc6bd'],[tr('호박만두'),'#ffd45e'],[tr('먹물만두'),'#77707c'],[tr('자색고구마만두'),'#c69ade']];
 export const mount=(root,env)=>createGame(root,env,def,G=>{
 const {S,add,group,mat,glow,box,cyl,sph,rbox,sfx}=G,MP=G.mp,K=createParts(G,'mandu'),{L,food,wet,lathe,lump,stalk,many,proto,M,prop}=K;L?.reach(1.5);S.fog=new T.Fog(def.bg,38,80);const V=createLiving(G,K);G.live=dt=>V.live(dt);
 // 분식집 탁자: 나무 상, 큰 솥에서 김이 오르고 둘레에 찜기와 종지가 놓였다
@@ -22,7 +23,7 @@ for(const[x,z,n]of[[-11.4,-6.5,3],[11.6,-7,2],[12.2,2,1]]){for(let i=0;i<n;i++){
 [['sauce',-10.6,3.4,1.9],['bowls',-12.6,8,1.4],['sauce',10.2,8.6,1.9],['pot',2,-14,1.7],['eggs',-4.5,-12.6,1.5]].forEach(([k,x,z,s])=>{const p=prop[k]();p.position.set(x,TY,z);p.scale.setScalar(s);S.add(p);if(L)L.shade(0,.012,0,1.8,.55,p)});
 K.bake(deco);
 // 탁자 앞쪽: 행주, 송송 썬 파, 김치, 마늘과 고추, 참기름
-V.towel(S,-6.2,TY,10.6,{s:1.5,ry:.5});V.scallion(S,-1.2,TY,11.9,{s:1.15});V.garlic(S,-9.4,TY,-9.6,{s:1.5});V.bottle(S,7.2,TY,-11.4,{s:1.15,l:'간장',ry:-.3});V.bottle(S,9.5,TY,-10.2,{s:.95,l:'식초',c:'#e8d79a',cap:'#e2533d',ink:'#3f7f36',ry:-.3});V.leek(S,-8.2,TY,-14.2,{s:1.4,ry:.15});V.steam(S,2,TY+3.9,-14,{n:6,r:1.5,h:4.5,o:.4,w:.5});V.motes(S,0,4,-2,[16,8,14],20);
+V.towel(S,-6.2,TY,10.6,{s:1.5,ry:.5});V.scallion(S,-1.2,TY,11.9,{s:1.15});V.garlic(S,-9.4,TY,-9.6,{s:1.5});V.bottle(S,7.2,TY,-11.4,{s:1.15,l:tr('간장'),ry:-.3});V.bottle(S,9.5,TY,-10.2,{s:.95,l:tr('식초'),c:'#e8d79a',cap:'#e2533d',ink:'#3f7f36',ry:-.3});V.leek(S,-8.2,TY,-14.2,{s:1.4,ry:.15});V.steam(S,2,TY+3.9,-14,{n:6,r:1.5,h:4.5,o:.4,w:.5});V.motes(S,0,4,-2,[16,8,14],20);
 const steam=[...Array(G.calm?0:14)].map((_,i)=>{const m=new T.Sprite(new T.SpriteMaterial({map:V.puffT,color:'#fffaf0',transparent:true,opacity:0,depthWrite:false}));S.add(m);m.userData={a:i*2.4,k:i/14};return m});
 // 찜기 바닥: 대나무 고리 네 겹 위에 젖은 면포와 배춧잎
 const slat=K.pic(768,256,(u,v)=>{const i=Math.floor(u*12+.5),k=.74+K.n3(v+i*.37,u*.6,2)*.36+(i*7%5)*.03-(1-st(.44,.47,.5-Math.abs((u*12)%1-.5)+.44))*.55;return blend([0,0,0],rgb('#e9bf7a'),Math.min(1,k))}),slatB=K.bump(768,128,(u,v)=>Math.abs((u*12)%1-.5)>.45?0:.8);
@@ -57,12 +58,12 @@ const POW=11.5;
 // a가 b에 닿았을 때. 둘 다 이 화면에서 움직이는 만두다
 function touch(a,b,ia,ib){if(a.fall||b.fall||a.y>1||b.y>1)return;let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||.01,rr=a.r+b.r;if(d>rr)return;dx/=d;dz/=d;const A=a.dash>0,B=b.dash>0,q=(rr-d)/(a.m+b.m);a.x-=dx*q*b.m;a.z-=dz*q*b.m;b.x+=dx*q*a.m;b.z+=dz*q*a.m;
  if(A&&b.inv<=0)hits(b,dx,dz,POW*a.pow,ia);if(B&&a.inv<=0)hits(a,-dx,-dz,POW*b.pow,ib);if(A||B)boom((a.x+b.x)/2,(a.z+b.z)/2,A?a.pow:b.pow);if(A&&!B){a.vx*=-.3;a.vz*=-.3;a.dash=0}if(B&&!A){b.vx*=-.3;b.vz*=-.3;b.dash=0}}
-function ko(b){kos++;chain=G.clock-chainT<4?chain+1:1;chainT=G.clock;const p=(b.king?300:100)*Math.min(chain,5);G.score+=p;sfx.good();G.say(chain>1?`연속 ${chain}번! +${p}`:`밀어냈다! +${p}`)}
+function ko(b){kos++;chain=G.clock-chainT<4?chain+1:1;chainT=G.clock;const p=(b.king?300:100)*Math.min(chain,5);G.score+=p;sfx.good();G.say(chain>1?tr`연속 ${chain}번! +${p}`:tr`밀어냈다! +${p}`)}
 // ---- 함께 하기. 부딪쳤다는 소식은 민 사람이 보내고, 밀려나는 건 맞은 사람이 스스로 계산한다
 const seen={};
 const nick=s=>MP.roster.find(p=>p.slot==s)?.nick||'';
 if(MP)MP.onMove=(slot,v)=>{const q=seen[slot]??={hn:0,fn:0},hn=v[7]||0,fn=v[5]||0;if(hn>q.hn){q.hn=hn;if(v[8]==MP.slot&&!G.out&&!P.fall&&P.inv<=0){hits(P,v[9]||0,v[10]||0,POW,slot);boom(P.x,P.z,1);G.shake=.3}}
- if(fn>q.fn){q.fn=fn;if(v[6]==MP.slot&&!G.out){kos++;G.score+=100;sfx.good();G.say(nick(slot)+' 밀어냈다! +100')}}};
+ if(fn>q.fn){q.fn=fn;if(v[6]==MP.slot&&!G.out){kos++;G.score+=100;sfx.good();G.say(tr`${nick(slot)} 밀어냈다! +100`)}}};
 function rivals(){for(const o of MP.others){if(MP.isOut(o.slot))continue;const v=MP.sample(o.slot);if(!v||v.length<5||v[2]>1||v[2]<-.3||P.fall||P.y>1)continue;let dx=v[0]-P.x,dz=v[1]-P.z,d=Math.hypot(dx,dz)||.01,rr=P.r+.78*(v[11]||1);if(d>rr)continue;dx/=d;dz/=d;
   if(P.dash>0){const p=P.pow/(v[11]>1.1?2.2:1);P.hn++;P.to=o.slot;P.hx=dx*p;P.hz=dz*p;MP.push();boom(P.x+dx*.7,P.z+dz*.7,P.pow);P.vx*=-.3;P.vz*=-.3;P.dash=0;const g=G.rivals.of(o.slot);if(g)g.r.m.sv+=9}
   P.x-=dx*(rr-d)*(v[11]>1.1&&P.m<2?1:.6);P.z-=dz*(rr-d)*(v[11]>1.1&&P.m<2?1:.6)}}
@@ -79,7 +80,7 @@ function chop(dt){C.tm-=dt;const busy=G.items.active('sticks'),a=1-cl(C.tm/C.len
  const f=C.ph=='go'||C.ph=='up'?1:Math.min(1,dt*7);if(C.ph!='rest'){ch.position.x+=(C.x-ch.position.x)*f;ch.position.z+=(C.z-ch.position.z)*f}ch.position.y+=(y-ch.position.y)*(C.ph=='go'||C.ph=='up'?1:Math.min(1,dt*7));ch.rotation.set(-.3,0,-.16);st2.forEach((g,i)=>{const s=i?1:-1;g.position.x+=(s*open-g.position.x)*Math.min(1,dt*18);g.rotation.z=-s*.045});
  for(const b of[P,...foes])if(b.held){b.x=C.x;b.z=C.z;b.y=Math.max(b.y,ch.position.y-.6)}}
 // ---- 컴퓨터 만두 (혼자 할 때)
-function foe(){made++;const king=made%8==0,k=1+(made%7),q=rnd(0,6.283),r=rnd(.4,.75)*R,s=G.D.sp,o=body({x:Math.cos(q)*r,z:Math.sin(q)*r,y:9,vy:-2,dir:q,king,kind:k,think:rnd(.6,1.4),sp:Math.min(4.6,(2.5+made*.035)*s),cd:rnd(1.2,1.9)/s,pow:G.D.push*(king?1.4:1),m:king?2.3:1,r:king?1.16:.78,inv:.5});o.v=mandu(k,king?'#ffb400':'#e8573a');o.v.g.scale.setScalar(king?1.5:1);o.v.c.visible=king;foes.push(o);if(king)G.say('왕만두 등장!')}
+function foe(){made++;const king=made%8==0,k=1+(made%7),q=rnd(0,6.283),r=rnd(.4,.75)*R,s=G.D.sp,o=body({x:Math.cos(q)*r,z:Math.sin(q)*r,y:9,vy:-2,dir:q,king,kind:k,think:rnd(.6,1.4),sp:Math.min(4.6,(2.5+made*.035)*s),cd:rnd(1.2,1.9)/s,pow:G.D.push*(king?1.4:1),m:king?2.3:1,r:king?1.16:.78,inv:.5});o.v=mandu(k,king?'#ffb400':'#e8573a');o.v.g.scale.setScalar(king?1.5:1);o.v.c.visible=king;foes.push(o);if(king)G.say(tr('왕만두 등장!'))}
 function brain(b,dt){if(b.fall||b.y>.5||b.knock>0){b.wind=0;return[0,0]}
  // 돌진하기 전에 잠깐 움츠린다. 방향은 이때 정해지므로 보고 피할 수 있다
  if(b.wind>0){b.wind-=dt;if(b.wind<=0)dash(b,b.wx,b.wz);return[0,0]}b.think-=dt;if(b.think<=0||!b.tg||b.tg.fall){b.think=rnd(.5,1.3)/G.D.sp;const L1=[P,...foes].filter(o=>o!=b&&!o.fall);b.tg=rnd(0,1)<G.D.chase||L1.length<2?P:L1[Math.floor(rnd(0,L1.length))];b.side=rnd(-.7,.7)}
@@ -107,20 +108,20 @@ return{P,C,R,get foes(){return foes},
  reset(){clearAll();const[x,z]=spot(MP?.slot);Object.assign(P,body({x,z,dir:Math.atan2(-x,-z)||0,fn:0,hn:0,to:-1,hx:0,hz:0}));Object.assign(C,{ph:'rest',tm:3,x:0,z:0,len:1});kos=chain=made=0;wait=.4;rings.forEach(g=>g.visible=true);din.visible=false;ch.visible=me.g.visible=true;ch.position.set(3,11,0);aim.visible=false;me.g.scale.setScalar(1);all(.01)},
  idle(dt){haze();P.dir=Math.sin(G.clock*.8)*.5;if(G.clock%2.4<dt){P.vy=6;P.y=.01}if(P.y>0){P.vy-=22*dt;P.y+=P.vy*dt;if(P.y<=0){P.y=0;P.vy=0;P.land=1}}pose(me,P,dt)},
  pose(){haze();pose(me,P,.016)},
- status:()=>`만두 ${kos}개`,
+ status:()=>tr`만두 ${kos}개`,
  step(dt){haze();chop(dt);
   if(!G.out){move(P,dt,P.held?0:G.ax,P.held?0:G.az);if(!G.tut&&!P.fall)G.score+=dt*(MP?10:6)*G.D.sp}
   if(MP){if(!G.out)rivals()}else{for(const b of foes){const[x,z]=G.tut?[0,0]:brain(b,dt);move(b,dt,x,z)}const A=[P,...foes];for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++)touch(A[i],A[j],i?j:0,j);
    foes=foes.filter(b=>{if(b.fall>1.3){S.remove(b.v.g);return false}return true});if(!G.tut){wait-=dt;const F=G.D.foes,n=Math.min(F.most,F.from+Math.floor(G.t/F.every));if(foes.length<n&&wait<=0){foe();wait=rnd(1.4,2.4)/G.D.sp}}}
   loot(dt);all(dt);
-  if(P.fall>.95&&!G.out){const by=P.by;if(G.hurt(P.held?'집혔다!':MP&&by>=0?nick(by)+'에게 밀렸다!':'떨어졌다!'))return;const a=rnd(0,6.283),r=MP?rnd(.5,2):.1;Object.assign(P,{x:Math.cos(a)*r,z:Math.sin(a)*r,y:8,vx:0,vz:0,vy:0,fall:0,held:false,knock:0,dash:0,cool:.3,inv:2.2,by:-1})}},
- endStart(){items.forEach(o=>S.remove(o.b));items=[];aim.visible=false;foes.forEach(b=>b.v.g.visible=false);G.rivals?.list.forEach(x=>x.g.visible=false);me.g.visible=true;me.c.visible=false;me.g.scale.setScalar(1);me.b.rotation.set(0,0,0);rings.forEach(g=>g.visible=false);G.say('잘 먹겠습니다!')},
- ending(t,dt){haze();din.visible=true;const u=ease(seg(t,0,.9));din.position.set(0,(1-u)*-7,0);const d=ease(seg(t,1,1.7));me.g.position.set(0,8.5-d*8.15,0);me.g.rotation.y=(1-d)*5;ch.visible=t<2.3;ch.position.set(0,me.g.position.y+.55+seg(t,1.8,2.3)*9,0);ch.rotation.set(-.3,0,-.16);st2.forEach((g,i)=>g.position.x=(i?1:-1)*(t>1.7?.95:.72));me.r.visible=false;if(t>1.7&&!this.w){this.w=1;me.sv+=8;sfx.thud()}if(t<.5)this.w=0;pose(me,{x:0,z:0,y:me.g.position.y,dir:me.g.rotation.y,vy:9},dt);me.r.visible=false;me.f.mood(t>1.7?2:1);if(t>2.6&&this.w==1){this.w=2;sfx.win();G.say('만두 한 접시 완성!')}},
+  if(P.fall>.95&&!G.out){const by=P.by;if(G.hurt(P.held?tr('집혔다!'):MP&&by>=0?tr`${nick(by)}에게 밀렸다!`:tr('떨어졌다!')))return;const a=rnd(0,6.283),r=MP?rnd(.5,2):.1;Object.assign(P,{x:Math.cos(a)*r,z:Math.sin(a)*r,y:8,vx:0,vz:0,vy:0,fall:0,held:false,knock:0,dash:0,cool:.3,inv:2.2,by:-1})}},
+ endStart(){items.forEach(o=>S.remove(o.b));items=[];aim.visible=false;foes.forEach(b=>b.v.g.visible=false);G.rivals?.list.forEach(x=>x.g.visible=false);me.g.visible=true;me.c.visible=false;me.g.scale.setScalar(1);me.b.rotation.set(0,0,0);rings.forEach(g=>g.visible=false);G.say(tr('잘 먹겠습니다!'))},
+ ending(t,dt){haze();din.visible=true;const u=ease(seg(t,0,.9));din.position.set(0,(1-u)*-7,0);const d=ease(seg(t,1,1.7));me.g.position.set(0,8.5-d*8.15,0);me.g.rotation.y=(1-d)*5;ch.visible=t<2.3;ch.position.set(0,me.g.position.y+.55+seg(t,1.8,2.3)*9,0);ch.rotation.set(-.3,0,-.16);st2.forEach((g,i)=>g.position.x=(i?1:-1)*(t>1.7?.95:.72));me.r.visible=false;if(t>1.7&&!this.w){this.w=1;me.sv+=8;sfx.thud()}if(t<.5)this.w=0;pose(me,{x:0,z:0,y:me.g.position.y,dir:me.g.rotation.y,vy:9},dt);me.r.visible=false;me.f.mood(t>1.7?2:1);if(t>2.6&&this.w==1){this.w=2;sfx.win();G.say(tr('만두 한 접시 완성!'))}},
  camera(m){const w=G.wide;if(m=='end'||m=='over'){const k=Math.min(w,1.65);return[0,1+5.4*k,1.2+7*k,0,.8,.3]}if(m=='menu')return[0,5.4*w,9.6*w,0,-2.4*(w-.6),0];return[P.fall?0:P.x*.12,12.6*w,9.4*w,P.fall?0:P.x*.12,0,.7]},
- stat:()=>`만두 ${kos}개를 밀어냄`,
+ stat:()=>tr`만두 ${kos}개를 밀어냄`,
  // 자동 조종 (시험용)
  bot(){if(P.fall)return{x:0,z:0};const d=Math.hypot(P.x,P.z);if(C.ph=='warn'&&Math.hypot(P.x-C.x,P.z-C.z)<1.8){const l=Math.hypot(P.x-C.x,P.z-C.z)||1;return{x:(P.x-C.x)/l||1,z:(P.z-C.z)/l}}const L1=MP?MP.others.filter(o=>!MP.isOut(o.slot)).map(o=>MP.sample(o.slot)).filter(v=>v&&v[2]>-.2).map(v=>({x:v[0],z:v[1]})):foes.filter(b=>!b.fall&&b.y<.5);if(d>R-1.1)return{x:-P.x/d,z:-P.z/d};const t=L1.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(!t){if(G.tut&&P.cool<=0&&Math.sin(G.clock*2)>.9)this.act();return G.tut?{x:Math.cos(G.clock*2)*.8,z:Math.sin(G.clock*2)*.8}:{x:0,z:0}}const dx=t.x-P.x,dz=t.z-P.z,l=Math.hypot(dx,dz)||1;if(l<2.4&&P.cool<=0){G.ax=dx/l;G.az=dz/l;this.act()}return{x:dx/l,z:dz/l}},
- tut:[{text:'화면을 끌어서(또는 방향키) 만두를 움직여 보세요.',hand:'drag',begin(){this.d=0},done(dt){this.d+=Math.hypot(P.vx,P.vz)*dt;return this.d>5}},
-  {text:'돌진! 버튼(또는 스페이스)을 누르면 앞으로 콩 부딪쳐요.',hand:'',begin(){this.n=0},done(){if(P.dash>0)this.n=1;return this.n==1&&P.dash<=0}},
-  {text:'이제 만두를 찜기 밖으로 밀어내 보세요!',hand:'',begin(){clearAll();kos=0;foe();Object.assign(foes[0],{x:0,z:-3.4,y:5,m:1,king:false});P.fall=0;Object.assign(P,{x:0,z:1,y:0,vx:0,vz:0})},done(){const g=foes[0];if(G.failed){G.failed=false;return'retry'}return kos>0?(clearAll(),true):!g?'retry':false}}]};
+ tut:[{text:tr('화면을 끌어서(또는 방향키) 만두를 움직여 보세요.'),hand:'drag',begin(){this.d=0},done(dt){this.d+=Math.hypot(P.vx,P.vz)*dt;return this.d>5}},
+  {text:tr('돌진! 버튼(또는 스페이스)을 누르면 앞으로 콩 부딪쳐요.'),hand:'',begin(){this.n=0},done(){if(P.dash>0)this.n=1;return this.n==1&&P.dash<=0}},
+  {text:tr('이제 만두를 찜기 밖으로 밀어내 보세요!'),hand:'',begin(){clearAll();kos=0;foe();Object.assign(foes[0],{x:0,z:-3.4,y:5,m:1,king:false});P.fall=0;Object.assign(P,{x:0,z:1,y:0,vx:0,vz:0})},done(){const g=foes[0];if(G.failed){G.failed=false;return'retry'}return kos>0?(clearAll(),true):!g?'retry':false}}]};
 });

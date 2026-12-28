@@ -1,8 +1,9 @@
+import {tr} from '../../js/lang.js';
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
-const def={id:'tteok',title:'떡볶이 숨바꼭질',bg:'#ffb52b',ground:'#c9502a',rich:true,multi:{limit:120,byTime:true},lives:3,life:['#fffdf6','#f3e6cf','10px'],endLen:4.4,
- how:['꾹 누르면 국물 속으로 숨어요.','젓가락이 오면 숨고, 국자가 오면 올라와요.','숨이 다 차면 저절로 떠올라요.'],
- ranks:[[0,'컵떡볶이'],[350,'국물떡볶이'],[850,'치즈떡볶이'],[1600,'로제떡볶이'],[2700,'즉석떡볶이'],[4200,'떡볶이계의 전설']]};
+const def={id:'tteok',title:tr('떡볶이 숨바꼭질'),bg:'#ffb52b',ground:'#c9502a',rich:true,multi:{limit:120,byTime:true},lives:3,life:['#fffdf6','#f3e6cf','10px'],endLen:4.4,
+ how:[tr('꾹 누르면 국물 속으로 숨어요.'),tr('젓가락이 오면 숨고, 국자가 오면 올라와요.'),tr('숨이 다 차면 저절로 떠올라요.')],
+ ranks:[[0,tr('컵떡볶이')],[350,tr('국물떡볶이')],[850,tr('치즈떡볶이')],[1600,tr('로제떡볶이')],[2700,tr('즉석떡볶이')],[4200,tr('떡볶이계의 전설')]]};
 export const mount=(root,env)=>createGame(root,env,def,G=>{
 const {S,add,group,mat,glow,box,cyl,sph,rbox,sfx}=G,K=createParts(G,'tteok'),{L,food,wet,lathe,lump,stalk,many,proto,M}=K;L?.reach(1.5);S.fog=new T.Fog(def.bg,24,50);
 // 노란 타일 식탁, 휴대용 가스버너, 냄비
@@ -61,16 +62,16 @@ const float1=k=>{const o={k,x:-7,b:G.badge(k,1.8)};S.add(o.b);o.b.position.set(-
 const P={y:.3,v:0,air:1,gasp:0,inv:0,lift:0,down:false};
 const A={ph:'rest',tm:1.5,ty:'',fake:false,n:0,q:[],dir:1,hit:false,seen:{c:0,l:0}};let dodges=0;
 const up=()=>P.y>-.55;
-const air=()=>G.extra(`<div class="air" role="img" aria-label="남은 숨"><i style="width:${Math.round(P.air*50)*2}%"${P.air<.35?' class="low"':''}></i></div>`);
-function start(ty,fake){A.ty=ty;A.fake=fake;A.ph='warn';A.len=A.tm=G.tut?1.7:Math.max(.55,1.25-G.t*.009)/G.D.sp*(fake?.8:1);A.hit=A.tang=false;A.dir=G.rand()<.5?1:-1;const k=ty=='chop'?'c':'l';if(G.tut||A.seen[k]++<3)G.say(ty=='chop'?'숨어!':'올라와!')}
+const air=()=>G.extra(`<div class="air" role="img" aria-label="${tr('남은 숨')}"><i style="width:${Math.round(P.air*50)*2}%"${P.air<.35?' class="low"':''}></i></div>`);
+function start(ty,fake){A.ty=ty;A.fake=fake;A.ph='warn';A.len=A.tm=G.tut?1.7:Math.max(.55,1.25-G.t*.009)/G.D.sp*(fake?.8:1);A.hit=A.tang=false;A.dir=G.rand()<.5?1:-1;const k=ty=='chop'?'c':'l';if(G.tut||A.seen[k]++<3)G.say(ty=='chop'?tr('숨어!'):tr('올라와!'))}
 function plan(){const r=G.rand();if(G.t>8&&r<.36)return[['ladle']];if(G.t>22&&r<.52)return[['chop',true],[G.rand()<.5?'ladle':'chop']];if(G.t>35&&r<.72)return[['chop'],['ladle']];return[['chop']]}
 function safe(){dodges++;const p=G.items.active('boil')?60:30;if(!G.tut)G.score+=p;sfx.good();G.say('+'+p)}
-function caught(){if(G.out||P.inv>0||A.hit)return;if(G.items.active('cheese')){if(!A.tang){A.tang=true;G.say('탱!');sfx.plop();G.shake=.2;G.spray(0,.4,0,10,'#ffd447',4)}return}A.hit=true;P.inv=1.6;P.lift=.8;G.spray(0,.3,0,16,'#e2371a',5);G.hurt(A.ty=='chop'?'잡혔다!':'건져졌다!')}
+function caught(){if(G.out||P.inv>0||A.hit)return;if(G.items.active('cheese')){if(!A.tang){A.tang=true;G.say(tr('탱!'));sfx.plop();G.shake=.2;G.spray(0,.4,0,10,'#ffd447',4)}return}A.hit=true;P.inv=1.6;P.lift=.8;G.spray(0,.3,0,16,'#e2371a',5);G.hurt(A.ty=='chop'?tr('잡혔다!'):tr('건져졌다!'))}
 function ai(dt){A.tm-=dt;const rest=A.ph=='rest';ring.visible=A.ph=='warn'&&A.ty=='chop';arrows.forEach(a=>a.visible=A.ph=='warn'&&A.ty=='ladle');let cy=5.2,cx=2.6,open=.3,lx=-A.dir*8.5,ly=1.5;
  const a=1-cl(A.tm/A.len,0,1);
  if(A.ph=='rest'){if(A.tm<=0&&!G.tut){if(!A.q.length)A.q=plan();start(...A.q.shift())}}
  else if(A.ph=='warn'){if(A.ty=='chop'){cx=0;cy=3.6-a*.5+Math.sin(G.clock*26)*.07;open=.62;ring.scale.setScalar(1.7-a*.6);ring.material.opacity=.4+a*.6}else{lx=-A.dir*(6.2-a*1.6);ly=.3-a*.8;arrows.forEach((m,i)=>{m.position.set((i-1)*.9,.7+((G.clock*2.2+i*.2)%1)*.9,1.1)})}
-  if(A.tm<=0){A.ph=A.fake?'fake':'go';A.tm=A.len=A.fake?.45:A.ty=='chop'?.14:.5;if(A.fake)G.say('페이크!');else G.hiss(500,2200,.2,.5)}}
+  if(A.tm<=0){A.ph=A.fake?'fake':'go';A.tm=A.len=A.fake?.45:A.ty=='chop'?.14:.5;if(A.fake)G.say(tr('페이크!'));else G.hiss(500,2200,.2,.5)}}
  else if(A.ph=='fake'){cx=0;cy=3.1-Math.sin(a*3.14)*1.5;open=.62;if(A.tm<=0)done(true)}
  else if(A.ph=='go'){if(A.ty=='chop'){cx=0;cy=3.1*(1-a)-.35;open=.62;if(A.tm<=0){A.ph='grab';A.tm=A.len=G.t>28&&G.rand()<.35?.95:.35;sfx.thud()}}
   else{lx=-A.dir*(4.6-9.2*a);ly=-.75;if(Math.abs(lx)<1.2&&!up())caught();if(A.tm<=0)done()}}
@@ -93,21 +94,21 @@ return{
  idle(dt){bobbing();me.position.y=.3+Math.sin(G.clock*2)*.08;me.rotation.z=Math.sin(G.clock*1.5)*.08;f.mood(0);ring.visible=false;ripple.scale.setScalar(1+(G.clock%1.4)*.8);ripple.material.opacity=.6*(1-(G.clock%1.4)/1.4)},
  step(dt){bobbing();extras(dt);P.inv-=dt;const boil=G.items.active('boil'),pep=G.items.active('pepper');P.lift-=dt;P.gasp-=dt;const want=!G.out&&G.hold&&P.gasp<=0&&P.lift<=0;if(G.out)P.air=1;else if(want!=P.down){P.down=want;sfx.plop();G.spray(0,.1,0,6,'#ff6a40',2.6)}
   P.y+=((want?-1.75:.3)-P.y)*Math.min(1,dt*(want?15:13));
-  if(!up()){P.air-=dt*.42*(boil?1.6:1)*(pep?1.8:1);if(P.air<=0){P.air=0;P.gasp=.9;G.say('푸하!')}}else P.air=Math.min(1,P.air+dt*.75);
+  if(!up()){P.air-=dt*.42*(boil?1.6:1)*(pep?1.8:1);if(P.air<=0){P.air=0;P.gasp=.9;G.say(tr('푸하!'))}}else P.air=Math.min(1,P.air+dt*.75);
   if(up()&&!G.tut&&!G.out)G.score+=dt*10*G.D.sp*(boil?2:1);ai(dt);if(G.mode!='play')return;if(!G.out)air();
   const l=P.lift>0?Math.sin(cl(.8-P.lift,0,.8)/.8*3.14)*2:0;me.position.set(0,P.y+l+Math.sin(G.clock*4)*.04,0);me.rotation.z=l?Math.sin(G.clock*30)*.15:Math.sin(G.clock*2)*.06;me.visible=!G.out&&!(P.inv>0&&Math.sin(G.clock*38)<-.2);f.mood(A.ph!='rest'||P.gasp>0?1:0);
   const u=G.clock%1.2/1.2;ripple.scale.setScalar(1+u*1.2);ripple.material.opacity=.6*(1-u);bub.forEach((b,i)=>{const k=(G.clock*1.6+i/8)%1;b.visible=!up();b.position.set(Math.cos(i*2.4)*.4,k*.25,Math.sin(i*2.4)*.4);b.scale.setScalar(Math.sin(k*3.14)*1.3+.01)})},
- endStart(){drift.forEach(wash);drift=[];quilt.visible=false;boils.forEach(b=>b.visible=false);broth.material.emissive.set('#000');G.rivals?.list.forEach(x=>x.hide());me.visible=true;ring.visible=la.visible=false;arrows.forEach(a=>a.visible=false);bub.forEach(b=>b.visible=false);G.say('으악!')},
+ endStart(){drift.forEach(wash);drift=[];quilt.visible=false;boils.forEach(b=>b.visible=false);broth.material.emissive.set('#000');G.rivals?.list.forEach(x=>x.hide());me.visible=true;ring.visible=la.visible=false;arrows.forEach(a=>a.visible=false);bub.forEach(b=>b.visible=false);G.say(tr('으악!'))},
  ending(t){bobbing();const u=ease(seg(t,0,.8)),d=ease(seg(t,1,1.6));bw.visible=t>.4;bw.position.set(0,.9+(1-ease(seg(t,.4,1)))*-4,1.5);
   ch.visible=t<1.8;ch.position.set(0,u*4.6-.2-d*2+seg(t,1.5,1.8)*5,1.5*d);me.position.set(0,.3+u*4.4-d*2.1,1.5*d);me.rotation.set(-.35*d,0,0);st2.forEach((g,i)=>g.position.x=(i?1:-1)*.36);
   top.forEach((g,i)=>{const k=ease(seg(t,1+i*.09,1.45+i*.09));g.visible=k>0;g.position.set(g.userData.p[0],1.12+(1-k)*5,g.userData.p[1])});
   cheese.forEach((c,i)=>{const k=seg(t,2.2+i*.04,2.6+i*.04),a=i*2.4,r=.7+(i%4)*.4;c.visible=k>0;c.position.set(Math.cos(a)*r,1.55-r*.12+(1-k*k)*4,Math.sin(a)*r);c.rotation.y=i*1.3});
-  if(t>1.6)me.position.y=2.95+Math.sin(G.clock*3)*.03;f.mood(t>2.2?2:1);if(t>3&&this.w!=G.t){this.w=G.t;sfx.win();G.say('떡볶이 완성!')}},
+  if(t>1.6)me.position.y=2.95+Math.sin(G.clock*3)*.03;f.mood(t>2.2?2:1);if(t>3&&this.w!=G.t){this.w=G.t;sfx.win();G.say(tr('떡볶이 완성!'))}},
  camera(m){const w=G.wide;if(m=='end'||m=='over'){const k=Math.min(w,1.65);return[0,2+5.2*k,1.5+5.6*k,0,1.9,1.5]}return[0,5.4*w,7.8*w,0,.9,0]},
- stat:()=>`${dodges}번 숨기 성공`,P,A,
+ stat:()=>tr`${dodges}번 숨기 성공`,P,A,
  bot(){const w=A.ph=='warn'||A.ph=='go'||A.ph=='grab';return{hold:w&&A.ty=='chop'&&(A.ph!='warn'||A.tm<.3)}},
- tut:[{text:'화면(또는 스페이스)을 꾹 눌러 국물 속에 숨어 보세요.',hand:'hold',begin(){this.t=0},done(dt){if(!up())this.t+=dt;return this.t>.7}},
-  {text:'손을 떼면 올라와요. 물 위에 있어야 숨도 차고 점수도 올라요.',hand:'',begin(){this.t=0},done(dt){this.t=up()?this.t+dt:0;return this.t>1}},
-  {text:'빨간 원이 뜨면 젓가락이 와요. 꾹 눌러서 숨으세요!',hand:'hold',begin(){A.ph='rest';P.inv=0;this.n=A.n;start('chop')},done(){return A.n==this.n?false:G.failed?'retry':true}},
-  {text:'파란 화살표가 뜨면 국자가 와요. 이번엔 물 위에 있으세요!',hand:'',begin(){A.ph='rest';P.inv=0;this.n=A.n;start('ladle')},done(){return A.n==this.n?false:G.failed?'retry':true}}]};
+ tut:[{text:tr('화면(또는 스페이스)을 꾹 눌러 국물 속에 숨어 보세요.'),hand:'hold',begin(){this.t=0},done(dt){if(!up())this.t+=dt;return this.t>.7}},
+  {text:tr('손을 떼면 올라와요. 물 위에 있어야 숨도 차고 점수도 올라요.'),hand:'',begin(){this.t=0},done(dt){this.t=up()?this.t+dt:0;return this.t>1}},
+  {text:tr('빨간 원이 뜨면 젓가락이 와요. 꾹 눌러서 숨으세요!'),hand:'hold',begin(){A.ph='rest';P.inv=0;this.n=A.n;start('chop')},done(){return A.n==this.n?false:G.failed?'retry':true}},
+  {text:tr('파란 화살표가 뜨면 국자가 와요. 이번엔 물 위에 있으세요!'),hand:'',begin(){A.ph='rest';P.inv=0;this.n=A.n;start('ladle')},done(){return A.n==this.n?false:G.failed?'retry':true}}]};
 });

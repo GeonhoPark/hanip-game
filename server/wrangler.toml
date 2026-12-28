@@ -6,6 +6,8 @@ compatibility_date = "2026-12-01"
 [vars]
 # 카카오 REST API 키(공개되는 값). js/config.js의 key와 같아야 한다
 KAKAO_KEY = "656c45f4528f88c98cfb2235a0129e4b"
+# 라인 로그인 채널의 Channel ID(공개되는 값). js/config.js의 line.key와 같아야 한다. 비어 있으면 라인 로그인만 꺼진다
+LINE_KEY = ""
 ORIGINS = "https://mini-bddfc.web.app"
 # js/config.js의 apiKey와 projectId(공개되는 값)
 FIREBASE_WEB_KEY = "AIzaSyC7tRlTttHNFRSLBGO2Vzz_OW0FG0zXmxw"
