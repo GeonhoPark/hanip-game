@@ -48,3 +48,5 @@ body:has(#farm:not([hidden]):not(.deco)) #tabs{display:flex}
 @media(max-height:480px){.fhint{max-width:calc(100% - 262px)}#farm .fsea{left:max(0px,calc(100% - 470px));right:0;border-radius:28px 0 0 0;grid-template-columns:auto 1fr;align-items:center;gap:6px 14px}.fsea .fstabs{grid-area:1/2;margin:0;padding:0}.fsea .frow{grid-area:1/1}.fsea .fsbody{grid-area:2/1/3/3;max-height:calc(100dvh - var(--tab) - 150px)}.fsea .fstabs{gap:4px}.fsea .fstabs button{padding:0 9px;font-size:15px}.fsea.shut .frow{grid-area:1/1/2/3}.fbig{width:56px;height:56px}.ftrips button{min-height:56px}.fsea .go{min-height:44px;font-size:18px}}
 @media(max-height:640px){#farm:has(:is(.fsea,.fseeds):not([hidden])) nav{display:none}.fsbody{max-height:calc(100dvh - var(--tab) - 250px)}}
 @media(prefers-reduced-motion:reduce){.fbig.bite,.fland{animation:none}}
+/* 세로가 짧은 휴대폰에서 꾸미는 동안에는 판이 높아서, 보기 단추를 두 줄로 세워 가려지지 않게 한다 */
+@media(max-height:620px) and (orientation:portrait){#farm.deco nav{grid-template-columns:44px 44px}#farm.deco .fhint{max-width:calc(100% - 156px);padding:8px 13px;font-size:15px}}
