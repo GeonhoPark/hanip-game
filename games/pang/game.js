@@ -7,8 +7,10 @@ import {createStage,TURN} from './stage.js';
 import {createItems} from './items.js';
 import {createParts} from '../../js/parts.js';
 // 난이도가 오르면 뒤쪽 친구가 하나씩 더 나온다. 흰 친구끼리 헷갈리지 않게 접시 색을 모두 다르게 한다
-// [친구, 연한 접시 색, 튀는 조각 색, 아이템 칸의 진한 색]. 접시는 연하게, 아이템만 진하게 해서 아이템이 눈에 띈다
+// [친구, 연한 접시 색, 튀는 조각 색, 화살표의 진한 색]. 접시는 연하게, 화살표만 진하게 해서 아이템이 눈에 띈다
 const WHO=[['tofu','#8fb8e8','#fffdf6','#2f7fe0'],['kimbap','#f2cf7a','#3f9b3f','#f2a516'],['shrimp','#86cfb6','#ff8a5c','#10a583'],['pancake','#f2a9c4','#ffdf9c','#ee5a96'],['fridge','#b9d683','#ffd75c','#76b022'],['mandu','#b9a0e2','#fff0d2','#8455dd'],['egg','#f3a48c','#fff0d6','#f05a34']];
+// 아래가 넓거나 꼭지가 달려 처져 보이는 친구는 조금 올린다
+const LOW={pancake:.025,fridge:.03};
 const LONG=60,SWAP=.13,POP=.2,WAVE=.05,GRAV=62;
 export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡',bg:'#ffcf5c',ground:'#d98a3a',rich:true,endLen:3.4,camSpeed:7,
  how:['자리를 바꿔 셋을 나란히 맞추면 팡!','60초 동안 이어 맞추면 콤보가 쌓여요.','넷을 맞추면 화살표, 다섯이면 젓가락!'],
@@ -28,9 +30,9 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
  const dish=inst(rbox(.9,.9,.2,.09),mat('#fff',{roughness:1}),N,false),rim=inst(rbox(.76,.76,.05,.022),glow('#fff'),N,false);for(const m of[dish,rim])for(let i=0;i<N;i++)m.setColorAt(i,col.set('#fff'));
  const tint=WHO.map(w=>new T.Color(w[1])),pale=WHO.map(w=>new T.Color(w[1]).lerp(new T.Color('#fff'),.38));
  // 얼굴이 정면을 보게 세우고 한 칸 크기에 맞춘다
- const face=(id,mood)=>{const[g,look]=character(id);look(mood,false);g.children[0].rotation.y*=.45;const q=merge(g);q.computeBoundingBox();const b=q.boundingBox,s=.71/Math.max(b.max.x-b.min.x,b.max.y-b.min.y);q.translate(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2,-(b.max.z+b.min.z)/2);q.scale(s,s,s*.8);return q};
+ const face=(id,mood)=>{const[g,look]=character(id);look(mood,false);g.children[0].rotation.y*=.45;const q=merge(g);q.computeBoundingBox();const b=q.boundingBox,s=.71/Math.max(b.max.x-b.min.x,b.max.y-b.min.y);q.translate(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2+(LOW[id]||0)/s,-(b.max.z+b.min.z)/2);q.scale(s,s,s*.8);return q};
  const calmly=WHO.map(([id])=>inst(face(id,'idle'),skin)),happy=WHO.map(([id])=>inst(face(id,'happy'),skin));
- const items=createItems(G,{inst,max:W*H,W,H,deep:WHO.map(w=>w[3])}),all=[dish,rim,...calmly,...happy];
+ const items=createItems(G,{inst,max:W*H,W,H,plate:pale,deep:WHO.map(w=>w[3])}),all=[dish,rim,...calmly,...happy];
  // 고른 칸과 힌트를 알려주는 테두리
  const frame=()=>{const s=new T.Shape(),r=(p,a,k)=>{const q=a-k;p.moveTo(-q,-a);p.lineTo(q,-a);p.quadraticCurveTo(a,-a,a,-q);p.lineTo(a,q);p.quadraticCurveTo(a,a,q,a);p.lineTo(-q,a);p.quadraticCurveTo(-a,a,-a,q);p.lineTo(-a,-q);p.quadraticCurveTo(-a,-a,-q,-a)};r(s,.52,.2);const h=new T.Path();r(h,.43,.13);s.holes.push(h);return new T.ShapeGeometry(s,8)},edge=frame();
  const ring=[0,1,2].map(i=>{const m=add(edge,glow(i==2?'#ffffff':'#fff7c2',{transparent:true}),0,0,.12,S,false);m.receiveShadow=false;m.visible=false;return m});
@@ -49,7 +51,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
  function ask(a,b){if(!a||!b||a==b||over)return;if(ph=='idle')trade(a,b);else queue=[a,b]}
  function burst(h){hitN=h;ph='pop';tm=0;let end=0;for(const[p,w]of h.pop){p.t=-w*(h.eats.length?.09:WAVE)-.001;p.d=-p.t;end=Math.max(end,p.d)}
   for(const e of h.eats)e.to.forEach((p,i)=>{p.d=.12+i*.035;end=Math.max(end,p.d);p.eat=true});for(const p of h.pop.keys())p.t=-1;hitN.end=end+POP;
-  for(const c of h.cuts){items.cut(c.row,X(c.x),Y(c.y),c.wave*WAVE);ate='arrow'}if(h.cuts.length){hiss(5200,900,.22,.5);tone(1400,500,.16,.2,'triangle')}
+  for(const c of h.cuts){items.cut(c.row,X(c.x),Y(c.y),c.wave*WAVE,B.at(c.x,c.y)?.k);ate='arrow'}if(h.cuts.length){hiss(5200,900,.22,.5);tone(1400,500,.16,.2,'triangle')}
   if(h.eats.length){ate='stick';items.eat(X(h.eats[0].x),Y(h.eats[0].y));sfx.power()}
   combo++;best=Math.max(best,combo);left=G.D.window||3;pops+=h.pop.size;
   const n=h.pop.size,pts=Math.round(n*(G.D.pts||10)*(1+Math.min(combo-1,20)*.15)*(fire?2:1));if(!G.tut)G.score+=pts;let x=0,y=0;for(const p of h.pop.keys()){x+=p.x;y+=p.y}note(X(x/n),Y(y/n),'+'+pts,combo>1?`콤보 ${combo}`:'');
@@ -67,13 +69,13 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
   else if(combo&&(left-=dt)<=0)combo=0}
  // ---- 그리기
  let fire=false,heat=0;
- function draw(dt){let nd=0;items.begin();const c0=WHO.map(()=>0),c1=WHO.map(()=>0),t=G.clock;
+ function draw(dt){let nd=0;items.begin();const c0=WHO.map(()=>0),c1=WHO.map(()=>0),t=G.clock,eye=G.cam.position,lean=.36/eye.z;
   for(const p of P){let s=1,z=p.lift||0,rot=0,glad=p==sel||p.w;p.s+=(1-p.s)*Math.min(1,dt*14);s=seg(H-.05-p.py,0,.5);if(!s)continue;if(p.t>=0){const u=p.t/POP;if(u>=1)continue;glad=true;s=u<.35?1+u*.75:1.26*(1-seg(u,.35,1));z=.3*Math.sin(Math.min(1,u)*3.14)+(p.eat?.35:0);rot=(u*u)*.7*(p.x%2?1:-1)}
    p.j=Math.max(0,p.j-dt*5);const q=calm?0:Math.sin(p.j*6.28)*p.j*.13,idle=calm?0:Math.sin(t*2.2+p.ph)*.012,sx=s*p.s*(1+q),sy=s*p.s*(1-q);let x=X(p.px),y=Y(p.py);
    if(p.w&&!calm){const k=Math.max(0,Math.sin(t*5))*.13;x+=p.w[0]*k;y+=p.w[1]*k}if(p==sel&&!calm)rot=Math.sin(t*9)*.06;if(p==sel)z+=.14;
    if(p.sp){items.draw(p,t,x,y,z,rot,sx,sy);continue}
    O.rotation.set(0,0,rot);O.position.set(x,y,z);O.scale.set(sx,sy,1);O.updateMatrix();dish.setMatrixAt(nd,O.matrix);dish.setColorAt(nd,tint[p.k]);O.position.z=z+.085;O.updateMatrix();rim.setMatrixAt(nd,O.matrix);rim.setColorAt(nd++,pale[p.k]);
-   O.position.set(x,y+idle*s,z+.34);O.scale.set(sx,sy*(1+idle),s*p.s);O.updateMatrix();glad?happy[p.k].setMatrixAt(c1[p.k]++,O.matrix):calmly[p.k].setMatrixAt(c0[p.k]++,O.matrix);}
+   O.position.set(x-(x-eye.x)*lean,y+idle*s-(y-eye.y)*lean,z+.34);O.scale.set(sx,sy*(1+idle),s*p.s);O.updateMatrix();glad?happy[p.k].setMatrixAt(c1[p.k]++,O.matrix):calmly[p.k].setMatrixAt(c0[p.k]++,O.matrix);}
   dish.count=rim.count=nd;calmly.forEach((m,i)=>m.count=c0[i]);happy.forEach((m,i)=>m.count=c1[i]);for(const m of all)m.instanceMatrix.needsUpdate=true;dish.instanceColor.needsUpdate=rim.instanceColor.needsUpdate=true;
   const at=(m,p,o)=>{m.visible=!!p;if(p){m.position.set(X(p.px),Y(p.py),.62);m.material.opacity=o;m.scale.setScalar(1+(calm?0:Math.sin(t*6)*.025))}},play=G.mode=='play';at(ring[0],play&&(sel||hint?.[0]),.95);at(ring[1],play&&!sel&&hint?.[1],.95);at(ring[2],play&&!sel&&cur&&B.at(cur.x,cur.y),1);
   items.end(dt);
