@@ -3,7 +3,7 @@
 // 보내는 값: [나아간 거리, 옆자리, 길에서 틀어진 각, 빠르기, 핸들, 상태, 소식 셋...]. 소식: [번호, 종류, 값, 값, 값, 시각]
 export const OIL=1,PEA=2,GONE=3,KEEP=3;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-// 상태를 숫자 하나로: 빨라짐 1, 빙글 2, 뚜껑 4, 고추 8, 미끄럼 쪽 16/32, 불꽃 64/128
+// 상태를 숫자 하나로: 빨라짐 1, 빙글 2, 뚜껑 4, 고추 8, 드리프트 쪽 16/32, 불꽃 64/128
 export const packState=k=>(k.boost>0?1:0)|(k.spin>0?2:0)|(k.guard>0?4:0)|(k.hot>0?8:0)|(k.drift>0?16:k.drift<0?32:0)|(k.charge>1.5?128:k.charge>.65?64:0);
 export const readState=b=>({boost:b&1?.2:0,spinning:!!(b&2),guard:b&4?.3:0,hot:b&8?.2:0,drift:b&16?1:b&32?-1:0,charge:b&128?1.6:b&64?.8:0});
 export function createNews(on){let n=0;const mine=[],seen={};return{

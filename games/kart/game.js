@@ -11,19 +11,19 @@ import {createFilm} from './film.js';
 import {createFx} from './fx.js';
 import {tag} from '../../js/rival.js';
 import {createNews,follow,packState,readState,OIL,PEA,GONE} from './mates.js';
-const LAST=25,ICON=Object.fromEntries(ITEMS.kart.map(x=>[x.id,x]));
+const LAST=10,ICON=Object.fromEntries(ITEMS.kart.map(x=>[x.id,x]));
 export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카트',bg:'#9fdcf4',ground:'#cfe0a0',rich:true,endLen:3.2,camSpeed:15,stick:true,follow:true,fixed:true,
  // 함께 달리기. 1등이 들어오고 LAST초 뒤에 끝난다
- multi:{limit:240,race:true,how:['조이스틱으로 돌고, 굽은 길에서는 미끄럼!','1등이 들어오면 25초 안에 결승선을 지나야 해요']},
+ multi:{limit:240,race:true,how:['조이스틱으로 돌고, 굽은 길에서는 DRIFT!','1등이 들어오면 10초 안에 결승선을 지나야 해요']},
  how:[],
  ranks:[[0,'도시락 배달'],[2600,'골목 배달왕'],[4200,'소풍길 단골'],[5200,'도마 위의 바람'],[6200,'번개 도시락'],[7600,'전설의 카트']]},G=>{
  const{T,S,cam,sfx,tone,hiss,calm,mp:MP}=G,$=s=>root.querySelector(s),store=env.store;cam.near=.3;cam.far=620;G.look?.reach(4);
  const cars=createRides(G),fx=createFx(G);let film=G.look&&!G.look.q?createFilm(G.R):null,raced=false;
  // ---- 화면 단추와 지도
  const mk=(tag,id,html,label)=>{const e=document.createElement(tag);e.id=id;if(html)e.innerHTML=html;if(label)e.setAttribute('aria-label',label);$('#hud').append(e);return e};
- const map=mk('canvas','kmap'),slide=mk('button','kslide','미끄럼<i><b></b></i>'),item=mk('button','kitem','','아이템 없음'),mc=map.getContext('2d');map.width=map.height=208;map.setAttribute('aria-hidden','true');slide.type=item.type='button';
+ const map=mk('canvas','kmap'),slide=mk('button','kslide','DRIFT<i><b></b></i>'),item=mk('button','kitem','','아이템 없음'),mc=map.getContext('2d');map.width=map.height=208;map.setAttribute('aria-hidden','true');slide.type=item.type='button';
  let held=false;slide.onpointerdown=e=>{e.preventDefault();held=true;try{slide.setPointerCapture(e.pointerId)}catch{}};slide.onpointerup=slide.onpointercancel=slide.onlostpointercapture=()=>held=false;item.onpointerdown=e=>{e.preventDefault();useItem(me)};slide.oncontextmenu=item.oncontextmenu=e=>e.preventDefault();item.onclick=e=>{if(!e.detail)useItem(me)};
- // 로비에서 고른 것. 스피드전은 아이템 없이 미끄럼으로 모은 부스터만 쓴다
+ // 로비에서 고른 것. 스피드전은 아이템 없이 드리프트로 모은 부스터만 쓴다
  let turnTo=.75,twist=0;const lobby=createLobby({root,store,changed(k){if(k=='map')visit(set.map);if(k!='way')reset();hand()},spin(v){turnTo+=v;twist=v}}),set=MP?Object.assign(lobby.set,MP.roster.find(p=>p.slot==MP.slot).kart,{map:MP.course,way:MP.way}):lobby.set,speed=()=>!G.tut&&set.way=='speed',hand=()=>$('#hud').classList.toggle('lefty',!!set.hand),
   FLAME='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 3c3 9 14 13 14 26a15 15 0 0 1-30 0c0-7 4-10 6-15 3 3 4 5 4 8 5-5 7-11 6-19z" fill="#ff6a1c" stroke="#4a1f14" stroke-width="3" stroke-linejoin="round"/><path d="M24 24c1 5 7 7 7 13a7 7 0 0 1-14 0c0-5 5-7 7-13z" fill="#ffd84a"/></svg>';
  // ---- 경주. p: 출발선부터 나아간 거리, d: 길 가운데에서 떨어진 거리
@@ -50,7 +50,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카�
   if(e.kind==OIL&&traps.length<60)spill(by,e.a,e.b,.4-old,25-old,slot+':'+e.id);
   if(e.kind==PEA&&shots.length<40){const to=K.find(k=>k.slot==e.c);shots.push({o:G.add(G.sph(.75,22),peaM),by,i:e.a+62*old,d:e.b,l:3.2-old,to,id:slot+':'+e.id});if(to==me&&!me.end){G.say('뒤에서 완두콩!');tone(1200,900,.12,.3,'square')}}
   if(e.kind==GONE)drop(e.a+':'+e.b)});
- if(MP){MP.rank=()=>[...rank].sort((a,b)=>!!a.away-!!b.away).map(k=>k.slot);MP.onMove=(slot,v)=>news.read(slot,v);MP.label=(s,t)=>s>=full()?Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0'):'완주 못 함'}
+ if(MP){MP.rank=()=>[...rank].sort((a,b)=>!!a.away-!!b.away).map(k=>k.slot);MP.onMove=(slot,v)=>news.read(slot,v);MP.label=(s,t)=>s>=full()?Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0'):'RETIRE';MP.retired=s=>s<full()}
  function drop(id){for(const l of[traps,shots])for(const q of l)if(q.id==id){q.l=0;G.spray(q.o.position.x,q.o.position.y+.5,q.o.position.z,6,l==traps?'#e0a22a':'#7fd048',4,q.o.position.y-.5)}}
  function gone(q){if(!MP||!q.id)return;const[s,n]=q.id.split(':').map(Number);news.tell(GONE,s,n,0,time);MP.push()}
  function spill(by,p,d,t,l,id){const q=place(p,d,.08),o=G.add(G.cyl(1.7,1.7,.06,26),oilM,q.x,q.y,q.z,S,false);traps.push({o,by,t,l,id})}
@@ -99,7 +99,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카�
   for(const b of boxes){b.wait-=dt;if(b.wait<=0)b.g.visible=!speed()}
   traps=traps.filter(t=>{t.t-=dt;t.l-=dt;for(const k of L)if(!(MP&&!k.me)&&(t.by!=k||t.t<-2)&&t.l>0&&Math.hypot(t.o.position.x-k.x,t.o.position.z-k.z)<2.3){hit(k);t.l=0;gone(t)}if(t.l<=0)S.remove(t.o);return t.l>0});
   shots=shots.filter(s=>{s.l-=dt;s.i+=62*dt;const next=MP?s.to&&!s.to.away&&wrapN(s.to.p-s.i)>-3?s.to:null:L.filter(k=>k!=s.by&&wrapN(k.p-s.i)>-2&&wrapN(k.p-s.i)<45).sort((a,b)=>wrapN(a.p-s.i)-wrapN(b.p-s.i))[0];if(next)s.d+=cl(next.d-s.d,-16*dt,16*dt);const j=Math.floor(s.i);s.o.position.copy(spot(j,s.d,.8)).lerp(spot(j+1,s.d,.8),s.i-j);s.o.rotation.x+=dt*14;for(const k of L)if(k!=s.by&&s.l>0&&(!MP||k==s.to)&&Math.hypot(s.o.position.x-k.x,s.o.position.z-k.z)<2.2){if(!MP||k.me){hit(k);gone(s)}else G.spray(k.x,k.y+1.5,k.z,8,'#7fd048',5,k.y);s.l=0}if(s.l<=0)S.remove(s.o);return s.l>0});
-  rank=[...K].sort(order);if(MP&&!G.out&&G.mode=='play'&&rest()<=0){G.score=score();G.bow('시간 끝!')}for(const k of L){pose(k,dt);dust(k,dt)}}
+  rank=[...K].sort(order);if(MP&&!G.out&&G.mode=='play'&&rest()<=0){G.score=score();G.bow('RETIRE')}for(const k of L){pose(k,dt);dust(k,dt)}}
  function world(dt){fx.step(dt,(G.R.domElement.height||800)*.9);if(film)film.rush+=((me.boost>0&&G.mode=='play'&&!calm?1:0)-film.rush)*Math.min(1,dt*7);for(const b of boxes)b.g.rotation.y+=dt*1.6;stage.step(dt,me,K,time)}
  const near=()=>Math.floor(cl(me.p,0,N*laps()-1)/N)+1;
  function hud(force){const n=rank.filter(k=>!k.away).indexOf(me)+1,l=near();G.extra(G.tut?'':`<div class="kpos">${n}<small>등</small></div>`);if(l!=shown){if(l==laps()&&shown&&l>1&&!G.tut)G.say('마지막 바퀴!');shown=l}
@@ -125,11 +125,11 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:'한입 카�
   // 그림자가 떨리지 않게 해가 비추는 자리를 그림자 한 점의 크기만큼씩 옮긴다
   focus(){const play=G.mode=='play',q=v.set(me.x+Math.sin(me.h)*(play?16:0),me.y,me.z+Math.cos(me.h)*(play?16:0)),u=64/1024,a=q.dot(LX),b=q.dot(LY);q.addScaledVector(LX,Math.round(a/u)*u-a).addScaledVector(LY,Math.round(b/u)*u-b);return[q.x,q.y,q.z]},
   tempo:()=>[near()==laps()&&laps()>1?1.12:1,me.boost>0],
-  status:()=>`${near()}/${laps()} 바퀴`,stat:()=>`${rank.indexOf(me)+1}등, ${(me.end||time).toFixed(1)}초, 미끄럼 ${slides}번`,// 출발을 세는 동안에도 카트와 풍경을 그린다
+  status:()=>`${near()}/${laps()} 바퀴`,stat:()=>`${rank.indexOf(me)+1}등, ${(me.end||time).toFixed(1)}초, 드리프트 ${slides}번`,// 출발을 세는 동안에도 카트와 풍경을 그린다
   pose(){for(const k of K)pose(k,0);world(1/60);hud()},clock:()=>(G.out?'친구들을 기다리는 중':`${near()}/${laps()} 바퀴`)+(first||MP.left()<30?`, ${Math.ceil(rest())}초 남음`:''),
   net:()=>[me.p,me.d,wrap(me.h-dir(me.i).h),me.v,me.steer,packState(me),...news.list()],
   bot(){if(!G.tut){bot=.1;return{}}const i=mini.tutI;fake=i==0?{x:Math.floor(time)%2?1:-1,d:false}:i==1?{x:1,d:time%2.4<1.3}:null;if(i==2)useItem(me);return{}},
-  tut:[{text:'동그란 조이스틱을 좌우로 밀어 보세요. 왼쪽과 오른쪽으로 한 번씩 돌면 돼요! (또는 좌우 화살표)',hand:'side',begin(){tried=[0,0]},done:()=>tried[0]>.35&&tried[1]>.35},{text:'돌면서 "미끄럼"을 꾹 누르고 있다가 파란 불꽃이 나오면 떼세요. 쌩 하고 빨라져요! (또는 Shift)',begin(){slides=0},done:()=>slides>0},{text:'보자기 꾸러미를 지나면 아이템이 생겨요. 고추 단추를 눌러 써 보세요! (또는 스페이스)',begin(){taught=0;me.item='chili'},done:()=>taught>0}],
+  tut:[{text:'동그란 조이스틱을 좌우로 밀어 보세요. 왼쪽과 오른쪽으로 한 번씩 돌면 돼요! (또는 좌우 화살표)',hand:'side',begin(){tried=[0,0]},done:()=>tried[0]>.35&&tried[1]>.35},{text:'돌면서 "DRIFT"를 꾹 누르고 있다가 파란 불꽃이 나오면 떼세요. 쌩 하고 빨라져요! (또는 Shift)',begin(){slides=0},done:()=>slides>0},{text:'보자기 꾸러미를 지나면 아이템이 생겨요. 고추 단추를 눌러 써 보세요! (또는 스페이스)',begin(){taught=0;me.item='chili'},done:()=>taught>0}],
   lobby,seat:o=>Object.assign(SEAT,o),get me(){return me},get K(){return K},get rank(){return rank},get time(){return time},get first(){return first},get full(){return full()},
   // 시험용: 카트를 길 위의 한 자리로 옮긴다, 기름 앞으로 간다
   at(k,p,d=0){const q=place(p,d),i=Math.floor(p);Object.assign(k,{x:q.x,y:q.y,z:q.z,i,p,d,h:dir(i).h,m:dir(i).h,spin:0,safe:0,drift:0})},toTrap(){const o=traps[0]?.o.position,q=o&&locate(o.x,o.z,me.i,300,300);if(q){this.at(me,q.p-6,q.d)}},get traps(){return traps.length},get shots(){return shots.length},skipWait(){wait=.001},give(k,it){k.item=it},useItem,hit};

@@ -27,13 +27,13 @@ export function createRoomUI({el,games,all,nick,face=()=>'',wear=()=>'',store,la
   let hunt=null,since=0,due=0,looked=0,pulse=0;const WAIT=10000,quiet=25000;
   const choose=()=>pick(null,g=>open('',g?{games:[g.id]}:{games:games.map(x=>x.id),any:true}));
   const set=r=>Object.values(r.players).filter(p=>p.ready);
-  function status(r){const n=Object.keys(r.players).length,on=set(r).length,left=(r.meta.startAt||0)-r.now();return n<2?(Date.now()-since>quiet?'아직 아무도 없어요. 조금 더 기다려 볼까요?':'상대를 찾고 있어요'):on<2?'상대가 준비하고 있어요':left>0&&left<=WAIT+1000?`${Math.ceil(left/1000)}초 뒤에 시작해요!`:'곧 시작해요!'}
+  function status(r,late){const n=Object.keys(r.players).length,on=set(r).length,left=(r.meta.startAt||0)-r.now();return n<2?(late?'아직 아무도 없어요. 조금 더 기다려 볼까요?':'상대를 찾고 있어요'):on<2?'상대가 준비하고 있어요':left>0&&left<=WAIT+1000?`${Math.ceil(left/1000)}초 뒤에 시작해요!`:'곧 시작해요!'}
   // 0.5초마다: 방장은 두 명이 모이면 10초 뒤(다 차면 3초 뒤)에 시작한다. 혼자면 먼저 기다리는 다른 방을 찾아 옮긴다
   function tick(){const r=room;if(!r||!r.meta?.quick||r.closed){clearInterval(pulse);pulse=0;return}if(busy||r.meta.state!='lobby')return;
     // 결과를 보고 있는 방장은 기다리는 사람에게 방장을 넘긴다
     if(inGame){const p=r.host&&set(r)[0];if(p&&p.uid!=r.uid)r.setup({host:p.uid}).catch(()=>{});return}
     const n=Object.keys(r.players).length,on=set(r).length;if(n>1)since=Date.now();
-    const s=document.getElementById('rstate'),t=status(r);if(s&&s.textContent!=t)s.textContent=t;const b=document.getElementById('rsolo');if(b)b.hidden=n>1||Date.now()-since<quiet;
+    const s=document.getElementById('rstate'),late=Date.now()-since>=quiet,t=status(r,late);if(s&&s.textContent!=t)s.textContent=t;const b=document.getElementById('rsolo');if(b)b.hidden=n>1||!late;
     if(!r.host){due=0;return}
     if(on<2){if(due){due=0;r.setup({startAt:0}).catch(()=>{})}}
     else{const at=r.now()+(on>=CROWD?3000:WAIT);if(!due||due>at+500){due=at;r.setup({startAt:at}).catch(()=>{})}else if(r.now()>=due){due=0;r.start(p=>p.ready).catch(e=>console.warn('quick',e))}}
@@ -79,7 +79,7 @@ export function createRoomUI({el,games,all,nick,face=()=>'',wear=()=>'',store,la
     const kart=m.game=='kart'?kartRow({meta:m,can,store,sheet,setup:v=>r.setup(v).catch(()=>v.yard.note('아직 맵을 바꿀 수 없어요. 조금 뒤에 다시 해주세요.')),changed(){r.ride(kartCode(myKart(store)));if(room==r&&!inGame)lobby()}}):'';
     const ds=can?h('div','rmode'):'';if(can)for(const k in MODES){const b=btn('',MODES[k].n,()=>r.setup({mode:k}));b.id='rm-'+k;b.setAttribute('aria-pressed',k==m.mode);ds.append(b)}
     let act;if(playing){act=h('p','rwait2',(quick?'다른 사람들이':'친구들이')+' 게임 중이에요. 이번 판이 끝나면 함께 해요.')}
-    else if(quick){const s=h('p','',status(r)),b=btn('mini2','기다리지 않고 혼자 하기',()=>{const id=m.game;drop();solo(id)});s.id='rstate';s.setAttribute('role','status');b.id='rsolo';b.hidden=ids.length>1||Date.now()-since<quiet;act=h('div','rfind');act.append(s,b)}
+    else if(quick){const late=Date.now()-since>=quiet,s=h('p','',status(r,late)),b=btn('mini2','기다리지 않고 혼자 하기',()=>{const id=m.game;drop();solo(id)});s.id='rstate';s.setAttribute('role','status');b.id='rsolo';b.hidden=ids.length>1||!late;act=h('div','rfind');act.append(s,b)}
     else if(r.host){const ok=others.length&&others.every(i=>ps[i].ready);act=btn('go',!others.length?'친구를 기다리는 중':ok?'시작하기':'친구들이 준비하는 중',()=>{act.disabled=true;r.start().catch(e=>{console.warn(e);lobby()})});act.id='rstart';act.disabled=!ok}
     else{act=btn('go'+(me?.ready?' sec':''),me?.ready?'준비 취소':'준비 완료!',()=>r.ready(!me?.ready));act.id='rready'}
     const id=v.rest.contains(document.activeElement)&&document.activeElement.id;v.rest.replaceChildren(row,kart,ds,act);if(id)document.getElementById(id)?.focus({preventScroll:true})}
