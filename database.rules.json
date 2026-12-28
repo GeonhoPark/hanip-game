@@ -30,6 +30,59 @@
         "$other": { ".validate": false }
       }
     },
+    "notices": {
+      ".read": true,
+      "$k": {
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".validate": "$k.matches(/^[0-9]{13}$/) && newData.hasChildren(['t', 'x'])",
+        "t": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+        "x": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1000" },
+        "$other": { ".validate": false }
+      }
+    },
+    "asks": {
+      "$d": {
+        ".write": "newData.exists() && $d == '' + ((now + 32400000) - (now + 32400000) % 86400000) / 86400000",
+        ".validate": "newData.hasChildren(['n', 'id'])",
+        "n": { ".validate": "newData.isNumber() && newData.val() <= 300 && (data.exists() ? newData.val() == data.val() + 1 : newData.val() == 1)" },
+        "id": { ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{32}$/)" },
+        "$other": { ".validate": false }
+      }
+    },
+    "tickets": {
+      ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+      ".indexOn": ["up"],
+      "$id": {
+        ".read": true,
+        ".write": "!newData.exists() || $id.matches(/^[0-9a-f]{32}$/) && (data.exists() || newData.parent().parent().child('asks/' + '' + ((now + 32400000) - (now + 32400000) % 86400000) / 86400000 + '/id').val() == $id)",
+        ".validate": "newData.hasChildren(['k', 'at', 'up', 'log/m00'])",
+        "k": { ".validate": "newData.isString() && newData.val().matches(/^(bug|login|farm|user|idea|etc)$/)" },
+        "nick": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "v": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "b": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "at": { ".validate": "data.exists() ? newData.val() == data.val() : newData.val() == now" },
+        "up": { ".validate": "newData.val() == now || newData.val() == data.val()" },
+        "end": { ".validate": "newData.isBoolean()" },
+        "seen": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 30" },
+        "log": {
+          "$n": {
+            ".validate": "$n.matches(/^m[0-2][0-9]$/) && newData.hasChildren(['w', 'x', 't'])",
+            "w": { ".validate": "data.exists() ? newData.val() == data.val() : newData.val() == 'u' || newData.val() == 'a' && auth != null && root.child('admins/' + auth.uid).val() === true" },
+            "x": { ".validate": "data.exists() ? newData.val() == data.val() : newData.isString() && newData.val().length >= 1 && (newData.val().length <= 500 || newData.val().length <= 1000 && newData.parent().child('w').val() == 'a')" },
+            "t": { ".validate": "data.exists() ? newData.val() == data.val() : newData.val() == now" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "box": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous'",
+        ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f,]{1,1000}$/)"
+      }
+    },
     "rooms": {
       ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
       "$code": {

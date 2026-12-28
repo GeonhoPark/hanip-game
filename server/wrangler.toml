@@ -10,3 +10,5 @@ ORIGINS = "https://mini-bddfc.web.app"
 # js/config.js의 apiKey와 projectId(공개되는 값)
 FIREBASE_WEB_KEY = "AIzaSyC7tRlTttHNFRSLBGO2Vzz_OW0FG0zXmxw"
 FIREBASE_PROJECT = "mini-bddfc"
+# js/config.js의 databaseURL. 탈퇴한 사람의 문의를 지울 때 쓴다
+FIREBASE_DB = "https://mini-bddfc-default-rtdb.asia-southeast1.firebasedatabase.app"

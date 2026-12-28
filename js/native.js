@@ -3,6 +3,8 @@
 const C=globalThis.Capacitor;
 export const native=!!C?.isNativePlatform?.();
 const call=(plugin,method,o={})=>C.nativePromise(plugin,method,o);
+// 플레이스토어에서 받은 앱의 버전
+export const appVersion=()=>call('App','getInfo').then(i=>i?.version||'');
 // 구글 로그인은 앱 안의 웹 화면에서 막혀 있어서 휴대폰의 계정 고르기 창을 쓴다. 그만두면 null
 let ready=null;
 export async function googleToken(clientId){

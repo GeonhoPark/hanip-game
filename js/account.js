@@ -9,14 +9,14 @@ const json=s=>{try{return JSON.parse(s)||{}}catch{return{}}},say=m=>Object.assig
 const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export function createAccount({store,cfg,ids}){
   const L=cfg?.login,K=L?.kakao,on=!!(L&&(K||L.google)),root=on&&`projects/${cfg.projectId}/databases/(default)/documents`,base=on&&`${cfg.firestore||'https://firestore.googleapis.com'}/v1/`;
-  const BEST=ids.flatMap(id=>Object.keys(MODES).map(m=>bestKey(id,m))),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
+  const leaving=[],BEST=ids.flatMap(id=>Object.keys(MODES).map(m=>bestKey(id,m))),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
   let me=on?json(store.get('me')):{},quiet=false,rev=0,timer=0,clock=null,last=0,syncing=null,cached=null,working=false,entering=false,srv=null,taken='';if(!me.uid)me=null;
   const state=()=>json(store.get('sync')),keep=o=>set('sync',JSON.stringify({...state(),...o})),set=store.set;
   // 게임과 농장은 지금처럼 store에 적기만 하면 된다. 계정에 속한 것이 바뀌면 여기서 알아채고 올린다
   if(on)store.set=(k,v)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v))mark()};
   function mark(){rev++;keep({dirty:true});clearTimeout(timer);timer=setTimeout(flush,2500)}
   const flush=()=>sync().catch(e=>{console.warn('save',e);clearTimeout(timer);timer=setTimeout(flush,30000)});
-  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','sync','me','rank-token'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
+  function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','asks','sync','me','rank-token'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
 
   // ---- Firebase 계정
   let boot=null;const sdk=()=>boot??=(async()=>{const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);
@@ -67,7 +67,7 @@ export function createAccount({store,cfg,ids}){
   function begin(m){me=m;set('me',JSON.stringify(m));set('login-by',m.by);if(state().uid!=m.uid)set('sync',JSON.stringify({uid:m.uid,at:'',dirty:true}))}
   async function enter(user,by){const s=state();if(s.uid&&s.uid!=user.uid)wipe();begin({uid:user.uid,by});entering=true;
     await sync().catch(e=>{console.warn('first sync',e);clearTimeout(timer);timer=setTimeout(flush,30000)}).finally(()=>{entering=false});tell('in')}
-  async function erase(){const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api),n=srv??((await pull())[0].found?.fields?.nick?.stringValue||''),mine=n&&(await owners([nameDoc(n)]).catch(()=>new Map())).get(nameDoc(n))==me.uid;await api(root+':commit',{writes:[path(),...mine?[nameDoc(n)]:[],...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
+  async function erase(){for(const f of leaving)await f();const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api),n=srv??((await pull())[0].found?.fields?.nick?.stringValue||''),mine=n&&(await owners([nameDoc(n)]).catch(()=>new Map())).get(nameDoc(n))==me.uid;await api(root+':commit',{writes:[path(),...mine?[nameDoc(n)]:[],...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
     // 카카오의 연결 끊기 소식을 받은 서버가 먼저 지웠을 수도 있다
     await u.deleteUser(auth.currentUser).catch(e=>{if(!/user-not-found|user-token-expired/.test(e.code))throw e});wipe();set('login-by','');tell('out')}
   // 앱에서는 휴대폰의 계정 고르기 창이 준 표로 들어간다
@@ -81,6 +81,8 @@ export function createAccount({store,cfg,ids}){
 
   if(on&&typeof document!='undefined'){document.addEventListener('visibilitychange',()=>{if(!me)return;if(document.hidden){if(state().dirty&&cached&&!syncing){clearTimeout(timer);syncing=push({keepalive:true}).catch(()=>{}).finally(()=>{syncing=null})}}else if(state().dirty||slept()||performance.now()-last>30000)flush()});setInterval(()=>{if(me&&!document.hidden&&!syncing&&slept())flush()},5000);addEventListener('online',()=>me&&flush())}
   return{enabled:on,google:!!L?.google,kakao:!!K,get user(){return me},get lastBy(){return store.get('login-by')||''},token,api,root,listen:f=>ears.push(f),
+    // 탈퇴할 때 함께 지울 것(문의)
+    leaving:f=>leaving.push(f),
     // 서버 시계. 휴대폰 시계를 바꿔도 작물이 빨리 자라지 않는다
     now:()=>clock?clock.t+performance.now()-clock.p:Date.now(),
     // 단추를 누르자마자 창을 띄울 수 있게 미리 불러 둔다

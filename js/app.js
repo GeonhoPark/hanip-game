@@ -19,6 +19,7 @@ import {createFriends,createFriendsUI} from './friends.js';
 import {faceArt} from './social.js';
 import {keep,freshen} from './update.js';
 import {createReport} from './report.js';
+import {createSupport} from './support.js';
 import {createStats} from './stats.js';
 import {music} from './music.js';
 const $=i=>document.getElementById(i);
@@ -43,7 +44,12 @@ let naming=false;$('nform').onsubmit=async e=>{e.preventDefault();if(naming)retu
   if(first)for(const g of all)for(const m of['easy','normal','hard']){const s=+store.get(bestKey(g.id,m))||0;if(s)rank.saveLocal(board(g.id,m),n,s)}
   $('nick').blur();$('gate').hidden=true;drawWho();const f=after;after=null;f?.()};
 $('ncancel').onclick=()=>{$('gate').hidden=true;after=null};
-let view=null;const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup(),swapped:()=>again()});const setup=()=>openSettings({sheet:login.sheet,store,changed:k=>{sky();music.refresh()}});const hills=createScene($('hub'),account.now);function sky(){hills();view?.sky();$('hub').classList.toggle('still',store.get('look')=='basic')}applyCalm();sky();$('gear').onclick=setup;rank.login=()=>login.open('로그인하면 지금 기록이 순위에 올라가요.');
+// ---- 고객센터. 읽지 않은 답변이 있으면 설정 단추에 빨간 점이 뜬다. 화면은 처음 열 때 불러온다
+const support=firebase?.databaseURL?createSupport({store,url:firebase.databaseURL,account,nick:()=>entered}):null;if(support)account.leaving(support.purge);
+let replies=0,desk=null;const mark=n=>{replies=n;$('gear').classList.toggle('dot',n>0);$('gear').setAttribute('aria-label',n?`설정, 문의 답변 ${n}개`:'설정')},look=()=>support?.waiting().then(mark).catch(e=>console.warn('support',e.message));
+let looked=0;addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-looked>6e5){looked=Date.now();look()}});
+const center=async page=>{try{desk??=(await import('./center.js')).createCenter({support,login,account,settings:()=>setup(),seen:mark});desk.open(page)}catch(e){console.warn(e);report('center',e);login.note('고객센터를 열지 못했어요. 인터넷을 확인하고 다시 해주세요.')}};
+let view=null;const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup(),swapped:()=>again()});const setup=()=>openSettings({sheet:login.sheet,store,help:support&&{count:replies,open:()=>center()},changed:k=>{sky();music.refresh()}});const hills=createScene($('hub'),account.now);function sky(){hills();view?.sky();$('hub').classList.toggle('still',store.get('look')=='basic')}applyCalm();sky();$('gear').onclick=setup;rank.login=()=>login.open('로그인하면 지금 기록이 순위에 올라가요.');
 $('who').onclick=()=>account.enabled?login.profile():ask();$('nlogin').onclick=()=>login.open('전에 쓰던 방법으로 로그인하면 기록과 농장을 다시 불러와요.');
 $('nick').oninput=()=>{$('nerr').textContent=''};
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다
@@ -71,9 +77,9 @@ const friends=account.enabled?createFriends({account,nick:()=>entered}):null,pal
 let peeked='';function peek(){const id=account.user?.uid||'';if(!friends||peeked==id)return;peeked=id;$('friends').classList.remove('dot');if(id)friends.list().then(l=>{if(peeked==id)$('friends').classList.toggle('dot',l.some(x=>!x.ok&&!x.mine))}).catch(e=>{peeked='';console.warn('friends',e)})}
 // ---- 로그인이 바뀌었을 때 화면을 맞춘다
 const again=()=>{if(!$('gate').hidden||cur||!entered)return;peek();if(farm){const id=visiting;closeFarm();openFarm(id)}else if(!$('hub').hidden)view.show(tab);else if(/^#multi$/.test(location.hash))pals?.draw();drawWho();dot()};
-account.listen((what,x)=>{const n=nickOf(store);
+account.listen((what,x)=>{const n=nickOf(store);if(what=='in')look();
   if(what=='sync'){document.querySelector('.fnet')?.remove();if(x.nick&&!naming){entered=n;if(!n){if(!x.entering)ask(()=>route());return}drawWho()}if(x.farm&&farm&&!visiting)again();peek();if(x.lost&&!cur&&!rooms.room&&$('gate').hidden)login.swap();return}
-  if(what=='out'){login.close();entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
+  if(what=='out'){login.close();desk?.close();mark(0);entered=n;if(n)drawWho();if(!n){closeFarm();stop();$('hub').hidden=true;$('room').hidden=true;history.replaceState(null,'',location.pathname);ask(()=>route())}else again();return}
   // 처음 로그인한 사람은 닉네임을 정한 다음에 순위로 옮긴다
   entered=n;const go=()=>{rank.carry(ids,account.bests()).then(()=>{for(const b of document.querySelectorAll('.rkin')){b.disabled=true;b.textContent='순위에 올렸어요'}}).catch(e=>console.warn('carry',e));again()};if(!n){const f=after;ask(()=>{(f||(()=>route()))();go()});return}
   drawWho();if(!$('gate').hidden){$('gate').hidden=true;const f=after;after=null;f?.()}go()});
@@ -121,7 +127,7 @@ async function begin(d){
   if(account.returning()){$('stage').hidden=false;$('hub').hidden=true;$('stage').innerHTML='<div class="wait" style="background:#ffcf33;color:#5b2a10"><img class="roll" src="games/tofu/face.webp" alt=""><p>로그인하는 중</p></div>';let t='';
     try{const r=await account.finish();if(r=='left')t='탈퇴했어요. 순위와 기록, 농장을 모두 지웠어요. 그동안 고마웠어요!'}catch(e){console.warn(e);report('login',e);t=e.say||'로그인하지 못했어요. 다시 해주세요.'}
     $('stage').innerHTML='';$('stage').hidden=true;if($('gate').hidden)boot(d);if(t)login.note(t);return}
-  boot(d);account.start().catch(e=>console.warn('account',e))}
+  boot(d);account.start().catch(e=>console.warn('account',e)).then(()=>setTimeout(look,2500))}
 const begun=hot?.ready?hot.ready(begin):begin(hot?.data);
 // 게임, 방, 농장, 창이 열려 있거나 닉네임을 적는 중에는 새 버전으로 바꾸지 않는다
 Promise.resolve(begun).catch(()=>{}).then(()=>keep(()=>!!(cur||farm||rooms.code||!$('gate').hidden||document.querySelector('[role=dialog]')||!$('room').hidden&&$('rcode')?.value)));

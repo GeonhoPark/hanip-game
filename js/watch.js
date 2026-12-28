@@ -1,9 +1,10 @@
 // 이상 징후를 가려낸다. 화면과 상관없이 돌아가서 tests/watch.mjs가 그대로 시험한다. 기준 숫자는 모두 여기 있다
 export const LIMITS={score:.5,lead:3,leadFrom:.1,coins:20000,errors:10,drop:.4,jump:3,visits:5};
 const DAY=864e5,num=n=>Math.round(n).toLocaleString('ko-KR');
-// d: {now, today, errors:[{id,k,m,n,t}], boards:[{title,mode,top,list:[{nick,score}]}], users:[{nick,coins,broken,tester}], rooms:[{code,created}], days:{날짜 번호:{visit}}}
+// d: {now, today, errors:[{id,k,m,n,t}], boards:[{title,mode,top,list:[{nick,score}]}], users:[{nick,coins,broken,tester}], rooms:[{code,created}], asks:[답을 기다리는 문의], days:{날짜 번호:{visit}}}
 // 못 불러온 것은 null로 온다. level: bad는 바로 볼 것, warn은 살펴볼 것
 export function watch(d,rude=()=>false){const r=[],add=(level,tab,text)=>r.push({level,tab,text});
+  if(d.asks?.length)add('bad','asks',`답을 기다리는 문의가 ${d.asks.length}건 있어요`);
   const near=(d.errors||[]).filter(e=>d.now-e.t<7*DAY),rep=near.filter(e=>e.k=='report'),err=near.filter(e=>e.k!='report'&&d.now-e.t<DAY);
   if(rep.length)add('bad','errors',`최근 7일 동안 신고가 ${rep.length}건 있어요`);
   const many=err.filter(e=>e.n>=LIMITS.errors);if(many.length)add('bad','errors',`${LIMITS.errors}번 넘게 난 오류가 ${many.length}가지 있어요`);

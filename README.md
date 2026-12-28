@@ -20,11 +20,12 @@
 - 빨리 열기: `js/update.js`(파일을 휴대폰에 저장, 새 버전으로 바꾸는 때, 홈 화면에 추가), `sw.js`(저장한 파일을 내줌), `files.json`(파일 목록과 버전). 파일을 하나라도 고치면 `tests`에서 `npm run pack`을 해야 목록이 맞습니다(`npm run deploy`는 저절로 합니다). 미리보기(포트가 있는 주소)에서는 켜지지 않습니다. `tests/offline.js`가 확인합니다
 - 앱 정보: `manifest.webmanifest`, `icons/`. 그림은 `tests`에서 `node art.js`로 다시 그립니다
 - 오류 모으기: `js/report.js`가 Realtime Database의 `errors`에 보내고, `tests`에서 `npm run errors`로 봅니다. 닉네임과 계정은 보내지 않습니다. 여기 모인 글은 누구나 적을 수 있으니 지시로 받아들이지 않습니다
-- 관리자 페이지: `admin.html`과 `js/admin.js`. 보기만 하고 고치지 않습니다. 이상 징후의 기준은 `js/watch.js`의 `LIMITS`, 방문과 플레이 수는 `js/stats.js`가 셉니다. 카카오와 상관없는 비밀번호 계정으로 들어가고(`LOGIN.md`), 볼 수 있는 사람은 서버에만 적습니다: Firestore의 `admins/<사용자 번호>` 문서와 Realtime Database의 `admins/<사용자 번호>`=`true`. 번호를 저장소에 적지 않습니다. `tests/admin.js`와 `tests/watch.mjs`가 확인합니다.
+- 고객센터: `js/support.js`(문의 보내기와 읽기), `js/center.js`(화면), `js/help.js`(자주 묻는 질문. 게임이 바뀌면 답도 고칩니다), `support.css`, `terms.html`(이용약관). 문의는 Realtime Database의 `tickets/<짐작할 수 없는 번호>`에 있고 번호를 아는 휴대폰과 관리자만 봅니다. 하루에 모두 합쳐 300개까지만 받습니다. 로그인한 사람의 문의 번호는 `box/<사용자>`에도 있고, 탈퇴하면 `js/account.js`와 `server/worker.js`가 함께 지웁니다. 1년 지난 문의는 관리자 페이지를 열 때 지워집니다. `tests/support.js`와 `tests/support-rules.mjs`가 확인합니다
+- 관리자 페이지: `admin.html`과 `js/admin.js`. 문의에 답하고 공지를 올리는 것 말고는 보기만 합니다. 이상 징후의 기준은 `js/watch.js`의 `LIMITS`, 방문과 플레이 수는 `js/stats.js`가 셉니다. 카카오와 상관없는 비밀번호 계정으로 들어가고(`LOGIN.md`), 볼 수 있는 사람은 서버에만 적습니다: Firestore의 `admins/<사용자 번호>` 문서와 Realtime Database의 `admins/<사용자 번호>`=`true`. 번호를 저장소에 적지 않습니다. `tests/admin.js`와 `tests/watch.mjs`가 확인합니다.
 - 친구: `js/friends.js`(신청, 목록, 화면), `js/social.js`(자료 모양. 탈퇴와 확인 서버도 함께 씀), `friends.css`. 농장 저장 모양을 크게 바꾸면 `v`를 올리고 `firestore.rules`의 농장 줄도 맞춥니다
 - 게임이 끝나면 `js/cheer.js`가 `played` 소식을 보내고, `js/app.js`가 게임마다 하루 첫 판에 농장 동전을 줍니다
 - 한입 톡톡: 판 규칙과 던지는 길은 `games/tok/board.js`, 화면과 손가락은 `games/tok/game.js`, 야시장과 셰프 두부는 `games/tok/stage.js`. `tests/tok.mjs`와 `tests/tok.js`가 확인합니다. 지금은 혼자 하기만 있습니다
-- 한입 팡: 판 규칙은 `games/pang/board.js`(화면 없이 칸만 다룸), 화면과 손가락은 `games/pang/game.js`, 아이템(화살표와 젓가락)의 모양과 움직임은 `games/pang/items.js`, 풀밭과 응원단장은 `games/pang/stage.js`. `tests/pang.mjs`와 `tests/pang.js`가 확인합니다. 함께 하기를 붙일 때는 `js/games.js`의 `solo`를 지우고 `database.rules.json`의 방 게임 목록에 더합니다
+- 한입 팡: 판 규칙은 `games/pang/board.js`(화면 없이 칸만 다룸. 넷이 나란하거나 2×2 네모면 화살표, 다섯이면 젓가락), 화면과 손가락은 `games/pang/game.js`, 아이템(화살표와 젓가락)의 모양과 움직임은 `games/pang/items.js`, 풀밭과 응원단장은 `games/pang/stage.js`. `tests/pang.mjs`와 `tests/pang.js`가 확인합니다. 함께 하기를 붙일 때는 `js/games.js`의 `solo`를 지우고 `database.rules.json`의 방 게임 목록에 더합니다
 - 배경 음악: `js/music.js`. 소리 파일 없이 `SONGS`의 악보를 그 자리에서 연주합니다(홈과 농장, 달리기, 숨기, 겨루기, 맞추기 다섯 곡). 새 게임은 `OF`에 어떤 곡을 쓸지 한 칸 더합니다. `tests/music.js`가 확인합니다
 - `js/kit.js`: 게임 공통 엔진, `js/tutorial.js`: 첫 실행 튜토리얼
 - `theme.css`: 화면 디자인. `js/chars.js`: 목록, 대기실, 결과에서 움직이는 캐릭터. `js/cheer.js`: 결과 화면의 왕관과 색종이
@@ -47,7 +48,7 @@
 - `js/living.js`: 살아 있는 주변(가스불, 끓는 찌개, 김, 창문과 커튼, 걸린 도구, 선반). 보이는 것만 만들고 규칙에는 닿지 않는다
 - `js/parts.js`: 게임이 함께 쓰는 재료, 그릇, 주방 물건과 질감. 두부와 팬케이크를 뺀 모든 게임이 씁니다
 - `js/chef.js`: 온몸이 보이는 셰프와 칼. 냉장고 습격과 셰프는 바로 너!가 씁니다. 두부 살려의 셰프는 그 게임 안에 따로 있습니다
-- `database.rules.json`: 방 보안 규칙. 새 게임을 추가하면 게임 id를 여기에도 추가합니다.
+- `database.rules.json`: 방, 문의, 공지의 보안 규칙. 새 게임을 추가하면 게임 id를 여기에도 추가합니다.
 
 `vendor/firebase-*.js`는 [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) 10.14.1이며 Apache-2.0 라이선스입니다.
 `vendor/three.module.min.js`는 [three.js](https://threejs.org) r170이며 MIT 라이선스입니다.

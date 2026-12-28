@@ -12,9 +12,9 @@ const SKY={day:['#d3eefa','#fff0da',3.5,.3,.36],dawn:['#ffe3d6','#ffd2b0',3.1,.3
 export function createLobby(cv,{store,still,foot,moved}){
   const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setClearColor(0,0);R.shadowMap.type=T.PCFSoftShadowMap;
   const rich=wants(store),S=new T.Scene(),sun=new T.DirectionalLight(),hemi=new T.HemisphereLight('#fff6e8','#cfe6b0',1);sun.castShadow=true;S.add(sun,sun.target,hemi);const L=createLook(R,S,sun,hemi,'lobby');L.reach(1.25);S.fog=new T.Fog('#d3eefa',38,80);
-  let low=!rich,sharp=rich?2:1.25;R.shadowMap.enabled=rich;
+  let low=!rich,sharp=rich?2:1.25,fit=null;R.shadowMap.enabled=rich;
   // 느리면 한 단계씩 낮춘다. 게임의 화질 기억(look-q)과는 따로 둔다
-  const Q=rich?createQuality({get:k=>store.get(k=='look-q'?'look-q-home':k),set:(k,v)=>store.set(k+'-home',v)},q=>{sharp=[2,1.5,1.2][q];L.level(q);low=q>1;size()},3,46):null;
+  const Q=rich?createQuality({get:k=>store.get(k=='look-q'?'look-q-home':k),set:(k,v)=>store.set(k+'-home',v)},q=>{sharp=[2,1.5,1.2][q];L.level(q);low=q>1;fit?.()},3,46):null;
   const H=parts(false),{m,sp}=H,vm=new T.MeshStandardMaterial({vertexColors:true,roughness:.65}),G=some(['cherry','tree','maple','orange','tulip','rose','lavender','flower','bush','lamp','bulb','pine']),W=some(['pine'],true);
   const put=(g,x,z,s=1,r=0,mt=vm)=>{const o=new T.Mesh(g,mt);o.position.set(x,0,z);o.scale.setScalar(s);o.rotation.y=r;o.castShadow=o.receiveShadow=true;S.add(o);return o};
   const shine=g=>g.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;o.receiveShadow=true}});
@@ -39,7 +39,8 @@ export function createLobby(cv,{store,still,foot,moved}){
   const place=()=>{cam.position.set(cx,1.55+Math.sin(A)*D,4+Math.cos(A)*D);cam.lookAt(cx,1.55,4)};
   function size(){w=cv.clientWidth;h=cv.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;D=19*Math.max(1,.462/cam.aspect);unit=h/(2*Math.tan(Math.PI/12)*D);cam.clearViewOffset();cam.updateProjectionMatrix();place();cam.updateMatrixWorld();
     const y=(1-new T.Vector3(cx,.1,5.3).project(cam).y)/2*h;const[fx,fy]=foot();cam.setViewOffset(w,h,(.5-fx)*w,y-fy+4,w,h);cam.updateProjectionMatrix();wake()}
-  new ResizeObserver(size).observe(cv);
+  // 전에 낮춰 둔 화질은 카메라를 만들기 전에 알려 온다. 그때는 크기를 맞추지 않는다
+  fit=size;new ResizeObserver(size).observe(cv);
   // ---- 그리기
   let raf=0,last=0,drawn=0,on=false,once=2;const io=new IntersectionObserver(e=>{on=e.at(-1).isIntersecting;if(on)size()});io.observe(cv);
   const wake=(n=2)=>{once=Math.max(once,n);if(!raf&&on&&!document.hidden)raf=requestAnimationFrame(loop)};document.addEventListener('visibilitychange',()=>wake());
