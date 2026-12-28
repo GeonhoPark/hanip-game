@@ -3,6 +3,7 @@
 import * as T from '../vendor/three.module.min.js';
 import {calm} from './prefs.js';
 import {DRESS} from './dress.js';
+import {createCars} from '../games/kart/cars.js';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 let S;
 const mat=(k,o)=>new T.MeshStandardMaterial({color:k,roughness:.6,...o}),glow=k=>new T.MeshBasicMaterial({color:k});
@@ -34,9 +35,8 @@ const MAKE={
   // 동글동글한 주먹밥: 김 띠를 두르고 깨를 뿌렸다
   tok(){const g=grp(0,-.05,0),r=mat('#fffdf6',{roughness:.6}),n=mat('#1d3527',{roughness:.45});add(sph(1.08),r,0,0,0,g).scale.set(1.04,.98,.95);const b=add(new T.SphereGeometry(1.1,40,14,0,6.29,1.98,.72),n,0,0,0,g);b.scale.set(1.04,.98,.95);for(const[x,y,z,a]of[[-.42,.78,.55,.5],[.1,.92,.42,-.4],[.5,.72,.58,.9],[-.1,.7,.76,1.3],[.3,.99,.05,.2],[-.4,.95,.1,-.8]]){const s=add(sph(.07),'#c98a3a',x,y,z,g);s.scale.set(.7,1.2,.6);s.rotation.z=a}
     add(sph(.2),mat('#e2304a',{roughness:.2}),0,1.08,-.02,g).scale.y=.8;for(const s of[-1,1])add(sph(.22),r,s*.42,-.95,.35,g).scale.y=.6;g.rotation.set(.12,-.25,.04);return face(g,0,.1,1.0,1.1,-.04)},
-  // 김밥 바퀴를 단 빨간 카트에 앉은 두부
-  kart(){const g=grp(0,-.1,0),red=mat('#ff4b3a',{roughness:.25}),milk=mat('#fff3da',{roughness:.45}),gold=mat('#ffcf4a',{roughness:.3});add(rbox(1.75,.5,2,.2),red,0,-.52,0,g);add(rbox(1.5,.42,.5,.18),red,0,-.58,1.05,g);add(rbox(1.86,.14,1.9,.06),milk,0,-.28,-.05,g);for(const s of[-1,1]){add(sph(.15),mat('#fff3b0',{roughness:.2}),s*.45,-.5,1.28,g);for(const z of[-.72,.72])for(const[k,r,w]of[['#1d3527',.42,.3],['#fffdf5',.34,.34],['#ff8a2b',.14,.38]])add(cyl(r,r,w),k,s*1.0,-.72,z,g).rotation.z=Math.PI/2}
-    add(rbox(1.15,1.05,1.05,.17),mat('#fffdf6',{roughness:.45}),0,.35,-.12,g);const w=add(new T.TorusGeometry(.26,.06,10,26),'#43200f',0,-.02,.62,g);w.rotation.x=-.9;add(cyl(.05,.05,.5),gold,.0,-.2,.7,g).rotation.x=-.9;add(rbox(1.2,.2,1.1,.09),red,0,.84,-.12,g);g.rotation.set(.16,-.42,.02);return face(g,0,.42,.43,.82)}};
+  // 한입 카트의 실제 도시락 카트에 앉은 두부. 비치는 배경이 없는 화면이라 쇠붙이는 밝은 칠로 바꾼다(fine)
+  kart(){const g=grp(.1,-.98,0),{g:c,look,lid,flames}=createCars({T,mat,fine:!low,clock:0,group:(x=0,y=0,z=0,p)=>{const q=new T.Group();q.position.set(x,y,z);p?.add(q);return q}}).build('kart','#ff4b3a','tofu');for(const o of[lid,...flames])o.removeFromParent();g.add(c);c.scale.setScalar(.7);g.rotation.set(.14,-.5,0);return look}};
 // 스킨 이름(tofu_bee)이면 그 캐릭터를 만든 다음 입힌다. 모르는 스킨이면 기본 모습
 function make(id){const look=MAKE[id.split('_')[0]]();if(Object.hasOwn(DRESS,id))DRESS[id](S.children.at(-1),{add,grp,rbox,sph,cyl,mat});return look}
 // 스킨의 옷만 g에 얹는다(suit.js). 스킨이 아니면 false

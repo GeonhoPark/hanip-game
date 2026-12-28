@@ -111,11 +111,11 @@ service cloud.firestore {
     match /boards/{board}/scores/{uid} {
       // 게임마다 나올 수 있는 가장 큰 점수. 아주 오래 잘해도 닿지 않을 만큼 넉넉하다. js/rules.js의 TOP과 같아야 한다
       function top(b) {
-        return {'tofu': 100000, 'egg': 40000, 'kimbap': 100000, 'pancake': 30000, 'tteok': 40000, 'shrimp': 30000, 'mandu': 40000, 'fridge': 60000, 'chef': 60000, 'pang': 200000, 'tok': 200000, 'kart': 20000, 'kartspeed': 20000}[b.split('-')[0]];
+        return {'tofu': 100000, 'egg': 40000, 'kimbap': 100000, 'pancake': 30000, 'tteok': 40000, 'shrimp': 30000, 'mandu': 40000, 'fridge': 60000, 'chef': 60000, 'pang': 200000, 'tok': 200000, 'kart': 20000, 'kartspeed': 20000, 'kartice': 20000, 'kartspeedice': 20000, 'kartkitchen': 20000, 'kartspeedkitchen': 20000}[b.split('-')[0]];
       }
       allow read: if true;
       allow create, update: if me(uid)
-        && board.matches('^(tofu|egg|kimbap|pancake|tteok|shrimp|mandu|fridge|chef|pang|tok|kart|kartspeed)-(easy|normal|hard)(-s2)?$')
+        && board.matches('^(tofu|egg|kimbap|pancake|tteok|shrimp|mandu|fridge|chef|pang|tok|kart(speed)?(ice|kitchen)?)-(easy|normal|hard)(-s2)?$')
         && request.resource.data.keys().hasOnly(['nick', 'score'])
         && request.resource.data.nick is string
         && request.resource.data.nick.size() >= 1 && request.resource.data.nick.size() <= 20
