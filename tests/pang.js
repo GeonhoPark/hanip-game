@@ -1,4 +1,4 @@
-// 한입 팡: 손가락으로 밀기, 두 번 눌러 바꾸기, 자판, 안 맞으면 되돌아가기, 칼과 젓가락, 불판 타임, 60초 뒤 끝
+// 한입 팡: 손가락으로 밀기, 두 번 눌러 바꾸기, 자판, 안 맞으면 되돌아가기, 화살표와 젓가락, 불판 타임, 60초 뒤 끝
 const{open,srv,launch}=require('./helper.js');(async()=>{const b=await launch();let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...ok?[]:a)};
 await Promise.all([[390,780],[844,390]].map(async([w,h])=>{const p=await open(b,'두부왕','',{viewport:{width:w,height:h},hasTouch:true,isMobile:true}),N=w+' ';await p.evaluate(()=>{localStorage['tut-pang']=1;location.hash='pang'});await p.waitForFunction(()=>window.mini);await p.tap('#play');
  const calm=()=>p.waitForFunction(()=>mini.g.phase=='idle',null,{timeout:30000}),at=q=>p.evaluate(([x,y])=>{const c=mini.G.cam;c.updateMatrixWorld();const v=new mini.G.T.Vector3(x-3,y+.5,.3).project(c);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},q);

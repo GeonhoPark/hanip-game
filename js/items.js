@@ -78,10 +78,10 @@ export const ITEMS={
     {id:'salt',kind:'prank',multi:true,name:'왕소금',text:'먹으면 앞서가는 친구의 튀김 조각이 무거워져서 빨리 가라앉아요.',
       icon:svg(`<path d="M11 16h26l3 24q0 3-3 3H11q-3 0-3-3z" fill="#eaf4ff" ${K}/><path d="M11 16q0-9 13-9t13 9z" fill="#4a7dff" ${K}/><path d="M24 23v13M18 31l6 6 6-6" fill="none" stroke="#4a7dff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`)}],
   pang:[
-    {id:'knife',kind:'power',made:'넷을 맞추면',name:'칼',text:'넷을 나란히 맞추면 생겨요. 칼이 있는 친구를 맞추면 한 줄이 싹둑 잘려요.',
-      icon:svg(`<path d="M5 21h26q10 0 12 8H5z" fill="#dfe7ef" ${K}/><path d="M9 25h18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="3" y="29" width="20" height="9" rx="4" fill="#a8451f" ${K}/>`)},
+    {id:'arrow',kind:'power',made:'넷을 맞추면',name:'화살표',text:'넷을 나란히 맞추면 생겨요. 색이 같은 친구와 맞추면 화살표 방향으로 한 줄이 팡 터져요.',
+      icon:svg(`<rect x="4" y="4" width="40" height="40" rx="10" fill="#fff" ${K}/><rect x="9" y="9" width="30" height="30" rx="6" fill="#2f7fe0"/><path d="M12 24l8-8v5h8v-5l8 8-8 8v-5h-8v5z" fill="#fffaf0" stroke="#fffaf0" stroke-width="2" stroke-linejoin="round"/>`)},
     {id:'sticks',kind:'power',made:'다섯을 맞추면',name:'젓가락',text:'다섯을 맞추면 생겨요. 옆 친구와 자리를 바꾸면 그 친구와 같은 친구를 모두 먹어요.',
-      icon:svg(`<circle cx="24" cy="24" r="19" fill="#ffd23a" ${K}/><path d="M14 10l17 28M34 10L17 38" stroke="#5b2a10" stroke-width="8" stroke-linecap="round"/><path d="M14 10l17 28M34 10L17 38" stroke="#e4472f" stroke-width="4" stroke-linecap="round"/>`)},
+      icon:svg(`<rect x="4" y="4" width="40" height="40" rx="10" fill="#fff" ${K}/><rect x="9" y="9" width="30" height="30" rx="6" fill="#3a2f78"/><path d="M27 14L15 33M34 15l-8 20" stroke="#ffc531" stroke-width="4" stroke-linecap="round"/><path d="M27 14l-3 5M34 15l-2 5" stroke="#ee3f2c" stroke-width="5" stroke-linecap="round"/>`)},
     {id:'fire',kind:'event',name:'불판 타임',shout:'불판 타임! 점수 2배!',text:'통이 달아오르는 동안 점수가 두 배! 서둘러 맞추세요.',
       icon:svg(`<path d="M24 4q3 9 9 14 6 6 6 13 0 13-15 13T9 31q0-7 5-12 1 5 5 6 0-12 5-21z" fill="#ff7a2e" ${K}/><path d="M24 24q7 6 7 11t-7 5-7-5 7-11z" fill="#ffe27a"/>`)}],
   tok:[

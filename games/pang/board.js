@@ -1,5 +1,5 @@
 // 한입 팡의 판 규칙. 화면과 상관없이 칸만 다룬다. y=0이 맨 아랫줄이다.
-// 칸 하나: {k 종류, sp 특수 블록('' 보통, 'row' 가로 칼, 'col' 세로 칼, 'stick' 젓가락), x, y}
+// 칸 하나: {k 종류, sp 특수 블록('' 보통, 'row' 가로 화살표, 'col' 세로 화살표, 'stick' 젓가락), x, y}
 // 난수는 밖에서 받은 rand만 쓴다. 같은 난수와 같은 손놀림이면 언제나 같은 판이 된다
 export const W=7,H=8;
 export function createBoard(rand,kinds){
@@ -20,7 +20,7 @@ export function createBoard(rand,kinds){
   // 움직일 곳이 없을 때 자리만 섞는다. 특수 블록도 그대로 남는다
   function shuffle(){for(let n=0;n<200;n++){const l=cells();for(let j=l.length-1;j>0;j--){const r=Math.floor(rand()*(j+1));[l[j],l[r]]=[l[r],l[j]]}l.forEach((p,j)=>put(p,j%W,j/W|0));if(!runs().length&&moves().length)return}fill()}
   // 한 번에 터질 것을 정한다. pair는 방금 바꾼 두 칸(없으면 저절로 맞은 것).
-  // 돌려주는 것: pop=Map(칸→몇 번째 물결로 터지는지), cuts=칼이 지나간 줄, eats=젓가락이 먹은 것, made=새로 생길 특수 블록
+  // 돌려주는 것: pop=Map(칸→몇 번째 물결로 터지는지), cuts=화살표가 지나간 줄, eats=젓가락이 먹은 것, made=새로 생길 특수 블록
   function hit(pair){
     const pop=new Map(),cuts=[],eats=[],made=[],todo=[],add=(p,w)=>{if(p&&!pop.has(p)){pop.set(p,w);if(p.sp)todo.push([p,w])}};
     const eat=(s,k,w)=>{const l=cells().filter(p=>p!=s&&p.k==k);eats.push({x:s.x,y:s.y,k,to:l,wave:w});l.forEach(p=>add(p,w+1))};

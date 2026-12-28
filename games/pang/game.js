@@ -4,42 +4,36 @@ import {character} from '../../js/chars.js';
 import {merge} from '../../js/farm/models.js';
 import {createBoard,W,H} from './board.js';
 import {createStage,TURN} from './stage.js';
+import {createItems} from './items.js';
 import {createParts} from '../../js/parts.js';
 // 난이도가 오르면 뒤쪽 친구가 하나씩 더 나온다. 흰 친구끼리 헷갈리지 않게 접시 색을 모두 다르게 한다
-const WHO=[['tofu','#3f8cff','#fffdf6'],['kimbap','#ffc02e','#3f9b3f'],['shrimp','#17b890','#ff8a5c'],['pancake','#ff6fae','#ffdf9c'],['fridge','#7fcf2f','#ffd75c'],['mandu','#8f5cf2','#fff0d2'],['egg','#ff5a3c','#fff0d6']];
+// [친구, 연한 접시 색, 튀는 조각 색, 아이템 칸의 진한 색]. 접시는 연하게, 아이템만 진하게 해서 아이템이 눈에 띈다
+const WHO=[['tofu','#8fb8e8','#fffdf6','#2f7fe0'],['kimbap','#f2cf7a','#3f9b3f','#f2a516'],['shrimp','#86cfb6','#ff8a5c','#10a583'],['pancake','#f2a9c4','#ffdf9c','#ee5a96'],['fridge','#b9d683','#ffd75c','#76b022'],['mandu','#b9a0e2','#fff0d2','#8455dd'],['egg','#f3a48c','#fff0d6','#f05a34']];
 const LONG=60,SWAP=.13,POP=.2,WAVE=.05,GRAV=62;
 export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡',bg:'#ffcf5c',ground:'#d98a3a',rich:true,endLen:3.4,camSpeed:7,
- how:['자리를 바꿔 셋을 나란히 맞추면 팡!','60초 동안 이어 맞추면 콤보가 쌓여요.','넷을 맞추면 칼, 다섯이면 젓가락!'],
+ how:['자리를 바꿔 셋을 나란히 맞추면 팡!','60초 동안 이어 맞추면 콤보가 쌓여요.','넷을 맞추면 화살표, 다섯이면 젓가락!'],
  ranks:[[0,'한 입 간식'],[1500,'꼬마 도시락'],[4000,'든든한 도시락'],[8000,'삼단 도시락'],[14000,'잔칫상 도시락'],[24000,'전설의 도시락']]},G=>{
  const{S,add,group,box,rbox,cyl,sph,mat,glow,sfx,tone,hiss}=G,N=W*H*2,O=new T.Object3D(),Z=new T.Matrix4().makeScale(0,0,0),col=new T.Color(),calm=G.calm;
  const X=x=>x-(W-1)/2,Y=y=>y+.5;
  // ---- 도시락 통. 판은 똑바로 서 있고 카메라가 앞에서 본다
- const K=createParts(G,'pang'),wood=K.M.wood('#a85a30',.5),lac=K.wet('#d63a24',.22,1),gold=K.steel(.24,{color:'#ffcf5a'});
- const back=add(rbox(W+.35,H+.35,.4,.18),K.M.wood('#7a3f26',.7),0,H/2,-.38);back.castShadow=false;
- for(const s of[-1,1]){add(rbox(.42,H+1.05,.95,.17),lac,s*(W/2+.3),H/2,-.05);add(rbox(W+1.02,.42,.95,.17),lac,0,H/2+s*(H/2+.3),-.05);add(rbox(.1,H+.5,.1,.04),gold,s*(W/2+.3),H/2,.45);add(rbox(W+.6,.1,.1,.04),gold,0,H/2+s*(H/2+.3),.45);
-  for(const q of[-1,1])add(cyl(.17,.17,.12),gold,s*(W/2+.3),H/2+q*(H/2+.3),.44).rotation.x=Math.PI/2}
+ const K=createParts(G,'pang'),lac=mat('#c98d5c',{roughness:.85}),trim=mat('#f4e3c4',{roughness:.8});
+ const back=add(rbox(W+.35,H+.35,.4,.18),mat('#8a6a55',{roughness:1}),0,H/2,-.38);back.castShadow=false;
+ for(const s of[-1,1]){add(rbox(.42,H+1.05,.95,.17),lac,s*(W/2+.3),H/2,-.05);add(rbox(W+1.02,.42,.95,.17),lac,0,H/2+s*(H/2+.3),-.05);add(rbox(.1,H+.5,.1,.04),trim,s*(W/2+.3),H/2,.45);add(rbox(W+.6,.1,.1,.04),trim,0,H/2+s*(H/2+.3),.45);
+  for(const q of[-1,1])add(cyl(.17,.17,.12),trim,s*(W/2+.3),H/2+q*(H/2+.3),.44).rotation.x=Math.PI/2}
  const stage=createStage(G,K);
  const cell=new T.InstancedMesh(rbox(.95,.95,.08,.036),K.M.wood('#a5613c',.6),W*H);cell.receiveShadow=true;S.add(cell);for(let i=0;i<W*H;i++){O.position.set(X(i%W),Y(i/W|0),-.17);O.updateMatrix();cell.setMatrixAt(i,O.matrix)}
  // ---- 칸. 종류마다 한 번에 그린다: 접시, 보통 얼굴, 웃는 얼굴
  const inst=(g,m,n=N,cast=true)=>{const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=cast;o.receiveShadow=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);S.add(o);return o};
  const skin=G.look?new T.MeshPhysicalMaterial({vertexColors:true,roughness:.42,clearcoat:.45,clearcoatRoughness:.3}):new T.MeshStandardMaterial({vertexColors:true,roughness:.6});
- const dish=inst(rbox(.9,.9,.2,.09),K.wet('#fff',.3,.7),N,false),rim=inst(rbox(.74,.74,.05,.022),mat('#fff',{roughness:.4}),N,false);for(const m of[dish,rim])for(let i=0;i<N;i++)m.setColorAt(i,col.set('#fff'));
- const tint=WHO.map(w=>new T.Color(w[1])),pale=WHO.map(w=>new T.Color(w[1]).lerp(new T.Color('#fff'),.34)),GOLD=new T.Color('#ffd23a'),LEMON=new T.Color('#fff3b0');
+ const dish=inst(rbox(.9,.9,.2,.09),mat('#fff',{roughness:1}),N,false),rim=inst(rbox(.76,.76,.05,.022),glow('#fff'),N,false);for(const m of[dish,rim])for(let i=0;i<N;i++)m.setColorAt(i,col.set('#fff'));
+ const tint=WHO.map(w=>new T.Color(w[1])),pale=WHO.map(w=>new T.Color(w[1]).lerp(new T.Color('#fff'),.38));
  // 얼굴이 정면을 보게 세우고 한 칸 크기에 맞춘다
  const face=(id,mood)=>{const[g,look]=character(id);look(mood,false);g.children[0].rotation.y*=.45;const q=merge(g);q.computeBoundingBox();const b=q.boundingBox,s=.71/Math.max(b.max.x-b.min.x,b.max.y-b.min.y);q.translate(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2,-(b.max.z+b.min.z)/2);q.scale(s,s,s*.8);return q};
  const calmly=WHO.map(([id])=>inst(face(id,'idle'),skin)),happy=WHO.map(([id])=>inst(face(id,'happy'),skin));
- // 칼은 접시 아래쪽(가로)이나 왼쪽(세로)에 얹는다
- const part=f=>{const g=new T.Group();f(g);const q=merge(g);g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});return q};
- const blade=(p,s=1)=>{const k=new T.Group();k.scale.setScalar(s);p.add(k);add(rbox(.56,.2,.05,.02),'#eef3f8',.13,0,0,k);add(rbox(.56,.05,.06,.02),'#9fb0c2',.13,.08,0,k);add(rbox(.3,.11,.1,.04),'#7a2f16',-.28,.04,0,k);for(const x of[-.35,-.22])add(sph(.022,8),'#ffd75c',x,.04,.055,k);return k};
- const knife=inst(part(g=>blade(g,1.22)),skin,W*H);
- const stick=inst(part(g=>{for(const s of[-1,1]){const k=new T.Group();k.rotation.z=s*.42;k.position.z=s*.05;g.add(k);add(cyl(.05,.032,.86,14),'#c9352a',0,.02,0,k);add(cyl(.053,.05,.14,14),'#ffe08a',0,.36,0,k);add(cyl(.036,.033,.1,14),'#ffe08a',0,-.3,0,k)}}),skin,W*H);
- const stripe=inst(rbox(.96,.17,.03,.014),glow('#fff'),W*H,false);stripe.receiveShadow=false;
- const all=[dish,rim,...calmly,...happy,knife,stick,stripe];
+ const items=createItems(G,{inst,max:W*H,W,H,deep:WHO.map(w=>w[3])}),all=[dish,rim,...calmly,...happy];
  // 고른 칸과 힌트를 알려주는 테두리
  const frame=()=>{const s=new T.Shape(),r=(p,a,k)=>{const q=a-k;p.moveTo(-q,-a);p.lineTo(q,-a);p.quadraticCurveTo(a,-a,a,-q);p.lineTo(a,q);p.quadraticCurveTo(a,a,q,a);p.lineTo(-q,a);p.quadraticCurveTo(-a,a,-a,q);p.lineTo(-a,-q);p.quadraticCurveTo(-a,-a,-q,-a)};r(s,.52,.2);const h=new T.Path();r(h,.43,.13);s.holes.push(h);return new T.ShapeGeometry(s,8)},edge=frame();
  const ring=[0,1,2].map(i=>{const m=add(edge,glow(i==2?'#ffffff':'#fff7c2',{transparent:true}),0,0,.12,S,false);m.receiveShadow=false;m.visible=false;return m});
- // 줄을 가르는 큰 칼과 지나간 자리의 빛
- const slashes=[0,1,2,3,4,5].map(()=>{const g=group(0,0,1),k=blade(g,2.6),l=add(box(1,.34,.02),glow('#fffbe0',{transparent:true}),0,0,-.25,g,false);l.receiveShadow=false;g.visible=false;return{g,k,l,t:9}});
  // 튀어 오르는 점수
  const notes=[...Array(5)].map(()=>{const c=document.createElement('canvas');c.width=320;c.height=160;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthTest:false,toneMapped:false}));m.scale.set(2.6,1.3,1);m.visible=false;m.renderOrder=9;S.add(m);return{c,t,m,l:0}});let ni=0;
  function note(x,y,a,b){const n=notes[ni=(ni+1)%notes.length],g=n.c.getContext('2d');g.clearRect(0,0,320,160);g.textAlign='center';g.lineJoin='round';g.strokeStyle='#5b2a10';for(const[s,h,f,c]of[[a,b?64:96,60,'#fff'],[b,126,50,'#ffe27a']])if(s){g.font=`${f}px "Black Han Sans",sans-serif`;g.lineWidth=14;g.strokeText(s,160,h);g.fillStyle=c;g.fillText(s,160,h)}n.t.needsUpdate=true;n.l=.9;n.m.visible=true;n.m.position.set(cl(x,-W/2+1.1,W/2-1.1),cl(y,.8,H-.8),1.4)}
@@ -47,7 +41,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
  let B,P=[],ph='idle',tm=0,A=null,hitN=null,queue=null,sel=null,grab=null,combo=0,left=0,best=0,quiet=0,hint=null,want=null,gone=[],rand=G.rand,over=false,last=0,cur=null,pops=0,ate='',think=0;
  const fresh=p=>{p.px??=p.x;p.py??=p.from??p.y;p.v=0;p.s??=1;p.t=-1;p.j=0;p.ph=(p.x*1.7+p.y*2.3)%6.28;return p};
  const sync=()=>{P=B.cells();P.forEach(fresh)};
- function deal(f){B=createBoard(rand,G.D.kinds||5);const r=f?f():B.fill();sync();ph='idle';tm=0;A=hitN=queue=sel=grab=hint=cur=null;gone=[];quiet=0;slashes.forEach(s=>{s.t=9;s.g.visible=false});return r}
+ function deal(f){B=createBoard(rand,G.D.kinds||5);const r=f?f():B.fill();sync();ph='idle';tm=0;A=hitN=queue=sel=grab=hint=cur=null;gone=[];quiet=0;items.reset();return r}
  const drop=()=>{for(const p of P){p.py=p.y+H+1+p.x*.25+p.y*.12;p.v=0}ph='fall';tm=0};
  const still=p=>p.t<0&&p.py==p.y&&p.px==p.x;
  function trade(a,b,ok=B.good(a,b)){sel=null;hint=null;quiet=0;for(const p of P)p.w=0;A=[a,b,ok];if(ok)B.flip(a,b);ph='swap';tm=0;tone(ok?420:300,ok?640:220,.09,.22,'triangle')}
@@ -55,8 +49,8 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
  function ask(a,b){if(!a||!b||a==b||over)return;if(ph=='idle')trade(a,b);else queue=[a,b]}
  function burst(h){hitN=h;ph='pop';tm=0;let end=0;for(const[p,w]of h.pop){p.t=-w*(h.eats.length?.09:WAVE)-.001;p.d=-p.t;end=Math.max(end,p.d)}
   for(const e of h.eats)e.to.forEach((p,i)=>{p.d=.12+i*.035;end=Math.max(end,p.d);p.eat=true});for(const p of h.pop.keys())p.t=-1;hitN.end=end+POP;
-  for(const c of h.cuts){const s=slashes.find(s=>s.t>1)||slashes[0];Object.assign(s,{t:-c.wave*WAVE,row:c.row,x:X(c.x),y:Y(c.y)});ate='knife'}if(h.cuts.length){hiss(5200,900,.22,.5);tone(1400,500,.16,.2,'triangle')}
-  if(h.eats.length){ate='stick';sfx.power()}
+  for(const c of h.cuts){items.cut(c.row,X(c.x),Y(c.y),c.wave*WAVE);ate='arrow'}if(h.cuts.length){hiss(5200,900,.22,.5);tone(1400,500,.16,.2,'triangle')}
+  if(h.eats.length){ate='stick';items.eat(X(h.eats[0].x),Y(h.eats[0].y));sfx.power()}
   combo++;best=Math.max(best,combo);left=G.D.window||3;pops+=h.pop.size;
   const n=h.pop.size,pts=Math.round(n*(G.D.pts||10)*(1+Math.min(combo-1,20)*.15)*(fire?2:1));if(!G.tut)G.score+=pts;let x=0,y=0;for(const p of h.pop.keys()){x+=p.x;y+=p.y}note(X(x/n),Y(y/n),'+'+pts,combo>1?`콤보 ${combo}`:'');
   const f=440*Math.pow(2,Math.min(combo-1,14)/12*(combo%2?1:1.02));tone(f,f*1.5,.12,.3,'triangle');tone(f*1.5,f*2,.12,.16,'sine',.05);if(combo%5==0&&!G.tut){sfx.win()}if(n>7&&!calm)G.shake=Math.max(G.shake,.22)}
@@ -73,20 +67,19 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
   else if(combo&&(left-=dt)<=0)combo=0}
  // ---- 그리기
  let fire=false,heat=0;
- function draw(dt){let nd=0,nk=0,ns=0,nl=0;const c0=WHO.map(()=>0),c1=WHO.map(()=>0),t=G.clock;
+ function draw(dt){let nd=0;items.begin();const c0=WHO.map(()=>0),c1=WHO.map(()=>0),t=G.clock;
   for(const p of P){let s=1,z=p.lift||0,rot=0,glad=p==sel||p.w;p.s+=(1-p.s)*Math.min(1,dt*14);s=seg(H-.05-p.py,0,.5);if(!s)continue;if(p.t>=0){const u=p.t/POP;if(u>=1)continue;glad=true;s=u<.35?1+u*.75:1.26*(1-seg(u,.35,1));z=.3*Math.sin(Math.min(1,u)*3.14)+(p.eat?.35:0);rot=(u*u)*.7*(p.x%2?1:-1)}
    p.j=Math.max(0,p.j-dt*5);const q=calm?0:Math.sin(p.j*6.28)*p.j*.13,idle=calm?0:Math.sin(t*2.2+p.ph)*.012,sx=s*p.s*(1+q),sy=s*p.s*(1-q);let x=X(p.px),y=Y(p.py);
    if(p.w&&!calm){const k=Math.max(0,Math.sin(t*5))*.13;x+=p.w[0]*k;y+=p.w[1]*k}if(p==sel&&!calm)rot=Math.sin(t*9)*.06;if(p==sel)z+=.14;
-   const st=p.sp=='stick',pulse=p.sp?.5+.5*Math.sin(t*5+p.ph):0;O.rotation.set(0,0,rot);O.position.set(x,y,z);O.scale.set(sx,sy,1);O.updateMatrix();dish.setMatrixAt(nd,O.matrix);dish.setColorAt(nd,st?col.copy(GOLD).lerp(LEMON,pulse*.6):tint[p.k]);O.position.z=z+.085;O.updateMatrix();rim.setMatrixAt(nd,O.matrix);rim.setColorAt(nd,st?LEMON:p.sp?col.copy(pale[p.k]).lerp(LEMON,pulse*.7):pale[p.k]);nd++;
-   if(st){O.position.z=z+.22;O.rotation.z=rot+(calm?0:Math.sin(t*3+p.ph)*.12);O.updateMatrix();stick.setMatrixAt(ns++,O.matrix);continue}
-   O.position.set(x,y+idle*s,z+.34);O.scale.set(sx,sy*(1+idle),s*p.s);O.updateMatrix();glad?happy[p.k].setMatrixAt(c1[p.k]++,O.matrix):calmly[p.k].setMatrixAt(c0[p.k]++,O.matrix);
-   if(p.sp){const r=p.sp=='row';O.scale.set(sx*(1+pulse*.05),sy*(1+pulse*.05),1);O.rotation.z=rot+(r?0:Math.PI/2);O.position.set(x+(r?0:.3)*s,y-(r?.31:0)*s,z+.74);O.updateMatrix();knife.setMatrixAt(nk++,O.matrix);O.scale.set(sx,sy,1);O.position.set(x,y,z+.12);O.updateMatrix();stripe.setMatrixAt(nl++,O.matrix)}}
-  dish.count=rim.count=nd;knife.count=nk;stick.count=ns;stripe.count=nl;calmly.forEach((m,i)=>m.count=c0[i]);happy.forEach((m,i)=>m.count=c1[i]);for(const m of all)m.instanceMatrix.needsUpdate=true;dish.instanceColor.needsUpdate=rim.instanceColor.needsUpdate=true;
+   if(p.sp){items.draw(p,t,x,y,z,rot,sx,sy);continue}
+   O.rotation.set(0,0,rot);O.position.set(x,y,z);O.scale.set(sx,sy,1);O.updateMatrix();dish.setMatrixAt(nd,O.matrix);dish.setColorAt(nd,tint[p.k]);O.position.z=z+.085;O.updateMatrix();rim.setMatrixAt(nd,O.matrix);rim.setColorAt(nd++,pale[p.k]);
+   O.position.set(x,y+idle*s,z+.34);O.scale.set(sx,sy*(1+idle),s*p.s);O.updateMatrix();glad?happy[p.k].setMatrixAt(c1[p.k]++,O.matrix):calmly[p.k].setMatrixAt(c0[p.k]++,O.matrix);}
+  dish.count=rim.count=nd;calmly.forEach((m,i)=>m.count=c0[i]);happy.forEach((m,i)=>m.count=c1[i]);for(const m of all)m.instanceMatrix.needsUpdate=true;dish.instanceColor.needsUpdate=rim.instanceColor.needsUpdate=true;
   const at=(m,p,o)=>{m.visible=!!p;if(p){m.position.set(X(p.px),Y(p.py),.62);m.material.opacity=o;m.scale.setScalar(1+(calm?0:Math.sin(t*6)*.025))}},play=G.mode=='play';at(ring[0],play&&(sel||hint?.[0]),.95);at(ring[1],play&&!sel&&hint?.[1],.95);at(ring[2],play&&!sel&&cur&&B.at(cur.x,cur.y),1);
-  for(const s of slashes){s.t+=dt;const u=s.t/.26;s.g.visible=s.t>=0&&u<1.5;if(!s.g.visible)continue;const L=s.row?W:H,k=cl(u,0,1);s.g.rotation.z=s.row?0:Math.PI/2;s.g.position.set(s.row?0:s.x,s.row?s.y:H/2,1);s.k.position.x=-L/2-1+(L+2)*k;s.k.visible=u<1;s.l.scale.x=Math.max(.01,L*k);s.l.position.x=-L/2+L*k/2;s.l.material.opacity=.85*(1-seg(u,.6,1.5));s.l.scale.y=1-seg(u,.6,1.5)*.8}
+  items.end(dt);
   stage.step(dt,{fire,combo,panic:G.mode=='play'&&!G.tut&&!over&&G.t>LONG-10,hide:G.tut,party:G.mode=='end'||G.mode=='over'});
   for(const n of notes)if(n.l>0){n.l-=dt;n.m.position.y+=dt*.9;const k=1+.35*Math.max(0,n.l-.75)/.15;n.m.scale.set(2.6*k,1.3*k,1);n.m.material.opacity=cl(n.l*3.5,0,1);n.m.visible=n.l>0}
-  heat+=((fire?1:0)-heat)*Math.min(1,dt*4);lac.color.set('#d9402a').lerp(col.set('#ff8a1e'),heat*(calm?.8:.7+.3*Math.sin(t*8)));gold.emissive.set('#ff9a1e').multiplyScalar(heat*.9)}
+  heat+=((fire?1:0)-heat)*Math.min(1,dt*4);lac.color.set('#c98d5c').lerp(col.set('#f0a050'),heat*(calm?.8:.7+.3*Math.sin(t*8)));trim.emissive.set('#ff9a1e').multiplyScalar(heat*.35)}
  // ---- 손가락으로 밀거나, 두 칸을 차례로 누른다
  const ray=new T.Raycaster(),flat=new T.Plane(new T.Vector3(0,0,1),-.3),v2=new T.Vector2(),v3=new T.Vector3();
  function spot(e){v2.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(v2,G.cam);if(!ray.ray.intersectPlane(flat,v3))return null;return{x:v3.x+(W-1)/2,y:v3.y-.5}}
@@ -108,7 +101,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
   step(dt){advance(dt);
    if(!G.tut){if(ph=='idle'&&!over){quiet+=dt;if(quiet>4&&!hint&&!sel)show(helpful())}
     if(!over&&G.t>=LONG){over=true;queue=sel=grab=null;show(null);sfx.warn();G.say('마지막 한 입!')}
-    // 시간이 끝나면 남은 칼과 젓가락이 모두 터진 뒤에 마친다
+    // 시간이 끝나면 남은 화살표와 젓가락이 모두 터진 뒤에 마친다
     if(over&&ph=='idle'&&(star+=dt)>.45){star=0;const p=P.find(p=>p.sp);if(p&&G.t<LONG+12){const h=B.hit([p,p]);h?burst(h):G.end()}else G.end()}
     const s=LONG-G.t;G.extra(`<div class="air" role="img" aria-label="남은 시간"><i style="width:${Math.max(0,Math.round(s/LONG*50)*2)}%"${s<10?' class="low"':''}></i></div>`);if(s<5&&s>0&&Math.ceil(s)!=Math.ceil(s+dt))tone(880,880,.07,.2,'square')}else G.extra('');
    draw(dt)},
@@ -123,6 +116,6 @@ export const mount=(root,env)=>createGame(root,env,{id:'pang',title:'한입 팡'
   status:()=>'남은 시간 '+Math.max(0,Math.ceil(LONG-G.t))+'초',stat:()=>`${pops}개 팡, 최고 ${best}콤보`,net:()=>[combo],
   // 자동 조종: 잠깐 생각하고 가장 많이 터지는 자리를 고른다
   bot(){if(ph=='idle'&&!over&&(think+=1/60)>.45){think=0;if(G.tut&&want)trade(...want);else{let m=null,n=0;for(const[a,b]of B.moves()){B.flip(a,b);const h=B.hit([a,b]);B.flip(a,b);if(h&&h.pop.size>n){n=h.pop.size;m=[a,b]}}if(m)trade(...m)}}return{}},
-  tut:[{text:'깜박이는 두 친구의 자리를 밀어서 바꿔 보세요. 셋이 나란하면 팡! (또는 화살표와 스페이스)',...lesson(3,'',()=>pops>0)},{text:'이번엔 넷을 맞춰요. 넷을 맞추면 칼이 생겨요!',...lesson(4,'',()=>P.some(p=>p.sp))},{text:'칼이 있는 친구를 맞추면 한 줄이 싹둑! 맞춰 보세요.',...lesson(3,'row',()=>ate=='knife')},{text:'다섯을 맞추면 생기는 젓가락이에요. 옆 친구와 바꾸면 같은 친구를 모두 먹어요!',...lesson(3,'stick',()=>ate=='stick')}],
+  tut:[{text:'깜박이는 두 친구의 자리를 밀어서 바꿔 보세요. 셋이 나란하면 팡! (또는 화살표와 스페이스)',...lesson(3,'',()=>pops>0)},{text:'이번엔 넷을 맞춰요. 넷을 맞추면 화살표가 생겨요!',...lesson(4,'',()=>P.some(p=>p.sp))},{text:'화살표는 색이 같은 친구와 짝이에요. 맞추면 화살표 방향으로 한 줄이 팡!',...lesson(3,'row',()=>ate=='arrow')},{text:'다섯을 맞추면 생기는 젓가락이에요. 옆 친구와 바꾸면 같은 친구를 모두 먹어요!',...lesson(3,'stick',()=>ate=='stick')}],
   get board(){return B},get phase(){return ph},get combo(){return combo}};
  let hero=[];return g});

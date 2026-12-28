@@ -43,7 +43,9 @@ export function createStage(G,K){
  // ---- 풀밭
  const V=createLiving(G,K);G.live=dt=>V.live(dt);
  const turf=(c,rx=9,ry=rx)=>K.food(c,{roughness:1,map:V.pic('turf',384,384,(u,v)=>{const a=K.n1(u,v,4),b=K.n2(u,v*.5,3);return blend(blend(rgb('#dfe8c8'),rgb('#ffffff'),st(.3,.7,a)),rgb('#a9c48c'),st(.56,.74,b)*.6)},rx,ry),bumpMap:V.bump('turfB',256,256,(u,v)=>K.n2(u,v*.5,4),rx,ry),bumpScale:2});
- const p=grp();sky(p,['#4fb4ee','#8fd3f7','#d8f1fb','#fdf6da','#a5d86a','#a5d86a'],-24);const lawn=add(new T.CircleGeometry(60,48).rotateX(-Math.PI/2),turf('#a6dd6c',26),0,-.62,-2,p,false);lawn.receiveShadow=true;const sun=rays(p,'#ffb52e','#ff8a2a',-22.5);
+ const p=grp();sky(p,['#4fb4ee','#8fd3f7','#d8f1fb','#fdf6da','#a5d86a','#a5d86a'],-24);const lawn=add(new T.CircleGeometry(60,48).rotateX(-Math.PI/2),turf('#cfe3b0',26),0,-.62,-2,p,false);lawn.receiveShadow=true;const sun=rays(p,'#ffb52e','#ff8a2a',-22.5);sun.renderOrder=-2;
+  // 풀밭과 하늘을 옅게 덮는 안개. 뒤가 흐려야 판과 아이템이 눈에 들어온다
+  add(new T.PlaneGeometry(120,90),glow('#eef5f4',{transparent:true,opacity:.55,depthWrite:false}),0,8,-2.2,p,false).renderOrder=-1;
   for(const[x,y,z,r,c]of[[-9,2.2,-18,8,'#9bd66a'],[8.5,1.4,-17,8.6,'#8bcb5c'],[0,-1.4,-14,9.6,'#7cc04e'],[-8,.8,-10,7,'#6fb544'],[9,.6,-10,7,'#79bf4b']]){const m=add(sph(r,64),turf(c,16,8),x,y,z,p,false);m.receiveShadow=true}
   // 언덕에 핀 꽃과 풀 포기
   {const hills=[[8.5,1.4,-17,8.6],[0,-1.4,-14,9.6],[-8,.8,-10,7],[9,.6,-10,7]],O=new T.Object3D(),put=(g,m,n,k,cs)=>{const im=new T.InstancedMesh(g,m,n),c=new T.Color();for(let i=0;i<n;i++){const h=hills[(i*7+k)%4],a=(i*.618%1-.5)*2.2,b=.35+(i*.7549%1)*1.15,d=new T.Vector3(Math.sin(a)*Math.cos(b*.6),Math.cos(b*.9)*.9+.1,Math.cos(a)*Math.sin(b*.8)*.8).normalize();O.position.set(h[0]+d.x*h[3],h[1]+d.y*h[3],h[2]+d.z*h[3]);O.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.lerp(new T.Vector3(0,1,.5),.5).normalize());O.scale.setScalar(.75+i*7%5*.12);O.updateMatrix();im.setMatrixAt(i,O.matrix);if(cs)im.setColorAt(i,c.set(cs[i%cs.length]))}im.receiveShadow=true;p.add(im)};
