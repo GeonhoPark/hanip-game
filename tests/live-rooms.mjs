@@ -10,6 +10,7 @@ try{for(let i=0;i<9;i++){const u=await post('signUp',{returnSecureToken:true});i
   const h=us[0];for(let k=0;k<20&&!R;k++){const p='rooms/'+String(Math.floor(Math.random()*1e4)).padStart(4,'0');if((await q('GET',p,h.t)).b===null)R=p}
   if(!R)throw new Error('빈 방 번호가 없음');const made=await q('PUT',R+'/meta',h.t,{host:h.id,game:'tofu',mode:'easy',state:'lobby',round:firstRound,created:{'.sv':'timestamp'}});if(made.s!=200){R='';throw new Error('방 만들기 '+made.s)}
   const seats=[];for(let i=0;i<8;i++)seats.push((await q('PUT',`${R}/players/${i}`,us[i].t,{uid:us[i].id,nick:'점검'+i,ready:false})).s);o('8명이 들어옴',seats.every(s=>s==200),seats.join(' '));
+  const wear=[];for(const w of['tofu_king,mandu_kim','<b>'])wear.push((await q('PUT',R+'/players/1',us[1].t,{uid:us[1].id,nick:'점검1',ready:false,wear:w})).s);o('입은 스킨을 알림, 이상한 글은 막힘',wear.join()=='200,401',wear.join(' '));
   const nine=(await q('PUT',R+'/players/8',us[8].t,{uid:us[8].id,nick:'점검8',ready:false})).s;o('9번째는 막힘',nine==401,nine);
   const l=[(await q('PUT',R+'/live/7',us[7].t,'1,2')).s,(await q('PUT',R+'/lock/7',us[7].t,'1,2')).s];o('8번째 사람의 움직임',l.every(s=>s==200),l.join(' '));const other=(await q('PUT',R+'/live/0',us[7].t,'1,2')).s;o('남의 자리는 못 움직임',other==401,other);
   for(const g of games){const s=(await q('PATCH',R+'/meta',h.t,{game:g.id})).s;o(g.title+(g.solo?' 막힘(아직 혼자하기만)':' 고르기'),s==(g.solo?401:200),s)}const x=(await q('PATCH',R+'/meta',h.t,{game:'nogame'})).s;o('없는 게임은 막힘',x==401,x)
