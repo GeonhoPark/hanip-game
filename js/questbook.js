@@ -11,9 +11,9 @@ export function createQuestbook({quests,skins,prize,show,go,invites=null,closed=
   let el=null,from=null,off=null,page='d',say='',net=null;
   const close=()=>{if(!el)return;off.abort();el.remove();el=null;if(from?.isConnected)from.focus({preventScroll:true});closed()},leave=to=>{close();go(to)};
   const bar=(a,b)=>{const i=h('i','kbar');i.style.setProperty('--w',Math.min(100,a/b*100)+'%');return i};
-  function take(id){const r=quests().claim(id);if(!r)return draw();if(r.month){const p=prize(r.month);say=p.coin?`이달의 선물로 동전 ${num(p.coin)}개를 받았어요!`:'';draw();if(p.skin){close();show(p.skin)}return}
+  function take(id){const r=quests().claim(id);if(!r)return draw();if(r.skin){skins.give(r.skin);close();show(r.skin);return}if(r.month){const p=prize(r.month);say=p.coin?`이달의 선물로 동전 ${num(p.coin)}개를 받았어요!`:'';draw();if(p.skin){close();show(p.skin)}return}
     say=`동전 ${num(r.coin)}개${r.stamp?`와 도장 ${r.stamp}개`:''}를 받았어요!`;draw()}
-  const reward=x=>h('small','qpay',x.gift?`${x.gift} (준비 중)`:img('art/i_coin.webp','kcoin'),!x.gift&&num(x.coin),x.stamp&&h('b','qstamp','도장 +'+x.stamp));
+  const reward=x=>x.skin?h('small','qpay',skins.has(x.skin)?skins.nameOf(x.skin):'히든 스킨'):h('small','qpay',x.gift?`${x.gift} (준비 중)`:img('art/i_coin.webp','kcoin'),!x.gift&&num(x.coin),x.stamp&&h('b','qstamp','도장 +'+x.stamp));
   function row(x){const game=all.find(g=>g.id==x.go),r=h('div','kquest'+(x.got?' done':'')),t=h('span','',h('b','',x.text),reward(x),bar(x.n,x.goal));r.append(h('i','qpic',img(game?artOf(x.go):`art/${x.pic||ICON[x.go]}.webp`)),t);
     if(x.got)r.append(h('em','','받았어요'));else if(x.ok){const b=btn('kget',()=>take(x.id),'받기');b.dataset.k=x.id;b.setAttribute('aria-label',x.text+' 보상 받기');r.append(b)}
     else{const e=h('em','',`${num(x.n)} / ${num(x.goal)}`);if(x.go){const b=btn('qgo',()=>leave(x.go),'하러 가기');b.dataset.k=x.id;b.setAttribute('aria-label',x.text+' 하러 가기');r.append(h('div','qside',e,b))}else r.append(e)}return r}
@@ -31,7 +31,7 @@ export function createQuestbook({quests,skins,prize,show,go,invites=null,closed=
     if(net?.bad)c.append(h('p','qwhen','초대한 친구를 불러오지 못했어요. 인터넷을 확인해 주세요.'));else if(net?.wait)c.append(h('p','qwhen',`가입하고 게임을 하는 중인 친구 ${num(net.wait)}명`));
     // 내가 초대받아 온 사람이면 환영 선물
     if(!l.welcome.got&&(l.welcome.ok||net?.mine!=null))c.append(row({...l.welcome,text:`초대받은 선물: 게임 ${PLAYS}판 하기`,n:l.welcome.ok?PLAYS:net.mine,goal:PLAYS,go:l.welcome.ok?'':'games'}));
-    c.append(...l.invite.map(x=>x.gift&&x.ok?h('div','kquest',h('i','qpic',img('art/i_gift.webp')),h('span','',h('b','',x.text),reward(x),bar(1,1)),saved()):row({...x,go:'',pic:x.gift?'i_gift':'i_friends'})));return out}
+    c.append(...l.invite.map(x=>x.gift&&x.ok?h('div','kquest',h('i','qpic',img('art/i_gift.webp')),h('span','',h('b','',x.text),reward(x),bar(1,1)),saved()):row({...x,go:'',pic:x.gift||x.skin?'i_gift':'i_friends'})));return out}
   function draw(){if(!el)return;const y=el.scrollTop,at=document.activeElement?.dataset?.k,q=quests(),body=h('div','cbody'),b=btn('cback',close),tabs=h('div','ktabs');b.innerHTML=BACK;b.dataset.k='back';b.setAttribute('aria-label','닫기');
     for(const k in NAMES){const x=btn('',()=>{page=k;say='';draw();el.scrollTop=0;if(k=='x')look()},NAMES[k]);x.dataset.k=k;if(k==page)x.setAttribute('aria-current','page');if(q.ready(k)){x.classList.add('dot');x.setAttribute('aria-label',NAMES[k]+', 받을 것이 있어요')}tabs.append(x)}
     const{list,bonus}=page=='x'?{}:q.list(page),note=h('p','qsay',say||WHEN[page]);note.setAttribute('role','status');note.classList.toggle('on',!!say);body.append(tabs,note);

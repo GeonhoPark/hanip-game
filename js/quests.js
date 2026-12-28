@@ -10,8 +10,8 @@ export const POOL=[['tofu','kimbap','shrimp','kart'],['pancake','mandu','fridge'
 export const NAMES={d:'일일',w:'주간',m:'월간',x:'한정'};
 // 한정 퀘스트: 한 번만 할 수 있다. 새내기는 하루에 하나씩 열리고 LAST일 안에 끝낸다. 하루쯤 빠져도 따라잡을 수 있다
 export const LAST=14,DAY1=100,WELCOME=1000;
-// 초대한 친구 수와 보상. 숫자는 동전, 글은 아직 만들지 않은 선물이다. 선물이 생길 때까지 다 한 기록(iv, N)만 남는다
-export const INVITE=[[1,1000],[3,'히든 스킨'],[5,3000],[10,'히든 카트 색']];
+// 초대한 친구 수와 보상. 숫자는 동전, 스킨 이름(_가 있는 글)은 그 스킨, 나머지 글은 아직 만들지 않은 선물이다. 선물이 생길 때까지 다 한 기록(iv, N)만 남는다
+export const INVITE=[[1,1000],[3,'tofu_gold'],[5,3000],[10,'히든 카트 색']];
 const IDS=all.map(g=>g.id),OPEN=all.filter(g=>!g.off).map(g=>g.id),title=id=>all.find(g=>g.id==id).title,BIG={d:'D',w:'W',m:'M'};
 export const weekOf=day=>Math.floor((day+3)/7);
 export const monthOf=day=>{const t=new Date(day*864e5);return t.getUTCFullYear()*12+t.getUTCMonth()};
@@ -37,11 +37,11 @@ export function limitedOf(q){const n=x=>q.N[x]||0,many=IDS.filter(g=>n(g)).lengt
   const list=[mk(1,'게임 1판 하기',sum,1,'games'),mk(2,'작물 3번 심기',n('plant'),3,'farm'),mk(3,'내 캐릭터에게 스킨 입히기',n('wear'),1,'skins'),mk(4,'서로 다른 게임 3가지 하기',many,3,'games'),mk(5,'한입 카트 1판 하기',n('kart'),1,'kart'),mk(6,'작물 5번 거두기',n('reap'),5,'farm'),mk(7,'함께 하기 1판 하기',n('multi'),1,'multi')],done=list.filter(x=>x.ok).length;
   // 기간이 끝나도 다 한 것은 받을 수 있다. 다 못 하고 끝났고 받을 것도 없으면 보이지 않는다
   const over=at>LAST;return{list,done,left:Math.max(0,LAST-at+1),over,hide:over&&done<list.length&&!list.some(x=>x.ok&&!x.got),
-    invite:INVITE.map(([goal,p])=>({id:'i'+goal,goal,text:`친구 ${goal}명 초대하기`,n:Math.min(q.iv,goal),coin:+p||0,gift:+p?'':p,ok:q.iv>=goal,got:q.got.includes('i'+goal)})),
+    invite:INVITE.map(([goal,p])=>({id:'i'+goal,goal,text:`친구 ${goal}명 초대하기`,n:Math.min(q.iv,goal),coin:+p||0,skin:/_/.test(p)?p:'',gift:+p||/_/.test(p)?'':p,ok:q.iv>=goal,got:q.got.includes('i'+goal)})),
     welcome:{id:'iw',coin:WELCOME,ok:!!q.iw,got:q.got.includes('iw')}}}
 
 export function createQuests({get,now,sea,earn,done}){
-  const every=k=>k=='x'?(l=>[...l.list,...l.invite,l.welcome].filter(x=>x.coin))(limitedOf(get())):[...listOf(k,get(),sea()),bonusOf(k,get(),sea())];
+  const every=k=>k=='x'?(l=>[...l.list,...l.invite,l.welcome].filter(x=>x.coin||x.skin))(limitedOf(get())):[...listOf(k,get(),sea()),bonusOf(k,get(),sea())];
   // 날이 바뀌었으면 새로 시작한다. 다 하고 안 받은 것은 먼저 넣어 준다
   function roll(){const q=get(),day=dayOf(now()),to={d:day,w:weekOf(day),m:monthOf(day)};let turned=false;
     for(const k of['d','w','m'])if(q[k]!=to[k]){turned=true;for(const x of every(k))if(x.ok&&!x.got){if(x.id=='ms')q.due=q.m;else{earn(x.coin);q.st+=x.stamp||0}}
@@ -60,5 +60,5 @@ export function createQuests({get,now,sea,earn,done}){
     get stamps(){return fresh().st},get month(){return fresh().m},get due(){return fresh().due},
     // 받을 수 있는 것의 수
     ready(k){fresh();return k?every(k).filter(x=>x.ok&&!x.got).length+(k=='m'&&get().due?1:0):open().length+(get().due?1:0)},
-    // 받는다. {coin, stamp}, 달 선물은 {month: 몇 번째 달}. 받을 수 없으면 null
-    claim(id){const q=fresh();if(id=='due'){if(!q.due)return null;const month=q.due;q.due=0;done();return{month}}const k=/^[ni]/.test(id)?'x':id[0],x=NAMES[k]&&every(k).find(x=>x.id==id);if(!x?.ok||x.got)return null;q.got.push(id);if(id=='ms'){done();return{month:q.m}}earn(x.coin);q.st+=x.stamp||0;done();return{coin:x.coin,stamp:x.stamp||0}}}}
+    // 받는다. {coin, stamp}, 히든 스킨은 {skin}, 달 선물은 {month: 몇 번째 달}. 받을 수 없으면 null
+    claim(id){const q=fresh();if(id=='due'){if(!q.due)return null;const month=q.due;q.due=0;done();return{month}}const k=/^[ni]/.test(id)?'x':id[0],x=NAMES[k]&&every(k).find(x=>x.id==id);if(!x?.ok||x.got)return null;q.got.push(id);if(id=='ms'){done();return{month:q.m}}if(x.skin){done();return{skin:x.skin}}earn(x.coin);q.st+=x.stamp||0;done();return{coin:x.coin,stamp:x.stamp||0}}}}

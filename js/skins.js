@@ -11,7 +11,7 @@ export const CHARS={tofu:'두부',mandu:'만두',chef:'셰프 두부',pang:'도�
 export const STAMPS=7,TIP=10;
 const base={tofu:'말랑말랑하고 잘 웃어요. 칼 소리가 나면 제일 먼저 달아나요.',mandu:'속이 꽉 찬 만두예요. 통통 튀는 배로 누구든 밀어내요.',chef:'두부인데 셰프예요. 모자가 구겨지는 것을 가장 싫어해요.',pang:'칸마다 맛있는 것이 가득해요. 뚜껑은 늘 어디 있는지 몰라요.',tok:'김 띠를 두른 동글동글 주먹밥이에요. 깨를 솔솔 뿌렸어요.',kimbap:'구르는 것이 제일 빨라요. 속 재료를 자랑하고 다녀요.',pancake:'폭신폭신 네 장을 쌓았어요. 버터가 미끄러질까 늘 조심해요.',shrimp:'튀김옷이 바삭해요. 뜨거운 것은 여전히 무서워해요.',fridge:'찰랑찰랑 커스터드 푸딩이에요. 셰프가 돌아보면 얼음이 돼요.'};
 const s=(id,name,short,text,get)=>({id,char:id.split('_')[0],name,short,text,get});
-// get: 얻는 방법. stamp 출석 도장, best [게임, 난이도, 점수], count [세는 것, 몇 번], coin 한입타운 동전, free 상점에서 무료, month 그달의 퀘스트 선물(1~12월)
+// get: 얻는 방법. stamp 출석 도장, best [게임, 난이도, 점수], count [세는 것, 몇 번], coin 한입타운 동전, free 상점에서 무료, month 그달의 퀘스트 선물(1~12월), invite 친구를 몇 명 초대하면 받는 히든 스킨(얻기 전에는 ???로 보인다)
 export const SKINS=[
   s('tofu_bee','꿀벌 두부','꿀벌','꿀을 너무 좋아해서 꿀벌이 된 두부예요. 날개는 있지만 아직 날지는 못해요.',{best:['tofu','normal',800]}),
   s('tofu_sleep','잠꾸러기 두부','잠꾸러기','잠자는 모자를 벗은 적이 없어요. 칼 소리에도 하품부터 해요.',{stamp:STAMPS}),
@@ -19,6 +19,7 @@ export const SKINS=[
   s('tofu_straw','딸기우유 두부','딸기우유','딸기우유에 퐁당 빠졌다 나왔어요. 가까이 가면 달콤한 냄새가 나요.',{coin:800}),
   s('tofu_king','임금님 두부','임금님','왕관이 무거워서 고개를 못 숙여요. 망토는 식탁보로 만들었대요.',{free:1}),
   s('tofu_space','우주 비행사 두부','우주 비행사','달에서 콩을 심는 것이 꿈이에요. 헬멧 안에서는 자기 숨소리가 들려요.',{free:1}),
+  s('tofu_gold','황금 두부','황금','친구를 셋이나 데려와서 온몸이 반짝반짝해졌어요. 무겁지만 자랑하느라 쉬지 않아요.',{invite:3}),
   s('mandu_kim','김치 만두','김치','매콤한 김치를 가득 넣었어요. 화난 것이 아니라 원래 얼굴이 빨개요.',{count:['mandu',10]}),
   s('tok_run','운동회 주먹밥','운동회','빨간 머리띠를 두르면 힘이 솟아요. 달리기는 늘 꼴찌지만 응원은 일등이에요.',{count:['multi',5]}),
   s('kimbap_cap','선장 김밥','선장','배는 없지만 모자는 있어요. 어디로 굴러가든 앞장서요.',{coin:1200}),
@@ -30,6 +31,8 @@ export const SKINS=[
 // 그달의 퀘스트 선물. 아직 없는 달이면 빈 글
 export const monthly=m=>SKINS.find(x=>x.get.month==m)?.id||'';
 const own=(o,k)=>Object.hasOwn(o,k),by=Object.fromEntries([...Object.keys(CHARS).map(c=>({id:c,char:c,name:'기본 '+CHARS[c],short:'기본',text:base[c],get:{base:1}})),...SKINS].map(x=>[x.id,x]));
+// 아직 얻지 못한 히든 스킨은 이름과 모습을 숨긴다
+export const secret=(x,has)=>!!x.get.invite&&!has;
 export const skin=id=>own(by,id)?by[id]:null;
 // 도감 차례: 캐릭터마다 기본, 그다음 스킨
 export const ALL=Object.keys(CHARS).flatMap(c=>[by[c],...SKINS.filter(x=>x.char==c)]);
@@ -39,7 +42,7 @@ export const artOf=id=>`art/${id.includes('_')?'s':'f'}_${id}.webp`;
 export const wayOf=(x,paid=PAID)=>own(paid,x.id)?'paid':Object.keys(x.get)[0];
 const TITLE={tofu:'두부 살려!',mandu:'만두 밀치기'};
 // 얻는 방법을 적은 글
-export function howOf(x,paid=PAID){const w=wayOf(x,paid),v=x.get[w],n=(+v||0).toLocaleString();return w=='paid'?`상점에서 별사탕 ${paid[x.id].toLocaleString()}개`:w=='base'?'처음부터 함께해요':w=='stamp'?`출석 도장 ${v}번 찍기`:w=='best'?`${TITLE[v[0]]} ${MODES[v[1]].n}에서 ${v[2].toLocaleString()}점 넘기`:w=='coin'?`상점에서 한입타운 동전 ${n}개`:w=='free'?'상점에서 무료로 받기':w=='month'?`${v}월 퀘스트 도장 모으기`:v[0]=='reap'?`한입타운에서 작물 ${v[1]}개 거두기`:v[0]=='multi'?`친구와 함께 하기 ${v[1]}판`:`${TITLE[v[0]]} ${v[1]}판 하기`}
+export function howOf(x,paid=PAID){const w=wayOf(x,paid),v=x.get[w],n=(+v||0).toLocaleString();return w=='paid'?`상점에서 별사탕 ${paid[x.id].toLocaleString()}개`:w=='base'?'처음부터 함께해요':w=='stamp'?`출석 도장 ${v}번 찍기`:w=='best'?`${TITLE[v[0]]} ${MODES[v[1]].n}에서 ${v[2].toLocaleString()}점 넘기`:w=='coin'?`상점에서 한입타운 동전 ${n}개`:w=='free'?'상점에서 무료로 받기':w=='month'?`${v}월 퀘스트 도장 모으기`:w=='invite'?`친구 ${v}명 초대하기`:v[0]=='reap'?`한입타운에서 작물 ${v[1]}개 거두기`:v[0]=='multi'?`친구와 함께 하기 ${v[1]}판`:`${TITLE[v[0]]} ${v[1]}판 하기`}
 
 // ---- 저장: {own: {스킨: 얻은 날}, wear: {캐릭터: 스킨}, rep: 대표 캐릭터, at: 옷이나 대표를 바꾼 시각, n: {세는 것: 횟수}, stamp: [도장 수, 마지막 날]}
 const KEY='skins',int=(v,b=1e9)=>Number.isInteger(v)&&v>0?Math.min(v,b):0,obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{};
@@ -102,5 +105,7 @@ export function createSkins({store,account=null,wore=()=>{},clock=()=>account?.n
     nameOf:id=>skin(id)?.name||'',
     // 달 선물. 그달의 스킨이 없거나 이미 있으면 동전을 준다
     award(month){const id=monthly(month%12+1),d=get();if(!id||has(id,d)){createPlan(store,clock,endless()).earn(PRIZE);return{coin:PRIZE}}grant(d,id);put(d);return{skin:id}},
+    // 퀘스트를 마치고 받는 스킨
+    give(id){const d=get();if(!skin(id)||has(id,d))return;grant(d,id);put(d)},
     wear(id){const x=skin(id),d=get();if(!x||!has(id,d))return;if(id==x.char)delete d.wear[x.char];else d.wear[x.char]=id;d.at=Math.max(d.at+1,Math.round(clock()));put(d);if(id!=x.char)wore()},
     lead(c){const d=get();if(!own(CHARS,c))return;d.rep=c;d.at=Math.max(d.at+1,Math.round(clock()));put(d)}}}
