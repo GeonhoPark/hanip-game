@@ -29,6 +29,7 @@ import {createReport} from './report.js';
 import {createSupport} from './support.js';
 import {createStats} from './stats.js';
 import {music} from './music.js';
+import {createTrial} from './candy.js';
 const $=i=>document.getElementById(i);
 export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 // 첫 버전의 최고 기록은 Easy 기록으로 이어받는다
@@ -59,7 +60,9 @@ let tour=null,touring=0;const showTour=()=>{clearTimeout(touring);touring=setTim
 let entered=nickOf(store),after=null;
 const drawWho=()=>{$('who').querySelector('span').textContent=entered;$('who').setAttribute('aria-label',tr`내 정보, ${entered} 님`);dress();drawCoins()};
 // 위쪽 동전. 한입타운에 저장된 값을 읽는다. 시험하는 계정은 동전이 줄지 않으니 끝없음으로 보여준다
-const drawCoins=()=>{const id=account.user?.uid||'',n=createPlan(store,account.now).coins;$('coins').querySelector('b').textContent=rich&&rich==id?'∞':n>999999?tr`${Math.floor(n/1e4)}만`:n.toLocaleString();$('coins').setAttribute('aria-label',tr`한입타운 동전 ${n.toLocaleString()}개, 한입타운 가기`);if(id&&rich!=id)tester(id).then(y=>{if(y&&rich!=id&&account.user?.uid==id){rich=id;drawCoins()}})};$('coins').onclick=()=>open('farm');
+const drawCoins=()=>{const id=account.user?.uid||'',n=createPlan(store,account.now).coins;$('coins').querySelector('b').textContent=rich&&rich==id?'∞':n>999999?tr`${Math.floor(n/1e4)}만`:n.toLocaleString();drawCandy();$('coins').setAttribute('aria-label',tr`한입타운 동전 ${n.toLocaleString()}개, 한입타운 가기`);if(id&&rich!=id)tester(id).then(y=>{if(y&&rich!=id&&account.user?.uid==id){rich=id;drawCoins()}})};$('coins').onclick=()=>open('farm');
+// 위쪽 별사탕. 아직 문을 열지 않아서 0개다. 시험 계정은 미리보기로 충전한 수가 나오고, 누르면 상점 미리보기로 간다(js/candy.js)
+const candyLeft=()=>rich&&rich==account.user?.uid?createTrial(store).total:0,drawCandy=()=>{const n=candyLeft();$('candy').querySelector('b').textContent=n.toLocaleString();$('candy').setAttribute('aria-label',tr`별사탕 ${n.toLocaleString()}개`)};$('candy').onclick=()=>rich&&rich==account.user?.uid?wardrobe('','candy'):login.note(tr('별사탕은 스킨을 살 때 쓰는 특별한 사탕이에요. 지금 준비하고 있으니 조금만 기다려 주세요!'));
 function ask(next,draft){after=next;$('gate').hidden=false;$('gate').classList.toggle('edit',!!entered);$('nick').value=draft??entered;const t=account.taken;$('nerr').textContent=t?tr`'${t}'은(는) 다른 사람이 쓰고 있어요. 새 닉네임을 정해 주세요.`:'';$('ncancel').parentNode.hidden=!entered;$('nlogin').hidden=!account.enabled||!!account.user||!!entered;$('ntitle').textContent=entered?tr('닉네임 바꾸기'):tr('닉네임을 정해 주세요');$('nok').textContent=entered?tr('바꾸기'):tr('이 이름으로 시작');if(entered)$('nick').focus()}
 let naming=false;$('nform').onsubmit=async e=>{e.preventDefault();if(naming)return;const n=cleanNick($('nick').value);if([...n].length<2){$('nerr').textContent=tr('두 글자 이상 적어 주세요.');$('nick').focus();return}if(rude($('nick').value)){$('nerr').textContent=tr('다른 이름으로 적어 주세요.');$('nick').focus();return}
   // 로그인한 사람끼리는 닉네임이 겹칠 수 없다. 서버가 받아 준 다음에 바꾼다

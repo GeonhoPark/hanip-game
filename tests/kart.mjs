@@ -30,7 +30,7 @@ o('고르기 화면의 맵이 길과 같음',MAPS.map(m=>m.id).join()==IDS.join(
  room.players[0].res='4000001,1946,61.20';room.players[1].res='4000001,1946,60.90';m.over();m.finish(1946,61.2);m.over();o('먼저 들어온 사람이 1등',m.table().map(x=>x.slot).join()=='1,0')}
 {const got=[],a=createNews(()=>{}),b=createNews((s,e)=>got.push(e.id));for(let i=0;i<5;i++)a.tell(OIL,i,0,0,1);const v=[0,0,0,0,0,0,...a.list()];b.read(1,v);b.read(1,v);o('소식은 한 번씩만',got.join()=='3,4,5',got.join())}
 o('상태를 숫자로 줄였다가 되살림',(x=>x.boost&&x.spinning&&!x.guard&&x.drift==-1&&x.charge>1.5)(readState(packState({boost:1,spin:1,guard:0,hot:0,drift:-1,charge:2}))));
-o('카트 글을 되읽고, 이상한 글은 기본으로',(k=>k.ride=='banana'&&k.paint)(readKart(kartCode({who:'mandu',ride:'banana',paint:'#2f8cf0'})))=='#2f8cf0'&&readKart('<b>,x,99').ride=='box'&&readKart().who=='tofu');
+o('카트 글을 되읽고, 이상한 글은 기본으로',(k=>k.who=='mandu'&&k.ride=='banana'&&k.color=='#ffd02e')(readKart(kartCode({who:'mandu',ride:'banana'})))&&readKart('mandu,pot,5').color=='#2f8cf0'&&readKart('<b>,x,99').ride=='box'&&readKart().who=='tofu');
 o('맵 이름이 길과 같음',COURSES.map(c=>c[0]).join()==IDS.join()&&courseOf({quick:true,seed:8})[0]=='ice'&&courseOf({quick:true})==null&&courseOf({map:'x'})[0]=='picnic');
 o('별 하나부터 다섯까지 맵이 있고, 넷과 다섯은 두 개씩',[1,2,3,4,5].map(n=>COURSES.filter(c=>c[3]==n).length).join()=='1,1,1,2,2');
 process.exit(bad?1:0);

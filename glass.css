@@ -10,7 +10,7 @@
 .go,.pill,.freap,.fdone,.fsow,.fpok,.fback{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .fbar .fedit,.fpal,.fsafe,.rback,#back,#btns button{background:var(--clear);color:#fff;box-shadow:var(--rim)}
 .fbar .fedit,.fpal,.fsafe,.rback{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-#who,#coins,.name p,.chips button,.look,.fcoin,.fbar .go,.pill,.freap,.fdone,.fsow,.fpok,.fback,.fpal,.fsafe,.rback,#back,#jump{color:#fff;-webkit-text-stroke:4px var(--line);paint-order:stroke fill;stroke-linejoin:round}
+#who,#coins,#candy,.name p,.chips button,.look,.fcoin,.fbar .go,.pill,.freap,.fdone,.fsow,.fpok,.fback,.fpal,.fsafe,.rback,#back,#jump{color:#fff;-webkit-text-stroke:4px var(--line);paint-order:stroke fill;stroke-linejoin:round}
 #btns svg{stroke:#fff}#btns svg,.arr svg{filter:drop-shadow(0 0 1px var(--line)) drop-shadow(0 0 1px var(--line)) drop-shadow(0 1px 1px var(--line))}
 .chips [aria-pressed=true],.look[aria-expanded=true]{background:#ffffff8c;box-shadow:inset 0 0 0 3px #fff,0 2px 8px #0b17332e}
 #room .two .go,.fbar .go,.freap,.fsow,.fpok,.fback,#jump{-webkit-text-stroke-width:3.5px}#room .two .go{font-family:var(--body);font-weight:900;font-size:19px;-webkit-text-stroke-width:4px}.chips [aria-pressed=true]{color:var(--dark);-webkit-text-stroke:0}
@@ -19,11 +19,11 @@
 .acts .play{background:linear-gradient(#ffffffc7,#ffffff80)}
 /* 흰 카드 안 */
 /* 빨간 큰 단추(시작하기, 출발, 계속하기...)는 사탕처럼 말랑하게: 위가 밝은 살구빛, 윗면의 반짝임, 얇은 크림색 테, 도톰한 밑면 */
-.card .go,.rkcard .go,#login .go{--ol:#b23a16;position:relative;isolation:isolate;border-radius:24px;letter-spacing:.02em;-webkit-text-stroke-width:3.5px;background:linear-gradient(#ffa04d,#ff7440 52%,#f4552f);box-shadow:inset 0 0 0 2px #ffe3b8b3,inset 0 -6px 9px #c9331a52,0 4px 0 #bd3d1c,0 9px 16px #7c462647;-webkit-backdrop-filter:none;backdrop-filter:none}
-.card .go:not(.sec,:disabled)::before,.rkcard .go:not(.sec,:disabled)::before,#login .go:not(.sec,:disabled)::before{content:"";position:absolute;z-index:-1;inset:5px 12px auto;height:36%;border-radius:18px;background:linear-gradient(#ffffff73,#ffffff0d)}
+.card .go,.rkcard .go,.kpcard .go,#login .go{--ol:#b23a16;position:relative;isolation:isolate;border-radius:24px;letter-spacing:.02em;-webkit-text-stroke-width:3.5px;background:linear-gradient(#ffa04d,#ff7440 52%,#f4552f);box-shadow:inset 0 0 0 2px #ffe3b8b3,inset 0 -6px 9px #c9331a52,0 4px 0 #bd3d1c,0 9px 16px #7c462647;-webkit-backdrop-filter:none;backdrop-filter:none}
+.card .go:not(.sec,:disabled)::before,.rkcard .go:not(.sec,:disabled)::before,.kpcard .go:not(.sec,:disabled)::before,#login .go:not(.sec,:disabled)::before{content:"";position:absolute;z-index:-1;inset:5px 12px auto;height:36%;border-radius:18px;background:linear-gradient(#ffffff73,#ffffff0d)}
 .card .go.sec,#login .go.sec{--ol:#17409e;background:var(--blue2);box-shadow:inset 0 0 0 2px #d5e2ffb3,inset 0 -6px 9px #17409e52,0 4px 0 #1f449f,0 9px 16px #1f449f33}
 #farm section .go{background:var(--sun2);color:var(--brown);-webkit-text-stroke:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-.go:disabled:disabled,#login .go:disabled,#farm section .go:disabled{-webkit-text-stroke:0;background:#7a5f4726;color:#5f5145;box-shadow:inset 0 0 0 1.5px #2b1a141f}
+.go:disabled:disabled,.kpcard .go:disabled,#login .go:disabled,#farm section .go:disabled{-webkit-text-stroke:0;background:#7a5f4726;color:#5f5145;box-shadow:inset 0 0 0 1.5px #2b1a141f}
 .rnow:is(button),.sub button,#diff button,.rmode button,.rkmodes button,.items button,.ritem,.rclose,#tskip,.mini2,.pals2 .mini2,.fcats button{background:var(--tint);color:var(--brown);box-shadow:var(--soft)}
 #diff button[aria-pressed=true],.rmode button[aria-pressed=true],.rkmodes [aria-pressed=true],.fcats [aria-pressed=true]{background:var(--sun2);color:var(--brown);box-shadow:var(--pick)}
 .seg{background:var(--tint)}.seg button[aria-pressed=true],.setadd,.rkfoot button,.pals2 .pcode .mini2,.ftray .fwiden{background:var(--sun2);color:var(--brown);box-shadow:var(--soft)}
@@ -44,7 +44,7 @@
 button{transition:transform .32s cubic-bezier(.3,2.4,.5,1),box-shadow .2s}
 button img{-webkit-user-drag:none}
 button.press{transform:translateY(3px) scale(.94);transition:transform .07s ease-out,box-shadow .07s}
-.press:is(.go,.arr,.look,.rback,.ritem,.rclose,.mini2,.fpal,.fsafe,.rkall,.setadd,.pill,#who,#coins,#back,#jump,#rinv,#rsay,#tskip,.chips *,#btns *,#farm nav *,.sub *,#diff *,.rmode *,.rkmodes *,.fcats *,.ftray *,.lbtns *){box-shadow:inset 0 0 0 1px #ffffff2e,inset 0 4px 9px #00000047!important}
-.game.press{transform:scale(.965);filter:brightness(.93)}.side .press,#gear.press{transform:scale(.86)}#jump.press{transform:translateY(5px) scale(.93)}
+.press:is(.go,.arr,.look,.rback,.ritem,.rclose,.mini2,.fpal,.fsafe,.rkall,.setadd,.pill,#back,#jump,#rinv,#rsay,#tskip,.chips *,#btns *,#farm nav *,.sub *,#diff *,.rmode *,.rkmodes *,.fcats *,.ftray *,.lbtns *){box-shadow:inset 0 0 0 1px #ffffff2e,inset 0 4px 9px #00000047!important}
+.game.press{transform:scale(.965);filter:brightness(.93)}.side .press,#gear.press,#purse .press{transform:scale(.86)}#jump.press{transform:translateY(5px) scale(.93)}
 #tabs .press{transform:none}#tabs .press img{transform:translateY(2px) scale(.84);transition-duration:.07s}
 html.calm button,html.calm button.press{transition:none}html.calm button.press{transform:none}

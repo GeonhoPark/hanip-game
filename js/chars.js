@@ -57,7 +57,7 @@ const MAKE={
     const N=low?40:72,ed=new T.CatmullRomCurve3([...Array(28)].map((_,i)=>{const a=i/28*6.2832,x=Math.sin(a)*1.03,z=Math.cos(a)*1.03,k=1+.42*Math.pow(Math.abs(x)/1.05,3);return new T.Vector3(x*k*1.02,.5-.05+.3*Math.pow(Math.abs(x)/1.05,2),z*.98)}),true);add(new T.TubeGeometry(ed,N,.06,low?5:9,true),rim,0,.02,0,hat.parent).rotation.x=-.12;
     const c=new T.CatmullRomCurve3([[0,1.1,0],[.05,1.42,.02],[.28,1.6,.05],[.46,1.46,.06],[.38,1.3,.06],[.26,1.38,.06]].map(v=>new T.Vector3(...v)));add(new T.TubeGeometry(c,low?12:30,.06,low?6:10),pod,0,0,0,g);for(const s of[-1,1])add(sph(.22),pm,s*.4,-1,.28,g).scale.y=.6;g.rotation.set(.1,-.26,.04);return face(g,0,-.08,1.04,1.1,0)},
   // 한입 레이스: 내가 고른 캐릭터(입은 스킨 그대로), 탈것, 색. 비치는 배경이 없는 화면이라 쇠붙이는 밝은 칠로 바꾼다(fine)
-  kart(){const my=myKart(),g=grp(.1,-.98,0),{g:c,look,lid,flames}=createRides({T,mat,fine:!low,clock:0,group:(x=0,y=0,z=0,p)=>{const q=new T.Group();q.position.set(x,y,z);p?.add(q);return q}}).build(my.ride,my.who,my.color,dressed(my.who));for(const o of[lid,...flames])o.removeFromParent();g.add(c);c.scale.setScalar(.7);g.rotation.set(.14,-.5,0);return look}};
+  kart(my=myKart()){const g=grp(.1,-.98,0),{g:c,look,lid,flames}=createRides({T,mat,fine:!low,clock:0,group:(x=0,y=0,z=0,p)=>{const q=new T.Group();q.position.set(x,y,z);p?.add(q);return q}}).build(my.ride,my.who,my.color,dressed(my.who));for(const o of[lid,...flames])o.removeFromParent();g.add(c);c.scale.setScalar(.7);g.rotation.set(.14,-.5,0);return look}};
 // 스킨 이름(tofu_bee)이면 그 캐릭터를 만든 다음 입힌다. 모르는 스킨이면 기본 모습
 function make(id){const look=MAKE[id.split('_')[0]]();if(Object.hasOwn(DRESS,id))DRESS[id](S.children.at(-1),{add,grp,rbox,sph,cyl,mat});return look}
 // 스킨의 옷만 g에 얹는다(suit.js). 스킨이 아니면 false
@@ -74,6 +74,13 @@ function boot(){if(R)return;const c=document.createElement('canvas');R=new T.Web
 function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(loop)}
 document.addEventListener('visibilitychange',wake);
 function loop(n){raf=0;const dt=Math.min(.05,(n-last)/1000||0);last=n;let busy=false,k=0;/* 여럿이 함께 있으면 그림은 한 번에 둘씩 번갈아 그린다. 말랑한 움직임은 매번 바뀌어서 눈으로는 매끄럽다 */const live=[...all].filter(a=>a.on).length;turn=live>2?(turn+2)%live:0;for(const a of[...all]){if(!a.el.isConnected){if((a.gone=(a.gone||0)+1)>60){all.delete(a);seen.delete(a.el);io.unobserve(a.el);a.dead=true;a.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}busy=true;continue}a.gone=0;if(a.on){a.draw=live<3||a.t<.3||(k-turn+live)%live<2;k++;a.tick(dt);if(!calm.matches||a.t<.3)busy=true}}if(busy&&!document.hidden)raf=requestAnimationFrame(loop)}
+// 카트 한 대를 회전판에 올려 360도로 보여준다. 손으로 밀면 그만큼 돌고, 놓으면 다시 천천히 돈다. ride: 탈것 이름, who: 운전할 캐릭터
+export function turntable(el,my){boot();const scene=S=new T.Scene();S.environment=env;S.environmentIntensity=.5;S.add(new T.HemisphereLight('#fff6e8','#f4e4da',1));const d=new T.DirectionalLight('#fff1d6',2.7);d.position.set(-4,7,6);S.add(d);
+  const q=S.children.length,look=MAKE.kart(my),g=S.children[q],b=new T.Box3(),disc=new T.Group(),tilt=new T.Group();g.rotation.set(0,0,0);g.position.set(0,0,0);b.setFromObject(g);const c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3());g.position.set(-c.x,-c.y,-c.z);disc.add(g);disc.scale.setScalar(Math.min(2.62/Math.hypot(s.x,s.z),2.1/s.y));tilt.add(disc);tilt.rotation.x=.2;S.add(tilt);disc.rotation.y=-.6;
+  const ctx=el.getContext('2d'),a={el,scene,on:false,t:0,h:0,x:null,v:0,tick(dt){a.t+=dt;if(a.x==null){a.v*=Math.exp(-dt*3);disc.rotation.y+=((calm.matches?0:.85)+a.v)*dt}look('happy',(a.t%3.4)<.12&&!calm.matches);
+    const W=Math.min(MAX,Math.round(el.clientWidth*Math.min(devicePixelRatio||1,2)));if(!W)return;if(el.width!=W||el.height!=W)el.width=el.height=W;R.setViewport(0,0,W,W);R.render(scene,cam);ctx.clearRect(0,0,W,W);ctx.drawImage(R.domElement,0,MAX-W,W,W,0,0,W,W)},get angle(){return disc.rotation.y}};
+  el.onpointerdown=e=>{a.x=e.clientX;a.v=0;try{el.setPointerCapture(e.pointerId)}catch{}};el.onpointermove=e=>{if(a.x==null)return;const k=(e.clientX-a.x)*.013;a.x=e.clientX;disc.rotation.y+=k;a.v=Math.max(-6,Math.min(6,k*40));a.t=Math.min(a.t,.2);wake()};el.onpointerup=el.onpointercancel=()=>{a.x=null;wake()};
+  all.add(a);seen.set(el,a);io.observe(el);wake();return a}
 export function actor(el,id,mood='idle'){boot();
   const scene=S=new T.Scene();S.environment=env;S.environmentIntensity=.5;S.add(new T.HemisphereLight('#fff6e8','#f4e4da',1));const d=new T.DirectionalLight('#fff1d6',2.7);d.position.set(-4,7,6);S.add(d);const q=S.children.length,look=make(id),body=new T.Group();body.add(...S.children.slice(q));S.add(body);
   // 모자나 날개로 커진 스킨은 발은 그대로 두고 조금 줄여서 화면에 다 들어오게 한다
@@ -91,7 +98,7 @@ export function actor(el,id,mood='idle'){boot();
       const m=calm.matches?0:1,sad=a.mood=='sad',br=Math.sin(t*(sad?2.2:5.2))*.02*m,sy=1+br+up*.07-pre*.15-a.j*.22*w.sq*m-(sad?.06:0);
       body.rotation.y=(Math.sin(t*1.7)*.2+(w.spin&&u?u*u*(3-2*u)*6.283:0))*m;body.rotation.z=(Math.sin(t*2.6)*.07*w.wob+Math.sin(t*9)*w.wob*.12*cl(a.joy,0,1)+(w.flap?Math.sin(t*20)*.07*(up>0?1:cl(a.joy,0,.4)):0))*m;body.rotation.x=sad?.16:0;
       look(sad?'sad':a.mood=='happy'||a.joy>0?'happy':'idle',(t%3.4)<.12&&m);
-      const W=Math.min(MAX,Math.round(el.clientWidth*Math.min(devicePixelRatio||1,2)));if(!W)return;if(a.draw||el.width!=W){if(el.width!=W)el.width=el.height=W;
+      const W=Math.min(MAX,Math.round(el.clientWidth*Math.min(devicePixelRatio||1,2)));if(!W)return;if(a.draw||el.height!=W){if(el.width!=W||el.height!=W)el.width=el.height=W;
       R.setViewport(0,0,W,W);R.render(scene,cam);ctx.clearRect(0,0,W,W);ctx.drawImage(R.domElement,0,MAX-W,W,W,0,0,W,W);el.classList.add('live')}
       el.style.transform=`translateY(${-up*15}%) scale(${1/Math.sqrt(sy)},${sy})`}};
   all.add(a);seen.set(el,a);io.observe(el);wake();return a}

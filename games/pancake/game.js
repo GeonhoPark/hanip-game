@@ -105,7 +105,8 @@ function top3(g,k){for(let i=0;i<7;i++){const a=i*2.4,q=Math.sqrt(i/7)*r*.75,p=[
 // 특별한 장을 무사히 쌓았다
 function bonus(k,y){if(k=='choco'){G.score+=50;G.say(tr('초코칩! +50'))}if(k=='berry'){r=Math.min(R0,r+.45);G.say(tr('탑이 커졌다!'))}G.spray(cx,y+.5,cz,16,k=='choco'?'#5a2f1a':k=='berry'?'#ff4d5e':'#ffd34d',5,y);G.items.take(k)}
 function place(){if(!cur||dropLock>0)return;const p=axis?'z':'x',c=axis?cz:cx,off=cur.s,d=Math.abs(off),tol=G.tut?.3:.14/Math.sqrt(G.D.sp),y=H0();
- if(d>=r*1.7||r-d/2<.28){if(G.tut){free(cur.g);G.failed=true;next();return}lost=cur;lost.vy=0;lost.y=y;cur=null;sfx.bad();G.shake=.4;setMiss=.7;return}
+ // 팬케이크의 가운데가 탑 밖으로 나가 있으면 떨어진다. 끝만 살짝 걸친 것은 쌓이지 않는다(시럽이 있어도 같다). 화면 밖에서 마구 눌러 쌓는 일을 막는다
+ if(d>=r*1.15||r-d/2<.28){if(G.tut){free(cur.g);G.failed=true;next();return}lost=cur;lost.vy=0;lost.y=y;cur=null;sfx.bad();G.shake=.4;setMiss=.7;return}
  const sp=cur.sp,glue=d>=tol&&!G.tut&&G.items.use('syrup');free(cur.g);n++;const old=r;
  if(glue){G.say(tr('착! +20'));sfx.plop();G.score+=20;G.spray(cx,y+.3,cz,12,'#a34a0c',4,y)}
  else if(d<tol){combo++;perf++;if(combo>=3)r=Math.min(R0,r+.13);G.say(combo>1?tr`퍼펙트 x${combo}`:tr('퍼펙트!'));sfx.good();if(!G.tut)G.score+=20+Math.min(combo,8)*10;G.spray(cx,y+.3,cz,12,'#ffe08a',5,y)}
@@ -128,10 +129,11 @@ const K=.5;G.ghosts((p,i)=>{const s=[-2.4,2.4,0,-1.2,1.2,3.6,-3.6][i],b=[0,0,0,2
  return{g,solid:true,stay:true,v0:[0,R0,0,0,-3.7],get h(){return L.length*H-.34},tag(t){t.position.set(g.position.x,Math.max(this.r.h+1.3,(G.out?0:H0())-1.5),g.position.z)},
   draw(v){const n=Math.floor(v[0]+.01);while(L.length-2<n){const c=mk(v[1],L.length);c.position.set(v[2],L.length*H-.34,v[3]);L.push(c)}
    if(mr!=n+1){if(mv){g.remove(mv);mv.traverse(o=>o.geometry?.dispose())}mr=n+1;mv=mk(v[1],n)}const z=n%2;mv.visible=!G.mp.isOut(p.slot);mv.position.set(v[2]+(z?0:v[4]),L.length*H-.22,v[3]+(z?v[4]:0))}}},1.1);
-const seat=()=>{const l=G.out&&G.rivals.of(G.mp.leader());return l?[l.g.position.x,l.r.h,l.g.position.z]:null};
+// 좁은 화면에서는 더 물러나서, 끝에서 끝까지 움직이는 팬케이크가 늘 보인다
+const away=()=>cl(1.15*innerHeight/innerWidth,1,2.3);const seat=()=>{const l=G.out&&G.rivals.of(G.mp.leader());return l?[l.g.position.x,l.r.h,l.g.position.z]:null};
 fc.mine=true;return{far:()=>n/25,time:()=>n,hero:()=>[cx,H0()-.3,cz+.6,.25,5],
  items:Object.fromEntries([...['syrup','choco','berry','powder'].map(k=>[k,{spawn(){jobs.push(k)}}]),['wind',{start(){leaves.forEach((m,i)=>m.userData.x=-9-i*1.6)},end(){leaves.forEach(m=>m.position.y=-50)}}]]),
- reset(){jobs=[];st.forEach(free);st=[];bits.forEach(b=>S.remove(b.m));bits=[];if(cur)free(cur.g);if(lost)free(lost.g);cur=lost=null;r=R0;cx=cz=0;n=combo=perf=0;setMiss=0;sq=dropLock=0;[butter,pool,...drips].forEach(m=>m.visible=false);for(let i=0;i<2;i++){const g=cake(R0,i);g.position.y=H0();st.push(g)}next();fc.g.visible=true;this.move(0)},
+ reset(){jobs=[];st.forEach(free);st=[];bits.forEach(b=>S.remove(b.m));bits=[];if(cur)free(cur.g);if(lost)free(lost.g);cur=lost=null;r=R0;cx=cz=0;n=combo=perf=0;setMiss=0;sq=0;dropLock=.35;[butter,pool,...drips].forEach(m=>m.visible=false);for(let i=0;i<2;i++){const g=cake(R0,i);g.position.y=H0();st.push(g)}next();fc.g.visible=true;this.move(0)},
  move(dt){{const e=G.mode=='end'||G.mode=='over',y=H0();G.lift=y*(e?.5:1);L?.reach(e?Math.max(1.25,y*.075+.5):1)}if(cur){const v=(G.tut?2.2:Math.min(8.5,G.D.slide.from+n*G.D.slide.grow))*(G.items?.active('wind')?1+.6*Math.sin(G.clock*4.2):1)*(G.items?.active('powder')?1.7:1);if(cur.b)cur.b.position.y=1.75+Math.sin(G.clock*5)*.1;cur.s+=cur.d*v*dt;if(cur.s>3.7){cur.s=3.7;cur.d=-1}if(cur.s<-3.7){cur.s=-3.7;cur.d=1}cur.g.position.set(cx+(axis?0:cur.s),H0()+.12,cz+(axis?cur.s:0))}
   if(G.items?.active('wind')){const y=H0();leaves.forEach((m,i)=>{m.userData.x+=dt*(9+Math.sin(G.clock*4.2)*6);if(m.userData.x>9)m.userData.x-=19;m.position.set(m.userData.x,y+.6+i%5*.7+Math.sin(G.clock*3+i)*.3,(i%4-1)*1.6);m.rotation.set(G.clock*4+i,G.clock*3,i)})}
   sq*=Math.exp(-dt*9);dropLock-=dt;st.slice(-4).forEach((g,i,a)=>g.scale.y=1-sq*.5*(i+1)/a.length*Math.cos(sq*20));
@@ -148,7 +150,7 @@ fc.mine=true;return{far:()=>n/25,time:()=>n,hero:()=>[cx,H0()-.3,cz+.6,.25,5],
   pool.visible=b>0;pool.scale.set(topR*.92*b+.01,1,topR*.92*b+.01);pool.position.set(cx,topY+.05,cz);
   drips.forEach((g,i)=>{const a=i/9*6.283+.25,s=cl(topR/1.5,.3,1),l=ease(seg(t,1.8+i%3*.12,3.1))*Math.min(topY*.75+.3,(.7+(i*7%5)*.42)*(1+Math.min(topY,7)*.12)*(.35+s*.65));g.visible=l>.02&&(topR>.8||i%2==0);g.scale.set((L?.62:1)*s,1,s);g.position.set(cx+Math.cos(a)*(topR+.02),topY+.06,cz+Math.sin(a)*(topR+.02));g.children[0].scale.y=l;g.children[0].position.y=-l/2;g.userData.b.position.y=-l;g.userData.b.scale.y=(L?1.35:1)*s});
   if(t>1.15&&this.b!=G.t){this.b=G.t;sfx.plop();sq=.25}if(t>2.9&&this.w!=G.t){this.w=G.t;sfx.win();G.say(tr`팬케이크 ${n}층 완성!`)}},
- camera(m){const w=G.wide,y=H0();if(m=='end'||m=='over'){const d=Math.max(5.6,topY*1.15+3.6)*Math.min(w,1.7);return[d*.45,topY*.55+d*.42,d*.95,0,topY*.5+(m=='over'&&innerWidth<800?Math.max(0,topY-6)*.3:0),0]}const q=seat();if(q)return[q[0]+3.2*w,q[1]+3.4*w,q[2]+5*w,q[0],q[1]-.8,q[2]];return[4.2*w,y+4.3*w,6.6*w,0,y-.9,0]},
+ camera(m){const w=G.wide,y=H0();if(m=='end'||m=='over'){const d=Math.max(5.6,topY*1.15+3.6)*Math.min(w,1.7);return[d*.45,topY*.55+d*.42,d*.95,0,topY*.5+(m=='over'&&innerWidth<800?Math.max(0,topY-6)*.3:0),0]}const q=seat();if(q)return[q[0]+3.2*w,q[1]+3.4*w,q[2]+5*w,q[0],q[1]-.8,q[2]];if(m=='play'||m=='pause'){const k=away();return[cx+4.2*k,y+4.3*k,cz+6.6*k,cx,y-.9,cz]}return[4.2*w,y+4.3*w,6.6*w,0,y-.9,0]},
  status:()=>tr`${n}층`,stat:()=>tr`${n}층, 퍼펙트 ${perf}번`,get cur(){return cur},
  bot(){return{tap:cur&&dropLock<=0&&Math.abs(cur.s+cur.d*rnd(-.42,.42))<.1}},
  tut:[{text:tr('움직이는 팬케이크가 탑 위에 왔을 때 화면을 톡(또는 스페이스) 눌러 보세요.'),hand:'tap',begin(){this.n=n},done(){return G.failed?'retry':n>this.n}},

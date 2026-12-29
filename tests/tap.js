@@ -33,7 +33,7 @@ const SETS={
   await push(p,'.ktabs [data-k=mine]');await wait(p,300);await push(p,'.kdex');await wait(p,400);await see('도감','#center');await push(p,'[data-k=tofu_bean]');await wait(p,400);await see('스킨 설명','.ksheet');await p.keyboard.press('Escape');await push(p,'.cback');await wait(p,200);
   if(!await p.$('.ktabs'))await push(p,'.kbtn');await p.waitForSelector('.ktabs');
   // 카트마다 그림이 달라도 위쪽 단추를 덮지 않고, 손가락으로 정말 눌린다
-  for(const r of['box','pot','banana','donut']){await push(p,'.ktabs [data-k=kart]');await push(p,`[data-k=r-${r}]`);await W(p,()=>document.querySelector('.kstage .off'));await wait(p,400);await see('카트 칸 '+r,'#center')}
+  for(const r of['box','pot','banana','donut']){await push(p,'.ktabs [data-k=kart]');await push(p,`[data-k=r-${r}]`);await W(p,()=>document.querySelector('.kstage .off'));await wait(p,400);await see('카트 창 '+r,'#kpop');await push(p,'#kpop .kpx');await see('카트 칸 '+r,'#center')}
   for(const k of['mine','earn','shop']){await push(p,'.ktabs [data-k=kart]');await wait(p,900);const c=await p.locator(`.ktabs [data-k=${k}]`).boundingBox();await p.touchscreen.tap(c.x+c.width/2,c.y+c.height/2);await wait(p,300);see.ok('카트 칸에서 넘어감 '+k,await p.isVisible(`.ktabs [data-k=${k}][aria-current]`))}},
  async farm(p,see){
   await p.tap('#myfarm');await W(p,()=>window.myFarm&&!document.querySelector('#farm .wait'));await wait(p,700);await see('한입타운','#farm,#bar,#tabs');
@@ -42,7 +42,7 @@ const SETS={
  async kart(p,see){
   await p.evaluate(()=>{localStorage.setItem('tut-kart',1);location.hash='kart'});await W(p,()=>window.mini);await wait(p,700);await see('카트 로비','#start');
   await push(p,'#kgear');await wait(p,200);await see('카트 설정','#start');await push(p,'#back');await wait(p,150);await push(p,'.kmapb');await wait(p,200);await see('맵 고르기','#start');await push(p,'#back');await wait(p,150);
-  await push(p,'.kpair button');await wait(p,200);for(const t of['who','ride','paint']){await push(p,`#start [data-tab=${t}]`);await wait(p,200);await see('차고 '+t,'#start')}},
+  await push(p,'.kpair button');await wait(p,200);for(const t of['who','ride']){await push(p,`#start [data-tab=${t}]`);await wait(p,200);await see('차고 '+t,'#start')}},
  async games(p,see){for(const g of GAMES){
   await p.evaluate(g=>{localStorage.setItem('tut-'+g,1);location.hash=g},g);await W(p,()=>window.mini||window.tofuGame);await p.waitForSelector('#start:not([hidden])');await wait(p,300);await see(g+' 시작','#start');
   await push(p,'#play');await wait(p,500);await see(g+' 게임 중','#hud,#jump');await push(p,'#pause');await wait(p,150);await see(g+' 멈춤','#pausebox');

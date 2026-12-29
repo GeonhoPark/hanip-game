@@ -41,9 +41,9 @@ export function createCloset({quests=()=>{},attend=()=>{},skins,store,karted=()=
       import('./chars.js').then(m=>{if(cv.isConnected){star=m.actor(cv,id);star.hop(.8);still.classList.add('off')}}).catch(e=>{console.warn('closet',e);cv.remove();still.classList.remove('off')});cv.onclick=()=>star?.poke()},
     // 한입 레이스에서 탈 캐릭터와 카트. 카트 로비의 차고와 같은 것을 고친다
     kart(c){const my=myKart(store),r=rideOf(my.ride),who=CAST.find(x=>x[0]==my.who),cv=h('canvas'),still=img(`games/kart/r_${r.id}.webp`),stage=h('div','kstage kpark',still,cv),pick=(k,v)=>{setKart(store,k,v);karted();draw(true)};cv.setAttribute('aria-hidden','true');
-      const{row,grid,stat,dots,center}=kartParts(store,pick);
+      const{row,grid,center}=kartParts(store,pick);
       const suit=btn('cmini',()=>{char=my.who;page='mine';draw();el.querySelector('[data-k=mine]').focus({preventScroll:true})},tr`${who[1]} 스킨 갈아입기`);suit.dataset.k='suit';
-      c.append(stage,h('div','kname',h('b','',r.name),h('p','',`${skin(dressed(my.who,store)).name}, ${r.tip}`),suit),row,card(tr('카트'),tr('한입 레이스에서 타요'),grid,stat),card(tr('색'),'',dots));center();
+      c.append(stage,h('div','kname',h('b','',r.name),h('p','',`${skin(dressed(my.who,store)).name}, ${r.tip}`),suit),row,card(tr('카트'),tr('한입 레이스에서 타요'),grid));center();
       import('./chars.js').then(m=>{if(cv.isConnected){star=m.actor(cv,'kart');star.hop(.6);still.classList.add('off')}}).catch(e=>{console.warn('closet',e);cv.remove();still.classList.remove('off')});cv.onclick=()=>star?.poke()},
     earn(c){const today=skins.stampable&&btn('cmini',()=>{close();attend()},tr('출석하기'));if(today)today.dataset.k='attend';
       const l=SKINS.filter(x=>['best','count','stamp'].includes(wayOf(x))).sort((a,b)=>skins.has(a.id)-skins.has(b.id)||skins.ready(b)-skins.ready(a)),list=card(tr('도전하고 스킨 받기'),''),of=x=>h('em','',`${num(skins.progress(x)[0])} / ${num(skins.progress(x)[1])}`);

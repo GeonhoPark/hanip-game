@@ -108,6 +108,6 @@ return{hero:()=>[P.x,.7,-P.d,0,3.6],time:()=>P.stage*20,far:()=>Math.max(G.t/110
  stat:()=>tr`냉장고 ${entered}번 도착`,
  bot(){const l=loc(),o=obs.filter(o=>o.t!='puddle'&&o.d-l>-1&&o.d-l<4).find(o=>Math.abs(o.x-P.x)<1.6),x=o?G.tut?cl(o.x-P.x,-1,1):o.x>=0?-1:1:0;return W.ph=='back'?{x,z:-1}:{x:0,z:0}},
  tut:[{text:tr('화면을 위로 끌어서(또는 위쪽 방향키) 달려 보세요.'),hand:'drag',begin(){this.d=P.d},done(){return P.d-this.d>3}},
-  {text:tr('셰프가 돌아보면 멈춰야 해요. 손을 떼고 기다리세요!'),hand:'',begin(){this.t=0;W.ph='warn';W.t=0;W.fake=false;W.tm=99;this.s=0},done(dt){this.t+=dt;if(this.t>1.1&&!this.s){this.s=1;see();W.tm=99}if(G.failed){W.ph='back';return'retry'}if(this.t>3){W.ph='back';W.tm=99;return true}return false}},
+  {text:tr('셰프가 돌아보면 멈춰야 해요. 손을 떼고 기다리세요!'),hand:'',brief:2.2,begin(){this.t=0;W.ph='warn';W.t=0;W.fake=false;W.tm=99;this.s=0},done(dt){this.t+=dt;if(this.t>2.4&&!this.s){this.s=1;see();W.tm=99}if(G.failed){W.ph='back';return'retry'}if(this.t>4.4){W.ph='back';W.tm=99;return true}return false}},
   {text:tr('상자 뒤 초록 자리에 숨으면 셰프가 봐도 안 들켜요. 가 보세요!'),hand:'drag',begin(){W.ph='back';W.tm=99;P.inv=0},done(){return P.hid}}]};
 });
