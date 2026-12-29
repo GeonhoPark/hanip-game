@@ -42,7 +42,7 @@
   - 난이도마다 길이 다릅니다. 쉬움은 `games/kart/track.js`의 `MAP`, 보통과 어려움은 `games/kart/roads.js`에 있고, `tests/kartgrow.mjs`가 쉬움 길을 늘여 굽이, 지름길, 점프대, 구르는 것을 더해 만들었습니다. 새로 지으면 예전 기록과 견줄 수 없고 `TOGETHER`도 올려야 합니다.
 - 한입 톡톡: 판 규칙과 던지는 길은 `games/tok/board.js`, 화면과 손가락은 `games/tok/game.js`, 야시장과 셰프 두부는 `games/tok/stage.js`. `tests/tok.mjs`와 `tests/tok.js`가 확인합니다. 지금은 혼자 하기만 있습니다
 - 한입 팡: 판 규칙은 `games/pang/board.js`(화면 없이 칸만 다룸. 넷이 나란하거나 2×2 네모면 화살표, 다섯이면 젓가락), 화면과 손가락은 `games/pang/game.js`, 아이템(화살표와 젓가락)의 모양과 움직임은 `games/pang/items.js`, 풀밭과 응원단장은 `games/pang/stage.js`. `tests/pang.mjs`와 `tests/pang.js`가 확인합니다. 함께 하기를 붙일 때는 `js/games.js`의 `solo`를 지우고 `database.rules.json`의 방 게임 목록에 더합니다
-- 배경 음악: `js/music.js`. 소리 파일 없이 `SONGS`의 악보를 그 자리에서 연주합니다(홈과 한입타운, 달리기, 숨기, 겨루기, 맞추기 다섯 곡). 새 게임은 `OF`에 어떤 곡을 쓸지 한 칸 더합니다. `tests/music.js`가 확인합니다
+- 배경 음악: `js/music.js`. 소리 파일 없이 `SONGS`의 악보를 그 자리에서 연주합니다(홈과 한입타운, 달리기, 숨기, 겨루기, 맞추기 다섯 곡, 카트의 맵 일곱 곡은 `js/kartsongs.js`). 새 게임은 `OF`에 어떤 곡을 쓸지 한 칸 더합니다. `tests/music.js`가 확인합니다
 - `js/kit.js`: 게임 공통 엔진, `js/tutorial.js`: 첫 실행 튜토리얼
 - `js/tour.js`: 처음 닉네임을 정한 사람에게 두부가 메뉴를 알려주는 안내. 단계는 `STEPS`에 있고, 누를 단추를 없애거나 옮기면 여기도 고칩니다(`tests/tour.js`가 끝까지 따라가 봅니다)
 - `wood.css`: 카드의 나무판 모양(크림색 종이와 나무 테두리)이 모두 여기 있다. 새 화면의 하얀 카드는 여기 목록에 이름을 더한다

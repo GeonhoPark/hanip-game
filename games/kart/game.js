@@ -2,6 +2,7 @@
 import {tr} from '../../js/lang.js';
 import {createGame,cl} from '../../js/kit.js';
 import {ITEMS} from '../../js/items.js';
+import {music} from '../../js/music.js';
 import {dressed} from '../../js/skins.js';
 import {track,roll,wrap,points,CUT} from './track.js';
 import {createStage,LANDS} from './stage.js';
@@ -14,7 +15,7 @@ import {tag} from '../../js/rival.js';
 import {createNews,follow,packState,readState,OIL,PEA,GONE} from './mates.js';
 // 출발: 앞모습을 SHOW초 보여주고 LEAD초를 센다. 드리프트를 누른 채 출발하면 시작 부스터
 const mix=(a,b,k)=>a+(b-a)*k,st=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-const LAST=10,LEAD=5,SHOW=2.6,ICON=Object.fromEntries(ITEMS.kart.map(x=>[x.id,x]));
+const LAST=10,LEAD=3,SHOW=2.6,ICON=Object.fromEntries(ITEMS.kart.map(x=>[x.id,x]));
 export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 카트'),bg:'#9fdcf4',ground:'#cfe0a0',rich:true,endLen:3.2,camSpeed:15,opening:true,stick:true,follow:true,fixed:true,
  // 함께 달리기. 1등이 들어오고 LAST초 뒤에 끝난다
  multi:{limit:300,race:true,how:[tr('조이스틱으로 돌고, 굽은 길에서는 DRIFT!'),tr('1등이 들어오면 10초 안에 결승선을 지나야 해요')]},
@@ -33,7 +34,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
  // ---- 경주. p: 출발선부터 나아간 거리, d: 길 가운데에서 떨어진 거리
  let N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp,stage,SEAT,LAND,boxes=[],plan;let K=[],me,rank=[],traps=[],shots=[],time=0,wait=0,shown='',slides=0,ended=0,bot=0,fake=null,tried=[0,0],taught=0;
  // 고른 맵의 길과 풍경을 차린다. plan: 작은 지도의 가운데와 크기
- function visit(id){stage?.dispose();const W=track(id,grade());built=id+grade();({N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp}=W);LAND=LANDS[id];SEAT={...LAND.seat,i:W.mark(LAND.seat.i/track(id).N)};stage=createStage(G,W);if(G.look?.q)stage.level(G.look.q);boxes=stage.gifts.map((g,i)=>({g,wait:0,...GIFTS[i]}));const X=P.map(p=>p.x),Z=P.map(p=>p.z),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Z),d=Math.max(...Z);plan=[(a+b)/2,(c+d)/2,174/Math.max(b-a,d-c)]}
+ function visit(id){if(music.now.song!=id)music.play(id);stage?.dispose();const W=track(id,grade());built=id+grade();({N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp}=W);LAND=LANDS[id];SEAT={...LAND.seat,i:W.mark(LAND.seat.i/track(id).N)};stage=createStage(G,W);if(G.look?.q)stage.level(G.look.q);boxes=stage.gifts.map((g,i)=>({g,wait:0,...GIFTS[i]}));const X=P.map(p=>p.x),Z=P.map(p=>p.z),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Z),d=Math.max(...Z);plan=[(a+b)/2,(c+d)/2,174/Math.max(b-a,d-c)]}
  // 지름길 위에 있으면 그 지름길, 거기서의 옆자리. 큰길이면 null과 k.d
  const cut=k=>k.d>CUT/2?CUTS[Math.round(k.d/CUT)-1]:null,beside=k=>k.d-(cut(k)?.base||0),level=(a,b)=>Math.abs(a.y+(a.air||0)-b.y-(b.air||0))<3.5;
  const oilM=G.look?G.look.gloss('#c07a12',{roughness:.06}):G.mat('#c07a12',{roughness:.1}),peaM=G.look?G.look.gloss('#7fd048'):G.mat('#7fd048');
@@ -120,6 +121,10 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
   const b=slide.querySelector('b');b.style.width=cl(me.charge/1.5,0,1)*100+'%';b.className=me.charge>1.5?'hot':'';slide.classList.toggle('on',!!me.drift);
   const X=x=>104+(x-plan[0])*plan[2],Z=z=>104+(z-plan[1])*plan[2];mc.clearRect(0,0,208,208);mc.lineJoin='round';for(const[w,c]of[[23,'#43200f'],[16,'#fff']]){mc.lineWidth=w;mc.strokeStyle=c;mc.beginPath();for(let i=0;i<N;i+=6)mc.lineTo(X(P[i].x),Z(P[i].z));mc.closePath();mc.stroke();for(const q of CUTS){mc.lineWidth=w*.6;mc.beginPath();for(let i=0;i<=q.L;i+=5)mc.lineTo(X(q.at(i).x),Z(q.at(i).z));mc.stroke()}}for(const k of[...K.filter(k=>k!=me&&!G.tut),me]){if(k.away)continue;mc.fillStyle=k.me?'#e23c20':MP?k.paint:CAST.find(c=>c[0]==k.id)[2]+'cc';mc.beginPath();mc.arc(X(k.x),Z(k.z),k.me?12:7,0,7);mc.fill();if(k.me){mc.lineWidth=4;mc.strokeStyle='#fff';mc.stroke()}}}
  // ---- 보기
+ // 달릴 때 카메라: 뒤로(back), 위로(up), 바라보는 곳(look 앞, aim 높이), 넓이(fov), 앞길(far칸 앞)을 돌아보는 정도(turn)
+ const WIDE={back:5.8,up:4.1,look:9,aim:1.3,fov:62,far:0,turn:0},TALL={back:12,up:12.5,look:15,aim:0,fov:72,far:32,turn:.5};
+ // 굴(warp) 안에서는 벽 밖으로 나가지 않게 낮고 가깝게 따라간다
+ const LOW={back:7.6,up:5,look:10,aim:1.3,fov:74,far:20,turn:.25};let cave=0;
  let ch=null,seen=0,fov=60,snap=[0,0,0];const L0=new T.Vector3(-8,13,5.5).normalize(),LX=new T.Vector3(0,1,0).cross(L0).normalize(),LY=L0.clone().cross(LX),v=new T.Vector3();
  function lens(f){fov+=(f-fov)*(G.snap?1:.12);if(Math.abs(cam.fov-fov)>.02){cam.fov=fov;cam.updateProjectionMatrix()}}
  const g={
@@ -135,10 +140,10 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
   ending(t,dt){race(dt);world(dt)},
   camera(m){const tall=G.tall;if(m=='menu'){const b=lobby.box,H=innerHeight,W=innerWidth,a=dir(SEAT.i).h+SEAT.turn,R=11.5;lens(cl(2*Math.atan(Math.max(4.5*H/b.h,5*H/b.w)/2/R)*57.3,20,84));return[me.x+Math.sin(a)*R,me.y+SEAT.up,me.z+Math.cos(a)*R,me.x,me.y+1.35,me.z]}
    if(m!='play'){const a=me.h+.55+(calm?0:Math.sin(G.clock/2.6)*.3),r=9.2;lens(tall?52:44);return[me.x+Math.sin(a)*r,me.y+3.1,me.z+Math.cos(a)*r,me.x,me.y+(tall?1.6:1.5),me.z]}
-   const t=me.h+me.yaw*.35;if(ch==null||G.snap)ch=t;const dt=cl(G.clock-seen,0,.05);seen=G.clock;ch+=wrap(t-ch)*(1-Math.exp(-dt*6));const r=tall?6.6:5.8,b=calm?0:me.suck?20:me.boost>0?9:0,Y=me.y+(me.air||0)*.7;const V=[r,Y+(tall?5.2:4.1)-me.up*r*.8,9,Y+1.3+me.up*6],l=left(),u=l<=0?1:l>LEAD?0:st(0,1,(LEAD-l)/1.2);
+   /* 세로 화면은 옆이 좁아서 더 뒤, 더 위에서 내려다보고, 굽은 길에서는 앞길 쪽으로 미리 돌아본다 */const dt=cl(G.clock-seen,0,.05);seen=G.clock;const deep=[-8,4,16].some(q=>warp(Math.round(me.p)+q))?1:0;cave=G.snap?deep:cave+(deep-cave)*(1-Math.exp(-dt*5));const E=tall?Object.fromEntries(Object.keys(TALL).map(q=>[q,mix(TALL[q],LOW[q],cave)])):WIDE,t=me.h+me.yaw*.35+Math.sin(dir(me.i+Math.round(E.far),me.d).h-me.h)*E.turn;if(ch==null||G.snap)ch=t;ch+=wrap(t-ch)*(1-Math.exp(-dt*6));const r=E.back,b=calm?0:me.suck?20:me.boost>0?9:0,Y=me.y+(me.air||0)*.7;const V=[r,Y+E.up-me.up*r*.8,E.look,Y+E.aim+me.up*E.look*.67],l=left(),u=l<=0?1:l>LEAD?0:st(0,1,(LEAD-l)/1.2);
    // 출발 전: 앞에서 얼굴을 보여주다가 옆으로 돌아 뒤로 간다. d는 바깥쪽이라 앞에 선 카트에 가리지 않는다
-   if(u<1){const w=me.d<0?1:-1,q=calm?0:cl((l-LEAD)/SHOW,0,1),a=ch+w*(calm&&l<=LEAD?Math.PI:mix(.2+.5*q,Math.PI,u)),z=mix(tall?6.4:5.6,V[0],u),n=calm&&l<=LEAD?1:u;lens(mix(tall?58:46,(tall?74:62)+b,n));return[me.x+Math.sin(a)*z,mix(me.y+2.1+q*.8,V[1],n),me.z+Math.cos(a)*z,me.x+Math.sin(ch)*V[2]*n,mix(me.y+1.55,V[3],n),me.z+Math.cos(ch)*V[2]*n]}
-   lens((tall?74:62)+b);return[me.x-Math.sin(ch)*r,V[1],me.z-Math.cos(ch)*r,me.x+Math.sin(ch)*9,V[3],me.z+Math.cos(ch)*9]},
+   if(u<1){const w=me.d<0?1:-1,q=calm?0:cl((l-LEAD)/SHOW,0,1),a=ch+w*(calm&&l<=LEAD?Math.PI:mix(.2+.5*q,Math.PI,u)),z=mix(tall?6.4:5.6,V[0],u),n=calm&&l<=LEAD?1:u;lens(mix(tall?58:46,E.fov+b,n));return[me.x+Math.sin(a)*z,mix(me.y+2.1+q*.8,V[1],n),me.z+Math.cos(a)*z,me.x+Math.sin(ch)*V[2]*n,mix(me.y+1.55,V[3],n),me.z+Math.cos(ch)*V[2]*n]}
+   lens(E.fov+b);return[me.x-Math.sin(ch)*r,V[1],me.z-Math.cos(ch)*r,me.x+Math.sin(ch)*V[2],V[3],me.z+Math.cos(ch)*V[2]]},
   // 그림자가 떨리지 않게 해가 비추는 자리를 그림자 한 점의 크기만큼씩 옮긴다
   focus(){const play=G.mode=='play',q=v.set(me.x+Math.sin(me.h)*(play?16:0),me.y,me.z+Math.cos(me.h)*(play?16:0)),u=64/1024,a=q.dot(LX),b=q.dot(LY);q.addScaledVector(LX,Math.round(a/u)*u-a).addScaledVector(LY,Math.round(b/u)*u-b);return[q.x,q.y,q.z]},
   tempo:()=>[near()==laps()&&laps()>1?1.12:1,me.boost>0],
