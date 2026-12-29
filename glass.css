@@ -14,6 +14,8 @@
 #btns svg{stroke:#fff}#btns svg,.arr svg{filter:drop-shadow(0 0 1px var(--line)) drop-shadow(0 0 1px var(--line)) drop-shadow(0 1px 1px var(--line))}
 .chips [aria-pressed=true],.look[aria-expanded=true],#farm nav .on{background:#ffffff8c;box-shadow:inset 0 0 0 3px #fff,0 2px 8px #0b17332e}
 #room .two .go,.fbar .go,.freap,.fsow,.fpok,.fback,#jump{-webkit-text-stroke-width:3.5px}#room .two .go{font-family:var(--body);font-weight:900;font-size:19px;-webkit-text-stroke-width:4px}.chips [aria-pressed=true]{color:var(--dark);-webkit-text-stroke:0}
+/* 가장 자주 누르는 PLAY만 살짝 더 진하다 */
+.acts .play{background:#ffffff66;box-shadow:var(--edge),0 4px 14px #0b17334d}
 /* 흰 카드 안 */
 .card .go,.rkcard .go,#login .go{--ol:#9a2413;background:var(--red2);-webkit-backdrop-filter:none;backdrop-filter:none}.card .go.sec,#login .go.sec{--ol:#17409e;background:var(--blue2)}
 #farm section .go{background:var(--sun2);color:var(--brown);-webkit-text-stroke:0;-webkit-backdrop-filter:none;backdrop-filter:none}
