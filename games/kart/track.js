@@ -3,7 +3,7 @@ import {CatmullRomCurve3,CubicBezierCurve3,Vector3} from '../../vendor/three.mod
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // long: 한 바퀴 길이(m)에 맞춰 넓힌다, soft: 굽이를 둥글게 하는 정도(길이 넓으면 굽이도 커야 한다), half: 길 반너비, edge: 울타리까지, start: 출발선 둘레의 자리, grip: 바퀴가 길을 붙잡는 힘(작을수록 미끄러진다. 없으면 안 미끄러짐), slick: 더 미끄러운 구간 [시작, 끝], pads: 빨라지는 판, gifts: 꾸러미 줄, rollers: 길을 가로질러 구르는 것 [자리, 빠르기]
 // cuts: 지름길 [들어가는 곳, 나오는 곳, 들어가는 쪽(1이 오른쪽), 나오는 쪽, 반너비, 휘는 정도], jumps: 점프대 [자리, 날아가는 길이, 높이], warps: 빨려 들어가는 굴 [시작, 끝]. 첫 굴부터 둘째 굴까지는 다른 세상이다
-const MAP={
+export const MAP={
  picnic:{long:973,soft:12,half:14.8,edge:18.9,start:[-20,103],pads:[[.13,-3],[.36,3],[.52,0],[.71,3.4],[.9,-3]],gifts:[.09,.29,.46,.63,.82],
   pts:[[-60,0,100],[20,0,104],[95,0,92],[130,3,45],[105,7,2],[55,6,-5],[38,2,-45],[80,0,-85],[60,0,-125],[-10,0,-128],[-62,4,-100],[-64,8,-50],[-22,5,-18],[-30,0,32],[-90,0,30],[-132,0,60],[-112,0,96]]},
  ice:{long:1005,soft:14,half:14.8,edge:18.9,start:[-10,118],grip:5.5,slick:[[.2,.27],[.47,.54],[.76,.83]],pads:[[.1,3],[.31,-3],[.57,0],[.7,-3],[.93,3]],gifts:[.07,.28,.43,.6,.86],
@@ -22,7 +22,8 @@ export const CUT=1000,RAMP=9,LIP=1.5;
 const loop=l=>{const c=new CatmullRomCurve3(l,true,'centripetal');c.arcLengthDivisions=800;return c};
 // 모서리를 둥글게: 둘레 점들의 평균으로 옮긴다
 const soften=(c,w)=>{let l=c.getSpacedPoints(480).slice(0,480);for(let t=0;t<2;t++)l=l.map((_,i)=>{const v=new Vector3();for(let j=-w;j<=w;j++)v.add(l[(i+j+480)%480]);return v.divideScalar(w*2+1)});return loop(l.filter((_,i)=>i%6==0))};
-function create(id){const M=MAP[id];let curve=loop(M.pts.map(p=>new Vector3(...p)));curve=soften(curve,M.soft);{const k=M.long/curve.getLength();curve=loop(curve.points.map(p=>new Vector3(p.x*k,p.y,p.z*k)))}
+// 길 하나를 만든다. M.soft가 0이면 점을 그대로 잇는다(roads.js의 길은 이미 둥글다)
+export function create(id,M=MAP[id],lv='easy'){let curve=loop(M.pts.map(p=>new Vector3(...p)));if(M.soft)curve=soften(curve,M.soft);{const k=M.long/curve.getLength();curve=loop(curve.points.map(p=>new Vector3(p.x*k,p.y,p.z*k)))}
   // 한 칸이 1m쯤. 0번이 출발선이다
   const N=Math.round(curve.getLength()),[sx,sz]=M.start,raw=curve.getSpacedPoints(N).slice(0,N),far=p=>Math.hypot(p.x-sx,p.z-sz),off=raw.reduce((b,p,i)=>far(p)<far(raw[b])?i:b,0);
   const P=raw.map((_,i)=>raw[(i+off)%N]),mod=i=>(i%N+N)%N,at=i=>P[mod(i)];

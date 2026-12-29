@@ -4,6 +4,6 @@
 //   {google:true,kakao:{key:'656c45f4528f88c98cfb2235a0129e4b',server:'https://hanip-login.hanipgame.workers.dev'}}
 export const firebase={apiKey:'AIzaSyC7tRlTttHNFRSLBGO2Vzz_OW0FG0zXmxw',projectId:'mini-bddfc',databaseURL:'https://mini-bddfc-default-rtdb.asia-southeast1.firebasedatabase.app',login:{google:true,kakao:{key:'656c45f4528f88c98cfb2235a0129e4b',server:'https://hanip-login.hanipgame.workers.dev'},
   // 라인 로그인. key는 라인 개발자 콘솔의 Channel ID(공개되는 값). 비어 있으면 라인 단추가 나오지 않는다. 켜는 순서는 LOGIN.md에 있다
-  line:{key:'',server:'https://hanip-login.hanipgame.workers.dev'},
+  line:{key:'2013474158',server:'https://hanip-login.hanipgame.workers.dev'},
   // 안드로이드 앱의 구글 로그인이 쓰는 번호(공개되는 값). Firebase가 만든 웹 클라이언트 번호다
   googleClient:'286145357725-f5jam7j0fbcsos0ffd8tlpme00bdhp09.apps.googleusercontent.com'}};
