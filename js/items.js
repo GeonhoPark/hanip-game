@@ -51,6 +51,8 @@ export const ITEMS={
   mandu:[
     {id:'king',kind:'power',name:tr('왕만두'),shout:tr('왕만두 변신!'),text:tr('몸이 커지고 무거워져요. 잘 안 밀리고, 부딪치면 더 멀리 날려요!'),
       icon:svg(`<path d="M5 33q0-15 19-19 19 4 19 19 0 8-19 8T5 33z" fill="#fff0d2" ${K}/><path d="M24 14q-5 6-4 13M24 14q5 6 4 13M24 14q-10 4-12 12M24 14q10 4 12 12" fill="none" stroke="#d8a860" stroke-width="2.5" stroke-linecap="round"/><path d="M14 10l3-7 7 5 7-5 3 7z" fill="#ffcf33" ${K}/>`)},
+    {id:'chili',kind:'power',name:tr('매운 고추'),shout:tr('불꽃 돌진!'),text:tr('6초 동안 돌진을 쉬지 않고 이어서 할 수 있어요. 연달아 들이받으세요!'),
+      icon:svg(`<path d="M33 13q6 14-6 22-9 6-20 5 13-5 15-14 1-9 11-13z" fill="#f0402a" ${K}/><path d="M33 14q0-6 6-8" fill="none" stroke="#3f9b3f" stroke-width="5" stroke-linecap="round"/><path d="M5 14h9M3 22h8M8 6h8" stroke="#ff9d2b" stroke-width="3.5" stroke-linecap="round"/>`)},
     {id:'sticks',kind:'event',name:tr('젓가락 소동'),shout:tr('젓가락 소동!'),text:tr('셰프가 배고파요! 젓가락이 쉴 새 없이 내려와요. 빨간 원 밖으로 피하세요.'),
       icon:svg(`<path d="M12 5l10 33M36 5L26 38" ${K.replace('width="3"','width="9"')}/><path d="M12 5l10 33M36 5L26 38" stroke="#e8572f" stroke-width="4" stroke-linecap="round"/><ellipse cx="24" cy="41" rx="13" ry="4" fill="none" stroke="#ff3b1f" stroke-width="3"/>`)},
     {id:'oil',kind:'prank',multi:true,name:tr('참기름'),text:tr('먹으면 앞서가는 친구의 발밑이 미끌미끌해져요.'),

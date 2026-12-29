@@ -49,7 +49,7 @@ const base=()=>P.stage*LEN,loc=()=>P.d-base();
 // ---- 셰프의 눈치. 시간과 공통 난수로만 정한다
 const W={ph:'back',tm:2.4,t:0,n:0,fake:false};let turn=1,notesT=0;
 const looking=()=>W.ph=='look';
-function watch(dt){W.tm-=dt;W.t+=dt;const s=G.D.sp,rage=G.items.active('rage');if(W.tm<=0&&!G.tut){if(W.ph=='back'){W.ph='warn';W.fake=G.rand()<(G.D.k=='easy'?0:.24)&&G.t>10;W.tm=Math.max(.42,.8-G.t*.003)/s;sfx.warn()}
+function watch(dt){W.tm-=dt;W.t+=dt;const s=G.D.sp,rage=G.items.active('rage');if(W.tm<=0&&!G.tut){if(W.ph=='back'){W.ph='warn';W.fake=G.rand()<G.D.trick&&G.t>10;W.tm=Math.max(.42,.8-G.t*.003)/s;sfx.warn()}
    else if(W.ph=='warn'){if(W.fake){W.ph='back';W.tm=G.rnd(.5,1.4)/s;if(!G.out)G.say(tr('휴, 속았다!'))}else see()}
    else{W.ph='back';W.tm=G.rnd(1.7,3.7)/s*(rage?.45:1);W.n++}W.t=0}
  const goal=W.ph=='look'?0:W.ph=='warn'?(W.fake&&W.t>.25?.72:.9):1;turn+=(goal-turn)*Math.min(1,dt*(W.ph=='look'?22:9));const c=G.clock,lk=looking(),a=lk?1:0;
@@ -86,7 +86,7 @@ function show(dt,sp){const h=jelly(me,dt,sp,P.vx/4);me.g.position.set(P.x,(P.y||
 G.ghosts(p=>{const m=pudding(),b={d:0,x:0};return{g:m.g,top:2.1,v0:[0,.4,0,0],draw(v,dt){const sp=Math.hypot(v[1]-b.d,v[0]-b.x)/Math.max(dt,.005);if(sp<20){b.s=(b.s||0)+(sp-(b.s||0))*.2}b.d=v[1];b.x=v[0];const h=jelly(m,dt,b.s||0,0);m.g.position.set(v[0],(v[2]||0)+h,-v[1]);m.b.rotation.y=v[2]>.1?G.clock*14:0;m.w.visible=v[3]>.5;m.f.mood(0);m.e.mood(v[2]>.1?1:0)}}},.8);
 // 엔딩: 냉장고 선반 위에서 시원하게
 const din=group(0,0,0);{const gl=wet('#dff6fb',.1,1);add(rbox(11,.3,5,.1),gl,0,-.15,0,din);add(new T.PlaneGeometry(24,16),glow('#c9f0f7'),0,5,-2.8,din,false);add(rbox(11,.3,5,.1),gl,0,5.2,-.6,din);[['milk',-3.4,-.6,1.15],['fruit',3.3,-.5,1]].forEach(([k,x,z,s])=>{const p=prop[k]();p.position.set(x,0,z);p.scale.setScalar(s);din.add(p)});for(let i=0;i<2;i++){const m=pudding();m.g.position.set(i?1.5:-1.6,0,-.9);m.g.scale.setScalar(.85);m.f.mood(2);m.e.mood(2);din.add(m.g)}}
-return{P,W,see,get obs(){return obs},
+return{far:()=>Math.max(G.t/110,P.stage/7),P,W,see,get obs(){return obs},
  net:()=>[P.x,P.d,P.y||0,G.items.active('foil')?1:0],
  items:{foil:{spawn:()=>put('foil'),start(){},end(){P.inv=Math.max(P.inv,.5)}},berry:{spawn:()=>put('berry')},rage:{start(){},end(){}},banana:{spawn:()=>put('banana'),start(){G.spray(P.x,.3,-P.d,14,'#ffdc3a',4)}}},
  reset(){wipe();Object.assign(P,{x:0,y:0,d:0,v:0,vx:0,best:0,stage:0,stun:0,inv:0,enter:0,slide:0,melt:1,hid:false});if(MP)P.x=(MP.roster.findIndex(p=>p.slot==MP.slot)+.5)/MP.roster.length*5-2.5;Object.assign(W,{ph:'back',tm:2.4,t:0,n:0,fake:false});turn=1;bonus=entered=flash=0;room.position.z=0;room.visible=me.g.visible=true;din.visible=false;door.rotation.y=0;me.g.scale.setScalar(1);me.b.rotation.set(0,0,0);layout(0);show(.01,0);glare.material.opacity=0},

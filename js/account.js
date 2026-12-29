@@ -2,7 +2,7 @@
 // 이 기기의 저장소(store)가 먼저 바뀌고, 바뀐 것을 조금 뒤에 서버로 올린다. 서버 쪽이 더 새로우면 서버 것을 받는다.
 // js/config.js의 login이 null이면 전부 꺼진다. 함께 하기의 방은 로그인과 상관없이 기기마다 따로 익명으로 들어간다(net.js).
 import {tr,lang} from './lang.js';
-import {MODES,bestKey,allBoards} from './rules.js';
+import {SINGLE,modesOf,bestKey,allBoards,oldKeys} from './rules.js';
 import {socialDocs,palsIn} from './social.js';
 import {nameKey} from './names.js';
 import {native,googleToken} from './native.js';
@@ -10,7 +10,7 @@ const json=s=>{try{return JSON.parse(s)||{}}catch{return{}}},say=m=>Object.assig
 const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 export function createAccount({store,cfg,ids}){
   const L=cfg?.login,K=L?.kakao,N=L?.line?.key?L.line:null,SITES={kakao:K&&{...K,to:K.authorize||'https://kauth.kakao.com/oauth/authorize'},line:N&&{...N,to:N.authorize||'https://access.line.me/oauth2/v2.1/authorize'}},on=!!(L&&(K||N||L.google)),root=on&&`projects/${cfg.projectId}/databases/(default)/documents`,base=on&&`${cfg.firestore||'https://firestore.googleapis.com'}/v1/`;
-  let first=null;const leaving=[],saving=[],BEST=ids.flatMap(id=>Object.keys(MODES).map(m=>bestKey(id,m))),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
+  let first=null;const leaving=[],saving=[],BEST=ids.flatMap(id=>modesOf(id).map(m=>bestKey(id,m))),OLD=Object.fromEntries(SINGLE.map(id=>[bestKey(id,'one'),oldKeys(id)])),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
   let me=on?json(store.get('me')):{},quiet=false,rev=0,timer=0,clock=null,last=0,syncing=null,cached=null,working=false,entering=false,srv=null,taken='';if(!me.uid)me=null;
   const LEFT=tr('아직 저장하지 못한 것이 있어요. 인터넷 연결을 확인하고 다시 해주세요.');
   const state=()=>json(store.get('sync')),keep=o=>set('sync',JSON.stringify({...state(),...o})),set=store.set;
@@ -48,7 +48,7 @@ export function createAccount({store,cfg,ids}){
   function take(d){const f=d.fields||{},s=state(),had=store.get('farm')||'',farm=f.farm?.stringValue||'',nick=f.nick?.stringValue||'',best=f.best?.mapValue?.fields||{};let more=!!had&&!farm||!nick&&!!store.get('nick');const x={farm:!!farm&&farm!=had,nick:!!nick&&nick!=store.get('nick')};x.lost=x.farm&&!!had&&!!s.at&&!!s.f&&mark2(had)!=s.f;quiet=true;
     // 한입타운은 서버 것이 이긴다. 올리지 못한 이 기기의 한입타운은 버리지 않고 옆에 남겨 둔다
     if(x.farm){if(had&&(s.dirty||!s.at))set('farm-old',had);set('farm',farm)}if(x.nick)set('nick',nick);
-    for(const k of BEST){const a=+store.get(k)||0,b=+(best[k]?.integerValue||0);if(b>a)set(k,String(b));else if(a>b)more=true}
+    for(const k of BEST){const a=+store.get(k)||0,n=+(best[k]?.integerValue||0),b=Math.max(n,.../* 난이도가 셋이던 때의 기록 */(OLD[k]||[]).map(x=>+(best[x]?.integerValue||0)));if(b>a)set(k,String(b));if(Math.max(a,b)>n)more=true}
     quiet=false;keep({at:d.updateTime,dirty:more,f:mark2(farm)});return x}
   // 신호가 잠깐 끊긴 것이면 한 번 더 읽어 본다
   const pull=async()=>{const go=()=>api(root+':batchGet',{documents:[path()]});try{return await go()}catch(e){if(!me||e.say||e.status<500)throw e;await new Promise(r=>setTimeout(r,700));if(!me)throw e;return await go()}};
@@ -132,4 +132,4 @@ export function createAccount({store,cfg,ids}){
     // 탈퇴: 본인인지 한 번 더 확인한 다음 순위, 한입타운, 기록, 계정을 모두 지운다
     leave:once(async()=>{if(SITES[me.by]){toSite(me.by,true);return false}const{u,auth}=await sdk();try{if(native){const c=await viaApp(u);if(!c)return false;await u.reauthenticateWithCredential(auth.currentUser,c)}else await u.reauthenticateWithPopup(auth.currentUser,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}
       try{await erase()}catch(e){console.warn(e);throw say(tr('탈퇴를 마치지 못했어요. 인터넷 연결을 확인하고 다시 해주세요.'))}return true}),
-    bests:()=>ids.flatMap(id=>Object.keys(MODES).map(m=>[id,m,+store.get(bestKey(id,m))||0])).filter(x=>x[2]>0)}}
+    bests:()=>ids.flatMap(id=>modesOf(id).map(m=>[id,m,+store.get(bestKey(id,m))||0])).filter(x=>x[2]>0)}}

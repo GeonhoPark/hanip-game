@@ -119,7 +119,7 @@ service cloud.firestore {
           && get(/databases/$(db)/documents/codes/$(d.code)).data.uid == (d.users[0] == my() ? d.users[1] : d.users[0]);
       }
     }
-    // boards/<게임>-<난이도>-<시즌>/scores/<사용자>. 시즌이 없는 것은 첫 시즌
+    // boards/<게임>-<난이도>-<시즌>/scores/<사용자>. 난이도를 고르지 않는 게임은 one 하나다(js/rules.js의 SINGLE). 시즌이 없는 것은 첫 시즌
     match /boards/{board}/scores/{uid} {
       // 게임마다 나올 수 있는 가장 큰 점수. 아주 오래 잘해도 닿지 않을 만큼 넉넉하다. js/rules.js의 TOP과 같아야 한다
       function top(b) {
@@ -127,7 +127,7 @@ service cloud.firestore {
       }
       allow read: if true;
       allow create, update: if me(uid)
-        && board.matches('^(tofu|egg|kimbap|pancake|tteok|shrimp|mandu|fridge|chef|pang|tok|kart(speed)?(ice|kitchen|volcano|cloud|galaxy|sea)?)-(easy|normal|hard)(-s2)?$')
+        && board.matches('^((tofu|kimbap|pancake|shrimp|fridge|tok)-one|(egg|tteok|mandu|chef|pang|kart(speed)?(ice|kitchen|volcano|cloud|galaxy|sea)?)-(easy|normal|hard))(-s2)?$')
         && request.resource.data.keys().hasOnly(['nick', 'score'])
         && request.resource.data.nick is string
         && request.resource.data.nick.size() >= 1 && request.resource.data.nick.size() <= 20

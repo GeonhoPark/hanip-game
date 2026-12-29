@@ -35,4 +35,4 @@ export function createBoard(rand,kinds){
   const draw=()=>{const l=[...new Set(cells().map(p=>p.k))].sort((a,b)=>a-b);return l.length?l[Math.floor(rand()*l.length)]:any()};
   // 그림대로 판을 만든다(연습과 시험). 숫자는 종류, 다른 글자는 빈칸
   const paint=rows=>{clear();rows.forEach((s,r)=>[...s].forEach((ch,c)=>/\d/.test(ch)&&c<wide(r)&&set(r,c,+ch)));trim();return cells()};
-  return{at,cells,xy,wide,near,touch,push,clear,trace,hit,apply,draw,paint,get rows(){return g.length},get kinds(){return kinds}}}
+  return{at,cells,xy,wide,near,touch,push,clear,trace,hit,apply,draw,paint,get rows(){return g.length},get kinds(){return kinds},/* 하다 보면 친구 종류가 는다 */set kinds(n){kinds=n}}}

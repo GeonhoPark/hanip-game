@@ -41,8 +41,8 @@ const me=mandu(MP?MP.slot:0,MP?'#ffffff':'#1f4fd8',dressed('mandu'));me.g.name='
 // ---- 몸: 나와 컴퓨터 만두가 같은 규칙으로 움직인다
 const body=o=>({x:0,z:0,y:0,vx:0,vz:0,vy:0,dir:0,dash:0,cool:0,knock:0,inv:0,fall:0,by:-1,byT:-9,m:1,r:.78,pow:1,sp:4.5,...o});
 const P=body({fn:0,hn:0,to:-1,hx:0,hz:0});const R=RINGS[0];let foes=[],kos=0,chain=0,chainT=0,wait=0,made=0,items=[];
-const slip=b=>b==P&&G.items.active('oil');
-function dash(b,x,z){if(b.cool>0||b.fall||b.knock>.2||b.y>.4)return false;const l=Math.hypot(x,z);if(l<.1){x=Math.sin(b.dir);z=Math.cos(b.dir)}else{x/=l;z/=l}b.vx=x*12.5;b.vz=z*12.5;b.dash=.24;b.cool=b.cd||.85;b.dir=turn(b.dir,Math.atan2(x,z),1);b.hop=.2;return true}
+const hot=()=>G.items.active('chili'),slip=b=>b==P&&G.items.active('oil');
+function dash(b,x,z){if(b.cool>0||b.fall||b.knock>.2||b.y>.4)return false;const l=Math.hypot(x,z);if(l<.1){x=Math.sin(b.dir);z=Math.cos(b.dir)}else{x/=l;z/=l}b.vx=x*12.5;b.vz=z*12.5;b.dash=.24;b.cool=b==P&&hot()?.3:b.cd||.85;b.dir=turn(b.dir,Math.atan2(x,z),1);b.hop=.2;return true}
 // 각도를 끊기지 않게 이어 붙인다. 친구 화면에서 휙 돌지 않는다
 const turn=(a,b,k)=>{let d=(b-a)%6.2832;if(d>Math.PI)d-=6.2832;if(d<-Math.PI)d+=6.2832;return a+d*k};
 function move(b,dt,ax,az){b.cool-=dt;b.dash-=dt;b.knock-=dt;b.inv-=dt;
@@ -94,7 +94,9 @@ function loot(dt){items=items.filter(o=>{o.t-=dt;o.b.position.set(o.x,1+Math.sin
 function pose(v,b,dt,size=1){v.sv+=(-260*v.sq-13*v.sv)*dt;v.sq=cl(v.sq+v.sv*dt,-.45,.5);if(b.land){b.land=0;v.sv+=7;if(b.y<=0&&Math.abs(b.vy)<1&&b.x!=null)sfx.plop()}if(b.jolt){b.jolt=0;v.sv-=8}
  const sp=Math.hypot(b.vx||0,b.vz||0),run=b.dash>0||b.fall?0:Math.min(1,sp/4),w=G.clock*13;v.g.position.set(b.x,b.y+Math.abs(Math.sin(w))*.16*run,b.z);const k=Math.min(1,dt*14),t=b.dash>0?.5:.16*run;v.lx+=(Math.cos(b.dir)*t-v.lx)*k;v.lz+=(-Math.sin(b.dir)*t-v.lz)*k;v.w.rotation.set(v.lx,0,v.lz);v.b.rotation.set(b.fall||b.knock>0?Math.sin(G.clock*16)*.35:0,Math.sin(b.dir)*1.05,Math.sin(w)*.11*run);
  const s=1-v.sq*.5-(b.wind>0?.24:0);if(b.wind>0)v.b.rotation.z+=Math.sin(G.clock*55)*.07;v.b.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));v.r.visible=b.y<.6&&!b.fall;v.f.mood(b.fall||b.knock>0||b.wind>0?1:b.dash>0?2:0)}
-const all=dt=>{const big=G.items.active('king'),g=P.m>1.5?1.42:1;P.m=big?2.3:1;P.pow=big?1.5:1;P.r=big?1.1:.78;me.g.scale.setScalar(me.g.scale.x+(g-me.g.scale.x)*Math.min(1,dt*10));me.c.visible=big;pose(me,P,dt);me.g.visible=!G.out&&(P.y>-9)&&!(P.inv>0&&!P.fall&&P.y<=.1&&Math.sin(G.clock*36)<-.2);for(const b of foes)pose(b.v,b,dt)};
+// 매운 고추: 발밑 고리가 붉어지고 불티가 꼬리처럼 날린다
+let spark=0;const rc=me.r.material.color.clone(),red=new T.Color('#ff3d1a');function flame(dt){const on=hot()&&!P.fall&&!G.out;me.r.material.color.copy(on?red:rc);me.r.scale.setScalar(on?1.12+Math.sin(G.clock*22)*.08:1);if(!on||G.calm)return;spark-=dt;if(spark<=0){spark=P.dash>0?.025:.09;G.spray(P.x,.7,P.z,P.dash>0?3:1,['#ff5a2e','#ffb02e','#ffe27a'][Math.floor(G.clock*30)%3],2.4)}}
+const all=dt=>{const big=G.items.active('king'),g=P.m>1.5?1.42:1;P.m=big?2.3:1;P.pow=big?1.5:1;P.r=big?1.1:.78;me.g.scale.setScalar(me.g.scale.x+(g-me.g.scale.x)*Math.min(1,dt*10));me.c.visible=big;pose(me,P,dt);flame(dt);me.g.visible=!G.out&&(P.y>-9)&&!(P.inv>0&&!P.fall&&P.y<=.1&&Math.sin(G.clock*36)<-.2);for(const b of foes)pose(b.v,b,dt)};
 const haze=()=>{steam.forEach((m,i)=>{const q=m.userData,k=(q.k+G.clock*.09)%1,r=6.7+Math.sin(q.a*3)*.5+k;m.position.set(Math.cos(q.a)*r,TY+2.4+k*7,Math.sin(q.a)*r);m.scale.setScalar(1.6+k*3.6);m.material.rotation=q.a+G.clock*.12;m.material.opacity=.42*Math.sin(k*3.14)});water.position.y=TY+2.1+Math.sin(G.clock*2)*.03};
 // 엔딩: 접시 위 만두 한 판
 const din=group(0,0,0);{K.dish(3.4,din,'#2f5fe0');for(let i=0;i<6;i++){const a=i*1.047,m=mandu([3,1,2,4,5,7][i],'#fff');m.r.visible=false;m.g.position.set(Math.cos(a)*1.75,.12,Math.sin(a)*1.75);m.g.rotation.y=1.57-a;m.f.mood(2);din.add(m.g)}const s=prop.sauce();s.position.set(3.9,0,1.9);s.scale.setScalar(1.15);din.add(s);K.rings([...Array(14)].map((_,i)=>[Math.cos(i*2.4)*(.5+i%5*.5),.95-(i%5)*.05,Math.sin(i*2.4)*(.5+i%5*.5),i,0,i,.9]),din)}
@@ -104,7 +106,7 @@ const clearAll=()=>{foes.forEach(b=>S.remove(b.v.g));foes=[];items.forEach(o=>S.
 return{P,C,R,get foes(){return foes},
  net:()=>[P.x,P.z,Math.max(P.y,-20),P.dir,P.dash>0?1:0,P.fn,P.by,P.hn,P.to,P.hx,P.hz,P.m>1.5?1.42:1],
  act(){if(dash(P,G.ax,G.az)){sfx.hop();G.spray(P.x,.2,P.z,5,'#fff1d2',2.5)}},
- items:{king:{spawn:()=>put('king'),start(){},end(){}},sticks:{start(){},end(){}},oil:{spawn:()=>put('oil'),start(){G.spray(P.x,.4,P.z,18,'#e0a22a',4)}}},
+ items:{king:{spawn:()=>put('king'),start(){},end(){}},chili:{spawn:()=>put('chili'),start(){P.cool=0;G.spray(P.x,.6,P.z,20,'#ff5a2e',5)},end(){}},sticks:{start(){},end(){}},oil:{spawn:()=>put('oil'),start(){G.spray(P.x,.4,P.z,18,'#e0a22a',4)}}},
  reset(){clearAll();const[x,z]=spot(MP?.slot);Object.assign(P,body({x,z,dir:Math.atan2(-x,-z)||0,fn:0,hn:0,to:-1,hx:0,hz:0}));Object.assign(C,{ph:'rest',tm:3,x:0,z:0,len:1});kos=chain=made=0;wait=.4;rings.forEach(g=>g.visible=true);din.visible=false;ch.visible=me.g.visible=true;ch.position.set(3,11,0);aim.visible=false;me.g.scale.setScalar(1);all(.01)},
  idle(dt){haze();P.dir=Math.sin(G.clock*.8)*.5;if(G.clock%2.4<dt){P.vy=6;P.y=.01}if(P.y>0){P.vy-=22*dt;P.y+=P.vy*dt;if(P.y<=0){P.y=0;P.vy=0;P.land=1}}pose(me,P,dt)},
  pose(){haze();pose(me,P,.016)},

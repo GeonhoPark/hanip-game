@@ -4,7 +4,7 @@ import {PACKS,PRICES,createTrial} from './candy.js';
 import {reveal} from './reveal.js';
 import {CAST,rideOf,myKart,setKart} from '../games/kart/garage.js';
 import {kartParts} from './kartparts.js';
-import {dressed,ALL,CHARS,SKINS,STAMPS,TIP,PAID,skin,artOf,howOf,wayOf,secret} from './skins.js';
+import {dressed,ALL,CHARS,SKINS,PAID,skin,artOf,howOf,wayOf,secret} from './skins.js';
 const h=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null&&k!==false));return e},btn=(cls,f,...kids)=>{const b=h('button',cls,...kids);b.type='button';b.onclick=f;return b},img=(src,cls='')=>{const i=new Image();i.src=src;i.alt='';i.className=cls;i.decoding='async';return i},pic=id=>img(artOf(id)),coin=()=>img('art/i_coin.webp','kcoin'),sugar=()=>img('art/i_candy.webp','kcoin');
 const svg=(cls,html)=>{const s=document.createElement('span');s.className=cls;s.innerHTML=html;return s};
 const BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
@@ -14,7 +14,7 @@ const TABS=[['mine',tr('캐릭터')],['kart',tr('카트')],['earn',tr('스킨 �
 const night=(t=new Date().getHours())=>t<6||t>=19;
 // trial: 시험 계정이면 저장소, 아니면 null. 별사탕 상점 미리보기가 나온다
 // go: 게임, 한입타운, 친구 탭으로 보낸다. guest: 로그인하지 않았으면 로그인 창을 여는 함수, 아니면 null
-export function createCloset({quests=()=>{},skins,store,karted=()=>{},trial=()=>null,go,guest,closed=()=>{}}){
+export function createCloset({quests=()=>{},attend=()=>{},skins,store,karted=()=>{},trial=()=>null,go,guest,closed=()=>{}}){
   let el=null,from=null,off=null,page='mine',char='',only='',star=null,shut=null;
   const close=()=>{if(!el)return;shut=null;star=null;off.abort();el.remove();el=null;if(from?.isConnected)from.focus({preventScroll:true});closed()};
   const back=()=>{if(shut)return shut();if(page=='candy'){page='shop';draw();return el.querySelector('.kpre')?.focus({preventScroll:true})}if(page=='dex'){page='mine';draw();return el.querySelector('.kdex').focus({preventScroll:true})}close()};
@@ -45,12 +45,9 @@ export function createCloset({quests=()=>{},skins,store,karted=()=>{},trial=()=>
       const suit=btn('cmini',()=>{char=my.who;page='mine';draw();el.querySelector('[data-k=mine]').focus({preventScroll:true})},tr`${who[1]} 스킨 갈아입기`);suit.dataset.k='suit';
       c.append(stage,h('div','kname',h('b','',r.name),h('p','',`${skin(dressed(my.who,store)).name}, ${r.tip}`),suit),row,card(tr('카트'),tr('한입 카트에서 타요'),grid,stat),card(tr('색'),'',dots));center();
       import('./chars.js').then(m=>{if(cv.isConnected){star=m.actor(cv,'kart');star.hop(.6);still.classList.add('off')}}).catch(e=>{console.warn('closet',e);cv.remove();still.classList.remove('off')});cv.onclick=()=>star?.poke()},
-    earn(c){const n=skins.stamps,can=skins.stampable,prize=SKINS.find(x=>wayOf(x)=='stamp'),days=h('div','kdays');
-      for(let i=1;i<=STAMPS;i++)days.append(h('span',i<=n?'done':i==n+1&&can?'now':'',i==STAMPS&&prize?pic(prize.id):coin(),i<=n?tr('받음'):i==n+1&&can?tr('오늘'):tr`${i}일`));
-      const b=btn('cgo',()=>{const r=skins.stamp();if(!r)return;if(r.skin)won(skin(r.skin));else{draw(true);const s=el.querySelector('.kstamp');s.textContent=tr`도장을 찍고 동전 ${r.coin}개를 받았어요!`}},can?tr('오늘 도장 찍기'):n>=STAMPS?tr('도장을 모두 모았어요'):tr('내일 또 찍어요'));b.disabled=!can;b.dataset.k='stamp';const say=h('p','cnote kstamp',n>=STAMPS?'':tr('하루를 빠져도 도장은 사라지지 않아요.'));say.setAttribute('role','status');
-      c.append(card(tr('출석 도장'),prize&&tr`${STAMPS}번 찍으면 ${prize.name}`,days,say,b));
-      const l=SKINS.filter(x=>['best','count'].includes(wayOf(x))).sort((a,b)=>skins.has(a.id)-skins.has(b.id)||skins.ready(b)-skins.ready(a)),list=card(tr('도전하고 스킨 받기'),'');
-      for(const x of l){const p=skins.progress(x),r=h('div','kquest'),face=btn('',()=>about(x),pic(x.id));face.setAttribute('aria-label',tr`${x.name} 설명 보기`);face.dataset.k='q-'+x.id;r.append(face,h('span','',h('b','',howOf(x)),h('small','',x.name),bar(p)),skins.has(x.id)?h('em','',tr('받았어요')):skins.ready(x)?btn('kget',()=>take(x),tr('받기')):h('em','',`${num(p[0])} / ${num(p[1])}`));list.append(r)}c.append(list)},
+    earn(c){const today=skins.stampable&&btn('cmini',()=>{close();attend()},tr('오늘 출석하기'));if(today)today.dataset.k='attend';
+      const l=SKINS.filter(x=>['best','count','stamp'].includes(wayOf(x))).sort((a,b)=>skins.has(a.id)-skins.has(b.id)||skins.ready(b)-skins.ready(a)),list=card(tr('도전하고 스킨 받기'),''),of=x=>h('em','',`${num(skins.progress(x)[0])} / ${num(skins.progress(x)[1])}`);
+      for(const x of l){const p=skins.progress(x),r=h('div','kquest'),face=btn('',()=>about(x),pic(x.id));face.setAttribute('aria-label',tr`${x.name} 설명 보기`);face.dataset.k='q-'+x.id;r.append(face,h('span','',h('b','',howOf(x)),h('small','',x.name),bar(p)),skins.has(x.id)?h('em','',tr('받았어요')):skins.ready(x)?btn('kget',()=>take(x),tr('받기')):wayOf(x)=='stamp'&&today?h('div','qside',of(x),today):of(x));list.append(r)}c.append(list)},
     shop(c){const sell=(x,label,f)=>{const got=skins.has(x.id),face=btn('kface',()=>about(x),pic(x.id),h('b','',x.name));face.setAttribute('aria-label',tr`${x.name} 설명 보기`);face.dataset.k='s-'+x.id;const b=btn('kbuy '+wayOf(x),f,...got?[tr('갖고 있어요')]:label);b.disabled=got;b.dataset.k='b-'+x.id;return h('div','kgood',face,b)},of=w=>SKINS.filter(x=>wayOf(x)==w),grid=l=>h('div','kgoods',...l);
       if(trial()){const b=btn('kpre',()=>{page='candy';draw();el.querySelector('.cback').focus({preventScroll:true})},sugar(),h('span','',h('b','',tr('별사탕 상점 미리보기')),h('small','',tr('시험 계정에만 보여요'))));b.dataset.k='candy';c.append(b)}
       const coins=of('coin'),free=of('free'),paid=of('paid'),err=h('p','cerr');err.setAttribute('role','alert');err.dataset.err='';
@@ -84,7 +81,7 @@ export function createCloset({quests=()=>{},skins,store,karted=()=>{},trial=()=>
       const err=h('p','cerr'),one=(t,f)=>btn('kb1 one',f,t),v=x.get;err.setAttribute('role','alert');
       if(skins.ready(x)||w=='free')c.append(one(tr('받기'),()=>take(x)));
       else if(w=='coin')c.append(err,one(tr`동전 ${num(v.coin)}개로 사기`,()=>take(x,err)));
-      else if(w=='stamp')c.append(one(tr('출석 도장 찍으러 가기'),()=>{shut();page='earn';draw()}));
+      else if(w=='stamp')c.append(one(tr('출석체크 하러 가기'),()=>{close();attend()}));
       else if(w=='month'||w=='invite')c.append(one(tr('퀘스트 보러 가기'),()=>{close();quests()}));
       else if(w=='paid'){const b=one(tr('곧 살 수 있어요'),()=>{});b.disabled=true;c.append(b)}
       else{const to=w=='best'?v.best[0]:v.count[0],[t,at]=to=='reap'?[tr('한입타운으로 가기'),'farm']:to=='multi'?[tr('친구와 함께 하기'),'multi']:[tr('게임하러 가기'),to];c.append(one(t,()=>leave(at)))}})}

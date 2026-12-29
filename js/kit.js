@@ -4,7 +4,7 @@ import * as T from '../vendor/three.module.min.js';
 import {tutorial,firstTime} from './tutorial.js';
 import {createRivals} from './rival.js';
 import {cheer} from './cheer.js';
-import {rules,bestKey,titleOf} from './rules.js';
+import {rules,soloRules,climb,bestKey,titleOf} from './rules.js';
 import {createLook,createQuality,wants} from './look.js';
 import {createBadges} from './badge.js';
 import {createItems} from './items.js';
@@ -28,7 +28,7 @@ const HTML=`<canvas id="cv"></canvas>
 export function multiUI(root,back,leave){const q=s=>root.querySelector(s);root.classList.add('multi');q('#start').remove();q('#pausebox h2').textContent=tr('게임은 계속되고 있어요');q('#pausebox .sub').innerHTML=`<button data-out>${tr('방 나가기')}</button>`;q('#over .card>p').textContent=tr('함께 한 결과');q('#again').textContent=tr('대기실로');q('#over .sub').innerHTML=`<button data-out>${tr('방 나가기')}</button>`;
  q('#again').onclick=back;root.querySelectorAll('[data-out]').forEach(b=>b.onclick=leave);q('#pause').setAttribute('aria-label',tr('메뉴'));q('#pause').onclick=()=>q('#pausebox').hidden=false;q('#resume').onclick=()=>q('#pausebox').hidden=true}
 export function createGame(root,{home,store,rank,match,back,leave},def,build){
-const MODES=rules(def.id),MP=match?.(def.multi);if(MP&&def.multi.free)def={...def,lives:0}; // free: 함께 할 때는 목숨 없이 끝까지 한다
+const MP=match?.(def.multi),MODES=MP?rules(def.id):soloRules(def.id),ONE=!!MODES.one;if(MP&&def.multi.free)def={...def,lives:0}; // free: 함께 할 때는 목숨 없이 끝까지 한다
 root.innerHTML=HTML;root.dataset.game=def.id;root.style.background=def.bg;
 root.querySelector('h1').textContent=def.title;root.querySelector('h1').style.fontSize=`min(${Math.floor(94/def.title.length)}vw,${def.title.length>6?76:92}px)`;$('cv').setAttribute('aria-label',tr`${def.title} 게임 화면`);
 root.querySelector('.how').innerHTML=def.how.map(()=>'<p></p>').join('');[...root.querySelectorAll('.how p')].forEach((p,i)=>p.textContent=def.how[i]);
@@ -72,7 +72,7 @@ const sfx={good(){tone(660,660,.09,.28,'triangle');tone(990,990,.16,.28,'triangl
 // ---- 상태
 let mt=null,tut=null,shown='',last=0,held='play',endT=0;
 const G={mp:MP,look:L,lift:0,badge:createBadges(def.id),out:false,rand:MP?MP.rand:Math.random,fork:k=>MP?MP.fork(k):Math.random,label(s){const b=$('jump');if(b&&b.textContent!=s)b.textContent=s},rnd:(a,b)=>a+G.rand()*(b-a),rivals:null,ghosts(make,size){if(MP)G.rivals=createRivals(S,MP,make,size)},T,S,R,cam,sun,hemi,mat,glow,add,group,box,cyl,sph,rbox,tex,tiles,face,plate,spray,tone,hiss,sfx,calm,
- mode:'menu',clock:0,t:0,score:0,lives:def.lives||0,D:MODES.easy,ax:0,az:0,mx:0,hold:false,tut:false,failed:false,wide:1,tall:false,shake:0,snap:true,
+ mode:'menu',clock:0,t:0,score:0,lives:def.lives||0,D:MODES.one||MODES.easy,ax:0,az:0,mx:0,hold:false,tut:false,failed:false,wide:1,tall:false,shake:0,snap:true,
  say(s){const m=$('msg');m.textContent=s;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')},
  // 목숨을 잃는다. 튜토리얼에서는 실패 표시만 한다. 게임이 끝나면 true
  hurt(msg,all){if(G.out)return true;G.shake=.5;sfx.bad();if(G.tut){G.failed=true;return false}G.lives=all?0:G.lives-1;hud();const l=$('lives');l.classList.remove('hit');void l.offsetWidth;l.classList.add('hit');if(G.lives<=0){G.end();return true}G.say(msg);return false},
@@ -80,20 +80,22 @@ const G={mp:MP,look:L,lift:0,badge:createBadges(def.id),out:false,rand:MP?MP.ran
  extra(h){if($('extra').innerHTML!==h)$('extra').innerHTML=h}};
 const g=build(G);
 G.items=createItems({id:def.id,mp:MP,hooks:g.items||{},ui:itemUI(root,store,def.id,{say:s=>G.say(s),sound:k=>sfx[k]?.()})});
-const bid=()=>g.rankId?.()||def.id,bk=()=>bestKey(bid(),dk);let dk=MODES[store.get('mode-'+def.id)]?store.get('mode-'+def.id):'easy';
+const bid=()=>g.rankId?.()||def.id,bk=()=>bestKey(bid(),dk);let dk=MODES[store.get('mode-'+def.id)]?store.get('mode-'+def.id):Object.keys(MODES)[0];
+// 난이도를 고르지 않는 게임은 하는 만큼 저절로 어려워진다. far: 그 게임이 얼마나 왔는지(0~1)
+let steep=0;const rise=p=>{p=Math.round(cl(p,0,1)*100)/100;if(p!=steep){steep=p;G.D=climb(def.id,p)}};
 // 함께 하기에서 내 판이 끝났다. 화면은 앞선 친구를 따라간다
 G.bow=bow;function bow(msg){if(G.out)return;G.out=true;G.items.out();MP.finish(G.score,G.t);G.say(msg)}
-function hud(){$('score').textContent=Math.floor(G.score).toLocaleString();$('clock').textContent=MP?g.clock?g.clock():tr`${G.out?tr('구경 중, '):''}남은 시간 ${mmss(Math.ceil(MP.left()))}`:G.D.n+' '+(g.status?.()??mmss(G.t));const k=G.lives+'';if(def.lives&&shown!==k){shown=k;$('lives').innerHTML=[...Array(def.lives)].map((_,i)=>`<i style="--a:${def.life[0]};--b:${def.life[1]};--r:${def.life[2]}"${i<G.lives?'':' class="off"'}></i>`).join('');$('lives').setAttribute('aria-label',tr`남은 목숨 ${G.lives}개`)}}
+function hud(){$('score').textContent=Math.floor(G.score).toLocaleString();$('clock').textContent=MP?g.clock?g.clock():tr`${G.out?tr('구경 중, '):''}남은 시간 ${mmss(Math.ceil(MP.left()))}`:(G.D.n+' '+(g.status?.()??mmss(G.t))).trim();const k=G.lives+'';if(def.lives&&shown!==k){shown=k;$('lives').innerHTML=[...Array(def.lives)].map((_,i)=>`<i style="--a:${def.life[0]};--b:${def.life[1]};--r:${def.life[2]}"${i<G.lives?'':' class="off"'}></i>`).join('');$('lives').setAttribute('aria-label',tr`남은 목숨 ${G.lives}개`)}}
 function drop(){keys.clear();G.ax=G.az=G.mx=0;G.hold=false;jid=null;jx=jz=0;rest()}
 // 조이스틱을 제자리로. fixed인 게임은 늘 같은 자리에 보이고, 아니면 숨긴다
 function rest(){$('stick').hidden=!def.fixed;$('knob').style.transform=''}
 function show(m){G.mode=m;music.level(m=='play'?1:m=='pause'?.3:.7);if(m!='play')music.drive(1);if(!MP)$('start').hidden=m!='menu';$('hud').hidden=m!='play';$('pausebox').hidden=m!='pause';$('over').hidden=m!='over';if($('tut'))$('tut').hidden=m!='play';drop()}
-function clear(){tut?.close();tut=null;G.tut=G.failed=false;G.t=G.score=0;G.lives=def.lives||0;G.shake=0;G.snap=true;endT=0;cs.forEach((o,i)=>{o.l=0;cr.setMatrixAt(i,M.makeScale(0,0,0))});G.items.reset(G.D);g.reset()}
+function clear(){tut?.close();tut=null;G.tut=G.failed=false;G.t=G.score=0;G.lives=def.lives||0;G.shake=0;G.snap=true;endT=0;if(ONE)rise(0);cs.forEach((o,i)=>{o.l=0;cr.setMatrixAt(i,M.makeScale(0,0,0))});G.items.reset(G.D);g.reset()}
 function play(){audio();clear();show('play');hud();if(!def.opening)G.say(tr('시작!'));document.activeElement?.blur()}
 function learn(){audio();clear();G.tut=true;show('play');hud();const touch=matchMedia('(pointer:coarse)').matches;document.activeElement?.blur();tut=tutorial(root,store,def.id,g.tut.map(s=>({...s,text:touch?s.text.replace(/\(또는[^)]*\)/g,''):s.text,begin(){G.failed=false;s.begin?.call(this)}})),play)}
 const go=()=>firstTime(store,def.id)?learn():play();
-function finish(){if(MP){show('over');cheer(root,def.id,MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(G.score),b=+store.get(bk())||0,rec=s>b;if(rec){store.set(bk(),s);dispatchEvent(new CustomEvent('record',{detail:{id:def.id,mode:dk}}))}$('dish').textContent=titleOf(def.id,dk,def.ranks,s);$('final').textContent=s.toLocaleString();$('stats').textContent=`${G.D.n}, ${g.stat()}. `+(rec?tr('최고 기록!'):tr`최고 ${b.toLocaleString()}점`);rank.show($('rank'),bid(),dk,s);root.classList.toggle('record',rec);show('over');cheer(root,def.id,{party:rec});$('again').focus({preventScroll:true})}
-function pick(k){dk=k;G.D={k,...MODES[k]};store.set('mode-'+def.id,k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=+store.get(bk())||0;$('dtext').textContent=G.D.d+(b?tr` 최고 ${b.toLocaleString()}점`:'');g.tuned?.()}
+function finish(){if(MP){show('over');cheer(root,def.id,MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(G.score),b=+store.get(bk())||0,rec=s>b;if(rec){store.set(bk(),s);dispatchEvent(new CustomEvent('record',{detail:{id:def.id,mode:dk}}))}$('dish').textContent=titleOf(def.id,dk,def.ranks,s);$('final').textContent=s.toLocaleString();$('stats').textContent=`${G.D.n?G.D.n+', ':''}${g.stat()}. `+(rec?tr('최고 기록!'):tr`최고 ${b.toLocaleString()}점`);rank.show($('rank'),bid(),dk,s);root.classList.toggle('record',rec);show('over');cheer(root,def.id,{party:rec});$('again').focus({preventScroll:true})}
+function pick(k){if(!MODES[k])k='one';dk=k;G.D={k,...MODES[k]};store.set('mode-'+def.id,k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=+store.get(bk())||0;$('dtext').textContent=G.D.d+(b?tr` 최고 ${b.toLocaleString()}점`:'');g.tuned?.()}
 function menu(){clear();show('menu');pick(dk)}
 // ---- 입력
 const keys=new Set();let jid=null,ox=0,oy=0,px=0,jx=0,jz=0;
@@ -109,14 +111,14 @@ on('pointermove',e=>{if(e.pointerId!==jid)return;if(live())g.move?.(e);G.mx+=(e.
 function push(e){let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),k=l>48?48/l:1;if(def.follow&&l>48){ox+=x*(1-k);oy+=y*(1-k);if(!def.fixed){$('stick').style.left=ox+'px';$('stick').style.top=oy+'px'}}x*=k;y*=k;jx=l<7?0:x/48;jz=l<7?0:y/48;$('knob').style.transform=`translate(${x}px,${y}px)`}
 for(const n of['pointerup','pointercancel'])on(n,e=>{if(e.pointerId===jid){g.up?.(e);jid=null;jx=jz=0;G.hold=false;rest()}});if(def.fixed)$('stick').classList.add('fixed');
 if(MP)multiUI(root,back,leave);attachGuide(root,def.id,!!MP);if(!MP){$('play').onclick=$('again').onclick=go;$('lesson').onclick=learn;$('pause').onclick=pause;$('resume').onclick=()=>{audio();show('play')};
-$('diff').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');$('diff').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
+$('diff').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');if(ONE){$('diff').hidden=true;$('over').querySelector('[data-menu]').textContent=tr('처음으로')}$('diff').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
 root.querySelectorAll('[data-menu]').forEach(b=>b.onclick=menu);root.querySelectorAll('[data-home],#back').forEach(b=>b.onclick=()=>b.id=='back'&&g.stepBack?.()||home())}
 const wave=()=>$('wave').setAttribute('d',muted?'M17 9l5 6M22 9l-5 6':'M17 9q2 3 0 6M20 7q3 5 0 10');wave();
 $('mute').onclick=()=>{muted=!muted;store.set('tofu-mute',muted?1:0);music.refresh();if(master)master.gain.value=muted?0:.5;wave();$('mute').blur()};
 // ---- 반복
 function step(dt){G.clock+=dt;
  if(G.mode=='play'){const k=(...c)=>c.some(x=>keys.has(x))?1:0;let x=jx+k('ArrowRight','KeyD')-k('ArrowLeft','KeyA'),z=jz+k('ArrowDown','KeyS')-k('ArrowUp','KeyW');const l=Math.max(1,Math.hypot(x,z));G.ax=x/l;G.az=z/l;
-  if(!G.tut){G.t+=dt;const[fast=1,hot=false]=g.tempo?.()||[];music.drive((1+Math.min(.22,G.t*.0018))*fast,hot);G.items.step(dt)}g.step(dt);if(G.tut)tut?.step(dt)}
+  if(!G.tut){G.t+=dt;if(ONE)rise(g.far?.()??G.t/80);const[fast=1,hot=false]=g.tempo?.()||[];music.drive((1+Math.min(.22,G.t*.0018))*fast,hot);G.items.step(dt)}g.step(dt);if(G.tut)tut?.step(dt)}
  else if(G.mode=='menu')g.idle?.(dt);
  else if(G.mode=='end'||G.mode=='over'){endT+=dt;g.ending(endT,dt);if(G.mode=='end'&&endT>=def.endLen)finish()}
  crumbs(dt)}

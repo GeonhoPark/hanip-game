@@ -1,10 +1,10 @@
 // 전체 순위 화면. 게임과 난이도를 골라 모든 사람의 순위를 끝까지 내려 볼 수 있다. 기록은 rank.js에서 가져온다.
 import {tr} from './lang.js';
-import {MODES} from './rules.js';
+import {MODES,modesOf,modeName,single} from './rules.js';
 import {boardsOf} from './games.js';
 import {CHARS,skin,artOf} from './skins.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-const modeOf=(store,id)=>{const m=store.get(id=='tofu'?'tofu-mode':'mode-'+id);return MODES[m]?m:'easy'};
+const modeOf=(store,id)=>{const m=store.get(id=='tofu'?'tofu-mode':'mode-'+id);return modesOf(id).includes(m)?m:modesOf(id)[0]};
 export function createRanking({store,rank,games,faces=null}){
   return function open(id,mode=modeOf(store,id)){
     document.getElementById('ranking')?.remove();const from=document.activeElement,off=new AbortController();
@@ -19,7 +19,7 @@ export function createRanking({store,rank,games,faces=null}){
     function add(rows){for(const r of rows){count++;if(r.score!==prev){place=count;prev=r.score}const li=h('li',r.me?'me':'');const at=place,who=h('span');if(faces&&r.id){const b=h('button','rknick',r.nick);b.type='button';b.setAttribute('aria-label',tr`${r.nick} 님의 대표 캐릭터 보기`);b.onclick=()=>meet(r,at,b);who.append(b)}else who.textContent=r.nick;li.append(h('b','p'+place,place.toLocaleString()),who,h('i','',r.score.toLocaleString()));ol.append(li)}}
     // 그 사람의 대표 캐릭터를 입은 스킨 그대로 보여준다
     let leave=null;async function meet(r,at,b){leave?.();const w=h('div','rkwho'),k=h('div','rkcard'),stage=h('div','rkstage'),pic=h('img'),cv=h('canvas'),name=h('p','rkskin',tr('불러오는 중')),q=h('button','go',tr('좋아요'));w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',tr`${r.nick} 님의 대표 캐릭터`);name.setAttribute('role','status');q.type='button';pic.alt='';pic.hidden=true;stage.append(pic);
-      leave=()=>{leave=null;w.remove();c.inert=false;b.isConnected?b.focus({preventScroll:true}):x.focus({preventScroll:true})};q.onclick=leave;w.onclick=e=>e.target==w&&leave();k.append(stage,h('h3','',r.nick),name,h('p','rkspot',tr`${h2.textContent}${(g=>g.ways?at(g).map(x=>' '+x[1]).join(''):'')(games.find(own))} ${MODES[mode].n} ${at.toLocaleString()}위, ${r.score.toLocaleString()}점`),q);w.append(k);c.inert=true;el.append(w);q.focus({preventScroll:true});
+      leave=()=>{leave=null;w.remove();c.inert=false;b.isConnected?b.focus({preventScroll:true}):x.focus({preventScroll:true})};q.onclick=leave;w.onclick=e=>e.target==w&&leave();k.append(stage,h('h3','',r.nick),name,h('p','rkspot',tr`${h2.textContent}${(g=>g.ways?at(g).map(x=>' '+x[1]).join(''):'')(games.find(own))} ${modeName(mode)} ${at.toLocaleString()}위, ${r.score.toLocaleString()}점`.replace(/ {2,}/g,' ')),q);w.append(k);c.inert=true;el.append(w);q.focus({preventScroll:true});
       let f;try{f=await faces.of(r.id)}catch(e){console.warn(e);if(w.isConnected)name.textContent=tr('대표 캐릭터를 불러오지 못했어요');return}if(!w.isConnected)return;
       name.textContent=f in CHARS?CHARS[f]:skin(f).name;pic.src=artOf(f);pic.hidden=false;try{const m=await import('./chars.js');if(!w.isConnected)return;stage.append(cv);const a=m.actor(cv,f,'happy');pic.remove();a.hop();cv.onclick=()=>a.poke()}catch(e){console.warn('rank face',e);cv.remove()}}
     async function more(){if(busy||!view||view.done)return;busy=true;const my=run,v=view;foot.textContent=tr('불러오는 중');
@@ -27,7 +27,7 @@ export function createRanking({store,rank,games,faces=null}){
       catch(e){console.warn(e);if(my==run)retry(tr('순위를 더 불러오지 못했어요 '))}
       finally{if(my==run){busy=false;if(!view.done&&!foot.firstElementChild)near()}}}
     const near=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<300)more()};
-    async function load(){leave?.();const my=++run;view=null;busy=false;place=count=0;prev=null;ol.replaceChildren();box.scrollTop=0;const g=games.find(own);ws.hidden=ps.hidden=!g.ways;const row=(box,l,on,to)=>box.replaceChildren(...l.map(x=>{const b=h('button','',x[1]);b.type='button';b.setAttribute('aria-pressed',x==on);b.onclick=()=>{if(x==on)return;id=to(x);load()};return b}));if(g.ways){const[w,m]=at(g);row(ws,g.ways,w,x=>x[0]+m[0]);row(ps,g.maps,m,x=>w[0]+x[0]);/* 좁은 화면에서는 옆으로 밀어 본다. 고른 맵이 가운데에 온다 */const b=ps.querySelector('[aria-pressed=true]');ps.scrollLeft=b.offsetLeft-ps.offsetLeft-(ps.clientWidth-b.offsetWidth)/2}
+    async function load(){leave?.();const my=++run;view=null;busy=false;place=count=0;prev=null;ol.replaceChildren();box.scrollTop=0;const g=games.find(own);ws.hidden=ps.hidden=!g.ways;ms.hidden=single(g.id);const row=(box,l,on,to)=>box.replaceChildren(...l.map(x=>{const b=h('button','',x[1]);b.type='button';b.setAttribute('aria-pressed',x==on);b.onclick=()=>{if(x==on)return;id=to(x);load()};return b}));if(g.ways){const[w,m]=at(g);row(ws,g.ways,w,x=>x[0]+m[0]);row(ps,g.maps,m,x=>w[0]+x[0]);/* 좁은 화면에서는 옆으로 밀어 본다. 고른 맵이 가운데에 온다 */const b=ps.querySelector('[aria-pressed=true]');ps.scrollLeft=b.offsetLeft-ps.offsetLeft-(ps.clientWidth-b.offsetWidth)/2}
       h2.textContent=g.title;face.src=g.face;[...gs.children].forEach((b,i)=>{const on=own(games[i]);b.setAttribute('aria-pressed',on);if(on)gs.scrollLeft=b.offsetLeft-gs.offsetLeft-gs.clientWidth/2+26});[...ms.children].forEach((b,i)=>b.setAttribute('aria-pressed',Object.keys(MODES)[i]==mode));
       me.textContent=tr('순위 확인 중');foot.textContent='';
       try{const v=await rank.browse(id,mode);if(my!=run)return;view=v;

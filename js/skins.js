@@ -2,19 +2,21 @@
 // 새 스킨은 SKINS에 한 줄, dress.js에 모습 하나를 더하고 tests에서 `node mock/art.js s_`로 그림을 만든다. 이름은 <캐릭터>_<이름>, 영어 소문자
 import {tr} from './lang.js';
 import {createPlan} from './farm/plan.js';
-import {bestKey,MODES} from './rules.js';
+import {bestKey,modeName,single} from './rules.js';
 import {dayOf} from './farm/sea.js';
 import {PRIZE} from './quests.js';
 // 별사탕(candy.js)으로 팔 스킨과 값(별사탕 수). 지금은 시험 기간이라 모두 무료다. 있던 스킨도 여기에 적으면 유료로 바뀌고, 그전에 얻은 사람은 그대로 가진다.
 // 예) {tofu_king:20}. firestore.rules의 paid에도 똑같이 적어 게시해야 한다 (tests/skins.mjs가 확인). 결제가 이어지기 전에는 살 수 없다고 나온다
 export const PAID={};
 export const CHARS={tofu:tr('두부'),mandu:tr('만두'),chef:tr('셰프 두부'),pang:tr('도시락'),tok:tr('주먹밥'),kimbap:tr('김밥'),pancake:tr('팬케이크'),shrimp:tr('새우'),fridge:tr('푸딩')};
-export const STAMPS=7,TIP=10;
+// 출석체크: 일곱 칸을 되풀이한다. 칸마다 받는 동전이고, BIG번째마다 큰 선물이다
+export const STAMPS=7,BIG=28,DAILY=[30,40,50,60,80,100,200],GRAND=500;
+export const payOf=n=>n%BIG?DAILY[(n-1)%STAMPS]:GRAND;
 const base={tofu:tr('말랑말랑하고 잘 웃어요. 칼 소리가 나면 제일 먼저 달아나요.'),mandu:tr('속이 꽉 찬 만두예요. 통통 튀는 배로 누구든 밀어내요.'),chef:tr('두부인데 셰프예요. 모자가 구겨지는 것을 가장 싫어해요.'),pang:tr('칸마다 맛있는 것이 가득해요. 뚜껑은 늘 어디 있는지 몰라요.'),tok:tr('김 띠를 두른 동글동글 주먹밥이에요. 깨를 솔솔 뿌렸어요.'),kimbap:tr('구르는 것이 제일 빨라요. 속 재료를 자랑하고 다녀요.'),pancake:tr('폭신폭신 네 장을 쌓았어요. 버터가 미끄러질까 늘 조심해요.'),shrimp:tr('튀김옷이 바삭해요. 뜨거운 것은 여전히 무서워해요.'),fridge:tr('찰랑찰랑 커스터드 푸딩이에요. 셰프가 돌아보면 얼음이 돼요.')};
 const s=(id,name,short,text,get)=>({id,char:id.split('_')[0],name,short,text,get});
-// get: 얻는 방법. stamp 출석 도장, best [게임, 난이도, 점수], count [세는 것, 몇 번], coin 한입타운 동전, free 상점에서 무료, month 그달의 퀘스트 선물(1~12월), invite 친구를 몇 명 초대하면 받는 히든 스킨(얻기 전에는 ???로 보인다)
+// get: 얻는 방법. stamp 출석체크 횟수, best [게임, 난이도, 점수], count [세는 것, 몇 번], coin 한입타운 동전, free 상점에서 무료, month 그달의 퀘스트 선물(1~12월), invite 친구를 몇 명 초대하면 받는 히든 스킨(얻기 전에는 ???로 보인다)
 export const SKINS=[
-  s('tofu_bee',tr('꿀벌 두부'),tr('꿀벌'),tr('꿀을 너무 좋아해서 꿀벌이 된 두부예요. 날개는 있지만 아직 날지는 못해요.'),{best:['tofu','normal',800]}),
+  s('tofu_bee',tr('꿀벌 두부'),tr('꿀벌'),tr('꿀을 너무 좋아해서 꿀벌이 된 두부예요. 날개는 있지만 아직 날지는 못해요.'),{best:['tofu','one',800]}),
   s('tofu_sleep',tr('잠꾸러기 두부'),tr('잠꾸러기'),tr('잠자는 모자를 벗은 적이 없어요. 칼 소리에도 하품부터 해요.'),{stamp:STAMPS}),
   s('tofu_bean',tr('검은콩 두부'),tr('검은콩'),tr('검은콩으로 만든 고소한 두부예요. 밭에서 갓 돋은 새싹이 자랑이에요.'),{count:['reap',20]}),
   s('tofu_straw',tr('딸기우유 두부'),tr('딸기우유'),tr('딸기우유에 퐁당 빠졌다 나왔어요. 가까이 가면 달콤한 냄새가 나요.'),{coin:800}),
@@ -43,12 +45,12 @@ export const artOf=id=>`art/${id.includes('_')?'s':'f'}_${id}.webp`;
 export const wayOf=(x,paid=PAID)=>own(paid,x.id)?'paid':Object.keys(x.get)[0];
 const TITLE={tofu:tr('두부 살려!'),mandu:tr('만두 밀치기')};
 // 얻는 방법을 적은 글
-export function howOf(x,paid=PAID){const w=wayOf(x,paid),v=x.get[w],n=(+v||0).toLocaleString();return w=='paid'?tr`상점에서 별사탕 ${paid[x.id].toLocaleString()}개`:w=='base'?tr('처음부터 함께해요'):w=='stamp'?tr`출석 도장 ${v}번 찍기`:w=='best'?tr`${TITLE[v[0]]} ${MODES[v[1]].n}에서 ${v[2].toLocaleString()}점 넘기`:w=='coin'?tr`상점에서 한입타운 동전 ${n}개`:w=='free'?tr('상점에서 무료로 받기'):w=='month'?tr`${v}월 퀘스트 도장 모으기`:w=='invite'?tr`친구 ${v}명 초대하기`:v[0]=='reap'?tr`한입타운에서 작물 ${v[1]}개 거두기`:v[0]=='multi'?tr`친구와 함께 하기 ${v[1]}판`:tr`${TITLE[v[0]]} ${v[1]}판 하기`}
+export function howOf(x,paid=PAID){const w=wayOf(x,paid),v=x.get[w],n=(+v||0).toLocaleString();return w=='paid'?tr`상점에서 별사탕 ${paid[x.id].toLocaleString()}개`:w=='base'?tr('처음부터 함께해요'):w=='stamp'?tr`출석체크 ${v}번 하기`:w=='best'?single(v[0])?tr`${TITLE[v[0]]} ${v[2].toLocaleString()}점 넘기`:tr`${TITLE[v[0]]} ${modeName(v[1])}에서 ${v[2].toLocaleString()}점 넘기`:w=='coin'?tr`상점에서 한입타운 동전 ${n}개`:w=='free'?tr('상점에서 무료로 받기'):w=='month'?tr`${v}월 퀘스트 도장 모으기`:w=='invite'?tr`친구 ${v}명 초대하기`:v[0]=='reap'?tr`한입타운에서 작물 ${v[1]}개 거두기`:v[0]=='multi'?tr`친구와 함께 하기 ${v[1]}판`:tr`${TITLE[v[0]]} ${v[1]}판 하기`}
 
-// ---- 저장: {own: {스킨: 얻은 날}, wear: {캐릭터: 스킨}, rep: 대표 캐릭터, at: 옷이나 대표를 바꾼 시각, n: {세는 것: 횟수}, stamp: [도장 수, 마지막 날]}
+// ---- 저장: {own: {스킨: 얻은 날}, wear: {캐릭터: 스킨}, rep: 대표 캐릭터, at: 옷이나 대표를 바꾼 시각, n: {세는 것: 횟수}, stamp: [지금까지 출석한 수, 마지막 날]}
 const KEY='skins',int=(v,b=1e9)=>Number.isInteger(v)&&v>0?Math.min(v,b):0,obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{};
 // 망가진 것은 버린다. 모르는 스킨은 새 버전에서 얻은 것일 수 있어서 남겨 둔다
-export function clean(d){d=obj(d);const r={own:{},wear:{},rep:own(CHARS,d.rep)?d.rep:'',at:int(d.at,9e15),n:{},stamp:[int(d.stamp?.[0],STAMPS),int(d.stamp?.[1])]};
+export function clean(d){d=obj(d);const r={own:{},wear:{},rep:own(CHARS,d.rep)?d.rep:'',at:int(d.at,9e15),n:{},stamp:[int(d.stamp?.[0],99999),int(d.stamp?.[1])]};
   for(const[k,v]of Object.entries(obj(d.own)))if(/^[a-z]{2,10}_[a-z]{2,10}$/.test(k)&&int(v))r.own[k]=int(v);for(const[k,v]of Object.entries(obj(d.n)))if(/^[a-z]{2,10}$/.test(k)&&int(v))r.n[k]=int(v,99999);
   for(const[k,v]of Object.entries(obj(d.wear)))if(own(CHARS,k)&&typeof v=='string'&&v.startsWith(k+'_')&&r.own[v])r.wear[k]=v;return r}
 // 두 휴대폰의 것을 합친다. 얻은 것은 모두 갖고, 옷과 대표는 나중에 바꾼 쪽을 따른다
@@ -72,10 +74,10 @@ export function createSkins({store,account=null,wore=()=>{},clock=()=>account?.n
   const put=d=>{store.set(KEY,text(d));dirty=true;clearTimeout(timer);if(account?.user)timer=setTimeout(soon,2000);changed()},soon=()=>sync().catch(e=>{console.warn('skins',e.message);clearTimeout(timer);timer=setTimeout(soon,30000)});
   const has=(id,d=get())=>!!skin(id)&&(!id.includes('_')||!!d.own[id]);
   // 지금까지 한 만큼 [한 것, 해야 할 것]
-  const progress=(x,d=get())=>{const w=wayOf(x,paid),v=x.get[w];if(w=='stamp')return[d.stamp[0],v];if(w=='count')return[Math.min(v[1],d.n[v[0]]||0),v[1]];if(w=='best')return[Math.min(v[2],Math.floor(+store.get(bestKey(v[0],v[1]))||0)),v[2]];return null};
+  const progress=(x,d=get())=>{const w=wayOf(x,paid),v=x.get[w];if(w=='stamp')return[Math.min(d.stamp[0],v),v];if(w=='count')return[Math.min(v[1],d.n[v[0]]||0),v[1]];if(w=='best')return[Math.min(v[2],Math.floor(+store.get(bestKey(v[0],v[1]))||0)),v[2]];return null};
   const ready=(x,d=get())=>{if(has(x.id,d))return false;const p=progress(x,d);return!!p&&p[0]>=p[1]},grant=(d,id)=>{d.own[id]=today()};
-  // 도장은 하루에 한 번. 하루를 빠져도 사라지지 않는다. 휴대폰 시계를 뒤로 돌려도 다시 찍을 수 없다
-  const stampable=(d=get())=>d.stamp[0]<STAMPS&&today()>d.stamp[1];
+  // 출석은 하루에 한 번. 하루를 빠져도 이어진다. 휴대폰 시계를 뒤로 돌려도 다시 찍을 수 없다
+  const stampable=(d=get())=>today()>d.stamp[1];
   // ---- 로그인한 사람의 스킨은 skins/<사용자>에 둔다
   const sync=()=>busy??=(async()=>{const uid=account?.user?.uid;if(!uid)return;const doc=`${account.root}/skins/${uid}`,gone=()=>account.user?.uid!=uid;
     for(let i=0;;i++){const r=(await account.api(account.root+':batchGet',{documents:[doc]}))[0];if(gone())return;const far=r.found?unpack(r.found.fields):null,mine=get(),d=far?merge(mine,far):mine;
@@ -97,10 +99,10 @@ export function createSkins({store,account=null,wore=()=>{},clock=()=>account?.n
     get worns(){return Object.values(get().wear).filter(known).join()},
     get stamps(){return get().stamp[0]},get stampable(){return stampable()},
     // 받을 것이 있는지. 홈의 스킨 단추에 빨간 점이 뜬다
-    get news(){const d=get();return stampable(d)||SKINS.some(x=>ready(x,d))},
+    get news(){const d=get();return SKINS.some(x=>ready(x,d))},
     tally(k,n=1){const d=get();d.n[k]=int((d.n[k]||0)+n,99999);put(d)},
-    // 도장을 찍는다. {coin} 또는 {skin}
-    stamp(){const d=get();if(!stampable(d))return null;d.stamp=[d.stamp[0]+1,today()];const x=d.stamp[0]>=STAMPS&&SKINS.find(x=>wayOf(x,paid)=='stamp'&&!has(x.id,d));if(x)grant(d,x.id);else createPlan(store,clock).earn(TIP);put(d);return x?{skin:x.id}:{coin:TIP}},
+    // 출석한다. 스킨은 스킨 얻기의 도전에서 따로 받는다
+    stamp(){const d=get();if(!stampable(d))return null;d.stamp=[d.stamp[0]+1,today()];const coin=payOf(d.stamp[0]);createPlan(store,clock).earn(coin);put(d);return{coin}},
     // 얻는다. 안 되면 까닭을 돌려준다
     take(id){const x=skin(id),d=get(),w=x&&wayOf(x,paid);if(!x||has(id,d))return tr('이미 갖고 있어요.');if(w=='paid')return tr('별사탕 결제는 아직 준비하고 있어요.');if(w=='coin'){const why=createPlan(store,clock,endless()).pay(x.get.coin);if(why)return why}else if(w!='free'&&!ready(x,d))return tr('아직 조건을 채우지 못했어요.');grant(d,id);put(d);return''},
     nameOf:id=>skin(id)?.name||'',

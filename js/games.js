@@ -2,15 +2,15 @@
 // kind: 게임 탭에서 고르는 종류. 새 종류를 적으면 버튼이 저절로 생긴다. duo: 친구와 하기 좋은 게임, fresh: 해보기 전까지 NEW를 붙일 새 게임, solo: 아직 혼자서만 하는 게임(친구 방의 게임 목록에 안 나온다), off: 잠시 숨긴 게임. 지우면 다시 나온다
 // colors: 하늘, 먼 언덕, 앞 언덕, 제목, 제목 그림자
 import {tr} from './lang.js';
-import {bestKey} from './rules.js';
+import {bestKey,modesOf,modeName} from './rules.js';
 // 게임 하나의 순위표들. 경주 방식과 맵이 여럿이면 방식+맵마다 따로다(kart, kartspeedice)
 export const boardsOf=g=>g.ways?g.maps.flatMap(m=>g.ways.map(w=>w[0]+m[0])):[g.id];
 // 순위표가 여럿인 게임은 그 가운데 가장 높은 점수
 const record=(id,more,s,k)=>Math.max(...boardsOf({id,...more}).map(b=>+s.get(bestKey(b,k))||0));
 const g=(id,kind,title,tag,colors,more)=>({id,kind,title,tag,colors,...more,face:`games/${id}/face.webp`,load:()=>import(`../games/${id}/game.js`),
   // 기록이 있는 가장 어려운 난이도
-  top:s=>[['Hard','hard'],['Normal','normal'],['Easy','easy']].map(([n,k])=>[n,record(id,more,s,k)]).find(x=>x[1]),
-  best:s=>[['Easy','easy'],['Normal','normal'],['Hard','hard']].map(([n,k])=>[n,record(id,more,s,k)]).filter(x=>x[1]).map(([n,v])=>`${n} ${v.toLocaleString()}`).join(', ')});
+  top:s=>modesOf(id).reverse().map(k=>[modeName(k),record(id,more,s,k)]).find(x=>x[1]),
+  best:s=>modesOf(id).map(k=>[modeName(k),record(id,more,s,k)]).filter(x=>x[1]).map(([n,v])=>`${n} ${v.toLocaleString()}`.trim()).join(', ')});
 // 숨긴 게임까지 모두. 기록과 순위, 관리자 화면은 이것을 쓴다. 게임 탭과 방의 게임 목록에 이 차례로 나온다
 export const all=[
   g('tofu',tr('피하기'),tr('두부 살려!'),tr('셰프의 칼질을 피해 버티기'),['#ff5a45','#ff7a5c','#ffb547','#e3301d','#a92a1b']),

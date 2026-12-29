@@ -4,7 +4,7 @@ import {inviteLink} from './site.js';
 import {openRoom,quickRoom,SEATS,CROWD} from './net.js';
 import {createMatch} from './match.js';
 import {createYard} from './yard.js';
-import {MODES} from './rules.js';
+import {MODES,single} from './rules.js';
 import {openGuide} from './guide.js';
 import {itemsOf} from './items.js';
 import {kartRow} from './kartparts.js';
@@ -83,10 +83,10 @@ export function createRoomUI({el,games,all,nick,face=()=>'',wear=()=>'',store,la
   function lobby(){const r=room,m=r.meta,ps=r.players,ids=Object.keys(ps),others=ids.filter(i=>ps[i].uid!=m.host),me=ps[r.slot],playing=m.state=='play',quick=!!m.quick,can=r.host&&!playing&&!quick;el.hidden=false;if(!can)shut?.();
     const v=shell(r);v.yard.update();v.count.replaceChildren(quick?tr('빠른 대결 '):tr('방 번호 '),h('u','',tr`${ids.length}/${quick?CROWD:SEATS}명`));v.count.parentNode.setAttribute('aria-label',tr`방 번호 ${r.code}, ${ids.length}명. 함께 있는 사람 보기`);
     // 고른 게임 하나만 보여준다. 방장은 눌러서 바꾼다
-    const g=all.find(x=>x.id==m.game),row=h('div','rrow'),now=can?btn('rnow','',()=>pick(r)):h('div','rnow'),pic=art('c_'+g.id),txt=h('span');txt.append(h('small','',can?tr('게임 고르기'):tr`이번 게임, ${MODES[m.mode].n}`),h('b','',g.title));now.id='rpick';now.append(pic,txt);row.append(now);
+    const g=all.find(x=>x.id==m.game),row=h('div','rrow'),now=can?btn('rnow','',()=>pick(r)):h('div','rnow'),pic=art('c_'+g.id),txt=h('span');txt.append(h('small','',can?tr('게임 고르기'):single(m.game)?tr('이번 게임'):tr`이번 게임, ${MODES[m.mode].n}`),h('b','',g.title));now.id='rpick';now.append(pic,txt);row.append(now);
     if(itemsOf(m.game,true).length){const b=btn('ritem',tr('아이템'),()=>openGuide(m.game,true));b.id='ritem';b.setAttribute('aria-label',tr('아이템 설명 보기'));row.append(b)}
     const kart=m.game=='kart'?kartRow({meta:m,can,store,sheet,setup:v=>r.setup(v).catch(()=>v.yard.note(tr('아직 맵을 바꿀 수 없어요. 조금 뒤에 다시 해주세요.'))),changed(){r.ride(kartCode(myKart(store)));if(room==r&&!inGame)lobby()}}):'';
-    const ds=can?h('div','rmode'):'';if(can)for(const k in MODES){const b=btn('',MODES[k].n,()=>r.setup({mode:k}));b.id='rm-'+k;b.setAttribute('aria-pressed',k==m.mode);ds.append(b)}
+    const ds=can&&!single(m.game)?h('div','rmode'):'';if(ds)for(const k in MODES){const b=btn('',MODES[k].n,()=>r.setup({mode:k}));b.id='rm-'+k;b.setAttribute('aria-pressed',k==m.mode);ds.append(b)}
     let act;if(playing){act=h('p','rwait2',tr`${quick?tr('다른 사람들이'):tr('친구들이')} 게임 중이에요. 이번 판이 끝나면 함께 해요.`)}
     else if(quick){const late=Date.now()-since>=quiet,s=h('p','',status(r,late)),b=btn('mini2',tr('기다리지 않고 혼자 하기'),()=>{const id=m.game;drop();solo(id)});s.id='rstate';s.setAttribute('role','status');b.id='rsolo';b.hidden=ids.length>1||!late;act=h('div','rfind');act.append(s,b)}
     else if(r.host){const ok=others.length&&others.every(i=>ps[i].ready);act=btn('go',!others.length?tr('친구를 기다리는 중'):ok?tr('시작하기'):tr('친구들이 준비하는 중'),()=>{act.disabled=true;r.start().catch(e=>{console.warn(e);lobby()})});act.id='rstart';act.disabled=!ok}

@@ -14,7 +14,7 @@ const M={viewport:{width:390,height:780},hasTouch:true,isMobile:true};
 // LOOK=rich,basic은 첫 사람만 고화질로 연다
 let opened=0;
 async function open(b,nick,hash='',opt=M){const c=await b.newContext(opt),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.stack));p.on('console',m=>['error','warning'].includes(m.type())&&!/GPU|GL Driver|fonts|ERR_|WebAuth|emulator/i.test(m.text())&&p.errs.push(m.text()));
- await p.route(u=>!u.host.startsWith('127'),r=>r.fulfill({contentType:'text/css',body:''}));await p.addInitScript(n=>localStorage.nick||localStorage.setItem('nick',n),nick);if(!process.env.SPLASH)await p.addInitScript(()=>sessionStorage.setItem('opened','1'));/* 첫 그림은 바로 걷는다. tests/splash.js만 켜고 본다 */if(!process.env.REAL)await p.addInitScript(()=>localStorage.setItem('all-games','1'));/* 숨긴 게임도 계속 시험한다 */{const k=(process.env.LOOK||'').split(','),v=k[Math.min(opened++,k.length-1)];if(v)await p.addInitScript(k=>localStorage.setItem('look',k),v)}await p.goto(U+hash);return p}
+ await p.route(u=>!u.host.startsWith('127'),r=>r.fulfill({contentType:'text/css',body:''}));await p.addInitScript(n=>{localStorage.nick||localStorage.setItem('nick',n);/* 처음 안내는 tests/tour.js만 본다 */},nick);if(!/tour\.js$/.test(process.argv[1]))await p.addInitScript(()=>localStorage.setItem('tour','no'));if(!process.env.SPLASH)await p.addInitScript(()=>sessionStorage.setItem('opened','1'));/* 첫 그림은 바로 걷는다. tests/splash.js만 켜고 본다 */if(!process.env.REAL)await p.addInitScript(()=>localStorage.setItem('all-games','1'));/* 숨긴 게임도 계속 시험한다 */{const k=(process.env.LOOK||'').split(','),v=k[Math.min(opened++,k.length-1)];if(v)await p.addInitScript(k=>localStorage.setItem('look',k),v)}await p.goto(U+hash);return p}
 // 자동 조종. idle이면 가만히 있는다
 const auto=(p,idle)=>p.evaluate(idle=>{window.log={};const h=window.mini,t=window.tofuGame;
  if(h&&!idle){const f=h.g.step;h.g.step=function(dt){if(!h.G.out){const b=h.g.bot();h.G.ax=b.x||0;h.G.az=b.z||0;if('hold'in b)h.G.hold=b.hold;if(b.tap)h.g.tap()}return f.call(h.g,dt)}}
@@ -22,7 +22,7 @@ const auto=(p,idle)=>p.evaluate(idle=>{window.log={};const h=window.mini,t=windo
 const pickGame=async(h,id)=>{await h.click('#rpick');await h.click(`.rgames button:has(img[src*="_${id}."])`);await h.waitForSelector('#rgame',{state:'detached'})};
 async function party(b,n,game,mode='easy'){const h=await open(b,'방장두부');await h.tap('#friends');await h.tap('#rmake');await h.waitForSelector('.rcodebox b');const code=await h.textContent('.rcodebox b'),ps=[h];
  for(let i=1;i<n;i++){const p=await open(b,['','민지','철수철수철수철수철수','영희','지우','하늘','보리','콩이'][i],'#r'+code);await p.waitForSelector('#rready');ps.push(p)}
- await pickGame(h,game);await h.click(`.rmode button:nth-child(${['easy','normal','hard'].indexOf(mode)+1})`);await h.waitForTimeout(400);
+ await pickGame(h,game);/* 난이도를 고르지 않는 게임은 단추가 없다 */if(await h.$('.rmode button'))await h.click(`.rmode button:nth-child(${['easy','normal','hard'].indexOf(mode)+1})`);await h.waitForTimeout(400);
  for(const p of ps.slice(1))await p.click('#rready');await h.waitForSelector('#rstart:not([disabled])');return{ps,code}}
 const ready=p=>p.waitForFunction(()=>window.mini||window.tofuGame,null,{timeout:+process.env.WAIT||15000});
 const world=p=>p.evaluate(()=>{const h=window.mini,t=window.tofuGame;return t?log:h.MP&&{t:+h.G.t.toFixed(3),seed:h.MP.rand()}});

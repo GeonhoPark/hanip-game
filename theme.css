@@ -150,3 +150,5 @@ html.calm :is(.wbg,#splash i::after){animation:none}html.calm #splash.off{transf
 .rkland:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr)}.rktabs .rkland button{min-width:0;min-height:38px;padding:0 2px;font-size:14px;letter-spacing:-.03em}
 @media(max-width:345px),(max-height:620px){.rkland:not([hidden]){display:flex;overflow-x:auto;scrollbar-width:none;margin-left:-4px;margin-right:-4px;padding:3px 4px}.rktabs .rkland button{flex:none;padding:0 13px;font-size:15px}}
 :root:lang(ja) .rkland:not([hidden]){display:flex;overflow-x:auto;scrollbar-width:none;margin-left:-4px;margin-right:-4px;padding:3px 4px}:root:lang(ja) .rktabs .rkland button{flex:none;padding:0 13px}.rkland::-webkit-scrollbar{display:none}
+/* 만두 밀치기는 아이템 이름이 길어서 낮거나 좁은 화면에서 조금 줄인다 */
+@media(max-height:480px) and (orientation:landscape){[data-game=mandu] #start .items{gap:5px}[data-game=mandu] #start .items button{padding:3px 9px 3px 5px;gap:4px;font-size:13px}[data-game=mandu] #start .items svg{width:24px;height:24px}}@media(max-width:345px){:root:lang(ja) [data-game=mandu] #start .items button{letter-spacing:-.1em}}

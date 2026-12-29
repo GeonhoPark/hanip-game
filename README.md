@@ -26,6 +26,7 @@
 - 단추가 정말 눌리는지: `tests/tap.js`가 화면마다 모든 단추를 짚어서, 투명한 그림이나 다른 단추에 덮여 있으면 실패합니다. 새 화면을 만들면 여기에 한 줄을 더하세요.
 - 스킨을 얻는 연출: `js/reveal.js`(북소리, 상자, 빛, 꽃가루)와 `skins.css`의 `.kshow`. "움직임 줄이기"를 켜면 바로 보여줍니다.
 - 퀘스트: `js/quests.js`(목록, 보상, 바뀌는 때), 화면은 `js/questbook.js`. 진행은 한입타운 글의 `q` 칸에 저장합니다. 달마다 주는 스킨은 `js/skins.js`에 `{month:1}`처럼 적습니다(지금은 1~3월). 없는 달은 동전 2,000개를 줍니다.
+- 출석체크: 화면은 `js/attend.js`, 횟수와 저장은 `js/skins.js`의 `stamp`, 받는 동전은 `DAILY`(일곱 칸 되풀이)와 `GRAND`(28번째마다)입니다. 잠꾸러기 두부는 스킨 얻기의 "출석체크 7번 하기" 도전에서 받습니다.
 - 빠른 시작: 자리가 있는 방을 Realtime Database `open/<게임>/<방 번호>`에 적어 두고(`js/net.js`), `js/room.js`가 두 명이 모이면 10초 뒤에 시작합니다. 최대 4명, Easy, 채팅은 `js/yard.js`의 `CALLS`에 있는 말만 됩니다.
 - 순위의 대표 캐릭터: `js/faces.js`. Firestore `faces/<사용자>`에 스킨 이름 하나만 올립니다. 닉네임을 누르면 `js/ranking.js`가 읽어 보여주고, 탈퇴하면 함께 지웁니다.
 - 한입타운 값을 바꿀 때: `js/farm/plan.js`의 `THINGS`를 고치고, 싸게 산 것을 비싸게 되팔지 못하게 `WAS`도 봅니다.
@@ -43,8 +44,9 @@
 - 한입 팡: 판 규칙은 `games/pang/board.js`(화면 없이 칸만 다룸. 넷이 나란하거나 2×2 네모면 화살표, 다섯이면 젓가락), 화면과 손가락은 `games/pang/game.js`, 아이템(화살표와 젓가락)의 모양과 움직임은 `games/pang/items.js`, 풀밭과 응원단장은 `games/pang/stage.js`. `tests/pang.mjs`와 `tests/pang.js`가 확인합니다. 함께 하기를 붙일 때는 `js/games.js`의 `solo`를 지우고 `database.rules.json`의 방 게임 목록에 더합니다
 - 배경 음악: `js/music.js`. 소리 파일 없이 `SONGS`의 악보를 그 자리에서 연주합니다(홈과 한입타운, 달리기, 숨기, 겨루기, 맞추기 다섯 곡). 새 게임은 `OF`에 어떤 곡을 쓸지 한 칸 더합니다. `tests/music.js`가 확인합니다
 - `js/kit.js`: 게임 공통 엔진, `js/tutorial.js`: 첫 실행 튜토리얼
+- `js/tour.js`: 처음 닉네임을 정한 사람에게 두부가 메뉴를 알려주는 안내. 단계는 `STEPS`에 있고, 누를 단추를 없애거나 옮기면 여기도 고칩니다(`tests/tour.js`가 끝까지 따라가 봅니다)
 - `theme.css`: 화면 디자인. `js/chars.js`: 목록, 대기실, 결과에서 움직이는 캐릭터. `js/cheer.js`: 결과 화면의 왕관과 색종이
-- `js/rules.js`: 난이도와 아이템의 숫자(간격, 지속 시간). 공통값과 게임별 조정값이 여기 한 곳에 있다
+- `js/rules.js`: 난이도와 아이템의 숫자(간격, 지속 시간). 공통값과 게임별 조정값이 여기 한 곳에 있다. `SINGLE`에 적힌 게임은 난이도를 고르지 않고 쉽게 시작해 점점 어려워진다
 - `js/items.js`: 게임별 아이템의 이름, 그림, 설명과 진행. `js/guide.js`: 설명 카드와 게임 중 표시
 - `js/badge.js`: 게임 안에 떠 있는 아이템 방울
 - `js/moved.js`: 옛 주소(`github.io`)로 들어온 사람에게 보이는 이사 안내. `index.html`이 주소를 보고 게임(`js/app.js`) 대신 엽니다. `tests/moved.js`가 확인합니다
@@ -56,6 +58,7 @@
 - `js/yard.js`: 대기실 놀이터(움직이기, 점프, 콕 찌르기)와 말풍선 채팅
 - `js/square.js`: 대기실의 3D 연말 광장(트리, 오두막, 눈, 불꽃놀이)과 그 위를 걷는 캐릭터
 - `js/ranking.js`: 게임과 난이도별 전체 순위 화면
+- `tests/rank-merge.mjs`: 난이도를 합친 게임의 온라인 순위에서 사람마다 최고 점수만 남긴다. 그냥 돌리면 세기만 하고, `--go`는 되돌릴 수 없으니 사용자에게 먼저 묻는다
 - `js/rank.js`: 닉네임과 순위. `js/config.js`의 Firebase 프로젝트에 점수를 저장합니다.
 - `js/names.js`: 닉네임 겹침 막기. 로그인한 사람의 닉네임은 Firestore의 `names/<이름표>`에 주인이 하나씩 적힙니다. 겹치는지 보기는 `tests`에서 `npm run names`
 - `firestore.rules`: 점수 저장소 보안 규칙. 새 게임을 추가하면 게임 id도 여기에 추가해 콘솔에 다시 게시해야 합니다.

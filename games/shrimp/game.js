@@ -68,7 +68,7 @@ const lemM=wet('#fff',.25,.8,{map:K.pic(128,128,(u,v)=>{const x=u-.5,y=v-.5,q=Ma
 const sauce=group(2.9,.05,1.6,fin);{const g=prop.sauce();g.scale.setScalar(1.2);sauce.add(g)}
 const lemon=add(cyl(.55,.55,.18,36),[wet('#ffd928',.35),...[0,1].map(()=>lemM)],-2.2,.55,1.5,fin);lemon.rotation.set(1.1,0,.3);
 const tem=shrimp(fin,false,mine);const ff=G.face(tem.g,1,.8);ff.g.position.set(0,.5,.9);
-return{
+return{far:()=>hops/60,
  reset(){ps.forEach(kill);ps=[];idx=nextI=hops=combo=0;J=pit=null;stand=inv=sq=0;Object.assign(P,{x:0,y:.25,z:0,off:0});world();plats();fin.visible=false;me.g.visible=true;me.coat.forEach(c=>c.visible=false);me.g.rotation.set(0,0,0)},
  pose(){const s=1-sq*.6;me.g.position.set(P.x,P.y,P.z);me.g.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));eyes.forEach(e=>e.scale.setScalar(stand>LIM()*.6||pit?1.35:1))},
  items:{coat:{spawn:()=>seat1('coat'),start:()=>coats(),end:()=>coats()},gold:{spawn:()=>seat1('gold')},salt:{spawn:()=>seat1('salt'),start(){G.spray(P.x,.6,P.z,18,'#fff',4)}}},

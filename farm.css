@@ -27,8 +27,8 @@ body:has(#farm:not([hidden]):not(.deco)) #tabs{display:flex}
 .fbar{flex-wrap:wrap}.fpal,.fsafe{min-height:44px;padding:0 16px;border-radius:99px;background:#fffef8;color:var(--brown);font-size:16px;pointer-events:auto;box-shadow:0 3px 0 #0003}.fpal{margin-right:auto;align-self:center}.fsafe{flex:0 1 auto;margin-right:auto;font-size:15px}.fsafe b{font-weight:400;text-decoration:underline;text-underline-offset:3px}.fpal[hidden],.fsafe[hidden],.fbar .go[hidden]{display:none}.fback{width:auto;background:var(--sun);box-shadow:inset 0 -6px 0 #e0a21a,0 4px 0 #0003}
 #farm.deco .fsafe,#farm.deco .fnet{display:none}.fnet{flex:1 0 100%;padding:8px 16px;border-radius:20px;background:#fffef8;color:var(--brown);font-size:15px;line-height:1.35;pointer-events:none}
 /* 동전 선물 */
-#gift{position:fixed;z-index:6;left:50%;top:max(12px,env(safe-area-inset-top));translate:-50% 0;padding:9px 18px;border-radius:99px;background:#fffef8;color:var(--brown);box-shadow:0 4px 0 #0003;white-space:nowrap;pointer-events:none;display:flex;align-items:center;gap:8px;animation:gift .35s cubic-bezier(.3,1.8,.5,1)}@keyframes gift{from{transform:translateY(-70px)}}
-#gift i{width:30px;height:30px;margin:-4px 0 -4px -6px;background:url(art/i_coin.webp) center/contain no-repeat}
+#gift{position:fixed;z-index:6;left:50%;top:max(12px,env(safe-area-inset-top));translate:-50% 0;padding:9px 18px;border-radius:99px;background:#fffef8;color:var(--brown);box-shadow:0 4px 0 #0003;width:max-content;max-width:calc(100vw - 24px);line-height:1.3;pointer-events:none;display:flex;align-items:center;gap:8px;animation:gift .35s cubic-bezier(.3,1.8,.5,1)}@keyframes gift{from{transform:translateY(-70px)}}
+#gift i{flex:none;width:30px;height:30px;margin:-4px 0 -4px -6px;background:url(art/i_coin.webp) center/contain no-repeat}
 /* 좁은 휴대폰: 꾸미기에서는 고른 물건의 이름을 숨기고(위 안내에 나온다), 자리 정하기에서는 윗줄로 올린다 */
 .fdeco .mini2,.fput .mini2{padding:0 13px;white-space:nowrap}@media(max-width:359px){.fput .frow{flex-wrap:wrap}.fput strong{flex:1 0 100%}.fdeco strong:has(+.fspin:not([hidden])){position:absolute;opacity:0;pointer-events:none}}
 @media(max-width:350px){#farm h1{font-size:22px}.ftray button{width:86px}}

@@ -2,7 +2,7 @@
 // 관리자는 서버에만 적혀 있다: Firestore의 admins/<사용자>와 Realtime Database의 admins/<사용자>. 이 파일을 봐도 누구인지 알 수 없다.
 // 물음표(?a)를 붙여 부르면 휴대폰에 저장해 둔 예전 버전이 아니라 늘 지금 버전을 읽는다
 import {firebase as cfg} from './config.js?a';
-import {rules,numbers,board,TOP,MODES} from './rules.js?a';
+import {rules,numbers,board,TOP,MODES,modesOf,modeName} from './rules.js?a';
 import {all} from './games.js?a';
 const games=all.map(g=>g.off?{...g,title:g.title+' (숨김)'}:g);
 import {ITEMS,KINDS} from './items.js?a';
@@ -34,8 +34,8 @@ const PAGES=5;async function users(){const l=[];let next='',i=0;do{const u=new U
   const out=await Promise.all(l.map(async d=>{const f=d.fields||{},uid=d.name.split('/').pop(),farm=f.farm?.stringValue||'';let x=null;try{x=farm&&JSON.parse(farm)}catch{}
     return{uid,nick:clean(f.nick?.stringValue),by:/^k[0-9a-f]{32}$/.test(uid)?'카카오':/^l[0-9a-f]{32}$/.test(uid)?'라인':'구글',made:Date.parse(d.createTime),saved:Date.parse(d.updateTime),coins:+x?.coins||0,items:x?.items?.length||0,best:Object.keys(f.best?.mapValue?.fields||{}).length,broken:!!farm&&!(x&&Array.isArray(x.items)),tester:await tester(uid)}}));
   out.more=!!next;return out.sort((a,b)=>b.made-a.made)}
-const boards=()=>Promise.all(games.flatMap(g=>Object.keys(MODES).map(async m=>{const r=await call(`${FS}/boards/${board(g.id,m)}:runQuery`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:5}})});
-  return{id:g.id,title:g.title,mode:MODES[m].n,top:TOP[g.id],list:r.filter(x=>x.document).map(({document:{fields:f}})=>({nick:clean(f.nick?.stringValue),score:+f.score?.integerValue||0}))}})));
+const boards=()=>Promise.all(games.flatMap(g=>modesOf(g.id).map(async m=>{const r=await call(`${FS}/boards/${board(g.id,m)}:runQuery`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:5}})});
+  return{id:g.id,title:g.title,mode:modeName(m)||'전체',top:TOP[g.id],list:r.filter(x=>x.document).map(({document:{fields:f}})=>({nick:clean(f.nick?.stringValue),score:+f.score?.integerValue||0}))}})));
 // 방은 번호만 먼저 보고 필요한 것만 읽는다. 방 안의 채팅은 읽지 않는다
 // 죽은 방: 만든 지 6시간이 지났거나(게임에서도 더는 들어갈 수 없다) 10분이 넘도록 아무도 없는 방. 이 페이지를 열 때 저절로 지운다
 const DEAD=6*36e5,EMPTY=6e5,dead=x=>D.at-x.created>DEAD||!x.people&&D.at-x.created>EMPTY,shut=codes=>send('PATCH','rooms',Object.fromEntries(codes.map(c=>[c,null])));let swept=0;
@@ -92,7 +92,7 @@ const VIEW={
     return[el('h2','','가릴 말 더하기'),note('닉네임, 방 채팅, 채팅방에서 별표로 가려져요. 다른 사람은 게임을 다시 열 때부터 바뀐 사전을 써요. 멀쩡한 말 속에 들어 있는 말은 넣지 않는 게 좋아요.'),f,el('h2','','시험해 보기'),el('div','box write',try1,out),el('h2','',`내가 더한 말 ${n0(D.words.length)}개`),oops,D.words.length?mine:el('p','box','아직 없어요'),
       el('h2','',`기본으로 들어 있는 말 ${n0(base.length)}개`),el('details','box',el('summary','','펼쳐 보기'),el('p','',base.join(', ')))]},
   boards(){if(!D.boards)return[el('p','box',FAIL)];const c=el('div','cards');for(const b of D.boards.filter(b=>b.id==game)){const l=el('ol');for(const p of b.list)l.append(el('li','',p.nick,el('span','',n0(p.score))));c.append(el('div','box',el('h3','',b.mode),b.list.length?l:note('아직 기록이 없어요')))}
-    return[el('h2','','난이도별 1등부터 5등'),picker(),c,note(`올릴 수 있는 가장 큰 점수는 ${n0(TOP[game])}점이에요. 그 ${LIMITS.score*100}%를 넘으면 이상 징후로 알려요.`)]},
+    return[el('h2','','1등부터 5등'),picker(),c,note(`올릴 수 있는 가장 큰 점수는 ${n0(TOP[game])}점이에요. 그 ${LIMITS.score*100}%를 넘으면 이상 징후로 알려요.`)]},
   people(){if(!D.users)return[el('p','box',FAIL)];return[el('h2','',`가입한 사람 ${n0(D.users.length)}${D.users.more?'+':''}명`),note('로그인하지 않은 사람은 서버에 저장되지 않아서 나오지 않아요. 이메일은 가져오지 않아요.'),D.users.length?table(['닉네임','로그인','가입한 날','마지막 저장','한입타운 동전','한입타운 물건','기록'],D.users.map(u=>[(u.nick||'이름 없음')+(u.tester?' (테스트)':''),u.by,when(u.made),when(u.saved),u.broken?'읽을 수 없음':u.tester?'무제한':n0(u.coins),n0(u.items),n0(u.best)]),[4,5,6]):el('p','box','아직 없어요')]},
   set(){const g=games.find(x=>x.id==game),R=Object.values(rules(g.id)),sec=n=>n?`${+n.toFixed(1)}초`:'-',cell=i=>r=>{if(i.made)return i.made;const x=numbers(r,i);return`${sec(x.every)}마다, 처음 ${sec(x.first)}`+(x.last?`, ${sec(x.last)} 동안`:'')+(x.uses?`, ${x.uses}번`:'')};
     return[note('지금 게임에 들어 있는 값이에요. 여기서는 보기만 돼요. 바꾸고 싶은 값은 Claude에게 말해 주세요.'),el('h2','','게임별 난이도와 아이템'),picker(),table([g.title,...R.map(r=>r.n)],[['설명',...R.map(r=>r.d)],['빠르기',...R.map(r=>r.sp+'배')],['점수 한도',...R.map(()=>n0(TOP[g.id]))],...(ITEMS[g.id]||[]).map(i=>[`${i.name} (${KINDS[i.kind]}${i.multi?', 함께 할 때만':''})`,...R.map(cell(i))])]),

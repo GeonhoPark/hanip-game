@@ -11,7 +11,7 @@ const ROWS=()=>[LANG,['look',tr('화질'),[['',tr('자동')],['rich',tr('선명�
   ['set-music',tr('배경 음악'),[['',tr('켜기')],['1',tr('끄기')]]],
   ['set-sky',tr('하늘'),[['',tr('실제 시간')],['day',tr('항상 낮')],['night',tr('항상 밤')]],{'':tr('홈과 한입타운의 하늘이 지금 시간처럼 바뀌어요.'),day:tr('홈과 한입타운이 늘 낮이에요.'),night:tr('홈과 한입타운이 늘 밤이에요.')}],
   ...calm.os?[]:[['set-calm',tr('화면 움직임'),[['',tr('보통')],['1',tr('줄이기')]],{'':'',1:tr('화면이 흔들리거나 통통 튀는 효과를 줄여요.')}]]];
-export function openSettings({sheet,store,changed,help,seen}){
+export function openSettings({sheet,store,changed,help,seen,tour}){
   sheet(tr('설정'),(c,close)=>{c.classList.add('setbox');c.append(h('h2','',tr('설정')));
     if(help){const b=h('button','sethelp'),i=new Image(),t=h('span','',tr('고객센터'));b.type='button';i.src='art/i_mail.webp';i.alt='';t.append(h('small','',tr('도움말, 문의, 공지사항')));b.append(i,t);if(help.count)b.append(h('span','cnum',tr`답변 ${help.count}`));b.onclick=()=>{close();help.open()};c.append(b)}
     for(const[key,name,opts,notes]of[...seen?[SEEN]:[],...ROWS()]){const box=h('div','setrow'),seg=h('div','seg'),note=h('small'),now=()=>{const v=store.get(key)||'';return opts.some(o=>o[0]==v)?v:''};
@@ -19,6 +19,7 @@ export function openSettings({sheet,store,changed,help,seen}){
       const draw=()=>{for(const b of seg.children)b.setAttribute('aria-pressed',b.dataset.v==now());note.textContent=notes?.[now()]||''};
       for(const[v,t]of opts){const b=h('button','',t);b.type='button';b.dataset.v=v;b.onclick=()=>{if(v==now())return;store.set(key,v);if(key=='set-lang'){/* 글은 처음 열 때 정해지므로 화면을 새로 연다 */location.reload();return}applyCalm();draw();changed?.(key)};seg.append(b)}
       box.append(h('b','',name),seg,note);c.append(box);draw()}
+    if(tour){const box=h('div','setrow'),b=h('button','setadd',tr('처음 안내 다시 보기'));b.type='button';b.id='retour';b.onclick=()=>{close();tour()};box.append(h('b','',tr('게임 방법')),b,h('small','',tr('두부가 메뉴를 하나씩 알려줘요.')));c.append(box)}
     if(!app.on){const box=h('div','setrow'),note=h('small'),ios=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,inside=/KAKAOTALK|NAVER|Instagram/i.test(navigator.userAgent);box.append(h('b','',tr('앱처럼 쓰기')));
       if(app.can){const b=h('button','setadd',tr('홈 화면에 추가'));b.type='button';b.onclick=async()=>{b.disabled=true;note.textContent=await app.add().catch(()=>false)?tr('홈 화면에 추가했어요!'):tr('다음에 다시 할 수 있어요.')};box.append(b)}
       note.textContent=inside?tr('사파리나 크롬에서 열면 홈 화면에 추가할 수 있어요.'):ios?tr('사파리의 공유 단추를 누르고 "홈 화면에 추가"를 고르세요. 추가한 앱은 기록이 따로 저장되니, 로그인하면 한입타운이 이어져요.'):app.can?tr('아이콘을 눌러 바로 열 수 있어요.'):tr('브라우저 메뉴에서 "홈 화면에 추가"나 "앱 설치"를 고르세요.');box.append(note);c.append(box)}

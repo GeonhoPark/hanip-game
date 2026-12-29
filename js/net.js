@@ -5,6 +5,7 @@ import {apart} from './names.js';
 import {firstRound,versionNote} from './site.js';
 import {firebase as cfg} from './config.js';
 import {cleanNick} from './rank.js';
+import {single} from './rules.js';
 export const canMulti=!!cfg?.databaseURL;
 let ready;
 function sdk(){return ready??=(async()=>{
@@ -43,7 +44,7 @@ async function enter({code,nick,face='',wear='',kart='',game='tofu',quick=false,
   // by: 방을 만든 사람의 닉네임(관리자 페이지에서 본다). 서버 규칙이 아직 모르면 빼고 만든다
   let bare=false;if(!code){for(let i=0;;i++){if(i>12)throw fail(tr('방을 만들지 못했어요. 잠시 뒤 다시 해주세요.'));code=String(Math.floor(Math.random()*10000)).padStart(4,'0');
       const s=(await late(d.get(at()))).val();if(s?.meta&&s.meta.created>now()-OLD)continue;
-      try{if(s)await d.remove(at());await late(d.set(at('meta'),{host:uid,game,mode:'easy',state:'lobby',round:firstRound,created:d.serverTimestamp(),...quick&&{quick:true},...bare?{}:{by:nick}}));break}catch(e){if(e.message=='timeout')throw e;bare=true}}}
+      try{if(s)await d.remove(at());await late(d.set(at('meta'),{host:uid,game,mode:single(game)?'normal':'easy',state:'lobby',round:firstRound,created:d.serverTimestamp(),...quick&&{quick:true},...bare?{}:{by:nick}}));break}catch(e){if(e.message=='timeout')throw e;bare=true}}}
   else{const s=(await late(d.get(at()))).val();if(!s?.meta||s.meta.created<now()-OLD||!s.players)throw fail(tr('그런 방이 없어요. 번호를 확인해 주세요.'));const old=versionNote(s.meta.round);if(old)throw fail(old);if(s.ban?.[uid])throw fail(OUT);if(quick&&(!s.meta.quick||s.meta.state!='lobby'||Object.keys(s.players).length>=CROWD))throw fail(tr('그새 방이 찼어요.'))}
   const room={code,uid,slot:-1,meta:null,players:{},now,closed:false,last:{},onLock:null,get host(){return room.meta?.host==uid}};
   const mine=()=>({uid,nick,ready:false,...face&&{face},...wear&&{wear},...kart&&{kart}});
@@ -82,7 +83,7 @@ async function enter({code,nick,face='',wear='',kart='',game='tofu',quick=false,
     canKick:()=>may??=d.set(at('ban/x'),true).then(()=>true,()=>{may=null;return false}),
     // 자리를 비우고, 같은 방에 다시 들어오지 못하게 적어 둔다
     kick:(s,u)=>late(d.update(at(),{['ban/'+u]:true,['players/'+s]:null,['live/'+s]:null,['lock/'+s]:null})),
-    setup:v=>d.update(at('meta'),v),
+    setup:v=>d.update(at('meta'),v.game&&single(v.game)?{...v,mode:'normal'}:v),
     // 방에서 카트를 바꾸면 모두에게 알린다
     ride:v=>{kart=v;return put(`players/${room.slot}/kart`,v)},ready:v=>put(`players/${room.slot}/ready`,v),
     result:(score,t)=>put(`players/${room.slot}/res`,[room.meta.round,score,t.toFixed(2)].join(',')),

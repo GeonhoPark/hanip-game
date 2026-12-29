@@ -1,9 +1,11 @@
-import {online} from '../js/rank.js';import {board,TOP} from '../js/rules.js';
+import {online} from '../js/rank.js';import {board,TOP,single} from '../js/rules.js';
 const f0=globalThis.fetch;globalThis.fetch=(u,o)=>f0(String(u).replace('https://firestore.googleapis.com','http://127.0.0.1:8080').replace(/https:\/\/(identitytoolkit|securetoken)\.googleapis\.com/,'http://127.0.0.1:9099/$1.googleapis.com'),o);
 const mk=()=>{const m={};return{get:k=>m[k]??null,set:(k,v)=>{m[k]=v}}},cfg={apiKey:'fake',projectId:'demo-game'};import {as} from './signed.mjs';const s=mk(),a=online(s,cfg,as('rule-a')),b=online(mk(),cfg,as('rule-b')),anon=online(mk(),cfg);
-const t=async(l,f)=>{try{const r=await f();console.log('ok  ',l,r.rank+'/'+r.total,'best',r.best)}catch(e){console.log('deny',l,String(e.message).slice(0,60))}};
-await t('old season write',()=>a.submit('kimbap-easy','가나',12000));await t(board('kimbap','easy'),()=>a.submit(board('kimbap','easy'),'가나',300));await t('other joins s2',()=>b.submit(board('kimbap','easy'),'다라',900));await t('old season kept',()=>a.submit('kimbap-easy','가나',1));
-for(const g of['mandu','fridge','chef'])await t(board(g,'hard'),()=>a.submit(board(g,'hard'),'가나',700));for(const x of['kimbap-easy-s3','kimbap-easy-s22','x-easy-s2'])await t('must deny '+x,()=>a.submit(x,'가나',5));for(const[g,n]of Object.entries(TOP)){await t('must deny '+g+' '+(n+1),()=>b.submit(g+'-hard','다라',n+1));await t(g+' 한도까지',()=>b.submit(g+'-hard','다라',n))}
+const t=async(l,f)=>{const deny=l.startsWith('must deny');try{const r=await f();console.log(deny?'FAIL':'ok  ',l,r.rank+'/'+r.total,'best',r.best)}catch(e){console.log(deny?'ok   거절':'FAIL',l,String(e.message).slice(0,60))}};
+// 화면이 점수를 한도로 깎아 보내므로, 규칙이 막는지는 직접 써서 본다
+const over=async(g,n)=>{const w=await as('rule-b').token(),r=await f0(`http://127.0.0.1:8080/v1/projects/demo-game/databases/(default)/documents/boards/${g+(single(g)?'-one':'-hard')}/scores/${w.uid}`,{method:'PATCH',headers:{'content-type':'application/json',authorization:'Bearer '+w.token},body:JSON.stringify({fields:{nick:{stringValue:'다라'},score:{integerValue:String(n)}}})});console.log(r.status==403?'ok   거절':'FAIL',g,n,r.status)};
+await t('old season write',()=>a.submit('kimbap-one','가나',12000));await t(board('kimbap','one'),()=>a.submit(board('kimbap','one'),'가나',300));await t('other joins s2',()=>b.submit(board('kimbap','one'),'다라',900));await t('old season kept',()=>a.submit('kimbap-one','가나',1));
+await t(board('fridge','one'),()=>a.submit(board('fridge','one'),'가나',700));for(const g of['mandu','chef'])await t(board(g,'hard'),()=>a.submit(board(g,'hard'),'가나',700));for(const x of['kimbap-one-s3','kimbap-easy-s2','tok-hard-s2','mandu-one-s2','mandu-easy-s22','x-easy-s2'])await t('must deny '+x,()=>a.submit(x,'가나',5));for(const[g,n]of Object.entries(TOP)){await over(g,n+1);await t(g+' 한도까지',()=>b.submit(g+(single(g)?'-one':'-hard'),'다라',n))}
 
 await t('must deny anonymous',()=>anon.submit(board('egg','easy'),'익명',5));
 // users: 본인만 읽고 쓴다. 정해진 모양이 아니면 거절한다

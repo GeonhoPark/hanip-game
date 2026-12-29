@@ -100,7 +100,7 @@ const sl=[...Array(7)].map((_,i)=>add(roll(.95,.5),[nori,capM,capM],0,0,0,fin)),
 const kn=group(0,0,0,fin);{const b=blade(),h=grip();b.rotation.y=h.rotation.y=-Math.PI/2;b.scale.set(1.5,1.2,1);h.position.set(.03,1.1,1.6);h.scale.setScalar(1.3);kn.add(b,h)}
 let cuts=0;
 G.ghosts((p,i)=>{const g=group(0,.6,0),s=group(0,0,0,g);add(roll(.6,1.5),[mat('#1d3527',{roughness:.5}),mat('#fffdf5'),mat('#fffdf5')],0,0,0,s);add(box(1.5,.05,.12),'#35553f',0,.6,0,s);white(G.face(g,.62,.85,.05));wear(g,p.suit('kimbap'));const skin=s.children[0];let x=0,base;return{g,top:1.35+i%4*.45,v0:[0,0,0],draw(v,dt){const q=cl(v[2]||0,0,1);const sk=skin.material[0];base??=sk.color.clone();sk.emissive.set('#ffb21f').multiplyScalar(q*.8);sk.color.copy(base).lerp(gold,q);const k=(1+Math.min(v[1],20)*.012)*(.97-i*.012);g.scale.setScalar(k);g.position.set(v[0],.6*k,0);g.rotation.z=cl((x-v[0])*1.6,-.4,.4);x=v[0];if(G.mp.time()>0)s.rotation.x-=speed*dt/.6}}},.8);
-return{
+return{far:()=>G.t/75,
  reset(){obs.forEach(kill);obs=[];got=[];all=[];rolls=n=0;dist=0;nextD=0;speed=8*G.D.sp;Object.assign(P,{x:0,tx:0,inv:0,sq:0});draw([]);slots();dash=broke=traps=0;gift=[];big=false;glowUp(0);me.visible=true;me.scale.setScalar(1);fin.visible=false;road.visible=true;tutSpawn=null},
  idle(dt){this.scroll(5*dt);P.x=Math.sin(G.clock)*1.4;me.position.set(P.x,.6,0);spin.rotation.x-=8*dt;fc.mood(0)},
  scroll(d){road.position.z=(road.position.z+d)%PER;for(const t of[tbm.map])t.offset.y=(t.offset.y+d/TP)%1;side.forEach(g=>{g.position.z+=d;if(g.position.z>10)g.position.z-=64.8})},

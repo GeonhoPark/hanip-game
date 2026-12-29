@@ -64,7 +64,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'tok',title:tr('한입 �
   else if((cool-=dt)<=0&&want!=null){const a=ang;ang=want;want=null;fire();ang=a}
   if(run&&!over)row-=dt;
   if(run&&!over&&!fly){
-   if(row<=0){lines++;row=gap();down();warned=false}
+   if(row<=0){lines++;B.kinds=hard();row=gap();down();warned=false}
    else if(row<1.1&&!warned){warned=true;tone(620,480,.1,.2,'square')}
    // 판이 비어 가면 바로 채워 쉴 틈이 없게 한다. 모두 먹으면 큰 보너스
    if(!rows()){const e=(G.D.pts||10)*50*(fever?2:1);if(G.mode=='play')G.score+=e;note(0,7,'+'+e,tr('싹쓸이!'));sfx.win();down(G.D.start||5);row=gap()}else if(rows()<4)down();
@@ -117,6 +117,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'tok',title:tr('한입 �
   camera(m){const a=G.cam.aspect,k=2*Math.tan(G.cam.fov*Math.PI/360),H=TOPY+2,top=a<.8?cl(118/innerHeight,.1,.21):.02,d=Math.max(9.05/(k*a),H/(k*(1-top)))+.8,V=k*(d-.8),y=-.62+V/2;if(m=='over')return[0,6.6,d*1.25,0,6.6,0];return m=='menu'?[0,y+.9,d*1.1,0,y+.6,0]:[0,y+.3,d,0,y,0]},
   tempo:()=>[fever?1.2:rows()>=LIMIT-1?1.14:1,fever],
   status:()=>tr`다음 줄 ${Math.max(0,Math.ceil(row))}초`,stat:()=>tr`${eaten}개 냠냠, 최고 ${best}콤보`,net:()=>[combo,rows()],
+  far:()=>Math.max(lines/12,(eaten+fell)/260),
   bot(){if(G.tut){if(!fly&&!falls.length&&(think+=1/60)>.5){think=0;if(mini.tutI==3&&!swapped)swap();else if(mini.tutI==1){for(let i=0;i<=260;i++){const q=-1.3+i*.01,t=B.trace(0,OY,q);if(t.bounce&&B.hit(t.cell,load.k)?.pop.size){ang=q;break}}fire()}else{ang=plan(load.k,160)[0];fire()}}}else auto(1/60,.35);return{}},
   tut:[{text:tr('손가락을 대고 움직여 겨눈 뒤 떼면 날아가요. 같은 친구 셋을 붙여 보세요! (또는 좌우 화살표와 스페이스)'),...lesson(['.....00.','..11..1.'],0,0,l=>l.pop>0)},{text:tr('벽에 튕겨서도 보낼 수 있어요. 왼쪽 벽을 맞혀 새우 둘을 노려 보세요!'),...lesson(['.....000','.....00','.....11.','....22.'],1,1,l=>l.pop>0&&l.bounce>0,5)},{text:tr('위쪽을 끊으면 매달린 친구가 모두 떨어져요. 맨 위의 친구 둘을 노려 보세요!'),...lesson(['..22....','.01....','.33.....'],2,2,l=>l.fall>0)},{text:tr('작은 접시의 친구를 누르면 서로 바뀌어요. 바꿔서 맞춰 보세요! (또는 아래 화살표)'),...lesson(['...33...','..1..1.'],1,3,l=>l.pop>0&&l.swapped,1)}],
   get board(){return B},get rows(){return rows()},get busy(){return!!(fly||pops.length||falls.length)},get load(){return load},get next(){return next},set aim(a){ang=a},get combo(){return combo},fire,swap,

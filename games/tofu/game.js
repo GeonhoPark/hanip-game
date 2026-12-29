@@ -4,7 +4,7 @@ import {tutorial,firstTime} from '../../js/tutorial.js';
 import {createRivals} from '../../js/rival.js';
 import {multiUI} from '../../js/kit.js';
 import {cheer} from '../../js/cheer.js';
-import {rules,bestKey,titleOf} from '../../js/rules.js';
+import {rules,soloRules,climb,bestKey,titleOf} from '../../js/rules.js';
 import {createLook,createQuality,wants} from '../../js/look.js';
 import {bake} from '../../js/bake.js';
 import {outfit,dressed} from '../../js/suit.js';
@@ -337,8 +337,8 @@ const sfx={chop(){tone(170,45,.18,.9);hiss(2600,500,.09,.7)},cut(){hiss(900,200,
 const music=()=>bgm.drive(1+Math.min(.22,level*.045));
 
 // ---------- 게임 상태 ----------
-const MODES=rules('tofu');
-let dk=MODES[store.get('tofu-mode')]?store.get('tofu-mode'):'easy',D=MODES[dk],lives=5;
+const MODES=MP?rules('tofu'):soloRules('tofu');
+let dk=MODES[store.get('tofu-mode')]?store.get('tofu-mode'):Object.keys(MODES)[0],D=MODES[dk],lives=5;
 const bestOf=()=>+store.get(bestKey('tofu',dk))||0,crowd=MP&&MP.roster.length>4,twoK=()=>dual()||crowd||ult>0||items.active('dark'),dual=()=>mode!='menu'?level>=D.dual:dk=='hard';
 let mode='menu',t=0,score=0,combo=0,nears=0,level=0,shake=0,slow=0,beanLife=0,clock=0;
 const K={ph:'rest',tm:1.2,q:[],s:null,dir:1,x:0,hit:false,sweeps:0};
@@ -360,7 +360,7 @@ const items=createItems({id:'tofu',mp:MP,hooks:{bean:{spawn:putBean},
   ui:itemUI(root,store,'tofu',{say:s=>say(s),sound:k=>({power(){[660,990,1320].forEach((n,i)=>tone(n,n,.16,.3,'triangle',i*.06))},warn(){sfx.rage()},hit(){sfx.rage()},prank(){tone(520,240,.22,.3,'square')}})[k]?.()})});
 const home0=s=>[(s%4-1.5)*2.2,s<4?.8:-1.5];
 function reset(){items.reset(D);clearDrops();stun=ult=dizzy=0;hunt=null;Object.assign(P,{x:MP?home0(MP.slot)[0]:0,y:0,z:MP?home0(MP.slot)[1]:.8,vx:0,vy:0,vz:0,w:1.5,h:1.3,d:1.5,sq:0,sv:0,lx:0,lz:0,lvx:0,lvz:0,ground:true,buf:0});reshape();
- t=score=combo=nears=0;level=D.from;anger=rage=0;lives=5;P.inv=0;G.on=false;hideStew();slow=shake=0;bean.visible=halo.visible=false;Object.assign(K,{ph:'rest',tm:1.3,q:[],s:null,sweeps:0});hideMarks();
+ t=score=combo=nears=0;if(D.k=='one')D=climb('tofu',0);level=D.from;anger=rage=0;lives=5;P.inv=0;G.on=false;hideStew();slow=shake=0;bean.visible=halo.visible=false;Object.assign(K,{ph:'rest',tm:1.3,q:[],s:null,sweeps:0});hideMarks();
  bits.splice(0).forEach(b=>{S.remove(b.m);b.m.geometry.dispose()});scars.forEach(s=>s.visible=false);tofu.visible=true;feet.forEach(f=>f.visible=true)}
 function hideMarks(){marks.forEach(m=>m.visible=false);sheet.visible=false;arrows.forEach(a=>a.visible=false)}
 function show(m){mode=m;bgm.level(m=='play'?1:m=='pause'?.3:.7);if(m!='play')bgm.drive(1);if(!MP)$('start').hidden=m!='menu';$('hud').hidden=m=='menu'||m=='over'||m=='cook';$('pausebox').hidden=m!='pause';$('over').hidden=m!='over';if($('tut'))$('tut').hidden=m!='play';dropInput()}
@@ -376,7 +376,7 @@ function learn(){audio();stopTut();reset();level=0;show('play');hud();document.a
   {text:touch?tr('가로로 베러 와요. 칼이 닿기 직전에 점프 버튼!'):tr('가로로 베러 와요. 칼이 닿기 직전에 스페이스로 점프!'),hand:'',begin(){hit(sweep(1,0,1.8))},done:again}],play)}
 const dishes=[[0,tr('심심한 된장찌개')],[300,tr('구수한 된장찌개')],[700,tr('차돌 된장찌개')],[1300,tr('해물 된장찌개')],[2200,tr('장인의 된장찌개')],[4000,tr('전설의 된장찌개')]];
 function finish(){if(MP){show('over');cheer(root,'tofu',MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(score),b=bestOf(),rec=s>b;if(rec){store.set(bestKey('tofu',dk),s);dispatchEvent(new CustomEvent('record',{detail:{id:'tofu',mode:dk}}))}
- $('dish').textContent=titleOf('tofu',dk,dishes,s);$('final').textContent=s.toLocaleString();$('stats').textContent=tr`${D.n}, ${mmss(t)} 버팀, 아슬아슬 ${nears}번. ${rec?tr('최고 기록!'):tr`최고 ${b.toLocaleString()}점`}`;rank.show($('rank'),'tofu',dk,s);root.classList.toggle('record',rec);show('over');cheer(root,'tofu',{party:rec});$('again').focus({preventScroll:true})}
+ $('dish').textContent=titleOf('tofu',dk,dishes,s);$('final').textContent=s.toLocaleString();$('stats').textContent=(D.n?D.n+', ':'')+tr`${mmss(t)} 버팀, 아슬아슬 ${nears}번. ${rec?tr('최고 기록!'):tr`최고 ${b.toLocaleString()}점`}`;rank.show($('rank'),'tofu',dk,s);root.classList.toggle('record',rec);show('over');cheer(root,'tofu',{party:rec});$('again').focus({preventScroll:true})}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 
 // 실제로 자르기: 칼이 지나간 면에서 둘로 나누고 큰 쪽이 살아남는다
@@ -479,11 +479,11 @@ for(const n of['pointerup','pointercancel'])on(n,e=>{if(e.pointerId===jid){jid=n
 $('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 $('jump').addEventListener('click',e=>{if(e.detail==0)jump()});
 function toMenu(){stopTut();reset();P.z=1;show('menu');pick(dk)}
-function pick(k){dk=k;D=MODES[k];store.set('tofu-mode',k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=bestOf();$('dtext').textContent=D.d+(b?tr` 최고 ${b.toLocaleString()}점`:'')}
+function pick(k){if(!MODES[k])k='one';dk=k;D=MODES[k];store.set('tofu-mode',k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=bestOf();$('dtext').textContent=D.d+(b?tr` 최고 ${b.toLocaleString()}점`:'')}
 if(MP)multiUI(root,back,leave);attachGuide(root,'tofu',!!MP);if(!MP){$('play').onclick=$('again').onclick=go;$('lesson').onclick=learn;$('pause').onclick=()=>mode=='play'&&show('pause');$('resume').onclick=()=>{audio();show('play')};
 const paintMute=()=>$('wave').setAttribute('d',muted?'M17 9l5 6M22 9l-5 6':'M17 9q2 3 0 6M20 7q3 5 0 10');paintMute();
 $('mute').onclick=()=>{muted=!muted;store.set('tofu-mute',muted?1:0);bgm.refresh();if(master)master.gain.value=muted?0:.5;paintMute();$('mute').blur()};
-$('diff').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');
+$('diff').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');if(MODES.one&&!MP){$('diff').hidden=true;$('over').querySelector('[data-menu]').textContent=tr('처음으로')}
 $('diff').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
 root.querySelectorAll('[data-menu]').forEach(b=>b.onclick=toMenu);root.querySelectorAll('[data-home],#back').forEach(b=>b.onclick=home)}
 
@@ -543,8 +543,8 @@ function multi(dt){const T0=MP.time();
  rivals.frame(dt,mode=='play')}
 function camera(dt,snap){const f=snap?1:1-Math.exp(-dt*5),tall=cam.aspect<.8,fx=P.x*(tall?.55:.22);
  const far=tall&&mode=='menu'?1.3:1;vb.set(fx,7.4*wide*far,2+8.6*wide*far);va.set(fx,far>1?-1.1:tall?1.3:1.5,tall?-.9:-1.4);if(mode=='cook'||mode=='over'){const o=mode=='over',m=tall?1.5:1,sx=C.x+(o&&innerWidth>=800?1.9:0);vb.set(sx,5.6*m,.2+5.4*m);va.set(sx,o&&innerWidth<800?-2.3:1,.2);}const g=mode=='cook'||mode=='over'?f*.6:f;cam.position.lerp(vb,g);look.lerp(va,g);cam.lookAt(look);if(shake>0&&!calm){cam.position.x+=rnd(-1,1)*shake*.35;cam.position.y+=rnd(-1,1)*shake*.35}shake=Math.max(0,shake-dt*1.6)}
-let shown='';function hud(){$('score').textContent=Math.floor(score).toLocaleString();$('clock').textContent=MP?tr`${out?tr('구경 중, '):''}남은 시간 ${mmss(Math.ceil(MP.left()))}`:D.n+' '+mmss(t);if(shown!==lives){shown=lives;$('lives').innerHTML=[...Array(5)].map((_,i)=>`<i${i<lives?'':' class="off"'}></i>`).join('');$('lives').setAttribute('aria-label',tr`남은 목숨 ${lives}개`)}}
-function step(dt){clock+=dt;if(mode=='play'&&tut){P.inv-=dt;grow(dt);flesh.visible=face.visible=!(P.inv>0&&Math.sin(clock*38)<-.2);tut.step(dt)}else if(mode=='play'){t+=dt;if(!out)score+=dt*10;P.inv-=dt;grow(dt);const l=D.from+Math.floor(t/12);if(l>level){level=l;rage=1;sfx.rage();say(l==D.dual?tr('쌍칼 등장!'):['',tr('칼질 속도 업!'),tr('다다다 썰기!'),tr('속임수 주의!'),tr('깍둑썰기!')][l]||tr('더 빨라진다!'))}flesh.visible=face.visible=!(P.inv>0&&Math.sin(clock*38)<-.2);if(out){tofu.visible=false;feet.forEach(f=>f.visible=false);const v=MP.sample(MP.leader()),k=1-Math.exp(-dt*5);if(v){P.x+=(v[0]-P.x)*k;P.z+=(v[2]-P.z)*k;P.y=0}}items.step(dt);beans(dt);dropsStep(dt);music(dt)}
+let shown='';function hud(){$('score').textContent=Math.floor(score).toLocaleString();$('clock').textContent=MP?tr`${out?tr('구경 중, '):''}남은 시간 ${mmss(Math.ceil(MP.left()))}`:(D.n+' '+mmss(t)).trim();if(shown!==lives){shown=lives;$('lives').innerHTML=[...Array(5)].map((_,i)=>`<i${i<lives?'':' class="off"'}></i>`).join('');$('lives').setAttribute('aria-label',tr`남은 목숨 ${lives}개`)}}
+function step(dt){clock+=dt;if(mode=='play'&&tut){P.inv-=dt;grow(dt);flesh.visible=face.visible=!(P.inv>0&&Math.sin(clock*38)<-.2);tut.step(dt)}else if(mode=='play'){t+=dt;if(!out)score+=dt*10;P.inv-=dt;grow(dt);if(D.k=='one')D=climb('tofu',t/90);const l=D.from+Math.floor(t/12);if(l>level){level=l;rage=1;sfx.rage();say(l==D.dual?tr('쌍칼 등장!'):['',tr('칼질 속도 업!'),tr('다다다 썰기!'),tr('속임수 주의!'),tr('깍둑썰기!')][l]||tr('더 빨라진다!'))}flesh.visible=face.visible=!(P.inv>0&&Math.sin(clock*38)<-.2);if(out){tofu.visible=false;feet.forEach(f=>f.visible=false);const v=MP.sample(MP.leader()),k=1-Math.exp(-dt*5);if(v){P.x+=(v[0]-P.x)*k;P.z+=(v[2]-P.z)*k;P.y=0}}items.step(dt);beans(dt);dropsStep(dt);music(dt)}
  if(mode=='cook'||mode=='over')cooking(dt);else if(!out)player(dt);if(mode=='play')chefAI(dt);else{const c=mode!='menu';knives.forEach((k,i)=>{k.snap=false;k.kqt.copy(QZ);k.kt.set(c?(i?-3:3):Math.sin(clock*.8+i*2)*.5+(i?-2:2),(c?4.6:3.5)+Math.sin(clock*2+i)*.3,c?-3.6:-1.2)});if(mode=='menu'&&P.ground&&clock%2.4<dt)P.sv+=4}
  fx(dt);pose(dt);drawTofu();
  // 필살기 동안 주방 불이 꺼지고 셰프의 눈만 번쩍인다
