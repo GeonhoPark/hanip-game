@@ -6,7 +6,7 @@ const look=p=>p.evaluate(()=>{const R=document.getElementById('room'),bad=[],W=i
  const L=q('.rback,.rcodebox,#rinv,.yfield,#rsay,.say button,#rpick,#ritem,.rmode button,#rkmap,#rkmine,#rstart,#rready').map(e=>[e.id||e.className||e.textContent,e.getBoundingClientRect(),e]);
  for(const[n,r,e]of L){if(r.left<-.5||r.top<-.5||r.right>W+.5||r.bottom>H+.5)bad.push(n+' 화면 밖');if(e.tagName=='BUTTON'&&r.height<43.5)bad.push(n+' 작음 '+r.height);if(e.tagName=='BUTTON'&&e.scrollWidth>e.clientWidth+1)bad.push(n+' 글자 넘침')}
  L.forEach(([n,a],i)=>L.slice(i+1).forEach(([m,b])=>{if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)bad.push(n+' 겹침 '+m)}));
- const t=q('.rnow b')[0];if(t.scrollWidth>t.clientWidth+1)bad.push('게임 이름 잘림');
+ if(getComputedStyle(q('.lobby')[0]).backgroundImage!='none')bad.push('놀이터를 덮음');const t=q('.rnow b')[0];if(t.scrollWidth>t.clientWidth+1)bad.push('게임 이름 잘림');
  const y=q('.yfield')[0].getBoundingClientRect();for(const e of q('.yard .ytag')){const r=e.getBoundingClientRect();if(r.bottom>y.bottom+1||r.top<y.top)bad.push('이름표 놀이터 밖')}
  return[Math.round(y.height),bad]});
 (async()=>{const b=await launch(),o=(...a)=>console.log(...a);try{const{ps}=await party(b,N,'tteok');for(const G of['tteok','kart']){if(G=='kart'){await ps[0].setViewportSize({width:390,height:780});await ps[0].click('#rpick');await ps[0].click('.rgames button:has(img[src*="_kart."])');await Promise.all(ps.map(p=>p.waitForSelector('#rkmine')));o('카트 방')}
