@@ -1,6 +1,7 @@
 import {tr,SIGN} from '../../js/lang.js';
 import * as T from '../../vendor/three.module.min.js';
 import {tutorial,firstTime} from '../../js/tutorial.js';
+import {open as openSound} from '../../js/sound.js';
 import {createRivals} from '../../js/rival.js';
 import {multiUI} from '../../js/kit.js';
 import {cheer} from '../../js/cheer.js';
@@ -343,7 +344,7 @@ function cooking(dt){C.t+=dt;const q=C.t,Z=.2;
 // ---------- 소리 ----------
 let AC,master,noise,muted=false;
 muted=store.get('tofu-mute')=='1';
-function audio(){if(AC){AC.resume?.().catch(()=>{});return}try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.5;master.connect(AC.destination);noise=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch{AC=null}}
+function audio(){if(AC){AC.resume?.().catch(()=>{});return}try{AC=openSound();master=AC.createGain();master.gain.value=muted?0:.5;master.connect(AC.destination);noise=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch{AC=null}}
 function tone(f,f2,d,v,type='sine',at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d)}
 function hiss(f,f2,d,v,type='bandpass'){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;q.type=type;q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(g).connect(master);s.start(t);s.stop(t+d)}
 const sfx={chop(){tone(170,45,.18,.9);hiss(2600,500,.09,.7)},cut(){hiss(900,200,.25,.9,'lowpass');tone(420,110,.25,.4,'triangle')},rage(){hiss(3000,5200,.5,.35);tone(90,190,.35,.35,'sawtooth')},jump(){tone(260,620,.16,.3)},land(){tone(130,70,.1,.35)},bean(){tone(660,660,.1,.3,'triangle');tone(990,990,.18,.3,'triangle',.08)},near(){tone(880,1320,.12,.22,'triangle')},whoosh(){hiss(400,2400,.45,.8)}};
@@ -573,6 +574,6 @@ reset();P.z=1;
 window.tofuGame={S,MP,Q:QL,get stars(){return starG.visible},items,drops,marks,beanN,get ult(){return ult},get hunt(){return hunt},get out(){return out},P,K,C,bean:bean.position,step,play,learn,get tutI(){return tut?.i},pick,get state(){return{mode,t,score,level,lives,vol:vol(),nears,bean:bean.visible}},set time(v){t=v;level=D.from+Math.floor(v/12);items.set('bean',99)},set lives(v){lives=v;shown='';hud()},strike(q){K.q=q;next()},keys};
 if(MP){dk=MP.mode;D=MODES[dk];reset();show('play');hud()}else pick(dk);if(data?.run&&MODES[data.run.dk]){const r=data.run;pick(r.dk);play();intro=0;t=r.t;score=r.score;lives=r.lives;level=D.from+Math.floor(t/12);regrow();hud();show('pause')}
 camera(0,true);requestAnimationFrame(frame);
-return{hold(){if(mode!='play')return false;show('pause');return true},snapshot:()=>!MP&&(mode=='play'||mode=='pause')&&!tut?{run:{dk,t,score,lives}}:null,
+return{begin:how=>how=='learn'?learn():go(),hold(){if(mode!='play')return false;show('pause');return true},snapshot:()=>!MP&&(mode=='play'||mode=='pause')&&!tut?{run:{dk,t,score,lives}}:null,
  destroy(){dead=true;MP?.close();root.classList.remove('multi','record');stopTut();off.abort();AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.bumpMap?.dispose();o.material.dispose()}});film?.dispose();L?.dispose();R.dispose();R.forceContextLoss();delete window.tofuGame}};
 }

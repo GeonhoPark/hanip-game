@@ -13,6 +13,7 @@ import {createItems} from './items.js';
 import {calm as still,gameSharp} from './prefs.js';
 import {itemUI,attachGuide} from './guide.js';
 import {music} from './music.js';
+import {open as openSound} from './sound.js';
 export {T};
 const $=i=>document.getElementById(i);
 export const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),ease=u=>u*u*(3-2*u),seg=(t,a,b)=>cl((t-a)/(b-a),0,1);
@@ -72,7 +73,7 @@ function spray(x,y,z,n,c,p=4,fl=.06){for(let i=0;i<n;i++){const a=Math.random()*
 function crumbs(dt){cs.forEach((o,i)=>{if(o.l<=0)return;o.l-=dt;o.vy-=18*dt;o.x+=o.vx*dt;o.z+=o.vz*dt;o.y=Math.max(o.fl,o.y+o.vy*dt);const s=cl(o.l*3,0,1)*o.k,r=o.l*9+i;cr.setMatrixAt(i,M.compose(Mp.set(o.x,o.y,o.z),Mq.setFromEuler(Me.set(r,r*.7,0)),Ms.set(s,s,s)))});cr.instanceMatrix.needsUpdate=true}
 // ---- 소리
 let AC,master,noise,muted=store.get('tofu-mute')=='1';
-function audio(){if(AC){AC.resume?.().catch(()=>{});return}try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.5;master.connect(AC.destination);noise=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch{AC=null}}
+function audio(){if(AC){AC.resume?.().catch(()=>{});return}try{AC=openSound();master=AC.createGain();master.gain.value=muted?0:.5;master.connect(AC.destination);noise=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch{AC=null}}
 function tone(f,f2,d,v,type='sine',at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d)}
 function hiss(f,f2,d,v,type='bandpass'){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;q.type=type;q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(g).connect(master);s.start(t);s.stop(t+d)}
 const sfx={good(){tone(660,660,.09,.28,'triangle');tone(990,990,.16,.28,'triangle',.07)},hop(){tone(260,620,.16,.3)},bad(){tone(300,70,.3,.5,'triangle');hiss(900,200,.25,.7,'lowpass')},thud(){tone(150,50,.16,.7);hiss(1800,400,.07,.4)},plop(){tone(320,120,.13,.3)},sizzle(){hiss(5200,3800,.5,.3)},power(){[440,660,880,1320].forEach((n,i)=>tone(n,n*1.02,.2,.3,'triangle',i*.06));hiss(700,6000,.5,.4)},bonus(){sfx.good()},prank(){tone(520,240,.22,.3,'square');tone(300,620,.2,.25,'square',.16)},hit(){tone(700,120,.4,.35,'sawtooth')},warn(){[0,.22,.44].forEach(t=>tone(620,480,.16,.3,'square',t))},win(){[523,659,784,1047].forEach((n,i)=>tone(n,n,.25,.3,'triangle',i*.11))}};
@@ -160,6 +161,8 @@ function frame(n){if(dead)return;requestAnimationFrame(frame);let dt=Math.min(.0
 if(MP){dk=MP.mode;G.D={k:dk,...MODES[dk]};clear();show('play');hud()}else{pick(dk);menu()}requestAnimationFrame(frame);
 window.mini={G,g,Q,step,pick,play,learn,def,MP,get endT(){return endT},get tutI(){return tut?.i}};
 return{snapshot:()=>null,board:bid,
+// 준비 화면 없이 바로 시작한다(js/peek.js). learn이면 조작 연습부터
+begin:how=>how=='learn'?learn():go(),
 // 휴대폰의 뒤로 가기를 처음 누르면 나가지 않고 잠깐 멈춘다
 hold(){if(G.mode=='menu')return!!g.stepBack?.();if(G.mode!='play')return false;show('pause');return true},destroy(){dead=true;delete root.dataset.game;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});film?.dispose();L?.dispose();g.dispose?.();R.dispose();R.forceContextLoss();delete window.mini}};
 }

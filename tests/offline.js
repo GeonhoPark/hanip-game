@@ -1,7 +1,7 @@
 // 휴대폰에 저장해 두고 열기(sw.js, js/update.js), 앱 정보, 오류 모으기(js/report.js)를 확인한다. 실제 서버에는 닿지 않는다
 const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright'),{pack,hash}=require('./pack.js'),W=path.join(__dirname,'..');
 const part=process.argv[2]||'';let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)};
-const mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};
+const mt={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.mp4':'video/mp4','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};
 // 버전을 바꿔 가며 보여주는 서버. change에 적은 파일만 다르게 준다
 let change={},broken=false,hits=[],got=[],refuse=false;const P=pack();
 const body=u=>u=='/js/config.js'?`export const firebase={apiKey:'fake',projectId:'demo',databaseURL:'http://127.0.0.1:${srv.address().port}/db'};`:(u=='/'?P.html:fs.readFileSync(W+u))+(change[u]||'');

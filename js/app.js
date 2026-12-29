@@ -42,7 +42,7 @@ const ids=boards,account=createAccount({store,cfg:firebase,ids}),rank=createRank
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),veil=(g,least)=>{const s=$('stage');s.innerHTML=WAIT(g);const e=s.firstElementChild,i=e.querySelector('.wbg'),t=performance.now();
   return{async ready(){await Promise.race([i.decode().catch(()=>{}),pause(2500)]);const left=least-(performance.now()-t);if(left>0)await pause(left);await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(r));setTimeout(r,200)})},
     lift(){e.classList.add('veil');$('stage').append(e);requestAnimationFrame(()=>requestAnimationFrame(()=>{e.classList.add('off');setTimeout(()=>e.remove(),480)}))}}};
-let cur=null,token=0;
+let cur=null,token=0,quick=null;// quick: 준비 화면 없이 바로 시작할 [게임, play나 learn]
 // ---- 스킨. 화면(closet.js)은 처음 열 때 불러온다. 대표 캐릭터를 바꿨으면 닫을 때 친구에게도 알린다
 let rich='',view=null,closet=null,shown='';const skins=createSkins({store,account,endless:()=>!!rich&&rich==account.user?.uid,changed:()=>dress(),wore:()=>createPlan(store,account.now).did('wear')});
 const myArt=()=>artOf(skins.face||skins.worn('tofu')),dress=()=>{$('who').querySelector('img').src=myArt();view?.dress(myArt(),skins.news);view?.quest(quests().ready()>0)};
@@ -78,7 +78,7 @@ const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>
 $('who').onclick=()=>account.enabled?login.profile():ask();$('nlogin').onclick=()=>login.open(tr('전에 쓰던 방법으로 로그인하면 기록과 한입타운을 다시 불러와요.'));
 $('nick').oninput=()=>{$('nerr').textContent=''};
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다
-const guest=()=>account.enabled&&!account.user;let tab='home';view=createHome({sky:()=>$('hub').dataset.sky,home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store,account.now),go:h=>{location.hash=h},closet:()=>wardrobe(),quests:questing,attend:attending,today:()=>skins.stampable,todo:()=>quests().ready()>0});dress();
+const guest=()=>account.enabled&&!account.user;let tab='home';view=createHome({sky:()=>$('hub').dataset.sky,home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store,account.now),go:(h,how)=>{quick=how?[h,how]:null;location.hash=h},closet:()=>wardrobe(),quests:questing,attend:attending,today:()=>skins.stampable,todo:()=>quests().ready()>0});dress();
 const light=t=>{for(const b of $('tabs').children)b.dataset.tab==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
 const open=h=>{if(location.hash.slice(1)==h)route();else location.hash=h};
 const home=()=>open(tab=='games'?'games':'');
@@ -131,7 +131,7 @@ async function route(data){
   const g=games.find(x=>x.id==h);
   // 이미 열었거나 불러오는 중인 게임이면 그대로 둔다. 번호(token)를 올리면 불러오던 것이 버려져 화면이 멈춘다
   if(g&&cur&&!cur.multi&&cur.id==g.id)return;
-  const my=++token;music.play(g?g.id:h=='farm'||/^visit-/.test(h)?'farm':'home');if(h!='farm'||visiting)closeFarm();if(h!='chat')chat?.close();dot();
+  const my=++token,how=quick?.[0]==h?quick[1]:'';quick=null;music.play(g?g.id:h=='farm'||/^visit-/.test(h)?'farm':'home');if(h!='farm'||visiting)closeFarm();if(h!='chat')chat?.close();dot();
   if(canMulti&&/^(multi|r\d{4})$/.test(h)){if(h.slice(1)!=rooms.code||h=='multi')rooms.drop();stop();$('hub').hidden=true;drawCoins();light('friends');h=='multi'?rooms.entry():rooms.open(h.slice(1));return}
   rooms.drop();if(cur?.multi)stop();
   if(chat&&h=='chat'){stop();$('hub').hidden=true;drawCoins();light('chat');chat.open();return}
@@ -144,7 +144,7 @@ async function route(data){
   view.played(g.id);
   const v=veil(g,900);paint(g);
   cur={id:g.id};
-  try{const[m]=await Promise.all([g.load(),v.ready()]);if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,data,rank});v.lift();$('stage').querySelector('#start .sub')?.append(rankButton('',tr('전체 순위'),tr`${g.title} 전체 순위 보기`,()=>ranking(cur.inst?.board?.()||g.id)))}
+  try{const[m]=await Promise.all([g.load(),v.ready()]);if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,data,rank});v.lift();$('stage').querySelector('#start .sub')?.append(rankButton('',tr('전체 순위'),tr`${g.title} 전체 순위 보기`,()=>ranking(cur.inst?.board?.()||g.id)));if(how)cur.inst.begin?.(how)}
   catch(e){console.error(e);report('game',e);if(my!=token)return;$('stage').innerHTML=`<div class="wait"><p>${tr('게임을 열지 못했어요. 새로고침해 주세요.')}</p><button class="go" id="backhome">${tr('나가기')}</button></div>`;$('backhome').onclick=home}
 }
 const paint=g=>{const s=$('stage').style;s.setProperty('--t',g.colors[3]);s.setProperty('--d',g.colors[4])};

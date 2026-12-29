@@ -4,6 +4,7 @@ import {tr} from './lang.js';
 import {rankButton} from './ranking.js';
 import {calm} from './prefs.js';
 import {dressed,artOf} from './skins.js';
+import {openPeek} from './peek.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
 const plain=s=>s.normalize('NFC').toLowerCase().replace(/[\s!?.,]/g,'');
@@ -47,10 +48,11 @@ export function createHome({home,all,store,games,canMulti,go,rank,news,sky,close
   box.type='search';box.id='find';box.hidden=true;box.placeholder=tr('게임 이름을 적어 주세요');box.setAttribute('aria-label',tr('게임 이름으로 찾기'));box.autocomplete='off';box.oninput=()=>{find=plain(box.value);drawAll()};
   for(const k of['',...new Set(games.map(g=>g.kind))]){const b=btn('',k||tr('전체'),()=>{kind=k;drawAll()});b.dataset.k=k;b.prepend(pic('i_'+(k?KIND[k]||'star':'all')));chips.append(b)}
   bar.append(chips,look);all.append(bar,box,grid,none);
-  // big은 맨 위의 넓은 추천 카드
-  function card(g,s,big){const b=btn('game'+(big?' big':''),null,()=>go(g.id)),t=h('span','gt'),n=g.top(store),p=h('small','',n?best(n):g.tag),i=pic((big?'w_':'c_')+g.id,'ga');b.id='open-'+g.id;b.style.setProperty('--d',g.colors[4]);b.style.setProperty('--c',g.colors[1]);i.loading='lazy';if(n)p.prepend(pic('i_trophy'));t.append(h('b','',g.title),p);b.append(i);
+  // 위에는 실제 게임 장면(art/s_), 아래에는 색 이름판. 누르면 하는 모습을 보여주는 창이 뜬다. big은 맨 위의 넓은 추천 카드
+  function card(g,s,big){const b=btn('game'+(big?' big':''),null,()=>openPeek(g,{best:n?best(n):'',go,rank:g=>rank(g.id)})),t=h('span','gt'),n=g.top(store),p=h('small','',n?best(n):g.tag),i=pic((g.off?'c_':'s_')+g.id,'ga');b.id='open-'+g.id;b.style.setProperty('--d',g.panel||g.colors[4]);i.loading='lazy';if(n)p.prepend(pic('i_trophy'));t.append(h('b','',g.title),p);b.append(i);
+    if(g.duo&&canMulti){const d=h('i','with','MULTI');d.prepend(pic('i_friends'));b.append(d)}
     if(big){const e=h('span','chip hot',big);e.prepend(pic('i_star'));b.append(e,t,h('span','pill out','PLAY'));return b}
-    if(isNew(g,s))b.append(h('em','','NEW'));if(g.duo&&canMulti){const d=h('i','with','MULTI');d.prepend(pic('i_friends'));b.append(d)}b.append(t);return b}
+    if(isNew(g,s))b.append(h('em','','NEW'));const f=pic('f_'+g.id,'st');f.loading='lazy';b.append(f,t);return b}
   // 카트는 고를 것이 많은 큰 게임이라 맨 위에 늘 크게 둔다. 그 아래가 오늘의 추천
   function drawAll(){const s=seen(),pick=todays(games),top=!kind&&!find?[...new Set([games.find(g=>g.ways)||pick,pick])]:[],l=games.filter(g=>!top.includes(g)&&(!kind||g.kind==kind)&&(!find||plain(g.title+g.tag+g.kind).includes(find)));for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.k==kind);
     grid.replaceChildren(...top.map(g=>card(g,s,g==pick?tr('오늘의 추천'):tr('캐릭터도 탈것도 골라요'))),...l.map(g=>card(g,s)));none.textContent=grid.children.length?'':tr('찾는 게임이 없어요. 다른 이름으로 찾아보세요.')}

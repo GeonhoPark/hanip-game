@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');
 // 시험 도구 공통: 가짜 Firebase 설정으로 게임을 띄우고, 여러 사람이 한 방에 들어간다. 실제 순위와 방에는 닿지 않는다
-const W=path.join(__dirname,'..'),OUT=path.join(__dirname,'out')+path.sep,mt={'.webp':'image/webp','.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg'};
+const W=path.join(__dirname,'..'),OUT=path.join(__dirname,'out')+path.sep,mt={'.webp':'image/webp','.mp4':'video/mp4','.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg'};
 fs.mkdirSync(OUT,{recursive:true});
 const launch=()=>chromium.launch({args:['--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const LIM=+process.env.LIM||20,PORT=+process.env.PORT||20000+process.pid%20000,U=`http://127.0.0.1:${PORT}/`;
