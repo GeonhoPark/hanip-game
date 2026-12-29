@@ -38,6 +38,10 @@ fold(store);
 const report=createReport({store,url:firebase?.databaseURL}),stats=createStats({store,url:firebase?.databaseURL});stats.visit();
 const ids=boards,account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),faces=firebase?createFaces({account,store,cfg:firebase,face:()=>skins.face||skins.worn('tofu')}):null,ranking=rank.open=createRanking({store,rank,games,faces}),// 불러오는 화면: 그 게임의 풍경(art/l_, 눕히면 w_) 위로 캐릭터가 굴러간다. 그림은 tests/mock/art.html이 그린다
   waiting=(tall,wide,color,face,text)=>`<div class="wait" style="background:${color}"><picture><source media="(orientation:landscape)" srcset="art/${wide}.webp"><img class="wbg" src="art/${tall}.webp" alt=""></picture><img class="roll" src="${face}" alt=""><p>${text}</p></div>`,WAIT=g=>waiting(g.off?'w_'+g.id:'l_'+g.id,'w_'+g.id,g.colors[0],g.face,tr('불러오는 중'));
+// 불러오는 그림을 게임 위에 그대로 덮어 두었다가 게임이 첫 장면을 그린 다음 스르르 걷는다. 그림이 다 뜨기 전에 게임이 먼저 열려서 색만 보이는 일이 없게, 그림을 받을 때까지 기다린다
+const pause=ms=>new Promise(r=>setTimeout(r,ms)),veil=(g,least)=>{const s=$('stage');s.innerHTML=WAIT(g);const e=s.firstElementChild,i=e.querySelector('.wbg'),t=performance.now();
+  return{async ready(){await Promise.race([i.decode().catch(()=>{}),pause(2500)]);const left=least-(performance.now()-t);if(left>0)await pause(left);await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(r));setTimeout(r,200)})},
+    lift(){e.classList.add('veil');$('stage').append(e);requestAnimationFrame(()=>requestAnimationFrame(()=>{e.classList.add('off');setTimeout(()=>e.remove(),480)}))}}};
 let cur=null,token=0;
 // ---- 스킨. 화면(closet.js)은 처음 열 때 불러온다. 대표 캐릭터를 바꿨으면 닫을 때 친구에게도 알린다
 let rich='',view=null,closet=null,shown='';const skins=createSkins({store,account,endless:()=>!!rich&&rich==account.user?.uid,changed:()=>dress(),wore:()=>createPlan(store,account.now).did('wear')});
@@ -138,16 +142,16 @@ async function route(data){
   if(!g)sky();$('hub').hidden=!!g;$('stage').hidden=!g;
   if(!g){drawCoins();tab=h=='games'?h:'home';light(tab);view.show(tab);freshen();if(store.get('tour')=='new'&&tab=='home')showTour();return}
   view.played(g.id);
-  $('stage').innerHTML=WAIT(g);paint(g);
+  const v=veil(g,900);paint(g);
   cur={id:g.id};
-  try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,data,rank});$('stage').querySelector('#start .sub')?.append(rankButton('',tr('전체 순위'),tr`${g.title} 전체 순위 보기`,()=>ranking(cur.inst?.board?.()||g.id)))}
+  try{const[m]=await Promise.all([g.load(),v.ready()]);if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,data,rank});v.lift();$('stage').querySelector('#start .sub')?.append(rankButton('',tr('전체 순위'),tr`${g.title} 전체 순위 보기`,()=>ranking(cur.inst?.board?.()||g.id)))}
   catch(e){console.error(e);report('game',e);if(my!=token)return;$('stage').innerHTML=`<div class="wait"><p>${tr('게임을 열지 못했어요. 새로고침해 주세요.')}</p><button class="go" id="backhome">${tr('나가기')}</button></div>`;$('backhome').onclick=home}
 }
 const paint=g=>{const s=$('stage').style;s.setProperty('--t',g.colors[3]);s.setProperty('--d',g.colors[4])};
 function stop(){cur?.inst?.destroy();cur=null;$('stage').innerHTML='';$('stage').hidden=true}
 // ---- 친구와 함께. make가 있으면 방에서 시작한 판이다
-async function launch(g,make){const my=++token;music.play(g?g.id:'home');stop();closeFarm();chat?.close();if(!g)return;view.played(g.id);$('hub').hidden=true;$('stage').hidden=false;$('stage').innerHTML=WAIT(g);paint(g);cur={id:g.id,multi:true};
-  try{const m=await g.load();if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,rank,match:make,back:rooms.back,leave:rooms.leave})}
+async function launch(g,make){const my=++token;music.play(g?g.id:'home');stop();closeFarm();chat?.close();if(!g)return;view.played(g.id);$('hub').hidden=true;$('stage').hidden=false;const v=veil(g,0);paint(g);cur={id:g.id,multi:true};
+  try{const[m]=await Promise.all([g.load(),Promise.race([v.ready(),pause(700)])]);if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,rank,match:make,back:rooms.back,leave:rooms.leave});v.lift()}
   catch(e){console.error(e);report('game',e);if(my==token)rooms.back()}}
 const rooms=createRoomUI({el:$('room'),games:games.filter(g=>!g.solo),all,nick:()=>entered,face:()=>skins.face,wear:()=>skins.worns,store,launch,setHash:h=>history.replaceState(null,'',location.pathname+location.search+'#'+h),goHome:home,solo:id=>open(id),below:()=>pals?.panel(),sheet:login.sheet,ask:login.ask,shutSheet:login.close,report,call:calls,crew:async()=>account.user&&pals?(await pals.crew()).map(x=>({...x,face2:pals.face(x,x.on?'on':x.text?'off':'')})):null});
 $('friends').hidden=!canMulti;

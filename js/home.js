@@ -8,10 +8,10 @@ const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=
 const btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
 const plain=s=>s.normalize('NFC').toLowerCase().replace(/[\s!?.,]/g,'');
 // 날마다 다음 게임을 추천한다. 모든 사람에게 같은 게임이 나온다. 목록의 차례를 바꿔도 추천은 그대로이게 차례를 따로 둔다(새 게임은 저절로 맨 뒤)
-const TURN=['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge','chef','pang','tok','kart'],nth=g=>(TURN.indexOf(g.id)+99)%99;
+const TURN=['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge','chef','pang','tok','kart','bento','sushi','fruit'],nth=g=>(TURN.indexOf(g.id)+99)%99;
 export const todays=(games,now=new Date())=>[...games].sort((a,b)=>nth(a)-nth(b))[Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5)%games.length];
 const SHOW=7,pic=(name,cls)=>{const i=h('img',cls);i.src=`art/${name}.webp`;i.alt='';i.decoding='async';return i};
-const ARROW=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,KIND={대결:'fight',피하기:'shield',달리기:'bolt',쌓기:'stack',맞추기:'match'};
+const ARROW=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,KIND={대결:'fight',피하기:'shield',달리기:'bolt',쌓기:'stack',맞추기:'match',퍼즐:'puzzle'};
 // 홈에서 넘겨 볼 게임. 마지막에 한 게임, 오늘의 추천, 최근에 한 게임, 새 게임 차례로 몇 개만 고른다. 나머지는 게임 탭에 있다
 export function shown(games,seen,pick,n=SHOW){const fresh=games.filter(g=>g.fresh&&!seen.includes(g.id)).map(g=>g.id),rest=games.filter(g=>!seen.includes(g.id)).map(g=>g.id);return[...new Set([...seen.slice(0,1),pick,...seen.slice(1,3),...fresh,...rest,...seen])].slice(0,n)}
 

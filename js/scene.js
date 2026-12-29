@@ -4,7 +4,7 @@ import {seoulHour} from './farm/plan.js';
 // 한입타운 하늘(js/farm/farm.js의 SKY)이 바뀌는 때와 맞춘다. index.html의 첫 줄에도 같은 시각이 있다
 export const skyName=h=>h<5.6||h>=19.2?'night':h<7.5?'dawn':h<17?'day':'eve';
 const svg=(cls,box,body,more='')=>`<svg class="${cls}" viewBox="${box}" ${more}>${body}</svg>`;
-const cloud=i=>svg('cloud c'+i,'0 0 94 44','<circle cx="22" cy="26" r="16"/><circle cx="46" cy="21" r="21"/><circle cx="72" cy="26" r="16"/><rect x="6" y="24" width="82" height="18" rx="9"/>');
+const cloud=i=>`<img class="cloud c${i}" src="art/cloud${(i-1)%3+1}.webp" alt="" decoding="async">`;
 const tree=(x,y,w,c)=>svg('tree','0 0 48 56',`<rect x="21" y="36" width="6" height="19" rx="2"/><g fill="var(--${c})"><circle cx="24" cy="18" r="16"/><circle cx="13" cy="28" r="12"/><circle cx="35" cy="28" r="12"/></g><circle class="shine" cx="18" cy="12" r="5"/>`,`style="left:${x}%;bottom:${y}%;width:${w}px;animation-delay:-${x%7}s"`);
 const flower=(x,y,i)=>svg('bud','0 0 14 22',`<path d="M7 21V9" stroke="var(--t1)" stroke-width="2"/><g fill="var(--p${i%2+1})"><circle cx="7" cy="3.600" r="2.800"/><circle cx="3.800" cy="6.600" r="2.800"/><circle cx="10.200" cy="6.600" r="2.800"/><circle cx="7" cy="9.200" r="2.800"/></g><circle cx="7" cy="6.500" r="2" fill="#ffd95e"/>`,`style="left:${x}%;bottom:${y}%;animation-delay:-${i*.7}s"`);
 const hill=(n,d)=>svg('hill','0 0 390 380',`<path d="${d}V380H0z"/>`,`preserveAspectRatio="none" style="fill:var(--g${n})"`);

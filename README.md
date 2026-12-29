@@ -44,6 +44,7 @@
 - 한입 카트: 맵 일곱 개(별 1~3: 소풍 식탁, 빙수 산, 한밤의 부엌, 별 4: 떡볶이 화산, 솜사탕 하늘, 별 5: 별사탕 은하, 용궁 바다)의 길(곡선 하나로 길, 지도, 상대의 운전을 모두 정함), 미끄러운 곳, 굴러다니는 것과 점수는 `games/kart/track.js`, 맵의 이름과 설명은 `maps.js`, 달리기와 아이템은 `games/kart/game.js`, 풍경의 공통 부분은 `games/kart/stage.js`, 맵마다 다른 풍경은 `land_picnic.js`, `land_ice.js`, `land_kitchen.js`, `land_volcano.js`, `land_cloud.js`, `land_galaxy.js`, `land_sea.js`(함께 쓰는 도구는 `wonder.js`), 지름길·점프대·굴은 `track.js`의 `cuts`, `jumps`, `warps`, 맵 그림은 `node mock/kartmaps.js`, 바닥 무늬 도구는 `grain.js`, 로비는 `lobby.js`, 카트의 모습은 `games/kart/cars.js`. 큰 간식 모양은 `props.js`, 모양을 빚는 도구는 `clay.js`, 연기와 불꽃과 바퀴 자국은 `fx.js`, 빛 번짐과 먼 곳 흐림은 `film.js`(가장 높은 화질에서만, 느린 휴대폰은 저절로 끔). 순위표는 방식(아이템전, 스피드전)과 맵마다 따로라 여섯 개(`kart`, `kartspeed`, 뒤에 `ice`나 `kitchen`)이고, 맵을 더하면 `js/games.js`, `js/rules.js`, `firestore.rules`, `server/worker.js`에도 더합니다. `tests/kart.mjs`와 `tests/kart.js`가 확인합니다. 함께 달리기는 `games/kart/mates.js`(친구 카트 따라 그리기, 아이템 소식)가 맡습니다. 저마다 자기 카트만 운전해서 알리고, 아이템에 맞았는지는 맞는 사람의 기기가 정합니다. 맵과 방식은 방의 `meta/map`, `meta/way`, 카트는 `players/<자리>/kart`(`캐릭터,탈것,색 번호`)에 적고, 방의 화면은 `js/kartparts.js`입니다. `tests/race.js`가 여러 명으로 확인합니다
   - 난이도마다 길이 다릅니다. 쉬움은 `games/kart/track.js`의 `MAP`, 보통과 어려움은 `games/kart/roads.js`에 있고, `tests/kartgrow.mjs`가 쉬움 길을 늘여 굽이, 지름길, 점프대, 구르는 것을 더해 만들었습니다. 새로 지으면 예전 기록과 견줄 수 없고 `TOGETHER`도 올려야 합니다.
 - 한입 톡톡: 판 규칙과 던지는 길은 `games/tok/board.js`, 화면과 손가락은 `games/tok/game.js`, 야시장과 셰프 두부는 `games/tok/stage.js`. `tests/tok.mjs`와 `tests/tok.js`가 확인합니다. 지금은 혼자 하기만 있습니다
+- 한입 도시락, 한입 초밥, 한입 과일: 게임마다 규칙은 `games/<id>/board.js`, 가게와 음식 모양은 `stage.js`, 손가락과 점수는 `game.js`. 규칙은 `tests/<id>.mjs`, 화면은 `node puzzle.js <id>`가 확인합니다. 비스듬히 내려다보는 카메라는 `js/frame.js`가 화면에 맞춥니다. 모은 도시락은 기기에 `bento-box`로 남습니다. 셋 다 혼자 하기만 있습니다
 - 한입 팡: 판 규칙은 `games/pang/board.js`(화면 없이 칸만 다룸. 넷이 나란하거나 2×2 네모면 화살표, 다섯이면 젓가락), 화면과 손가락은 `games/pang/game.js`, 아이템(화살표와 젓가락)의 모양과 움직임은 `games/pang/items.js`, 풀밭과 응원단장은 `games/pang/stage.js`. `tests/pang.mjs`와 `tests/pang.js`가 확인합니다. 함께 하기를 붙일 때는 `js/games.js`의 `solo`를 지우고 `database.rules.json`의 방 게임 목록에 더합니다
 - 카트의 시야: 길 위를 가로지르는 간판과 문은 `stage.js`의 `veil`에 넣으면 지나갈 때 비치고, 다리 밑과 굴에서는 `game.js`의 카메라가 낮아집니다(`over`, `LOW`). `tests/kartview.js`가 모든 맵과 난이도에서 카트와 앞길이 가리는지 확인합니다
 - 배경 음악: `js/music.js`. 소리 파일 없이 `SONGS`의 악보를 그 자리에서 연주합니다(홈과 한입타운, 달리기, 숨기, 겨루기, 맞추기 다섯 곡, 카트의 맵 일곱 곡은 `js/kartsongs.js`). 새 게임은 `OF`에 어떤 곡을 쓸지 한 칸 더합니다. `tests/music.js`가 확인합니다
@@ -73,6 +74,10 @@
 - `js/look.js`: 고화질 그래픽(빛, 반사, 음식 질감)과 느린 휴대폰에서 화질을 자동으로 낮추는 기능. 게임 정의에 `rich:true`가 있으면 켜집니다. 두부 살려는 자기 코드에서 직접 부르고, 나머지 게임은 `js/kit.js`가 켭니다
 - `js/bake.js`: 움직이지 않는 물체를 합쳐 그리는 횟수를 줄입니다. 두부 살려와 `js/parts.js`가 씁니다
 - `js/living.js`: 살아 있는 주변(가스불, 끓는 찌개, 김, 창문과 커튼, 걸린 도구, 선반). 보이는 것만 만들고 규칙에는 닿지 않는다
+- `js/touch.js`: 음식 겉면의 잔결(밥알, 튀김, 과일 껍질)
+- `js/farm/skin.js`, `js/farm/life.js`: 한입타운의 흙, 잔디, 모래, 파도와 물결, 움직이는 작은 것들
+- `js/meadow.js`: 친구 탭의 움직이는 들판
+- `games/kart/gates.js`: 카트 맵마다 다른 결승문
 - `js/parts.js`: 게임이 함께 쓰는 재료, 그릇, 주방 물건과 질감. 두부와 팬케이크를 뺀 모든 게임이 씁니다
 - `js/chef.js`: 온몸이 보이는 셰프와 칼. 냉장고 습격과 셰프는 바로 너!가 씁니다. 두부 살려의 셰프는 그 게임 안에 따로 있습니다
 - `database.rules.json`: 방, 문의, 공지, 접속 상태의 보안 규칙. 새 게임을 추가하면 게임 id를 여기에도 추가합니다.

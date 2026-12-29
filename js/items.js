@@ -94,6 +94,21 @@ export const ITEMS={
       icon:svg(`<path d="M5 22h38q0 19-19 19T5 22z" fill="#4a3a36" ${K}/><ellipse cx="24" cy="21" rx="19" ry="9" fill="#fff" ${K}/><path d="M9 21q4-7 12-7l3 7zM39 21q-4-7-12-7l-3 7z" fill="#3f9b3f"/><path d="M13 25l11-4 11 4q-11 6-22 0z" fill="#ff8a2b"/><circle cx="24" cy="20" r="5" fill="#ffc42e" stroke="#5b2a10" stroke-width="2.5"/>`)},
     {id:'fever',kind:'event',name:tr('야식 타임'),shout:tr('야식 타임! 점수 2배!'),text:tr('등불이 환해지는 동안 받는 점수가 두 배예요. 많이 떨어뜨리세요!'),
       icon:svg(`<path d="M24 3v6M24 39v6" ${K}/><ellipse cx="24" cy="24" rx="16" ry="15" fill="#ff6a3d" ${K}/><path d="M18 10q-5 14 0 28M30 10q5 14 0 28" fill="none" stroke="#5b2a10" stroke-width="2.5"/><path d="M16 9h16M16 39h16" ${K}/><path d="M13 19q2-5 5-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)}],
+  bento:[
+    {id:'hand',kind:'power',made:tr('번개 포장 세 번이면'),name:tr('셰프의 손길'),text:tr('번개 포장을 세 번 하면 와요. 다음 도시락에 셰프가 음식 하나를 먼저 담아 줘요.'),
+      icon:svg(`<path d="M12 24q-7-2-6-9t8-6q3-6 10-6t10 6q7-1 8 6t-6 9z" fill="#fff" ${K}/><rect x="12" y="24" width="24" height="9" rx="3" fill="#e4472f" ${K}/><path d="M16 40l5 4 11-9" fill="none" stroke="#4aa648" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`)},
+    {id:'rush',kind:'event',name:tr('점심시간'),shout:tr('점심시간! 점수 2배!'),text:tr('종이 울리는 동안 완성한 도시락은 점수가 두 배예요.'),
+      icon:svg(`<path d="M24 6q13 2 13 18v8l4 5H7l4-5v-8Q11 8 24 6z" fill="#ffc42e" ${K}/><circle cx="24" cy="41" r="4" fill="#5b2a10"/><path d="M17 25q0-9 6-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)}],
+  sushi:[
+    {id:'tea',kind:'power',name:tr('녹차'),text:tr('벨트 위의 찻잔을 누르면 손님들이 모두 차를 마시고 다시 느긋해져요.'),
+      icon:svg(`<path d="M9 17h28v11q0 13-14 13T9 28z" fill="#5fae5a" ${K}/><ellipse cx="23" cy="17" rx="14" ry="5" fill="#cfe88a" ${K}/><path d="M18 9q-3-3 0-6M27 9q-3-3 0-6" fill="none" stroke="#5b2a10" stroke-width="3" stroke-linecap="round"/>`)},
+    {id:'full',kind:'event',name:tr('만석 타임'),shout:tr('만석 타임! 점수 2배!'),text:tr('가게가 꽉 찬 동안 내는 접시마다 점수가 두 배예요.'),
+      icon:svg(`<path d="M6 8h36v8H6z" fill="#8a4a2a" ${K}/><path d="M9 16h9v22H9zM19.500 16h9v22h-9zM30 16h9v22h-9z" fill="#2f6fc0" ${K}/><circle cx="13.500" cy="26" r="2.500" fill="#fff"/><circle cx="24" cy="26" r="2.500" fill="#fff"/><circle cx="34.500" cy="26" r="2.500" fill="#fff"/>`)}],
+  fruit:[
+    {id:'star',kind:'power',made:tr('세 번 이어 합치면'),name:tr('별사탕'),text:tr('한 번에 세 번 이어 합치면 나와요. 처음 닿은 과일을 한 단계 키워 줘요.'),
+      icon:svg(`<path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="#ffd23a" ${K}/><path d="M17 21q2-5 6-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)},
+    {id:'sweet',kind:'event',name:tr('디저트 타임'),shout:tr('디저트 타임! 점수 2배!'),text:tr('달콤한 향기가 나는 동안 합치면 점수가 두 배예요.'),
+      icon:svg(`<path d="M8 22h32l-5 17q-11 5-22 0z" fill="#8fd0f0" ${K}/><path d="M9 22q0-7 7-8 2-8 9-7 8-1 9 8 6 1 5 7z" fill="#fff" ${K}/><circle cx="25" cy="8" r="4.500" fill="#e5304a" ${K}/>`)}],
   // 카트의 아이템은 길 위의 꾸러미에서 나온다. 효과는 games/kart/game.js에 있다
   kart:[
     {id:'chili',kind:'power',made:tr('꾸러미를 지나면'),name:tr('매운 고추'),text:tr('화르르! 잠깐 동안 아주 빨라져요. 풀밭에서도 안 느려져요.'),

@@ -1,0 +1,11 @@
+// 한입 초밥의 가게 규칙 시험
+import {createShop,KINDS,SET,STEP,TRAYS} from '../games/sushi/board.js';
+let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...ok?[]:a)},seed=a=>()=>(a=a*16807%2147483647)/2147483647,D={kinds:4,belt:1.4,wait:30,gap:2,two:0};
+const run=(s,n,f)=>{const out=[];for(let i=0;i<n;i++){f?.(i);out.push(...s.step(1/60))}return out};
+{const s=createShop(seed(4),()=>D,()=>5);s.fillUp();run(s,60*20);let gap=9,both=true;for(const L of s.lanes){const x=L.map(p=>p.x).sort((a,b)=>a-b);for(let i=1;i<x.length;i++)gap=Math.min(gap,x[i]-x[i-1]);if(L.length<6)both=false}o('벨트에 고르게 늘어서 있음',both&&gap>STEP*.9,gap);o('두 줄은 서로 반대로 돎',s.lanes[0][0].x<0&&s.lanes[1][0].x>0)}
+{const s=createShop(seed(5),()=>D,()=>5);s.hold=true;s.fillUp();s.come(0,[1]);const pick=()=>s.lanes.flat().find(p=>p.k==1&&!p.off);let got=[],n=0;for(let i=0;i<60*60&&n<SET;i++){const p=pick();if(p&&s.take(p)==0)n++;got.push(...s.step(1/60))}got.push(...run(s,60));o('셋을 모으면 손님에게 나감',n==SET&&got.some(e=>e.type=='serve'&&e.seat==0&&e.all),got);o('낸 나무판은 빔',s.trays[0].n==0)}
+{const s=createShop(seed(6),()=>({...D,kinds:8}),()=>5);s.hold=true;s.fillUp();const l=[];for(let i=0;i<60*90&&l.length<TRAYS;i++){const p=s.lanes.flat().find(p=>!p.off&&!l.includes(p.k));if(p){s.take(p);l.push(p.k)}s.step(1/60)}const p=s.lanes.flat().find(p=>!p.off&&!l.includes(p.k));let q=p;for(let i=0;i<4000&&!q;i++){s.step(1/60);q=s.lanes.flat().find(p=>!p.off&&!l.includes(p.k))}o('나무판이 다 차면 못 집음',s.take(q)==-1&&!q.off);s.dump(2);o('치우면 다시 집음',s.take(q)==2)}
+{const s=createShop(seed(7),()=>D,()=>5);const e=run(s,60*45);o('못 받은 손님은 돌아감',e.some(x=>x.type=='leave'));o('손님이 계속 옴',s.seats.filter(Boolean).length>=2)}
+{let far=0;for(let k=1;k<20;k++){const s=createShop(seed(k),()=>({...D,kinds:8,two:1,wait:999}),()=>5);s.fillUp();run(s,60*4);const w=new Set(s.wants()),last={};let n=0;run(s,60*40,()=>{for(const p of s.lanes.flat())if(p.id>n){n=p.id;for(const x of w)last[x]=(last[x]||0)+1;if(w.has(p.k))last[p.k]=0;for(const x of w)far=Math.max(far,last[x])}})}o('시킨 초밥은 금방 나옴',far<=14,far)}
+{const a=createShop(seed(8),()=>D,()=>5),b=createShop(seed(8),()=>D,()=>5);a.fillUp();b.fillUp();run(a,3000);run(b,3000);o('같은 난수면 같은 가게',JSON.stringify([a.lanes,a.seats])==JSON.stringify([b.lanes,b.seats]))}
+o('초밥 여덟 가지',KINDS.length==8);process.exit(bad?1:0);

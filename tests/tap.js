@@ -15,7 +15,7 @@ const FIND=q=>{const bad=[],seen=[],roots=[...document.querySelectorAll(q)],say=
   if(miss.length)bad.push(`"${n}" ← ${miss.join(' / ')}`)}
  return{n:seen.length,bad}};
 const W=(p,f)=>p.waitForFunction(f,null,{timeout:40000}),wait=(p,t)=>p.waitForTimeout(t),push=(p,q)=>p.locator(q).first().evaluate(e=>e.click());
-const GAMES='tofu mandu chef pang tok kart kimbap pancake shrimp fridge'.split(' ');
+const GAMES='tofu mandu chef pang tok bento sushi fruit kart kimbap pancake shrimp fridge'.split(' ');
 const SETS={
  async hub(p,see){
   await p.evaluate(()=>Object.assign(localStorage,{recent:'kart',skins:JSON.stringify({n:{reap:12,tofu:30}})}));await p.reload();await p.waitForSelector('#home .play');await wait(p,1200);await see('홈','#home,#bar,#tabs');

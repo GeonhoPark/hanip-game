@@ -1,4 +1,5 @@
 // 미니게임 공통 엔진: 3D 장면, 입력, 소리, 난이도, 튜토리얼, 결과 화면
+import {blush} from './touch.js';
 import {tr} from './lang.js';
 import * as T from '../vendor/three.module.min.js';
 import {tutorial,firstTime} from './tutorial.js';
@@ -54,9 +55,9 @@ function rbox(w,h,d,r){r=Math.min(r,w/2.01,h/2.01,d/2.01);const g=new T.BoxGeome
  const uv=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i)/w+.5,y=p.getY(i)/h+.5,z=p.getZ(i)/d+.5;uv.setXY(i,(i/64|0)<2?z:x,((i/64|0)>>1)==1?z:y)}return g}
 // 앞(+z)을 보는 얼굴. mood(0 평온, 1 놀람, 2 행복)
 const faces=[];function face(parent,z,k=1,y=0){const g=group(0,y,z,parent);g.scale.setScalar(k);const ink=glow('#2b1512');
- const eyes=[-1,1].map(s=>{const e=add(sph(.1),ink,s*.26,0,0,g,false);e.scale.z=.4;add(sph(.035),glow('#fff'),.03,.04,.09,e,false);return e});
+ const eyes=[-1,1].map(s=>{const e=add(sph(.1),ink,s*.26,0,0,g,false);e.scale.z=.4;add(sph(.035),glow('#fff'),.03,.04,.09,e,false);if(L)add(sph(.017),glow('#ffe9dc'),-.036,-.038,.092,e,false);return e});
  const smile=[-1,1].flatMap(s=>[-1,1].map(q=>{const e=add(box(.13,.045,.03),ink,s*.26+q*.045,0,.02,g,false);e.rotation.z=-q*.7;e.visible=false;return e}));
- const lips=add(sph(.08),'#a8261a',0,-.2,0,g,false);[-1,1].forEach(s=>{const c=add(sph(.1),glow('#ff9d8a'),s*.44,-.14,-.02,g,false);c.scale.set(1.1,.6,.2)});
+ const lips=add(sph(.08),'#a8261a',0,-.2,0,g,false);[-1,1].forEach(s=>{const c=add(sph(L?.14:.1),L?blush(glow('#ff7f70')):glow('#ff9d8a'),s*.44,-.14,-.02,g,false);c.scale.set(1.1,.6,.2)});
  // mine이면 다쳤을 때 잠깐 > < 하고 찡그린다
  const me={g,mine:false,mood(m){if(this.mine&&ouch>0)m=3;if(m!=this.was){this.was=m;smile.forEach((e,i)=>{const s=i<2?-1:1,q=i%2?1:-1,o=m==3;e.position.set(s*.26+(o?0:q*.045),o?q*.042:0,.02);e.rotation.z=o?q*s*-.6:-q*.7})}const bl=G.clock%3.3<.11&&!(intro>0);eyes.forEach(e=>{e.visible=m<2;e.scale.set(m==1?1.3:1,bl?.1:m==1?1.4:1,.4)});smile.forEach(e=>e.visible=m>1);lips.scale.set(m==3?.9:1.2,m==1?1.4:.6,.4)}};faces.push(me);return me}
 function plate(r=3,c='#fffaf0',p=S){const m=add(new T.LatheGeometry([[0,0],[r*.62,0],[r*.7,.06],[r,.32],[r,.4],[r*.68,.16],[0,.12]].map(q=>new T.Vector2(...q)),48),mat(c,{side:2,roughness:.35}),0,0,0,p);return m}

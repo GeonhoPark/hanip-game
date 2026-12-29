@@ -4,6 +4,7 @@ import {createParts,st,rgb,blend} from '../../js/parts.js';
 import {createLiving} from '../../js/living.js';
 import {createCrowd} from '../../js/crowd.js';
 import {outfit,dressed} from '../../js/suit.js';
+import {touch as skinned} from '../../js/touch.js';
 // 만두 밀치기. 찜기 크기는 끝까지 그대로고, 젓가락이 만두를 집어 간다
 const def={id:'mandu',title:tr('만두 밀치기'),bg:'#f3a765',ground:'#b5532c',rich:true,film:{foc:[34,70],soft:.5,dark:'#fff0ea',light:'#fffaf0',glow:.5},times:[{at:40,bg:'#e8785a',sun:'#ffc48a',k:.95,sky:'#ffb890'},{at:80,bg:'#46407c',sun:'#ffd9a8',k:.72,env:.9,sky:'#b0b8ff'}],multi:{limit:90,byTime:true},lives:3,life:['#fff3df','#eccfa0','50% 50% 42% 42%'],stick:true,act:tr('돌진!'),endLen:4.4,camSpeed:4,
  how:[tr('끌어서 움직이고, 돌진!으로 부딪쳐요.'),tr('다른 만두를 찜기 밖으로 미세요.'),tr('빨간 원은 젓가락! 얼른 피하세요.')],
@@ -37,7 +38,7 @@ const rings=RINGS.map((r,i)=>{const g=group(),a=RINGS[i+1]||0;add(K.flat(lathe([
 {const q=K.flat(lathe([[0,.03],[2.35,.03],[2.4,.015],[2.42,0]].reverse(),60),.2),p=q.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=1+Math.sin(a*9)*.025;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}add(q,clothM,0,0,0,rings[3],false)}
 // 만두: 주름을 모아 꼭지를 틀어 올린 모양
 const doughB=K.bump(128,128,(u,v)=>K.n1(u,v,4)),doughG=(()=>{const g=new T.SphereGeometry(.78,L?56:36,L?34:22),p=g.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const y=v.y/.78,a=Math.atan2(v.z,v.x),h=st(.05,.95,y),tw=a+h*1.3,f=1+Math.cos(tw*11)*.085*h*(1-h*.35),r=Math.hypot(v.x,v.z)*f*(y<0?1.06:1-h*.16);p.setXYZ(i,Math.cos(a)*r,y<0?v.y*.72:v.y*.82+st(.72,1,y)*.2,Math.sin(a)*r)}g.computeVertexNormals();return g})();
-const dough=c=>wet(c,.36,.65,{bumpMap:doughB,bumpScale:.5}),doughs=KIND.map(k=>null),skin=i=>doughs[i]??=dough(KIND[i][1]),crown=proto(g=>{const m=wet('#ffc62e',.2);add(cyl(.3,.26,.14,20),m,0,0,0,g);for(let i=0;i<5;i++){const a=i*1.257;const c=add(new T.ConeGeometry(.09,.24,8),m,Math.cos(a)*.26,.16,Math.sin(a)*.26,g);c.rotation.set(Math.sin(a)*.2,0,-Math.cos(a)*.2)}});
+const dough=c=>skinned(wet(c,.36,.65,{bumpMap:doughB,bumpScale:.5}),'dough',{b:1.3}),doughs=KIND.map(k=>null),skin=i=>doughs[i]??=dough(KIND[i][1]),crown=proto(g=>{const m=wet('#ffc62e',.2);add(cyl(.3,.26,.14,20),m,0,0,0,g);for(let i=0;i<5;i++){const a=i*1.257;const c=add(new T.ConeGeometry(.09,.24,8),m,Math.cos(a)*.26,.16,Math.sin(a)*.26,g);c.rotation.set(Math.sin(a)*.2,0,-Math.cos(a)*.2)}});
 function mandu(kind,color,suit){const o=outfit(suit),dye=o?.dye('#fff0d2'),dm=dye?dough(dye):skin(kind),g=group(),w=group(0,0,0,g),b=group(0,.55,0,w);add(doughG,dm,0,0,0,b);add(sph(.13,12),dm,0,.8,0,b);if(o){o.root.scale.setScalar(.722);b.add(o.root)}const f=G.face(b,.7,1,.12);f.g.rotation.x=-.42;const c=crown();c.position.y=.86;c.visible=false;b.add(c);
  [-1,1].forEach(s=>{const t=add(sph(.16,12),dm,s*.28,-.5,.24,b);t.scale.set(1,.6,1.2)});
  const r=add(new T.RingGeometry(.82,.98,36),glow(color,{transparent:true,opacity:.85,depthWrite:false}),0,.045,0,g,false);r.rotation.x=-Math.PI/2;return{g,w,b,f,c,r,sq:0,sv:0,lx:0,lz:0}}

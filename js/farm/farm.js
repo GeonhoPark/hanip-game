@@ -8,9 +8,12 @@ import {shapes,friend,woods} from './models.js';
 import {createPlan,CROPS,THINGS,CATS,SIZE,WIDE,DEEP,LEFT,MAX,FIELDS,span,josa,seoulHour} from './plan.js';
 import {createCoast,noWood,woodTall} from './coast.js';
 import {createDock} from './dock.js';
+import {createSkin} from './skin.js';
+import {createLife} from './life.js';
+import {createFilm} from '../film.js';
 import {NORTH,SAND,WATER,WAVE,TRIPS} from './sea.js';
 const H=SIZE/2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),PITCH=.68,FOV=30,TAN=Math.tan(FOV*Math.PI/360);
-const PAL={tofu:tr('두부'),egg:tr('계란'),kimbap:tr('김밥'),pancake:tr('팬케이크'),tteok:tr('떡'),shrimp:tr('새우'),mandu:tr('만두'),fridge:tr('푸딩'),chef:tr('셰프 두부'),pang:tr('도시락'),tok:tr('주먹밥'),kart:tr('카트 두부')};
+const PAL={tofu:tr('두부'),egg:tr('계란'),kimbap:tr('김밥'),pancake:tr('팬케이크'),tteok:tr('떡'),shrimp:tr('새우'),mandu:tr('만두'),fridge:tr('푸딩'),chef:tr('셰프 두부'),pang:tr('도시락'),tok:tr('주먹밥'),bento:tr('문어 소시지'),sushi:tr('연어 초밥'),fruit:tr('딸기'),kart:tr('카트 두부')};
 // 서울 시각에 따른 빛. [시각, 안개 색, 해 색, 해 세기, 하늘빛, 주변빛, 밤 정도, 해 위치]. 사이 시각은 앞뒤를 섞는다
 // 해는 아침에 왼쪽, 한낮에 머리 위, 저녁에 오른쪽에 있다. 보는 사람 등 뒤로 지나가면 그림자가 물건 뒤에 숨는다
 const DARK=['#1d3a52','#9db8ff',.95,.33,.15,1,[-15,20,8]],SKY=[[0,...DARK],[5,...DARK],[6.2,'#e8bfa8','#ffc2a0',1.9,.32,.26,.35,[-18,14,8]],[8,'#b0dcbc','#ffeccc',3.2,.28,.33,0,[-17,17,8]],[11,'#a8dab4','#fff0da',3.5,.28,.34,0,[-14,22,7]],[14.5,'#a8dab4','#fff0da',3.5,.28,.34,0,[14,22,-3]],[16,'#b4d9a8','#ffe9c4',3.4,.28,.33,0,[17,19,-3]],[18.3,'#f5c396','#ffb272',3.1,.34,.32,.2,[19,15,-3]],[19.3,'#5a5a86','#b79be0',1.3,.33,.19,.8,[16,17,2]],[20.3,...DARK],[24,...DARK]];
@@ -20,7 +23,7 @@ const STAGE=o=>o.k!='field'?o.k:['soil','sprout','young',o.c][o.st||0];
 const ART=n=>`<img src="art/i_${n}.webp" alt="">`;
 const HTML=`<canvas id="fview" aria-label="${tr('내 한입타운. 끌어서 둘러보고 두 손가락으로 확대하거나 돌려요')}"></canvas>
 <div class="ftimes" aria-hidden="true"></div><header><h1></h1><p class="fcoin" aria-label="${tr('동전')}"><i></i><b></b></p></header><p class="fhint" role="status"></p>
-<nav aria-label="${tr('보기')}"><button class="fport" aria-label="${tr('항구 가기')}">${ART('sea')}</button><button class="fwhole" aria-label="${tr('전체 보기')}">${ART('map')}</button><button class="fturn" aria-label="${tr('한입타운 돌리기')}">${ART('turn')}</button><button class="fnight" aria-label="${tr('밤 풍경 보기')}">${ART('moon')}</button></nav>
+<nav aria-label="${tr('보기')}"><button class="fport" aria-label="${tr('항구 가기')}">${ART('sea')}<span>${tr('바다')}</span></button><button class="fwhole" aria-label="${tr('전체 보기')}">${ART('map')}<span>${tr('전체')}</span></button><button class="fturn" aria-label="${tr('한입타운 돌리기')}">${ART('turn')}<span>${tr('돌리기')}</span></button><button class="fnight" aria-label="${tr('밤 풍경 보기')}">${ART('moon')}<span>${tr('밤')}</span></button></nav>
 <div class="fbar"><button class="fsafe" hidden>${tr('이 휴대폰에만 저장돼요. ')}<b>${tr('로그인하고 보관하기')}</b></button><button class="fpal" hidden></button><button class="go fback" hidden>${tr('돌아가기')}</button><button class="go fwave" hidden>${tr('손 흔들기')}</button><button class="go freap" hidden></button><button class="go fplant" hidden>${tr('심기')}</button><button class="go fedit">${tr('꾸미기')}</button></div>
 <section class="fseeds" aria-label="${tr('씨앗 고르기')}" hidden><div class="frow"><strong role="status"></strong><button class="mini2 fall"></button><button class="mini2 fclose">${tr('닫기')}</button></div><div class="ftray"></div><button class="go fsow"></button></section>
 <section class="fdeco" aria-label="${tr('꾸미기')}" hidden><div class="frow"><strong></strong><button class="mini2 fspin">${tr('돌리기')}</button><button class="mini2 fkeep" aria-label="${tr('가방에 넣기')}">${tr('가방에')}</button><button class="mini2 fsell"></button></div><div class="fcats" role="group" aria-label="${tr('종류')}"></div><div class="ftray"></div><button class="go fdone">${tr('다 꾸몄어요')}</button></section>
@@ -36,13 +39,14 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   const S=new T.Scene(),cam=new T.PerspectiveCamera(FOV,1,1,400),sun=new T.DirectionalLight(),hemi=new T.HemisphereLight('#fff6e8','#cfe6b0',1);sun.position.set(-6,26,19);sun.castShadow=true;S.add(sun,sun.target,hemi);
   const L=createLook(R,S,sun,hemi,'farm');L.reach(2);S.fog=new T.Fog('#a8dab4',40,90);S.background=new T.Color('#a8dab4');
+  const skin=createSkin(calm);skin.U.uCloud.value=calm?0:.2;
   // ---- 땅
   const flat=(w,m)=>{const o=new T.Mesh(new T.PlaneGeometry(w,w),m);o.rotation.x=-Math.PI/2;S.add(o);return o};
-  const wide0=flat(320,new T.MeshStandardMaterial({color:'#5f9a3c',roughness:1}));wide0.position.y=-.06;wide0.receiveShadow=true;
-  const rim=flat(1,new T.MeshStandardMaterial({color:'#e3c88c',roughness:.95}));rim.position.y=-.03;rim.receiveShadow=true;
-  const lawn=flat(1,new T.MeshStandardMaterial({map:L.paint(128,128,(u,v)=>(u<.5)==(v<.5)?[169,216,106]:[158,207,95]),roughness:.95}));lawn.receiveShadow=true;let grid=null;
+  const wide0=flat(320,skin.ground(new T.MeshStandardMaterial({roughness:1}),'wide'));wide0.position.y=-.06;wide0.receiveShadow=true;
+  const rim=flat(1,skin.ground(new T.MeshStandardMaterial({roughness:.95}),'dirt'));rim.position.y=-.03;rim.receiveShadow=true;
+  const lawn=flat(1,skin.ground(new T.MeshStandardMaterial({roughness:.95}),'lawn'));lawn.receiveShadow=true;let grid=null;
   // 한입타운 밖은 숲이다. 한입타운 가까이는 낮은 덤불, 멀수록 큰 나무를 심어서 어느 쪽에서 봐도 한입타운을 가리지 않는다
-  const wood=woods(),woodMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),wildM=[],Z=new T.Object3D();let leafShade=true;
+  const wood=woods(),woodMat=skin.grain(new T.MeshStandardMaterial({vertexColors:true,roughness:.8})),wildM=[],Z=new T.Object3D();let leafShade=true;
   function plantWoods(){let seed=77;const R=()=>(seed=seed*16807%2147483647)/2147483647,c=new Map(),CELL=24;for(const m of wildM.splice(0)){S.remove(m);m.dispose()}const half=plan.land/2+.35,
       put=(k,x,z,s)=>{const id=k+Math.floor(x/CELL)+','+Math.floor(z/CELL);if(!c.has(id))c.set(id,{k,l:[]});Z.position.set(x,-.05,z);Z.rotation.set(0,R()*6.28,0);Z.scale.set(s*(.9+R()*.25),s*(.9+R()*.3),s*(.9+R()*.25));Z.updateMatrix();c.get(id).l.push(Z.matrix.clone())};
     // ed: 한입타운 끝에서 떨어진 거리. [안쪽 끝, 바깥 끝, 간격, 덩어리인지]
@@ -51,7 +55,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
     // 구역으로 나눠 두면 화면과 그림자 범위에 없는 숲은 그리지 않는다
     for(const{k,l}of c.values()){const m=new T.InstancedMesh(wood[k],woodMat,l.length);l.forEach((x,i)=>m.setMatrixAt(i,x));m.computeBoundingSphere();m.castShadow=leafShade&&k!='grove';m.receiveShadow=k!='grove';S.add(m);wildM.push(m)}}
   // 가진 땅의 크기에 맞춰 잔디, 테두리, 숲을 다시 놓는다
-  function lay(){const n=plan.land,D=plan.deep,cz=plan.cz;lawn.position.z=rim.position.z=cz;lawn.scale.set(n,D,1);lawn.material.map.repeat.set(n/2,D/2);rim.scale.set(n+.7,D+.7,1);const on=grid?.visible;if(grid){S.remove(grid);grid.geometry.dispose()}const l=[];for(let i=0;i<=n;i++)l.push(i-n/2,0,-D/2,i-n/2,0,D/2);for(let i=0;i<=D;i++)l.push(-n/2,0,i-D/2,n/2,0,i-D/2);grid=new T.LineSegments(new T.BufferGeometry(),lineM);grid.geometry.setAttribute('position',new T.Float32BufferAttribute(l,3));grid.position.set(0,.02,cz);grid.visible=!!on;S.add(grid);plantWoods();coast?.lay()}
+  function lay(){const n=plan.land,D=plan.deep,cz=plan.cz;lawn.position.z=rim.position.z=cz;lawn.scale.set(n,D,1);rim.scale.set(n+.7,D+.7,1);const on=grid?.visible;if(grid){S.remove(grid);grid.geometry.dispose()}const l=[];for(let i=0;i<=n;i++)l.push(i-n/2,0,-D/2,i-n/2,0,D/2);for(let i=0;i<=D;i++)l.push(-n/2,0,i-D/2,n/2,0,i-D/2);grid=new T.LineSegments(new T.BufferGeometry(),lineM);grid.geometry.setAttribute('position',new T.Float32BufferAttribute(l,3));grid.position.set(0,.02,cz);grid.visible=!!on;S.add(grid);plantWoods();coast?.lay()}
   let coast=null;const lineM=new T.LineBasicMaterial({color:'#fffef8',transparent:true,opacity:.55});lay();
   const mark=flat(1,new T.MeshBasicMaterial({color:'#ffc93d',transparent:true,opacity:.6,depthWrite:false,depthTest:false}));mark.renderOrder=3;mark.visible=false;
   // 심을 수 있는 밭(하얀색)과 고른 밭(노란색) 표시
@@ -59,10 +63,11 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   // 고른 캐릭터의 발밑 동그라미와 갈 곳 표시
   const ringOf=(a,b)=>{const m=new T.Mesh(new T.RingGeometry(a,b,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffc93d',transparent:true,opacity:.95,depthWrite:false}));m.renderOrder=2;m.visible=false;S.add(m);return m},ring=ringOf(.42,.56),flag=ringOf(.24,.36);
   // ---- 물건
-  const G=shapes(),M={},mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.62}),bulb=new T.MeshBasicMaterial({color:'#fff3c4'}),litMat=new T.MeshBasicMaterial({color:'#ffd98a',transparent:true}),coinMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.35,emissive:'#7a4a00',emissiveIntensity:.5}),Q=new T.Object3D();
+  const G=shapes(),M={},mat=skin.grain(new T.MeshStandardMaterial({vertexColors:true,roughness:.62})),bulb=new T.MeshBasicMaterial({color:'#fff3c4'}),litMat=new T.MeshBasicMaterial({color:'#ffd98a',transparent:true}),coinMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.35,emissive:'#7a4a00',emissiveIntensity:.5}),Q=new T.Object3D();
   for(const k in G){const m=M[k]=new T.InstancedMesh(G[k],k=='bulb'?bulb:k=='lit'?litMat:k=='coin'?coinMat:mat,MAX);m.count=0;m.list=[];m.castShadow=!['bulb','lit','path','coin','tuft','daisy'].includes(k);m.receiveShadow=!['bulb','lit','coin'].includes(k);S.add(m)}
   const glow=new T.InstancedMesh(new T.PlaneGeometry(4.4,4.4).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:L.paint(64,64,(u,v)=>{const d=1-cl(Math.hypot(u-.5,v-.5)*2,0,1);return[255,205,110,255*d*d]}),transparent:true,depthWrite:false,blending:T.AdditiveBlending}),MAX);glow.count=0;glow.renderOrder=2;S.add(glow);
-  coast=createCoast({S,L,mat,coin:[G.coin,coinMat],calm,plan,palm:G.palm});for(const k in coast.shapes)G[k]??=coast.shapes[k];
+  coast=createCoast({S,L,mat,skin,coin:[G.coin,coinMat],calm,plan,palm:G.palm});for(const k in coast.shapes)G[k]??=coast.shapes[k];
+  const life=createLife({S,L,plan,calm,spot:(o)=>mid(o.k,o.x,o.y)});let film=null;
   const pop=new Map(),SOLID=Object.keys(M).filter(k=>!['bulb','lit','blades','coin','tuft','daisy'].includes(k));let drag=null,sel=0,editing=false,hand='',night=0,dirty=true,spin=0;
   // trial: 새로 놓기 전에 미리 보는 물건(id -1). 놓기를 눌러야 사서 놓는다. quick: 꾸미기 밖에서 꾹 눌러 든 물건의 번호
   let trial=null,quick=0,last1=null;const ghost=new T.Group(),see=m=>{const c=m.clone();c.transparent=true;c.opacity=.72;return c},gMat=see(mat),gBulb=see(bulb);S.add(ghost);
@@ -146,7 +151,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   // 밤낮. 서울 시각을 따라 저절로 바뀌고, 달 단추를 누르면 반대쪽 풍경을 잠깐 볼 수 있다
   let flip=false,sunZ=0;const col=new T.Color();function light(at){const real=at??skyHour(seoulHour(clock())),lit=h=>{const i=SKY.findIndex((s,i)=>h>=s[0]&&h<=SKY[i+1][0]),a=SKY[i],b=SKY[i+1],k=(h-a[0])/(b[0]-a[0]);return[a,b,k]},dark=([a,b,k])=>a[6]+(b[6]-a[6])*k;let q=lit(real);if(flip)q=lit(dark(q)>.5?12:22);
     const[a,b,k]=q,m=i=>a[i]+(b[i]-a[i])*k,n=dark(q),mix=(c,i)=>c.set(a[i]).lerp(col.set(b[i]),k);night=n;mix(S.background,1);S.fog.color.copy(S.background);mix(sun.color,2);sun.intensity=m(3);hemi.intensity=m(4);S.environmentIntensity=m(5);sun.position.set(...a[7].map((v,i)=>v+(b[7][i]-v)*k));glow.visible=n>.05;M.lit.visible=n>.05;litMat.opacity=n;glow.material.opacity=n;bulb.color.set('#fff3c4').lerp(col.set('#ffe9a0'),n);
-    sun.target.position.set(0,0,sunZ);sun.position.z+=sunZ;sun.target.updateMatrixWorld();$('.fnight').classList.toggle('on',flip);$('.fnight').setAttribute('aria-label',flip?tr('지금 시각의 풍경으로 돌아가기'):n>.5?tr('낮 풍경 보기'):tr('밤 풍경 보기'))}
+    sun.target.position.set(0,0,sunZ);sun.position.z+=sunZ;sun.target.updateMatrixWorld();$('.fnight').classList.toggle('on',flip);{/* 누르면 바뀔 풍경의 이름과 그림 */const to=n>.5?'day':'moon';$('.fnight span').textContent=to=='day'?tr('낮'):tr('밤');$('.fnight').dataset.to=to}$('.fnight').setAttribute('aria-label',flip?tr('지금 시각의 풍경으로 돌아가기'):n>.5?tr('낮 풍경 보기'):tr('밤 풍경 보기'))}
   // 가방과 씨앗 그림은 실제 3D 모양을 찍어서 쓴다. 한 번 찍은 것은 다시 열 때도 쓴다
   function shoot(keys){keys=keys.filter(k=>!pics[k]);if(!keys.length)return;const w=144;R.setPixelRatio(1);R.setSize(w,w,false);R.setClearColor('#dff0b8');const s=new T.Scene(),c=new T.PerspectiveCamera(26,1,.1,50),l=new T.DirectionalLight('#fff0da',3),m2=new T.MeshStandardMaterial({vertexColors:true,roughness:.62});l.position.set(-2,5,4);s.add(l,new T.HemisphereLight('#fff','#dfe8c8',1.4));
     const dim=new T.MeshBasicMaterial({color:'#9db58c'});
@@ -234,14 +239,14 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   // 화질. 요즘 휴대폰은 화면이 3배로 촘촘해서 거기까지 맞춘다. 게임과 무게가 달라서 단계를 따로 기억한다.
   // 저전력 모드의 아이폰은 초당 30장만 그린다. 한입타운은 그 정도면 충분하므로 25장보다 느릴 때만 낮추고, 한입타운 물건의 그림자는 끝까지 남긴다
   const SHARP=[3,2.5,2,1.6],own=k=>k=='look-q'?'farm-hd':k,qs={get:k=>store.get(own(k)),set:(k,v)=>store.set(own(k),v)};
-  const setQ=q=>{sharp=SHARP[q];L.level(q>2?1:0);for(const k in THINGS)if(THINGS[k].c=='flower')M[k].castShadow=q<2;leafShade=q<2;for(const m of wildM)m.castShadow=leafShade&&m.geometry!=wood.grove;size()},Qy=createQuality(qs,setQ,SHARP.length,40);
+  const setQ=q=>{sharp=SHARP[q];film?.dispose();film=q?null:createFilm(R,{soft:.55,dark:'#f3ecff',light:'#fffaf0',glow:.4,edge:.34,sat:1.05});L.level(q>2?1:0);for(const k in THINGS)if(THINGS[k].c=='flower')M[k].castShadow=q<2;leafShade=q<2;for(const m of wildM)m.castShadow=leafShade&&m.geometry!=wood.grove;size()},Qy=createQuality(qs,setQ,SHARP.length,40);
   function frame(now){raf=requestAnimationFrame(frame);const idle=!editing&&now-touched>3000;if(idle&&(skip=!skip))return;const ms=last?now-last:0;last=now;const dt=Math.min(.05,ms/1000);if(!idle&&shown)Qy.frame(ms);
-    if((tick-=ms)<=0){tick=1000;grow();light(myHour)}else if((beat-=ms)<=0){beat=200;times()}camera(dt);if(!calm)spin+=dt*1.1;if(dirty)place(now);spinAll(now);coast.step(dt,now,night);{const z=Math.min(0,Math.round((V.z+5)/2)*2);if(z!=sunZ){sunZ=z;light(myHour)}}for(const p of pals)step(p,dt,now);rings(now);float();
+    if((tick-=ms)<=0){tick=1000;grow();light(myHour)}else if((beat-=ms)<=0){beat=200;times()}camera(dt);skin.tick(now);life.step(dt,now,night);if(!calm)spin+=dt*1.1;if(dirty)place(now);spinAll(now);coast.step(dt,now,night);{const z=Math.min(0,Math.round((V.z+5)/2)*2);if(z!=sunZ){sunZ=z;light(myHour)}}for(const p of pals)step(p,dt,now);rings(now);float();
     ghost.visible=!!trial;if(trial){const[x,z]=mid(trial.k,trial.x,trial.y);ghost.position.set(x,.12+(calm?0:Math.sin(now/260)*.05),z);ghost.rotation.y=trial.r*Math.PI/2}
     const o=trial||plan.get(drag?.id||quick||sel);mark.visible=!!o&&(editing||!!quick||!o.c);if(mark.visible){const n=THINGS[o.k].n,[x,z]=mid(o.k,drag?.x??o.x,drag?.y??o.y);mark.position.set(x,.03,z);mark.scale.set(n,n,1);mark.material.color.set(drag&&!drag.ok||trial&&!plan.free(trial.k,trial.x,trial.y)?'#ff3d2a':'#ffc93d')}
-    R.render(S,cam);shown=true}
+    if(film){film.focus(V.d*1.25,V.d*2.6);film.render(S,cam)}else R.render(S,cam);shown=true}
   // 초가 건너뛰어 보이지 않게 남은 시간은 1초보다 자주 고친다
-  let myHour,beat=0;seedTray();light();if(store.get('look')=='basic')setQ(3);size();Object.assign(W,near());Object.assign(V,W);changed();choose(0);
+  let myHour,beat=0;seedTray();light();if(store.get('look')=='basic')setQ(3);else if(!Qy.level)setQ(0);size();Object.assign(W,near());Object.assign(V,W);changed();choose(0);
   if(visit){el.classList.add('visit');$('.fcoin').hidden=$('.fedit').hidden=true;$('.fback').hidden=false;if(wave&&plan.sea.on){const b=$('.fwave');b.hidden=false;if(wave.done){b.disabled=true;b.textContent=tr('내일 또 흔들어요')}}}const fresh=!visit&&!store.get('farm-seen');if(!visit){store.set('farm-seen','1');plan.save()}$('.fsafe').hidden=!guest;
   say(visit?tr`${nick}네 한입타운에 놀러 왔어요!`:ripe?(fresh?tr('나만의 한입타운이에요! 동전이 떠 있는 콩밭을 눌러 거둬 보세요'):tr('다 자란 밭이 있어요. 눌러서 거둬 보세요')):tr('어서 와요! 빈 밭을 누르면 씨앗을 심을 수 있어요'),fresh?9000:4500);
   raf=requestAnimationFrame(frame);
@@ -249,4 +254,4 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   return{gift:()=>changed(),
     // 친구들이 흔들어 준 손. l: [{id, nick, wave}]
     greeted(l){const got=plan.sea.thanks(l.map(x=>[x.id,x.wave]));if(!got.length)return;changed();const who=l.find(x=>x.id==got[0]).nick;say(tr`${who} 님${got.length>1?tr` 외 ${got.length-1}명`:''}이 손을 흔들어 줬어요! 동전 +${WAVE*got.length}`,8000)},
-    destroy(){dock.stop();cancelAnimationFrame(raf);clearTimeout(hold);gMat.dispose();gBulb.dispose();clearTimeout(hush);off.abort();S.traverse(o=>{o.dispose?.();o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});for(const p of pals)for(const f of p.f)f.dispose();L.dispose();R.dispose();R.forceContextLoss();delete window.myFarm;el.classList.remove('deco','visit');el.replaceChildren()}}}
+    destroy(){dock.stop();cancelAnimationFrame(raf);clearTimeout(hold);gMat.dispose();gBulb.dispose();clearTimeout(hush);off.abort();S.traverse(o=>{o.dispose?.();o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});for(const p of pals)for(const f of p.f)f.dispose();skin.dispose();film?.dispose();L.dispose();R.dispose();R.forceContextLoss();delete window.myFarm;el.classList.remove('deco','visit');el.replaceChildren()}}}

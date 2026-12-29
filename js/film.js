@@ -31,7 +31,7 @@ export function createFilm(R,{foc=[70,260],soft=.8,dark='#fff',light='#fff',sat=
    }`);last.toneMapped=true;
   let w=0,h=0;const v2=new T.Vector2(),U=last.uniforms,pass=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(S,cam)};
   // rush: 빠를 때 가장자리가 빨려 드는 정도. haze: 뜨거운 곳의 아지랑이. wave: 비친 모습이 일렁이는 정도
-  return{on:true,rush:0,haze:0,wave:0,render(scene,camera){R.getDrawingBufferSize(v2);if(v2.x!=w||v2.y!=h){w=v2.x;h=v2.y;/* 화소가 아주 촘촘한 화면은 조금 작게 그려서 키운다. 눈으로는 구별되지 않고 훨씬 가볍다 */const c=Math.min(1,Math.sqrt(MOST/(w*h)));main.setSize(Math.round(w*c),Math.round(h*c));for(const[r,k]of[[A,3],[B,3],[C,8],[D,8]])r.setSize(Math.ceil(w/k),Math.ceil(h/k))}
+  return{on:true,rush:0,haze:0,wave:0,focus(a,b){U.foc.value.set(a,b)},render(scene,camera){R.getDrawingBufferSize(v2);if(v2.x!=w||v2.y!=h){w=v2.x;h=v2.y;/* 화소가 아주 촘촘한 화면은 조금 작게 그려서 키운다. 눈으로는 구별되지 않고 훨씬 가볍다 */const c=Math.min(1,Math.sqrt(MOST/(w*h)));main.setSize(Math.round(w*c),Math.round(h*c));for(const[r,k]of[[A,3],[B,3],[C,8],[D,8]])r.setSize(Math.ceil(w/k),Math.ceil(h/k))}
     const auto=R.shadowMap.autoUpdate;R.setRenderTarget(main);R.render(scene,camera);R.shadowMap.autoUpdate=false;
     down.uniforms.t.value=main.texture;down.uniforms.px.value.set(1/main.width,1/main.height);down.uniforms.k.value=0;pass(down,A);
     const bl=(a,b,n)=>{for(let i=0;i<n;i++){blur.uniforms.t.value=a.texture;blur.uniforms.d.value.set((1+i)/a.width,0);pass(blur,b);blur.uniforms.t.value=b.texture;blur.uniforms.d.value.set(0,(1+i)/a.height);pass(blur,a)}};

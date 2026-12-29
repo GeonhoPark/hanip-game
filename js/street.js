@@ -4,7 +4,7 @@ import * as T from '../vendor/three.module.min.js';
 import {createCrowd} from './crowd.js';
 import {artOf} from './skins.js';
 // 게임마다 다른 색 [진한 색, 밝은 색]. 무대, 깃발, 메뉴판에 함께 쓴다
-const HUE={tofu:['#e8503a','#ffe3c4'],egg:['#ffb21f','#fff3c0'],kimbap:['#3f9b5a','#ffe27a'],pancake:['#f0935a','#ffe0ea'],tteok:['#e4472f','#ffd0b0'],shrimp:['#f08a2c','#ffe9b0'],mandu:['#c98a4a','#fff0d2'],fridge:['#38b8a6','#d8fbf2'],chef:['#d9402a','#fff0dc'],pang:['#f2609a','#ffe27a'],tok:['#8a5bd0','#ffd24a'],kart:['#3f7df0','#ffd23f']},WALK=['mandu','shrimp','fridge','egg'],PEEK=['tteok','egg','kimbap','tofu','pancake'];
+const HUE={tofu:['#e8503a','#ffe3c4'],egg:['#ffb21f','#fff3c0'],kimbap:['#3f9b5a','#ffe27a'],pancake:['#f0935a','#ffe0ea'],tteok:['#e4472f','#ffd0b0'],shrimp:['#f08a2c','#ffe9b0'],mandu:['#c98a4a','#fff0d2'],fridge:['#38b8a6','#d8fbf2'],chef:['#d9402a','#fff0dc'],pang:['#f2609a','#ffe27a'],tok:['#8a5bd0','#ffd24a'],bento:['#f07a2c','#ffe9b0'],sushi:['#2a6fb8','#fff0dc'],fruit:['#ff6f91','#d9f5b0'],kart:['#3f7df0','#ffd23f']},WALK=['mandu','shrimp','fridge','egg'],PEEK=['tteok','egg','kimbap','tofu','pancake'];
 export const hue=id=>HUE[id]||HUE.tofu;
 export function createStreet(S,{H,m,GAP,still}){
   const {cy,sp,box,wood,woodD}=H,G={S,get calm(){return still()}},rnd=i=>Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1,mesh=(g,mt,x,y,z,p,cast=true)=>{const o=new T.Mesh(g,typeof mt=='string'?m(mt):mt);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=cast;p.add(o);return o};
@@ -15,12 +15,13 @@ export function createStreet(S,{H,m,GAP,still}){
   // 모퉁이 뒤에서 빼꼼 내다보는 친구
   const peep=createCrowd(G,PEEK.map(id=>[id,0,-9,0,0,.95]),{shadow:false});peep.all.forEach(f=>f.g.visible=false);let peek=-1,pt=0;
   // ---- 연기, 하트
-  const sm=new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.5,depthWrite:false}),smoke=[...Array(7)].map((_,i)=>{const o=mesh(sp(.34,12,8),sm.clone(),0,0,0,S,false);o.userData.k=i/7;return o});
+  const sm=new T.SpriteMaterial({map:halo,color:'#fff',transparent:true,opacity:.5,depthWrite:false}),smoke=[...Array(9)].map((_,i)=>{const o=new T.Sprite(sm.clone());S.add(o);o.userData.k=i/9;return o});
   const heart=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#ff5a7a';g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.moveTo(32,54);g.bezierCurveTo(-6,30,10,2,32,20);g.bezierCurveTo(54,2,70,30,32,54);g.stroke();g.fill();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})(),hearts=[...Array(5)].map(()=>{const o=new T.Sprite(new T.SpriteMaterial({map:heart,transparent:true,depthWrite:false,fog:false}));o.visible=false;S.add(o);return{o,l:0}});
   const love=(x,y,z)=>hearts.forEach((h,i)=>{h.l=1+i*.12;h.x=x+(i-2)*.28;h.y=y;h.z=z+.3;h.s=.34+i%2*.14});
   // ---- 나비, 구름, 열기구
   const wing=new T.CircleGeometry(.17,14),fly=['#ffcf3a','#ff8fb0','#8fb8ff'].map((c,i)=>{const g=new T.Group(),mt=new T.MeshStandardMaterial({color:c,side:2,roughness:.7});const w=[-1,1].map(s=>{const h=new T.Group();h.position.x=s*.02;for(const[a,b,k]of[[.14,.06,1],[.11,-.13,.72]])mesh(wing,mt,s*a,b,0,h,false).scale.setScalar(k);g.add(h);return h});mesh(new T.CapsuleGeometry(.025,.2,4,6),'#5a3422',0,0,0,g,false);S.add(g);return{g,w,i}});
-  const cm=new T.MeshStandardMaterial({color:'#fff',roughness:1,emissive:'#cfe4ff',emissiveIntensity:.35,fog:false}),cg=sp(1,16,12),CL=[[0,0,1],[1.1,-.15,.78],[-1.1,-.12,.82],[1.95,-.35,.5],[-1.95,-.35,.5],[.4,.5,.72],[-.5,.42,.66]],cloud=new T.InstancedMesh(cg,cm,7*CL.length),cs=[...Array(7)].map((_,i)=>({x:i*9.3,y:9.6+i*2.3%4.6,z:-31-i%3*3,k:1+i%3*.38,v:.22+i%2*.1})),mt4=new T.Matrix4();cloud.frustumCulled=false;S.add(cloud);
+  // 구름은 빛이 속까지 스민 모습을 미리 계산해 둔 그림이다(tests/mock/art.html의 cloudArt)
+  const cm=[1,2,3].map(i=>{const t=new T.TextureLoader().load(`art/cloud${i}.webp`);t.colorSpace=T.SRGBColorSpace;return new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false,toneMapped:false})}),cg=new T.PlaneGeometry(1,.5625),cs=[...Array(8)].map((_,i)=>{const o=new T.Mesh(cg,cm[i%3]);o.renderOrder=-1;S.add(o);return{o,x:i*8.1,y:9.4+i*2.3%5.2,z:-31-i%3*3,k:6.6+i%3*2.6,v:.2+i%2*.13,f:i%4<2?1:-1}});
   const air=new T.Group();S.add(air);{const r=m('#ff6f61',{roughness:.5}),q=m('#fff4dc',{roughness:.5});for(let i=0;i<10;i++)mesh(new T.SphereGeometry(1.5,6,18,i/10*6.2832,6.2832/10,0,2.5),i%2?r:q,0,3.1,0,air,false);mesh(box(.95,.7,.95,.1),'#b9793f',0,.35,0,air,false);for(const a of[-1,1])for(const b of[-1,1])mesh(cy(.02,.02,1.3,5),'#7a4a2a',a*.42,1.3,b*.42,air,false)}
   const rider=createCrowd(G,[['tofu',0,.45,.1,0,.5]],{p:air,shadow:false});
   // ---- 가게 앞: 굴뚝, 메뉴판, 화분, 깃발. 게임이 바뀌면 색도 함께 바뀐다
@@ -37,7 +38,7 @@ export function createStreet(S,{H,m,GAP,still}){
   return{
     set(ids){for(const[id,g]of fronts)g.visible=ids.includes(id)},
     front(id,x){front(id).position.x=x},
-    sky(name){night=name=='night';eve=name=='eve'||name=='dawn';cm.color.set(night?'#7c88c0':eve?'#ffe0c8':'#fff');cm.emissive.set(night?'#2c3568':eve?'#ff9a78':'#cfe4ff');sm.color.set(night?'#9aa4cc':'#fff');for(const o of smoke)o.material.color.copy(sm.color);for(const g of fronts.values())lamps(g)},
+    sky(name){night=name=='night';eve=name=='eve'||name=='dawn';for(const m of cm)m.color.set(night?'#66739f':eve?'#ffd3b8':'#fff');sm.color.set(night?'#9aa4cc':'#fff');for(const o of smoke)o.material.color.copy(sm.color);for(const g of fronts.values())lamps(g)},
     // 손가락이 산책하는 친구에 닿았는지
     tap(cam,x,y){ray.setFromCamera(v.set(x,y,0),cam);let hit=null,best=1;for(const w of W){v.copy(w.f.g.position);v.y+=.6;const d=ray.ray.distanceToPoint(v);if(d<Math.min(best,.85)){best=d;hit=w}}if(!hit)return false;hit.rest=1.6;hit.f.joy=1.5;hit.f.h=0;hit.f.big=1;love(hit.f.g.position.x,1.7,hit.f.g.position.z);return true},
     love:(x)=>love(x,3.2,4),
@@ -46,10 +47,10 @@ export function createStreet(S,{H,m,GAP,still}){
       // 빼꼼
       pt-=dt;if(pt<=0){pt=6.5;if(peek>=0)peep.all[peek].g.visible=false;peek=(peek+1)%PEEK.length;peep.all[peek].g.visible=!calm&&PEEK[peek]!=id}
       if(peek>=0){const f=peep.all[peek],s=peek%2?1:-1,u=Math.min(1,Math.max(0,Math.min(6-pt,pt-1)*1.6)),k=u*u*(3-2*u),X=Math.round(cx/GAP)*GAP;f.g.position.set(X+s*(1.6+k*1.45),0,-7.2);f.g.rotation.set(0,s*.25,-s*.16*k)}peep.live(dt);
-      const g=fronts.get(id),gx=g?.position.x||0;smoke.forEach((o,i)=>{const k=(o.userData.k+t*.16)%1;o.visible=!!g&&!calm;o.position.set(gx+1.95+Math.sin(k*5+i)*.18+k*.9,4.5+k*2.6,-7.9);o.scale.setScalar(.55+k*1.7);o.material.opacity=.5*Math.sin(Math.min(1,k*1.15)*Math.PI)});
+      const g=fronts.get(id),gx=g?.position.x||0;smoke.forEach((o,i)=>{const k=(o.userData.k+t*.16)%1;o.visible=!!g&&!calm;o.position.set(gx+1.95+Math.sin(k*5+i)*.18+k*.9,4.5+k*2.6,-7.9);o.scale.setScalar(1+k*2.6);o.material.rotation=k*2+i;o.material.opacity=.75*Math.sin(Math.min(1,k*1.15)*Math.PI)});
       if(!calm)for(const q of fronts.values())if(q.visible&&Math.abs(q.position.x-cx)<GAP*1.5)q.userData.flags.forEach((o,i)=>{o.rotation.x=Math.sin(t*2.6+i*.8)*.28});
       fly.forEach(({g,w,i})=>{const a=t*(.5+i*.13)+i*2.1;g.visible=!night&&!low;g.position.set(cx+Math.sin(a)*2.9+Math.sin(a*2.3)*.6,1.4+i*.5+Math.sin(a*3)*.35,1.4+Math.cos(a*1.3)*1.8);g.rotation.set(-.5,Math.cos(a)*1.2,0);const q=Math.sin(t*15+i)*.95;w[0].rotation.y=q;w[1].rotation.y=-q});
-      cs.forEach((c,i)=>{const x=cx+((c.x+t*c.v-cx*.12)%62+62)%62-31;CL.forEach(([a,b,r],j)=>cloud.setMatrixAt(i*CL.length+j,mt4.makeScale(c.k*r,c.k*r*.86,c.k*r).setPosition(x+a*c.k,c.y+b*c.k,c.z)))});cloud.instanceMatrix.needsUpdate=true;
+      cs.forEach((c,i)=>{const x=cx+((c.x+t*c.v-cx*.12)%62+62)%62-31;const b=1+Math.sin(t*.35+i*2)*.02;c.o.position.set(x,c.y,c.z);c.o.scale.set(c.k*c.f*b,c.k*(2-b),1);c.o.material.side=2});
       air.position.set(cx+Math.sin(t*.05+1.2)*7,8.8+Math.sin(t*.6)*.25,-22);air.rotation.y=Math.sin(t*.3)*.3;rider.live(dt);
       for(const h of hearts){h.l-=dt*.8;const k=1-h.l;h.o.visible=h.l>0&&h.l<1;if(!h.o.visible)continue;h.o.position.set(h.x+Math.sin(k*8+h.x)*.1,h.y+k*1.3,h.z);h.o.scale.setScalar(h.s*Math.min(1,k*6));h.o.material.opacity=Math.min(1,h.l*2.5)}},
     lamps:()=>{for(const g of fronts.values())lamps(g)}};

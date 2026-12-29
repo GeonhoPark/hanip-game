@@ -1,15 +1,18 @@
 // 한입타운 물건들의 3D 모양. 종류마다 한 덩어리로 합쳐서, 같은 물건은 몇 개든 한 번에 그린다.
 import * as T from '../../vendor/three.module.min.js';
 import {add,grp,model,character} from '../chars.js';
+import {kindOf} from './skin.js';
 
 // 보이는 것만 모아 색까지 담은 도형 하나로 합친다
 // tint면 땅에 닿는 곳을 어둡게, 아래를 보는 면을 짙게 칠해서 입체감을 준다
-export function merge(root,tint){
-  const P=[],N=[],C=[],I=[],v=new T.Vector3(),n3=new T.Matrix3();root.updateMatrixWorld(true);
+// kinds면 점마다 결의 방향과 종류(skin.js)를 붙인다
+export function merge(root,tint,kinds=true){
+  const P=[],N=[],C=[],I=[],K=[],sz=new T.Vector3(),ax=new T.Vector3(),sc=new T.Vector3(),v=new T.Vector3(),n3=new T.Matrix3();root.updateMatrixWorld(true);
   root.traverseVisible(o=>{if(!o.isMesh)return;const g=o.geometry,a=g.attributes,base=P.length/3,c=o.material.color;n3.getNormalMatrix(o.matrixWorld);
+    if(kinds){g.boundingBox||g.computeBoundingBox();g.boundingBox.getSize(sz).multiply(sc.setFromMatrixScale(o.matrixWorld));ax.setFromMatrixColumn(o.matrixWorld,sz.x>=sz.y&&sz.x>=sz.z?0:sz.y>=sz.z?1:2).normalize();const w=kindOf(c);for(let i=0;i<a.position.count;i++)K.push(ax.x,ax.y,ax.z,w)}
     for(let i=0;i<a.position.count;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(o.matrixWorld);P.push(v.x,v.y,v.z);v.fromBufferAttribute(a.normal,i).applyMatrix3(n3).normalize();N.push(v.x,v.y,v.z);{const y=P.at(-2),w=tint?(.72+.28*Math.min(1,Math.max(0,y)/.3))*(1+.12*N.at(-2)):1;C.push(c.r*w,c.g*w,c.b*w)}}
     const m=g.index?g.index.count:a.position.count;for(let i=0;i<m;i++)I.push(base+(g.index?g.index.getX(i):i))});
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);return g}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));if(kinds)g.setAttribute('kd',new T.Float32BufferAttribute(K,4));g.setIndex(I);return g}
 
 const ball=(r,a=12,b=9)=>new T.SphereGeometry(r,a,b),rod=(a,b,h,n=10)=>new T.CylinderGeometry(a,b,h,n),cone=(r,h,n=12)=>new T.ConeGeometry(r,h,n),bx=(w,h,d)=>new T.BoxGeometry(w,h,d);
 // 모서리가 둥근 상자. 얇은 조각은 그냥 상자로 만든다. 한 물건에 수십 개씩 쓰려고 모서리마다 면을 하나만 둔다
@@ -27,11 +30,13 @@ const each=f=>{for(const z of[-.66,-.22,.22,.66])for(const x of[-.6,0,.6])f(x+Ma
 const leaf=(x,y,z,s,k,a,p)=>{const m=add(ball(.13,8,4),k,x+Math.cos(a)*.1*s,y,z+Math.sin(a)*.1*s,p);m.scale.set(1.15*s,.26*s,.6*s);m.rotation.set(0,-a,.5,'YXZ')};
 // 둥근 덩어리 겉에 잎을 촘촘히 붙인다
 const up=new T.Vector3(0,1,0),nv=new T.Vector3();
+// 잎 한 장: 가운데 잎맥이 솟고 끝이 뾰족하다
+const blade=()=>{const o=[[0,-1],[.62,-.45],[.66,.15],[0,1.1],[-.66,.15],[-.62,-.45]],p=[0,.5,0];for(const[x,z]of o)p.push(x,x?-.35:.12,z);const g=new T.BufferGeometry(),i=[];for(let k=0;k<6;k++)i.push(0,1+(k+1)%6,1+k);g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(i);g.computeVertexNormals();return g};
 // 잎과 풀은 빛을 받는 방향을 모두 바깥으로 맞춰서, 각진 조각이 아니라 부드러운 뭉치로 보이게 한다
 const soft=(g,k=.85)=>{const n=g.attributes.normal;for(let i=0;i<n.count;i++){nv.set(n.getX(i)*(1-k),n.getY(i)*(1-k)+k,n.getZ(i)*(1-k)).normalize();n.setXYZ(i,nv.x,nv.y,nv.z)}return g};
 // 두 점을 잇는 가는 막대
 const link=(a,b,r,c)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),m=add(rod(r,r,A.distanceTo(B),4),c);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(up,B.sub(A).normalize());return m};
-function foliage(x,y,z,r,n,cs,core=cs[0],size=.105,p){n=Math.round(n*1.35);add(ball(r,14,10),core,x,y,z,p);for(let i=0;i<n;i++){const v=1-(i+.5)/n*1.75,a=i*2.39996,q=Math.sqrt(1-v*v);nv.set(Math.cos(a)*q,v,Math.sin(a)*q);nv.normalize();const o=nv.clone(),g=soft(new T.OctahedronGeometry(1)),m=add(g,pick(cs,i+x*50),x+o.x*r,y+o.y*r,z+o.z*r,p),s=size*(.8+hash(i+7)*.5);m.scale.set(s*.8,s*.3,s*1.1);m.quaternion.setFromUnitVectors(up,o);m.rotateY(hash(i+3)*6.28);m.rotateX(.3)}}
+function foliage(x,y,z,r,n,cs,core=cs[0],size=.105,p){n=Math.round(n*2.1);size*=.92;add(ball(r,14,10),'#'+new T.Color(core).multiplyScalar(.62).getHexString(),x,y,z,p);for(let i=0;i<n;i++){const v=1-(i+.5)/n*1.75,a=i*2.39996,q=Math.sqrt(1-v*v);nv.set(Math.cos(a)*q,v,Math.sin(a)*q);nv.normalize();const o=nv.clone(),g=soft(blade(),.55),m=add(g,pick(cs,i+x*50),x+o.x*r,y+o.y*r,z+o.z*r,p),s=size*(.8+hash(i+7)*.5);m.scale.set(s*.86,s*.5,s*1.15);m.quaternion.setFromUnitVectors(up,o);m.rotateY(hash(i+3)*6.28);m.rotateX(.34)}}
 const flowers=(x,y,z,k,r=.05,p)=>{for(let i=0;i<5;i++)big(add(ball(r,6,5),k,x+Math.cos(i*1.257)*r*1.15,y,z+Math.sin(i*1.257)*r*1.15,p),1,.6,1);add(ball(r*.75,6,5),'#ffd75c',x,y+r*.35,z,p)};
 const stones=(w,z,y,rot,n,h=.16)=>{const g=grp(0,0,0);g.rotation.y=rot;for(let i=0;i<n;i++)add(rb(w/n*.94,h,.1,.035),pick(STONE,i+n+rot*7+y*9),(i-(n-1)/2)*w/n,y,z,g)};
 // 박공지붕. 물매를 따라 기와를 한 장씩 얹는다. w: 처마 끝까지의 반너비, d: 앞뒤 길이, y: 처마 높이, h: 올라간 높이
@@ -179,12 +184,12 @@ for(let j=0;j<9;j++)for(const q of[-1,1])add(j%2?rb(.17,.1,.35,.025):rb(.35,.1,.
 // 한입타운 둘레의 숲. 수백 그루라서 면이 적은 모양을 쓴다. 키가 1쯤 되게 맞춰서 farm.js가 크기만 바꾼다
 const FOREST=['#5c9c38','#6fb044','#7dbd50','#4f8c30'];
 const WOOD={
-  bush(){foliage(-.12,.3,0,.4,30,FOREST,'#5c9c38',.17);foliage(.26,.26,.1,.34,24,FOREST,'#6fb044',.16)},
-  bloom(){foliage(0,.28,0,.38,34,FOREST,'#68a83e',.17);for(const[x,y,z]of[[.22,.54,.26],[-.26,.56,.14],[.02,.7,-.08],[.34,.44,-.12],[-.05,.42,.4]])flowers(x,y,z,'#ffd9e4',.05)},
-  leafy(){add(rod(.06,.09,.4,6),'#7d4a26',0,.18,0);add(ball(.33,10,7),'#4b8f30',-.09,.56,.03);add(ball(.28,10,7),'#5ea63a',.13,.7,-.03);for(let i=0;i<26;i++){const v=1-(i+.5)/26*1.5,a=i*2.4,q=Math.sqrt(1-v*v),b=i%2,o=new T.Vector3(Math.cos(a)*q,v,Math.sin(a)*q),R=b?.28:.33,m=add(soft(new T.OctahedronGeometry(1)),pick(['#4b8f30','#5ea63a','#6fb647','#3f7f29'],i),(b?.13:-.09)+o.x*R,(b?.7:.56)+o.y*R,(b?-.03:.03)+o.z*R);m.scale.set(.1,.04,.14);m.quaternion.setFromUnitVectors(up,o);m.rotateY(i*1.9);m.rotateX(.3)}},
-  pine(){add(rod(.05,.07,.25,5),'#7d4a26',0,.1,0);add(new T.ConeGeometry(.33,.56,11),'#2f7a45',0,.45,0);add(new T.ConeGeometry(.24,.48,11),'#3c9052',0,.77,0)},
+  bush(){foliage(-.12,.3,0,.4,46,FOREST,'#5c9c38',.135);foliage(.26,.26,.1,.34,36,FOREST,'#6fb044',.125)},
+  bloom(){foliage(0,.28,0,.38,48,FOREST,'#68a83e',.135);for(const[x,y,z]of[[.22,.54,.26],[-.26,.56,.14],[.02,.7,-.08],[.34,.44,-.12],[-.05,.42,.4]])flowers(x,y,z,'#ffd9e4',.05)},
+  leafy(){add(rod(.06,.09,.4,6),'#7d4a26',0,.18,0);add(ball(.33,12,8),'#3f7f29',-.09,.56,.03);add(ball(.28,12,8),'#4a8d31',.13,.7,-.03);for(let i=0;i<84;i++){const v=1-(i+.5)/84*1.6,a=i*2.4,q=Math.sqrt(1-v*v),b=i%2,o=new T.Vector3(Math.cos(a)*q,v,Math.sin(a)*q),R=b?.28:.33,m=add(soft(blade(),.55),pick(['#4b8f30','#5ea63a','#6fb647','#3f7f29'],i),(b?.13:-.09)+o.x*R,(b?.7:.56)+o.y*R,(b?-.03:.03)+o.z*R);m.scale.set(.075,.045,.105);m.quaternion.setFromUnitVectors(up,o);m.rotateY(i*1.9);m.rotateX(.3)}},
+  pine(){add(rod(.05,.07,.25,5),'#7d4a26',0,.1,0);for(const[r,h,y,c,o]of[[.36,.34,.33,'#2a6e3e',0],[.31,.32,.5,'#317b46',.4],[.25,.3,.67,'#3a8a4f',.1],[.18,.28,.83,'#46995a',.6],[.1,.2,.97,'#55a868',0]]){const g=new T.ConeGeometry(r,h,16,1,true),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)<0){const k=i%2?1.12:.8;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k);p.setY(i,p.getY(i)-(i%2?.05:-.02))}g.computeVertexNormals();add(g,c,0,y,0).rotation.y=o}},
   // 먼 곳은 나무 여러 그루를 뭉친 덩어리로 채운다
-  grove(){for(const[x,y,z,r,c]of[[-.3,.3,.1,.36,'#47882f'],[.28,.34,.22,.36,'#549a37'],[.05,.42,-.28,.38,'#3e7d34']])add(ball(r,7,5),c,x,y,z)}
+  grove(){for(const[x,y,z,r,c]of[[-.3,.3,.1,.36,'#47882f'],[.28,.34,.22,.36,'#549a37'],[.05,.42,-.28,.38,'#3e7d34']])add(ball(r,11,8),c,x,y,z)}
 };
 let wild=null;export const woods=()=>wild??=Object.fromEntries(Object.entries(WOOD).map(([k,f])=>[k,merge(model(f)[0],!['bulb','lit','coin'].includes(k))]));
 let made=null;const pals={};
@@ -195,4 +200,4 @@ export const shapes=()=>made??=Object.fromEntries(Object.entries(SHAPE).map(([k,
 const few={};export const some=(names,forest)=>Object.fromEntries(names.map(k=>[k,(forest?wild:made)?.[k]||(few[k+!!forest]??=merge(model((forest?WOOD:SHAPE)[k])[0],k!='bulb'))]));
 // 만든 모양은 한입타운을 다시 열 때 또 쓴다. 캐릭터는 표정마다 하나씩: 보통, 눈 감음, 웃음
 export{ball,rod,cone,bx,rb,hash,pick,turn,big,link,foliage,stones,gable,wedge,pane,door,WHITE,STONE,PLANK,TILE,GREEN};
-export function friend(id){if(pals[id])return pals[id];const[g,look]=character(id);g.scale.setScalar(.36);const at=(m,s)=>{look(m,s);return merge(g)},r=[at('idle',false),at('idle',true),at('happy',false)];let low=0;const p=r[0].attributes.position;for(let i=0;i<p.count;i++)low=Math.min(low,p.getY(i));for(const q of r)q.translate(0,-low,0);return pals[id]=r}
+export function friend(id){if(pals[id])return pals[id];const[g,look]=character(id);g.scale.setScalar(.36);const at=(m,s)=>{look(m,s);return merge(g,false,false)},r=[at('idle',false),at('idle',true),at('happy',false)];let low=0;const p=r[0].attributes.position;for(let i=0;i<p.count;i++)low=Math.min(low,p.getY(i));for(const q of r)q.translate(0,-low,0);return pals[id]=r}

@@ -7,7 +7,7 @@ import {tr} from './lang.js';
 import {all} from './games.js';
 import {dayOf} from './farm/sea.js';
 export const GOAL=30,PRIZE=2000;// 달 선물에 드는 도장, 그달 스킨이 없거나 이미 있을 때 대신 받는 동전
-export const POOL=[['tofu','kimbap','shrimp','kart'],['pancake','mandu','fridge','chef'],['pang','tok']];
+export const POOL=[['tofu','kimbap','shrimp','kart'],['pancake','mandu','fridge','chef'],['pang','tok','bento','sushi','fruit']];
 export const NAMES={d:tr('일일'),w:tr('주간'),m:tr('월간'),x:tr('한정')};
 // 한정 퀘스트: 한 번만 할 수 있다. 새내기는 하루에 하나씩 열리고 LAST일 안에 끝낸다. 하루쯤 빠져도 따라잡을 수 있다
 export const LAST=14,DAY1=100,WELCOME=1000;
@@ -22,7 +22,7 @@ export function readQuests(raw,now){const d=raw&&typeof raw=='object'?raw:{},day
 // 그 기간의 퀘스트. n: 한 것, goal: 할 것, go: 하러 갈 곳. 항구를 열지 않은 사람에게는 한입타운에서 할 수 있는 것을 준다
 export function listOf(k,q,sea){const c=q[BIG[k]],n=x=>c[x]||0,many=(ids,min=1,pre='')=>ids.filter(g=>n(pre+g)>=min).length,sum=ids=>ids.reduce((s,g)=>s+n(g),0),mk=(id,text,done,goal,coin,go)=>({id:k+id,text,n:Math.min(done,goal),goal,coin,go,ok:done>=goal,got:q.got.includes(k+id)});
   if(k=='d'){const[a,b,e]=POOL.map(l=>l[q.d%l.length]);return[
-    mk(1,tr`${title(a)} 1판 하기`,n(a),1,30,a),mk(2,tr`${title(b)} 1판 하기`,n(b),1,30,b),mk(3,tr('한입 팡이나 한입 톡톡 1판 하기'),sum(POOL[2]),1,30,e),
+    mk(1,tr`${title(a)} 1판 하기`,n(a),1,30,a),mk(2,tr`${title(b)} 1판 하기`,n(b),1,30,b),mk(3,tr('퍼즐이나 맞추기 게임 1판 하기'),sum(POOL[2]),1,30,e),
     mk(4,tr('작물 5번 거두기'),n('reap'),5,40,'farm'),sea?mk(5,tr('낚시 3번 하거나 친구에게 손 흔들기'),n('wave')?3:n('fish'),3,40,'farm'):mk(5,tr('작물 5번 심기'),n('plant'),5,40,'farm')]}
   if(k=='w')return[
     mk(1,tr('서로 다른 게임 6가지 해보기'),many(OPEN),6,200,'games'),mk(2,tr('게임 20판 하기'),sum(IDS),20,200,'games'),mk(3,tr('내 최고 기록 1번 깨기'),n('best'),1,200,'games'),

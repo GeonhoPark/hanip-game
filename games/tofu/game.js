@@ -9,6 +9,9 @@ import {createLook,createQuality,wants} from '../../js/look.js';
 import {bake} from '../../js/bake.js';
 import {createFilm} from '../../js/film.js';
 import {createCrowd} from '../../js/crowd.js';
+import {finery,crease,visage} from '../../js/chef.js';
+import {toque} from '../../js/chars.js';
+import {touch as skinned} from '../../js/touch.js';
 import {outfit,dressed} from '../../js/suit.js';
 import {createBadges,createCount} from '../../js/badge.js';
 import {createItems} from '../../js/items.js';
@@ -194,16 +197,17 @@ bake(S,[...steam,...soups.flatMap(o=>[o.items,o.bub,...(o.steam||[])])],p=>p.z<-
 const fans=createCrowd({S,calm},[['egg',-2.15,.26,-9.2,.2,.8],['mandu',2.5,.26,-9.1,-.25,.85],['kimbap',6.6,.26,-9.1,-.4,.85],['shrimp',-6.9,.26,-9.1,.4,.85],['tteok',5.9,-.68,5.1,-.9,.8],['tok',-5.4,-.68,5,.9,.75]],{shadow:!!L});
 // ---------- 셰프 ----------
 const chef=new T.Group();chef.position.set(0,-1,-6.3);S.add(chef);
-const cloth=(c,o)=>L?L.food({color:c,roughness:.92,bumpMap:G3.cloth,bumpScale:.5,...o}):mat(c,o),white=cloth('#fff8ec'),skin=L?L.gloss('#f3b98c',{roughness:.55,clearcoat:.15,clearcoatRoughness:.5}):mat('#f3b98c'),cheek=skin.clone(),blue=cloth('#2450d6'),hair=mat('#4a2214',{roughness:.5});
+const cloth=(c,o)=>L?L.food({color:c,roughness:.92,bumpMap:G3.cloth,bumpScale:.5,...o}):mat(c,o),tc=(m,k,o)=>L?skinned(m,k,o):m,two=(c,s)=>{const m=tc(cloth(c),'cloth',{s});m.side=2;return m},skinOf=s=>tc(L?L.gloss('#f3b98c',{roughness:.5,clearcoat:.2,clearcoatRoughness:.5}):mat('#f3b98c'),'skin',{s}),white=tc(cloth('#fff8ec'),'cloth'),skin=skinOf(1),cheek=skinOf(1.01),blue=tc(cloth('#2450d6'),'cloth'),hair=tc(mat('#4a2214',{roughness:.5}),'hair');
 // 몸통: 어깨가 둥글고 배가 살짝 나온 조리복. 아래쪽은 조리대 뒤로 이어진다
 const BODY=[[1.5,-6.4],[1.6,-1],[1.74,.4],[1.78,1.4],[1.66,2.5],[1.46,3.3],[1.12,3.85],[.7,4.15],[0,4.25]],girth=y=>{for(let i=1;i<BODY.length;i++){const[a,b]=[BODY[i-1],BODY[i]];if(y<=b[1])return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])}return 0},FZ=.86;
 const smooth=q=>new T.SplineCurve(q.map(p=>new T.Vector2(...p))).getPoints(40).map(p=>[Math.max(0,p.x),p.y]);
-const body=add(lathe(smooth(BODY),44),white,0,0,0,chef);body.scale.z=FZ;
+const body=add(crease(lathe(smooth(BODY),96)),white,0,0,0,chef);body.scale.z=FZ;
 const onBelly=(x,y,k=1)=>Math.sqrt(Math.max(0,(girth(y)*k)**2-x*x))*FZ;
 // 겹쳐 여민 앞섶과 단추, 앞치마
-const flap=add(lathe(smooth(BODY.map(p=>[p[0]+.035,p[1]]).slice(1,7)),16,-.36,.72),white,0,0,0,chef);flap.scale.z=FZ;flap.material=white.clone();flap.material.side=2;
+const flap=add(crease(lathe(smooth(BODY.map(p=>[p[0]+.035,p[1]]).slice(1,7)),16,-.36,.72),.6),two('#fff8ec',1.02),0,0,0,chef);flap.scale.z=FZ;
+{const g=new T.Group();chef.add(g);finery({add,sph,cyl,rbox:(w,h,d,r)=>rbox(w,h,d,r)},{wet,lathe,steel},g,girth,FZ,{white,blue,dark:two('#1f49c4',1.03),pocket:two('#fff8ec',1.03),stitch:mat('#cfe0ff'),red:tc(cloth('#e2523c'),'cloth')});bake(g)}
 [-.42,.42].forEach(x=>[1.95,2.6,3.2].forEach(y=>{const b=add(sph(.105),wet('#1f4fd8'),x,y,onBelly(x,y,1.02)+.03,chef);b.scale.z=.6}));
-const ap=blue.clone();ap.side=2;const apron=add(lathe([[1.68,-6],[1.7,-1],[1.83,.4],[1.86,1.25],[1.85,1.4]],28,-1.15,2.3),ap,0,0,0,chef);apron.scale.z=FZ+.02;
+const ap=two('#2450d6',1.02);const apron=add(lathe([[1.68,-6],[1.7,-1],[1.83,.4],[1.86,1.25],[1.85,1.4]],28,-1.15,2.3),ap,0,0,0,chef);apron.scale.z=FZ+.02;
 const belt=add(new T.TorusGeometry(1.84,.09,10,48),cloth('#1b3fae'),0,1.42,0,chef);belt.rotation.x=Math.PI/2;belt.scale.y=FZ+.02;
 [-1,1].forEach(s=>{const k=add(new T.TorusGeometry(.17,.06,8,18),cloth('#1b3fae'),s*.2,1.42,1.62,chef,false);k.scale.y=.7;k.rotation.z=s*.35});add(sph(.11),cloth('#1b3fae'),0,1.42,1.68,chef,false);
 const scarf=add(new T.TorusGeometry(.78,.25,14,36),blue,0,4.12,.02,chef);scarf.rotation.x=Math.PI/2-.12;
@@ -212,7 +216,7 @@ const head=new T.Group();head.position.set(0,5.4,.1);chef.add(head);
 add(sph(1.15,40),cheek,0,0,0,head).scale.set(1,.98,.98);add(sph(.72,28),cheek,0,-.52,.3,head).scale.set(1.12,.8,1);
 add(sph(.27),L?L.gloss('#e8946b',{roughness:.45,clearcoat:.3}):'#e8946b',0,-.1,1.2,head).scale.set(1.1,.95,1);
 const pupils=[],brows=[];
-[-1,1].forEach(s=>{const e=add(sph(.27),wet('#fff',.2),s*.41,.25,.9,head,false);e.scale.z=.6;const lid=add(new T.SphereGeometry(.29,24,10,0,6.3,0,1.05),cheek,s*.41,.25,.9,head,false);lid.scale.z=.62;lid.rotation.x=.25;const p=add(sph(.13),L?L.food({color:'#2b1512',roughness:.3}):'#2b1512',s*.41,.22,1.075,head,false);p.userData.x=s*.41;pupils.push(p);add(sph(.035),new T.MeshBasicMaterial({color:'#fff'}),-.03,.05,.11,p,false);
+[-1,1].forEach(s=>{const e=add(sph(.27),wet('#fff',.2),s*.41,.25,.9,head,false);e.scale.z=.6;const lid=add(new T.SphereGeometry(.29,24,10,0,6.3,0,1.05),cheek,s*.41,.25,.9,head,false);lid.scale.z=.62;lid.rotation.x=.25;const p=add(sph(.145),wet('#7a4526',.08),s*.41,.22,1.065,head,false);p.userData.x=s*.41;pupils.push(p);add(sph(.098),new T.MeshBasicMaterial({color:'#2b1512'}),0,0,.058,p,false);add(sph(.038),new T.MeshBasicMaterial({color:'#fff'}),-.042,.052,.14,p,false);
  const bg=new T.CapsuleGeometry(.085,.42,6,14);bg.rotateZ(Math.PI/2);const b=add(bg,hair,s*.45,.62,1.0,head,false);b.rotation.z=s*.35;brows.push(b);
  [[.16,-.36,1.13,.2],[.36,-.4,1.08,.19],[.54,-.38,.98,.15],[.68,-.29,.87,.1],[.75,-.18,.8,.065]].forEach(([x,y,z,r])=>add(sph(r,16),hair,s*x,y,z,head,false).scale.set(1.2,.85,.8));
  add(sph(.25),cheek,s*1.13,0,0,head).scale.set(.6,1.1,.9);add(sph(.13),'#e09a72',s*1.25,0,.08,head,false).scale.set(.5,1.1,.8);
@@ -221,7 +225,7 @@ const mouth=add(sph(.2),'#7c1c14',0,-.66,.9,head,false);mouth.scale.set(1.2,.6,.
 // 모자: 주름 잡힌 띠와 봉긋한 윗부분
 add(lathe([[1.0,0],[1.07,.06],[1.05,.7],[1.0,.78],[0,.78]],40),white,0,.68,-.05,head);
 for(let i=0;i<18;i++){const a=i/18*6.283;add(cyl(.035,.035,.62,6),white,Math.sin(a)*1.055,1.05,Math.cos(a)*1.055-.05,head,false)}
-[[0,0,.95,2.0]].concat([...Array(7)].map((_,i)=>[Math.sin(i/7*6.283)*.74,Math.cos(i/7*6.283)*.7,.6,1.72+(i%2)*.1])).forEach(([x,z,r,y])=>add(sph(r,28),white,x,y,z-.05,head));
+add(toque(1.04,1.56,1.72,144,36,17),white,0,1.36,-.05,head);{const r=add(new T.TorusGeometry(1.07,.055,10,56),blue,0,.76,-.05,head);r.rotation.x=Math.PI/2}visage({add,sph,glow:c=>new T.MeshBasicMaterial({color:c})},head,skin,hair);
 // 화난 표정: 이빨, 핏줄 표시, 귀에서 나오는 김
 const teeth=add(box(.4,.11,.06),'#fff',0,-.66,1.03,head,false);
 const vein=new T.Mesh(new T.PlaneGeometry(.62,.62),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:tex(128,128,g=>{g.strokeStyle='#8f0f06';g.lineWidth=13;g.lineCap='round';g.translate(64,64);for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(14,50);g.quadraticCurveTo(14,14,50,14);g.stroke()}})}));vein.position.set(.72,.62,1.02);vein.rotation.set(-.35,.55,0);head.add(vein);
@@ -275,7 +279,7 @@ const scars=[...Array(26)].map(()=>flat(KL-.4,.05,'#8a5222',.6));let scarI=0;
 
 // ---------- 두부 ----------
 const FULL=[1.5,1.3,1.5],V0=FULL[0]*FULL[1]*FULL[2];
-const milk=L?L.gloss('#fffefb',{roughness:.5,clearcoat:.3,clearcoatRoughness:.35,bumpMap:G3.pore,bumpScale:.35}):mat('#fffdf6',{roughness:.45}),suit=outfit(dressed('tofu'));if(suit)milk.color.set(suit.dye('#fffdf6','#fffefb'));const plain=milk.clone(),MILK=milk.color.clone(),MR=milk.roughness,P={x:0,y:0,z:0,vx:0,vy:0,vz:0,w:1.5,h:1.3,d:1.5,sq:0,sv:0,lx:0,lz:0,lvx:0,lvz:0,ground:true,coyote:0,buf:0};
+const milk=L?skinned(L.gloss('#fffefb',{roughness:.5,clearcoat:.3,clearcoatRoughness:.35,bumpMap:G3.pore,bumpScale:.35}),'tofu'):mat('#fffdf6',{roughness:.45}),suit=outfit(dressed('tofu'));if(suit)milk.color.set(suit.dye('#fffdf6','#fffefb'));const plain=milk.clone(),MILK=milk.color.clone(),MR=milk.roughness,P={x:0,y:0,z:0,vx:0,vy:0,vz:0,w:1.5,h:1.3,d:1.5,sq:0,sv:0,lx:0,lz:0,lvx:0,lvz:0,ground:true,coyote:0,buf:0};
 const tofu=new T.Group();tofu.matrixAutoUpdate=false;S.add(tofu);
 const flesh=add(new T.BufferGeometry(),milk,0,0,0,tofu);if(suit)flesh.add(suit.root);
 const face=new T.Group();tofu.add(face);

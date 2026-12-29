@@ -2,7 +2,7 @@
 :root{--glass:#12234a8c;--rim:inset 0 0 0 1px #ffffff52,inset 0 1px 0 #ffffff59,0 3px 10px #0b173326;--dark:#43200f;--g:max(14px,calc(50% - 240px));--up:max(12px,env(safe-area-inset-top));--orange:linear-gradient(#ffb52b,#ff9412);--orange3:inset 0 -7px 0 #d96a00,inset 0 4px 0 #ffe08a}
 .out{font-family:var(--pop);font-weight:400;color:#fff;-webkit-text-stroke:6px var(--ol,var(--dark));stroke-linejoin:round;paint-order:stroke fill}
 /* 반투명 유리 단추. 배경이 비치지만 글자는 또렷하다 */
-#who,#coins,.arr,.name p,.chips button,.look,.fcoin,#farm nav button{background:var(--glass);color:#fff;box-shadow:var(--rim);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3)}
+#who,#coins,.arr,.name p,.chips button,.look,.fcoin{background:var(--glass);color:#fff;box-shadow:var(--rim);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3)}
 #bar{display:none;position:fixed;z-index:3;left:var(--g);right:var(--g);top:var(--up);align-items:center;gap:8px;color:var(--dark);pointer-events:none}#bar button{pointer-events:auto;transition:transform .22s cubic-bezier(.3,2.2,.5,1)}
 body:has(#hub:not([hidden])) #bar,body:has(#room.entry:not([hidden])) #bar{display:flex}
 #who,#coins{display:flex;align-items:center;border-radius:99px}#who{flex:0 1 auto;min-width:0;height:44px;padding:0 14px 0 5px;gap:7px;font-size:15px}#who img{flex:none;width:34px;height:34px;border-radius:50%;background:#ffc62e;padding:3px}#who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -2,6 +2,7 @@ import {tr} from '../../js/lang.js';
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
 import {createChef,createKnife} from '../../js/chef.js';
+import {touch as skinned} from '../../js/touch.js';
 import {createLiving} from '../../js/living.js';
 import {outfit,dressed} from '../../js/suit.js';
 // 셰프는 바로 너! 혼자면 내가 셰프가 되어 두부를 썰고, 함께 하면 차례로 셰프가 된다
@@ -33,7 +34,7 @@ V.towel(S,-3.2,TY,6.45,{c:'#2f7fbf'});V.scallion(S,3.15,TY,6.15,{s:.92});V.garli
 V.motes(S,2,5,-6,[13,9,8],22);K.bake(deco);
 const chef=createChef(G,K,{legs:false});chef.g.position.set(0,-1.1,-7.2);
 // ---- 두부: 두 쪽으로 갈라졌다가 다시 착 붙는다
-const milk=wet('#fffefb',.42,.35,{bumpMap:M.crumb,bumpScale:.25}),iceM=wet('#9fdcff',.08,1,{emissive:'#1f6fae',emissiveIntensity:.18}),
+const milk=skinned(wet('#fffefb',.42,.35,{bumpMap:M.crumb,bumpScale:.25}),'tofu'),iceM=wet('#9fdcff',.08,1,{emissive:'#1f6fae',emissiveIntensity:.18}),
  // 한 번 맞아 금이 간 언두부
  crackM=wet('#fff',.12,1,{emissive:'#1f6fae',emissiveIntensity:.12,map:G.tex(256,256,g=>{g.fillStyle='#9fdcff';g.fillRect(0,0,256,256);g.lineCap='round';for(const[c,w]of[['#3f8fc4',11],['#ffffff',6]]){g.strokeStyle=c;g.lineWidth=w;for(let i=0;i<7;i++){const a=i*.9+.3;let x=128,y=110;g.beginPath();g.moveTo(x,y);for(let k=1;k<5;k++){x+=Math.cos(a+(k%2?.45:-.45))*34;y+=Math.sin(a+(k%2?.45:-.45))*34;g.lineTo(x,y)}g.stroke()}}})}),goldM=wet('#ffd75a',.15,1,{emissive:'#a86a00',emissiveIntensity:.4}),halfG=rbox(.62,1.06,1.2,.13);
 // 함께 하기에서 두부를 맡은 사람은 자기 두부 스킨을 입는다

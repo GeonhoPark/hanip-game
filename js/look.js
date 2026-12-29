@@ -58,6 +58,10 @@ export const PLACES={room:ROOM,
  kimbap:{low:['#cfeee2',.7],high:['#f4fffa',.8],floor:['#1f8a7a',.42],L:[[10,11,'#fffbe9',10,-11,9,5],[3,12,'#d2fff0',5,11,5,7],[14,5,'#ffffff',3,0,14,-3]],env:.4,sun:['#fff4de',3.6],hemi:'#dcfff2'},
  // 아침 햇살
  pancake:{low:['#ffc4d0',.7],high:['#fff0ea',.78],floor:['#f0b7a0',.5],L:[[9,12,'#fff0c4',11,-11,8,5],[3,12,'#ffd9e4',5,11,5,7],[14,5,'#ffffff',3,0,14,-3]],env:.4,sun:['#ffeecb',3.6],hemi:'#ffe4ea'},
+ // 아침 도시락 부엌, 저녁 초밥집, 한낮의 과일 가게
+ bento:{low:['#ffe0b0',.7],high:['#fff6e4',.78],floor:['#d9a066',.45],L:[[9,11,'#fff3cc',11,-10,9,-4],[3,12,'#ffe2c0',5,11,5,7],[14,5,'#ffffff',3,0,14,-3]],env:.42,sun:['#fff0d0',3.4],hemi:'#fff0dc'},
+ sushi:{low:['#8a5a3c',.7],high:['#ffe6c0',.6],floor:['#a5673c',.45],L:[[6,6,'#ffd9a0',10,-9,9,6],[4,8,'#bfe0ff',6,11,6,-5],[14,5,'#fff2dc',3.4,0,14,-2]],env:.44,sun:['#ffedd0',3.2],hemi:'#ffe9d0'},
+ fruit:{low:['#ffd0dc',.7],high:['#f0fbff',.8],floor:['#e8a890',.45],L:[[9,11,'#fffbe6',11,-10,9,6],[3,12,'#d8f4ff',6,11,5,7],[14,5,'#ffffff',3.2,0,14,-3]],env:.46,sun:['#fff4dc',3.4],hemi:'#fff0f4'},
  // 해 질 녘 야시장
  tok:{low:['#ff9a78',.55],high:['#5a4aa0',.6],floor:['#a8605a',.45],L:[[5,5,'#ffcf7a',10,-9,8,7],[5,5,'#ff9a5a',9,10,7,6],[14,5,'#ffe9ff',3,0,14,-3]],env:.4,sun:['#ffeacc',3.4],hemi:'#ffd6ea'}};
 Object.assign(PLACES,{lobby:PLACES.out,farm:PLACES.out,kart:PLACES.out});
@@ -71,11 +75,12 @@ function panorama(Z){const out=new Uint16Array(PW*PW/2*4),lin=(c,k)=>{const q=ne
     out[i]=H(c[0]);out[i+1]=H(c[1]);out[i+2]=H(c[2]);out[i+3]=H(1)}return out}
 // f(u,v)는 색 [r,g,b]나 높이(0~1)를 돌려준다. 같은 게임을 다시 열면 만들어 둔 그림을 쓴다
 export function painter(id){let count=0;return(w,h,f,rx=1,ry=1,color=true)=>{const key=id+count++;let c=made.get(key);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),d=g.createImageData(w,h);for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const p=f((x+.5)/w,1-(y+.5)/h),n=typeof p=='number'?[p*255,p*255,p*255]:p;d.data[i]=n[0];d.data[i+1]=n[1];d.data[i+2]=n[2];d.data[i+3]=n[3]??255}g.putImageData(d,0,0);made.set(key,c)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(color)t.colorSpace=T.SRGBColorSpace;return t}}
+// 주변이 비치는 빛만 따로 쓸 때(캐릭터 그림)
+export function shineOf(R,id){soften();const Z=PLACES[id]||ROOM,pan=new T.DataTexture(sky.get(Z)||sky.set(Z,panorama(Z)).get(Z),PW,PW/2,T.RGBAFormat,T.HalfFloatType,T.EquirectangularReflectionMapping,T.RepeatWrapping,T.ClampToEdgeWrapping,T.LinearFilter,T.LinearFilter);pan.needsUpdate=true;const pm=new T.PMREMGenerator(R),env=pm.fromEquirectangular(pan);pm.dispose();pan.dispose();return env}
 export function createLook(R,S,sun,hemi,id){
   const Z=PLACES[id]||ROOM;soften();R.debug.checkShaderErrors=!!globalThis.shaderCheck;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.14;
   // 비치는 주변: 장소에 맞는 방이나 하늘과 창문을 작은 파노라마로 직접 계산한다. 방을 3D로 그려서 찍는 것보다 훨씬 빨리 열린다
-  const pan=new T.DataTexture(sky.get(Z)||sky.set(Z,panorama(Z)).get(Z),PW,PW/2,T.RGBAFormat,T.HalfFloatType,T.EquirectangularReflectionMapping,T.RepeatWrapping,T.ClampToEdgeWrapping,T.LinearFilter,T.LinearFilter);pan.needsUpdate=true;
-  const pm=new T.PMREMGenerator(R),env=pm.fromEquirectangular(pan);pm.dispose();pan.dispose();S.environment=env.texture;S.environmentIntensity=Z.env;
+  const env=shineOf(R,id);S.environment=env.texture;S.environmentIntensity=Z.env;
   hemi.intensity=.3;if(Z.hemi)hemi.color.set(Z.hemi);sun.intensity=Z.sun[1];sun.color.set(Z.sun[0]);sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:9,bottom:-9,far:44});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.025;sun.shadow.intensity=.82;
   const paint=painter(id);
   const mats=[],keep=m=>(mats.push(m),m),food=(o)=>keep(new T.MeshStandardMaterial({roughness:.75,...o})),gloss=(c,o)=>keep(new T.MeshPhysicalMaterial({color:c,roughness:.3,clearcoat:1,clearcoatRoughness:.08,...o}));

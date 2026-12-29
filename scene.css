@@ -1,8 +1,8 @@
 /* 홈과 게임 탭 뒤의 농장 언덕. --s1은 맨 위 하늘색이고 휴대폰 위쪽 시계 줄도 이 색을 따른다 */
-#hub{--s1:#8fd3f4;--s2:#c9ecf7;--s3:#fff3cf;--g1:#cdeaa0;--g2:#b3de7c;--g3:#97cf60;--t1:#7fbf4e;--t2:#8ccb5a;--sunc:#ffd95e;--cl:#fff;--wood:#a9713f;--title:#b32212;--text:#5b2a10;--star:0;--p1:#ff9fb8;--p2:#fff;--bird:#5a86a8;--m1:#fff6e2;--m2:#f0523f;--m3:#fffef8;--pet:#ffb7cb;--dim:1;--halo:#fffef8b3;background:var(--s1)}
-#hub[data-sky=dawn]{--s1:#ffc9c2;--s2:#ffe0cf;--s3:#fff3d6;--g1:#dbe6a6;--g2:#c3da86;--g3:#a9c96a;--t1:#8fbb5c;--t2:#9dc768;--sunc:#ffb37a;--cl:#fff3ec;--bird:#a8707c}
-#hub[data-sky=eve]{--s1:#ffb98a;--s2:#ffcfa0;--s3:#ffe6b8;--g1:#dcd98a;--g2:#c0cd6c;--g3:#a3bd56;--t1:#93ac49;--t2:#a2b852;--sunc:#ff8a4d;--cl:#ffe9da;--title:#a01c0d;--bird:#a35a3c;--pet:#f08a3c;--m1:#ffeccb}
-#hub[data-sky=night]{--s1:#27386e;--s2:#3b5092;--s3:#5468a6;--g1:#467569;--g2:#3a665a;--g3:#2f574b;--t1:#4f8370;--t2:#5b9079;--sunc:#fff2b8;--cl:#50639f;--wood:#6b4a35;--title:#ffe08a;--text:#fffef8;--star:1;--p1:#b0708e;--p2:#8fa3b8;--m1:#8f97b8;--m2:#8a4350;--m3:#aab3d0;--dim:.6;--halo:#1f3345b3}
+#hub{--s1:#8fd3f4;--s2:#c9ecf7;--s3:#fff3cf;--g1:#b4d88a;--g2:#98c86a;--g3:#7db552;--t1:#6aa844;--t2:#78b650;--sunc:#ffd95e;--wood:#a9713f;--title:#b32212;--text:#5b2a10;--star:0;--cf:none;--p1:#ff9fb8;--p2:#fff;--bird:#5a86a8;--m1:#fff6e2;--m2:#f0523f;--m3:#fffef8;--pet:#ffb7cb;--dim:1;--halo:#fffef8b3;background:var(--s1)}
+#hub[data-sky=dawn]{--s1:#ffc9c2;--s2:#ffe0cf;--s3:#fff3d6;--g1:#dbe6a6;--g2:#c3da86;--g3:#a9c96a;--t1:#8fbb5c;--t2:#9dc768;--sunc:#ffb37a;--cf:sepia(.25) saturate(1.5) hue-rotate(-22deg);--bird:#a8707c}
+#hub[data-sky=eve]{--s1:#ffb98a;--s2:#ffcfa0;--s3:#ffe6b8;--g1:#dcd98a;--g2:#c0cd6c;--g3:#a3bd56;--t1:#93ac49;--t2:#a2b852;--sunc:#ff8a4d;--cf:sepia(.35) saturate(1.8) hue-rotate(-18deg);--title:#a01c0d;--bird:#a35a3c;--pet:#f08a3c;--m1:#ffeccb}
+#hub[data-sky=night]{--s1:#27386e;--s2:#3b5092;--s3:#5468a6;--g1:#467569;--g2:#3a665a;--g3:#2f574b;--t1:#4f8370;--t2:#5b9079;--sunc:#fff2b8;--cf:sepia(1) hue-rotate(190deg) saturate(1.6) brightness(.52);--wood:#6b4a35;--title:#ffe08a;--text:#fffef8;--star:1;--p1:#b0708e;--p2:#8fa3b8;--m1:#8f97b8;--m2:#8a4350;--m3:#aab3d0;--dim:.6;--halo:#1f3345b3}
 #hub .none{color:var(--text)}
 .scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(var(--s1),var(--s2) 34%,var(--s3) 60%)}
 .scene svg,.scene i{position:absolute;display:block}.scene i{pointer-events:none}
@@ -17,8 +17,8 @@
 .shoot{display:none!important;left:78%;top:20px;width:70px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff6cf,#0000);opacity:0;animation:shoot 11s ease-in infinite}
 @keyframes shoot{0%,88%{opacity:0;transform:translate(60px,-30px) rotate(-27deg)}90%{opacity:1}97%,100%{opacity:0;transform:translate(-240px,123px) rotate(-27deg)}}
 /* 구름과 새 */
-.cloud{left:0;fill:var(--cl);animation:drift 60s linear infinite}@keyframes drift{from{transform:translate3d(-120px,0,0)}to{transform:translate3d(100vw,0,0)}}
-.c1{top:54px;width:80px;--x:-24px;animation-delay:-11s}.c2{top:58px;width:98px;--x:calc(100vw - 86px);animation-duration:78s;animation-delay:-64s}.c3{top:314px;width:88px;--x:30vw;animation-duration:52s;animation-delay:-24s}.c4{top:392px;width:58px;--x:78vw;animation-duration:90s;animation-delay:-75s}
+.cloud{position:absolute;left:0;filter:var(--cf,none);animation:drift 60s linear infinite}@keyframes drift{from{transform:translate3d(-190px,0,0)}to{transform:translate3d(100vw,0,0)}}
+.c1{top:44px;width:150px;--x:-24px;animation-delay:-11s}.c2{top:78px;width:120px;--x:calc(100vw - 86px);animation-duration:78s;animation-delay:-64s}.c3{top:250px;width:170px;--x:30vw;animation-duration:52s;animation-delay:-24s}.c4{top:330px;width:130px;--x:78vw;animation-duration:90s;animation-delay:-75s}
 .bird{position:absolute;left:0;top:0;animation:fly 24s linear infinite}.bird svg{width:22px;height:10px;animation:flap .7s ease-in-out infinite alternate}.b2{animation-delay:-23.1s;margin-top:13px}.b3{animation-delay:-22.4s;margin-top:-6px}.b2 svg{width:17px}.b3 svg{width:15px;animation-delay:-.3s}
 @keyframes fly{0%{transform:translate3d(-40px,330px,0)}25%{transform:translate3d(25vw,306px,0)}50%{transform:translate3d(52vw,190px,0)}72%{transform:translate3d(78vw,58px,0)}85%,100%{transform:translate3d(108vw,20px,0)}}@keyframes flap{to{transform:scaleY(.35)}}
 #hub[data-sky=night] .bird{display:none}
