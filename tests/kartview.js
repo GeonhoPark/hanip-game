@@ -1,4 +1,4 @@
-// 한입 카트: 맵과 난이도마다 길을 따라가며 카메라에서 내 카트와 앞길까지 가리는 것이 없는지 본다
+// 한입 레이스: 맵과 난이도마다 길을 따라가며 카메라에서 내 카트와 앞길까지 가리는 것이 없는지 본다
 // ONLY=cloud 맵만, WIDE=1 가로 화면, LIST=1 가리는 것을 모두 적는다
 const{open,srv,launch}=require('./helper.js');(async()=>{const b=await launch();let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...ok?[]:a)},W=process.env.WIDE,size=W?{width:844,height:390}:{width:390,height:780};
 const maps=(process.env.ONLY||process.argv.slice(2).join()||'picnic,ice,kitchen,volcano,cloud,galaxy,sea').split(',');

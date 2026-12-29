@@ -1,4 +1,4 @@
-// 한입 카트의 길과 점수 시험. 맵마다 같은 것을 본다
+// 한입 레이스의 길과 점수 시험. 맵마다 같은 것을 본다
 import {track,IDS,LEVELS,roll,points,PRIZE,CUT} from '../games/kart/track.js';import {TOP,rules} from '../js/rules.js';import {MAPS,sketch} from '../games/kart/maps.js';import {boards} from '../js/games.js';
 import {createMatch} from '../js/match.js';import {follow,createNews,packState,readState,OIL} from '../games/kart/mates.js';import {kartCode,readKart,courseOf,COURSES} from '../games/kart/garage.js';
 let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...ok?[]:a)};

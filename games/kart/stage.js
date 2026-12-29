@@ -1,4 +1,4 @@
-// 한입 카트의 풍경 가운데 모든 맵이 함께 쓰는 것: 하늘과 빛, 땅, 길, 연석, 울타리, 출발 문, 빨라지는 판과 꾸러미
+// 한입 레이스의 풍경 가운데 모든 맵이 함께 쓰는 것: 하늘과 빛, 땅, 길, 연석, 울타리, 출발 문, 빨라지는 판과 꾸러미
 // 맵마다 다른 것은 land_picnic.js, land_ice.js, land_kitchen.js에 있다. 길의 모양은 track.js, 간식 모양은 props.js
 import {tr,SIGN} from '../../js/lang.js';
 import {painter} from '../../js/look.js';

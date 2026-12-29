@@ -35,7 +35,7 @@ export function bonusOf(k,q,sea){if(k=='m')return{id:'ms',text:tr`퀘스트 도�
 
 // 한정 퀘스트. day: 며칠째에 열리는지, lock: 아직 안 열림, gift: 아직 준비 중인 선물(받기 단추가 없다)
 export function limitedOf(q){const n=x=>q.N[x]||0,many=IDS.filter(g=>n(g)).length,sum=IDS.reduce((s,g)=>s+n(g),0),at=q.d-q.ns+1,mk=(i,text,done,goal,go)=>({id:'n'+i,day:i,lock:at<i,text,n:Math.min(done,goal),goal,coin:DAY1,go,ok:at>=i&&done>=goal,got:q.got.includes('n'+i)});
-  const list=[mk(1,tr('게임 1판 하기'),sum,1,'games'),mk(2,tr('작물 3번 심기'),n('plant'),3,'farm'),mk(3,tr('내 캐릭터에게 스킨 입히기'),n('wear'),1,'skins'),mk(4,tr('서로 다른 게임 3가지 하기'),many,3,'games'),mk(5,tr('한입 카트 1판 하기'),n('kart'),1,'kart'),mk(6,tr('작물 5번 거두기'),n('reap'),5,'farm'),mk(7,tr('함께 하기 1판 하기'),n('multi'),1,'multi')],done=list.filter(x=>x.ok).length;
+  const list=[mk(1,tr('게임 1판 하기'),sum,1,'games'),mk(2,tr('작물 3번 심기'),n('plant'),3,'farm'),mk(3,tr('내 캐릭터에게 스킨 입히기'),n('wear'),1,'skins'),mk(4,tr('서로 다른 게임 3가지 하기'),many,3,'games'),mk(5,tr('한입 레이스 1판 하기'),n('kart'),1,'kart'),mk(6,tr('작물 5번 거두기'),n('reap'),5,'farm'),mk(7,tr('함께 하기 1판 하기'),n('multi'),1,'multi')],done=list.filter(x=>x.ok).length;
   // 기간이 끝나도 다 한 것은 받을 수 있다. 다 못 하고 끝났고 받을 것도 없으면 보이지 않는다
   const over=at>LAST;return{list,done,left:Math.max(0,LAST-at+1),over,hide:over&&done<list.length&&!list.some(x=>x.ok&&!x.got),
     invite:INVITE.map(([goal,p])=>({id:'i'+goal,goal,text:tr`친구 ${goal}명 초대하기`,n:Math.min(q.iv,goal),coin:+p||0,skin:/_/.test(p)?p:'',gift:+p||/_/.test(p)?'':p,ok:q.iv>=goal,got:q.got.includes('i'+goal)})),

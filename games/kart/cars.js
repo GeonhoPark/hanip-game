@@ -1,4 +1,4 @@
-// 한입 카트의 카트: 매끈한 몸통, 크롬 장식, 김밥 바퀴, 그리고 운전하는 캐릭터. 한 대를 몇 덩어리로 합쳐서 가볍게 그린다
+// 한입 레이스의 카트: 매끈한 몸통, 크롬 장식, 김밥 바퀴, 그리고 운전하는 캐릭터. 한 대를 몇 덩어리로 합쳐서 가볍게 그린다
 import {character} from '../../js/chars.js';
 import {put,sp,cy,tor,cap,turn,brick,loft,fuse} from './clay.js';
 const TAU=6.28319,CREAM='#fff4dc';

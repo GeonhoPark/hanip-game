@@ -1,4 +1,4 @@
-// 한입 카트의 보통, 어려움 길을 짓는 도구. 쉬움 길(track.js의 MAP)을 군데군데 늘여 굽이를 만들고, 겹치지 않는지 확인한 뒤 점프대, 지름길 따위를 놓아 games/kart/roads.js에 적는다.
+// 한입 레이스의 보통, 어려움 길을 짓는 도구. 쉬움 길(track.js의 MAP)을 군데군데 늘여 굽이를 만들고, 겹치지 않는지 확인한 뒤 점프대, 지름길 따위를 놓아 games/kart/roads.js에 적는다.
 // 길을 새로 짓고 싶을 때만 돌린다: node kartgrow.mjs [맵] [첫 씨앗] [씨앗 수] (모든 맵이면 맵 없이). 다시 지으면 예전 기록과 견줄 수 없으니 함부로 돌리지 않는다
 import fs from 'fs';import {MAP,create,wrap} from '../games/kart/track.js';
 const FILE=new URL('../games/kart/roads.js',import.meta.url),rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};

@@ -58,7 +58,7 @@ export const PLACES={room:ROOM,
  kimbap:{low:['#cfeee2',.7],high:['#f4fffa',.8],floor:['#1f8a7a',.42],L:[[10,11,'#fffbe9',10,-11,9,5],[3,12,'#d2fff0',5,11,5,7],[14,5,'#ffffff',3,0,14,-3]],env:.4,sun:['#fff4de',3.6],hemi:'#dcfff2'},
  // 아침 햇살
  pancake:{low:['#ffc4d0',.7],high:['#fff0ea',.78],floor:['#f0b7a0',.5],L:[[9,12,'#fff0c4',11,-11,8,5],[3,12,'#ffd9e4',5,11,5,7],[14,5,'#ffffff',3,0,14,-3]],env:.4,sun:['#ffeecb',3.6],hemi:'#ffe4ea'},
- // 아침 도시락 부엌, 저녁 초밥집, 한낮의 과일 가게
+ // 아침 도시락 부엌, 저녁 초밥집, 한낮의 반찬가게
  bento:{low:['#ffe0b0',.7],high:['#fff6e4',.78],floor:['#d9a066',.45],L:[[9,11,'#fff3cc',11,-10,9,-4],[3,12,'#ffe2c0',5,11,5,7],[14,5,'#ffffff',3,0,14,-3]],env:.42,sun:['#fff0d0',3.4],hemi:'#fff0dc'},
  sushi:{low:['#8a5a3c',.7],high:['#ffe6c0',.6],floor:['#a5673c',.45],L:[[6,6,'#ffd9a0',10,-9,9,6],[4,8,'#bfe0ff',6,11,6,-5],[14,5,'#fff2dc',3.4,0,14,-2]],env:.44,sun:['#ffedd0',3.2],hemi:'#ffe9d0'},
  fruit:{low:['#ffd0dc',.7],high:['#f0fbff',.8],floor:['#e8a890',.45],L:[[9,11,'#fffbe6',11,-10,9,6],[3,12,'#d8f4ff',6,11,5,7],[14,5,'#ffffff',3.2,0,14,-3]],env:.46,sun:['#fff4dc',3.4],hemi:'#fff0f4'},

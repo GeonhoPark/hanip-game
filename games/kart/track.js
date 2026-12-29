@@ -1,4 +1,4 @@
-// 한입 카트의 길. 맵마다 점을 이은 곡선 하나로 길의 모양, 지도, 상대의 운전, 부딪히는 자리를 모두 정한다. 화면은 모른다(tests/kart.mjs)
+// 한입 레이스의 길. 맵마다 점을 이은 곡선 하나로 길의 모양, 지도, 상대의 운전, 부딪히는 자리를 모두 정한다. 화면은 모른다(tests/kart.mjs)
 import {CatmullRomCurve3,CubicBezierCurve3,Vector3} from '../../vendor/three.module.min.js';
 import {ROADS} from './roads.js';
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));

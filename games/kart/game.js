@@ -1,4 +1,4 @@
-// 한입 카트: 음식 친구 여섯이 음식 나라 세 곳을 달리는 경주. 길은 track.js, 풍경은 stage.js와 land_*.js, 카트의 모습은 cars.js에 있다
+// 한입 레이스: 음식 친구 여섯이 음식 나라 세 곳을 달리는 경주. 길은 track.js, 풍경은 stage.js와 land_*.js, 카트의 모습은 cars.js에 있다
 import {tr} from '../../js/lang.js';
 import {createGame,cl} from '../../js/kit.js';
 import {ITEMS} from '../../js/items.js';
@@ -16,7 +16,7 @@ import {createNews,follow,packState,readState,OIL,PEA,GONE} from './mates.js';
 // 출발: 앞모습을 SHOW초 보여주고 LEAD초를 센다. 드리프트를 누른 채 출발하면 시작 부스터
 const mix=(a,b,k)=>a+(b-a)*k,st=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const LAST=10,LEAD=3,SHOW=2.6,ICON=Object.fromEntries(ITEMS.kart.map(x=>[x.id,x]));
-export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 카트'),bg:'#9fdcf4',ground:'#cfe0a0',rich:true,endLen:3.2,camSpeed:15,opening:true,stick:true,follow:true,fixed:true,
+export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 레이스'),bg:'#9fdcf4',ground:'#cfe0a0',rich:true,endLen:3.2,camSpeed:15,opening:true,stick:true,follow:true,fixed:true,
  // 함께 달리기. 1등이 들어오고 LAST초 뒤에 끝난다
  multi:{limit:300,race:true,how:[tr('조이스틱으로 돌고, 굽은 길에서는 DRIFT!'),tr('1등이 들어오면 10초 안에 결승선을 지나야 해요')]},
  how:[],
@@ -27,7 +27,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
  const mk=(tag,id,html,label)=>{const e=document.createElement(tag);e.id=id;if(html)e.innerHTML=html;if(label)e.setAttribute('aria-label',label);$('#hud').append(e);return e};
  const map=mk('canvas','kmap'),slide=mk('button','kslide','DRIFT<i><b></b></i>'),item=mk('button','kitem','',tr('아이템 없음')),mc=map.getContext('2d');map.width=map.height=208;map.setAttribute('aria-hidden','true');slide.type=item.type='button';
  let held=false;slide.onpointerdown=e=>{e.preventDefault();held=true;try{slide.setPointerCapture(e.pointerId)}catch{}};slide.onpointerup=slide.onpointercancel=slide.onlostpointercapture=()=>held=false;item.onpointerdown=e=>{e.preventDefault();useItem(me)};slide.oncontextmenu=item.oncontextmenu=e=>e.preventDefault();item.onclick=e=>{if(!e.detail)useItem(me)};
- // 로비에서 고른 것. 스피드전은 아이템 없이 드리프트로 모은 부스터만 쓴다
+ // 로비에서 고른 것. 질주전은 아이템 없이 드리프트로 모은 부스터만 쓴다
  // built: 지금 차려 둔 길(맵과 난이도). 난이도마다 길이 달라서 난이도를 바꿔도 새로 차린다
  let turnTo=.75,twist=0,built='';const grade=()=>MP?MP.mode:store.get('mode-kart')||G.D?.k||'easy',lobby=createLobby({root,store,changed(k){if(k=='map')visit(set.map);if(k!='way')reset();hand()},spin(v){turnTo+=v;twist=v},stale:()=>built!=set.map+grade()}),set=MP?Object.assign(lobby.set,MP.roster.find(p=>p.slot==MP.slot).kart,{map:MP.course,way:MP.way}):lobby.set,speed=()=>!G.tut&&set.way=='speed',hand=()=>$('#hud').classList.toggle('lefty',!!set.hand),
   FLAME='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 3c3 9 14 13 14 26a15 15 0 0 1-30 0c0-7 4-10 6-15 3 3 4 5 4 8 5-5 7-11 6-19z" fill="#ff6a1c" stroke="#4a1f14" stroke-width="3" stroke-linejoin="round"/><path d="M24 24c1 5 7 7 7 13a7 7 0 0 1-14 0c0-5 5-7 7-13z" fill="#ffd84a"/></svg>';

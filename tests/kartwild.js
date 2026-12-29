@@ -1,4 +1,4 @@
-// 한입 카트의 별 넷, 별 다섯 맵: 끝까지 달리기, 지름길, 점프대, 빨려 들어가는 굴과 바뀌는 하늘
+// 한입 레이스의 별 넷, 별 다섯 맵: 끝까지 달리기, 지름길, 점프대, 빨려 들어가는 굴과 바뀌는 하늘
 const{open,srv,launch,OUT}=require('./helper.js');(async()=>{const b=await launch();let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...ok?[]:a)};
 await Promise.all([['volcano',390,780],['cloud',844,390],['galaxy',390,780],['sea',320,568]].map(async([m,w,h])=>{const p=await open(b,'두부왕','',{viewport:{width:w,height:h},hasTouch:true,isMobile:true}),N=m+' ';await p.evaluate(m=>{localStorage['tut-kart']=1;localStorage['kart-map']=m;location.hash='kart'},m);await p.waitForFunction(()=>window.mini,null,{timeout:40000});await p.waitForTimeout(400);await p.screenshot({path:OUT+`wild_${m}.png`});
  const r=await p.evaluate(async()=>{const{G,g,step,play,pick}=mini,{track}=await import('./games/kart/track.js'),t=track(g.lobby.set.map),o={},go=()=>{pick('easy');play();g.skipWait();for(let i=0;i<30;i++)step(1/60);for(const k of g.K)if(!k.me)g.at(k,700,0)};

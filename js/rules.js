@@ -41,7 +41,7 @@ const TUNE={
   bento:{all:{rush:{first:30,every:50,last:14}},easy:{spin:.25,more:17,pts:10},normal:{spin:.6,more:14.5,pts:14},hard:{spin:1,more:12,pts:18}},
   // kinds: 나오는 초밥 종류, belt: 벨트의 빠르기, wait: 손님이 기다리는 시간(초), gap: 다음 손님이 오기까지(초), two: 두 접시를 시키는 비율, pts: 한 접시 점수
   sushi:{all:{tea:{first:16,every:26,spread:4,life:0},full:{first:30,every:48,last:10}},easy:{kinds:4,belt:1.35,wait:34,gap:3.2,two:0,pts:60},normal:{kinds:6,belt:1.9,wait:27,gap:2.2,two:.35,pts:80},hard:{kinds:8,belt:2.5,wait:22,gap:1.3,two:.6,pts:100}},
-  // most: 손에 나오는 가장 큰 과일(0부터), pts: 점수의 배수
+  // most: 손에 나오는 가장 큰 음식(0부터), pts: 점수의 배수
   fruit:{all:{sweet:{first:30,every:50,last:10}},easy:{most:2,pts:1},normal:{most:3,pts:1.2},hard:{most:4,pts:1.4}},
   // top: 내 빠르기, foe: 상대의 빠르기(나를 1로), laps: 바퀴 수, use: 상대가 아이템을 쓰기까지 기다리는 시간(초)
   kart:{easy:{d:tr('느긋하게 달려요. 상대도 조금 천천히 가요.'),top:33,foe:.92,laps:2,use:3},normal:{d:tr('더 빨라지고, 길도 길고 구불구불해져요.'),top:36,foe:.965,laps:2,use:2},hard:{d:tr('아주 빨라요! 가장 길고 복잡한 길을 세 바퀴 달려요.'),top:39,foe:.99,laps:3,use:1.2}}};

@@ -105,9 +105,9 @@ export const ITEMS={
     {id:'full',kind:'event',name:tr('만석 타임'),shout:tr('만석 타임! 점수 2배!'),text:tr('가게가 꽉 찬 동안 내는 접시마다 점수가 두 배예요.'),
       icon:svg(`<path d="M6 8h36v8H6z" fill="#8a4a2a" ${K}/><path d="M9 16h9v22H9zM19.500 16h9v22h-9zM30 16h9v22h-9z" fill="#2f6fc0" ${K}/><circle cx="13.500" cy="26" r="2.500" fill="#fff"/><circle cx="24" cy="26" r="2.500" fill="#fff"/><circle cx="34.500" cy="26" r="2.500" fill="#fff"/>`)}],
   fruit:[
-    {id:'star',kind:'power',made:tr('세 번 이어 합치면'),name:tr('별사탕'),text:tr('한 번에 세 번 이어 합치면 나와요. 처음 닿은 과일을 한 단계 키워 줘요.'),
+    {id:'star',kind:'power',made:tr('세 번 이어 합치면'),name:tr('별사탕'),text:tr('한 번에 세 번 이어 합치면 나와요. 처음 닿은 음식을 한 단계 키워 줘요.'),
       icon:svg(`<path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="#ffd23a" ${K}/><path d="M17 21q2-5 6-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)},
-    {id:'sweet',kind:'event',name:tr('디저트 타임'),shout:tr('디저트 타임! 점수 2배!'),text:tr('달콤한 향기가 나는 동안 합치면 점수가 두 배예요.'),
+    {id:'sweet',kind:'event',name:tr('간식 타임'),shout:tr('간식 타임! 점수 2배!'),text:tr('맛있는 냄새가 나는 동안 합치면 점수가 두 배예요.'),
       icon:svg(`<path d="M8 22h32l-5 17q-11 5-22 0z" fill="#8fd0f0" ${K}/><path d="M9 22q0-7 7-8 2-8 9-7 8-1 9 8 6 1 5 7z" fill="#fff" ${K}/><circle cx="25" cy="8" r="4.500" fill="#e5304a" ${K}/>`)}],
   // 카트의 아이템은 길 위의 꾸러미에서 나온다. 효과는 games/kart/game.js에 있다
   kart:[
