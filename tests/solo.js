@@ -56,7 +56,7 @@ const jobs={
   const end=async s=>{await p.evaluate(s=>{mini.play();mini.G.score=s;mini.G.hurt('',true);for(let i=0;i<400;i++)mini.step(1/60)},s);await p.waitForTimeout(1500);return(await p.innerText('#rank')).replace(/\s+/g,' ')};
   const o={};down=true;o.offline=await end(700);down=false;o.back=await end(100);await shot(p,'online');// 로그인이 켜져 있으면 손님 기록은 이 휴대폰에만 남고, 꺼져 있으면 예전처럼 익명으로 올라간다
   const guest=await p.locator('.rkin').count()>0,right=guest?!log.length&&/이 휴대폰 기준/.test(o.back):log.join()=='700'&&!/이 휴대폰/.test(o.back);console.log(right?'ok':'FAIL','online',o,'sent',log,'tags',await p.evaluate(()=>document.querySelectorAll('#rank span i').length))},
- async nick(b){const p=await open(b,{...M,nonick:1});await p.waitForSelector('#nform');await p.waitForTimeout(300);await shot(p,'gate');const o={};
+ async nick(b){const p=await open(b,{...M,nonick:1});await p.waitForSelector('#nform');await p.waitForTimeout(300);await shot(p,'gate');const o={};/* 아무도 쓰지 않는 닉네임이라고 답한다 */await p.route(/\/names\//,r=>r.fulfill({status:404,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{}'}));
   await p.fill('#nick',' 가 ');await p.tap('#nok');o.short=await p.textContent('#nerr');await p.evaluate(()=>localStorage.setItem('egg-best-easy-s2','777'));
   await p.fill('#nick','<b>두부왕</b>임');await p.tap('#nok');await p.waitForSelector('#gate',{state:'hidden'});o.who=await p.textContent('#who');
   await p.reload();await p.waitForSelector('#home .play');o.kept=await p.isHidden('#gate')&&await p.textContent('#who');
