@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Bagel+Fat+One&family=Jua&display=block">
 <!-- 시안에 쓸 3D 아이콘, 게임 카드 그림, 캐릭터 얼굴을 그린다. node mock/art.js가 열어서 mock/art/에 저장한다 -->
 <script type="module">
-import * as T from '../../vendor/three.module.min.js';
+import {BUILDS} from '../../js/farm/townshapes.js';import * as T from '../../vendor/three.module.min.js';
 import {createLook} from '../../js/look.js';
 import {add,grp,model,character} from '../../js/chars.js';
 import {shapes,woods} from '../../js/farm/models.js';
@@ -127,7 +127,7 @@ function shoot(o,size,{ry=-.42,rx=.3,pad=1.06}={}){const S=new T.Scene();light(S
 // 주소에 ?only=l_ 처럼 적으면 그 앞 글자의 그림만 그린다
 const only=new URLSearchParams(location.search).get('only')||'',want=k=>k.startsWith(only)||only.startsWith(k);
 const out={};
-for(const[k,f]of Object.entries(I))if(want('i_'+k)){const g=new T.Group(),[q]=model(()=>f(g));g.add(q);out['i_'+k]=shoot(g,224,{gear:{ry:-.3,rx:.12},coin:{ry:-.45,rx:.1},star:{ry:-.22,rx:.08},friends:{ry:0,rx:.12},all:{ry:-.4,rx:.35},room:{ry:.12,rx:.12}}[k])}
+/* 건물 단추 */I.shop=()=>BUILDS.diner1();for(const[k,f]of Object.entries(I))if(want('i_'+k)){const g=new T.Group(),[q]=model(()=>f(g));g.add(q);out['i_'+k]=shoot(g,224,{gear:{ry:-.3,rx:.12},coin:{ry:-.45,rx:.1},star:{ry:-.22,rx:.08},friends:{ry:0,rx:.12},all:{ry:-.4,rx:.35},room:{ry:.12,rx:.12}}[k])}
 for(const s of SKINS)if(want('s_'+s.id))out['s_'+s.id]=shoot(face(s.id,0,0,0,2,0,'idle'),256,{ry:.18,rx:.1,pad:1.02});
 for(const g of games)if(want('f_'+g.id))out['f_'+g.id]=shoot(face(g.id,0,0,0,2,0,'idle'),256,{ry:.18,rx:.1,pad:1.02});
 // 게임 카드: 그 게임의 건물 앞에 캐릭터가 서 있는 한 장면

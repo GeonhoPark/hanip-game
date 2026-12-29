@@ -42,7 +42,9 @@ service cloud.firestore {
         // 항구가 생긴 농장을 예전 화면이 덮어써서 항구를 잃지 않게 한다
         && (resource == null || !resource.data.farm.matches('^[{]"v":2,"sea":.*') || request.resource.data.farm.matches('^[{]"v":2,"sea":.*'))
         // 긴 땅과 항구 물건이 생긴 농장을 예전 화면이 덮어써서 잃지 않게 한다
-        && (resource == null || !resource.data.farm.matches('^[{]"v":2,"sea":[{]"w":1,.*') || request.resource.data.farm.matches('^[{]"v":2,"sea":[{]"w":1,.*'));
+        && (resource == null || !resource.data.farm.matches('^[{]"v":2,"sea":[{]"w":1,.*') || request.resource.data.farm.matches('^[{]"v":2,"sea":[{]"w":1,.*'))
+        // 목장, 음식공장, 한입식당을 지은 농장을 예전 화면이 덮어써서 잃지 않게 한다
+        && (resource == null || !resource.data.farm.matches('^[{]"v":2,"sea":[{]"w":1,"t":1,.*') || request.resource.data.farm.matches('^[{]"v":2,"sea":[{]"w":1,"t":1,.*'));
     }
     // skins/<사용자>. 얻은 스킨(own: 스킨과 얻은 날), 입은 옷, 대표 캐릭터, 도전한 횟수, 출석 도장. 본인만 본다
     match /skins/{uid} {

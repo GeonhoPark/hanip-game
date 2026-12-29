@@ -29,7 +29,7 @@ export function readSea(raw,now,crops){const d=raw&&typeof raw=='object'?raw:{},
   if(d.hi&&typeof d.hi=='object')for(const[k,v]of Object.entries(d.hi).slice(0,99))if(/^[0-9a-z]{1,8}$/.test(k)&&Array.isArray(v)&&Math.max(int(v[0],0,1e6),int(v[1],0,1e6))>dayOf(now)-30)s.hi[k]=[int(v[0],0,1e6),int(v[1],0,1e6)];return s}
 
 // get: 지금의 sea 칸, poor/spend/earn: 동전, done: 저장
-export function createSea({count=()=>{},get,now,poor,spend,earn,done,crops}){
+export function createSea({count=()=>{},catches=()=>{},get,now,poor,spend,earn,done,crops}){
   const need=n=>tr`동전이 ${n.toLocaleString()}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;
   const today=()=>{const s=get(),d=dayOf(now());if(s.day!=d){s.day=d;s.ok=0;s.casts=0}return s},tally=k=>{const s=get(),fresh=!s.dex[k];s.dex[k]=(s.dex[k]||0)+1;count('f-'+k);return fresh};
   const A={get on(){return!!get().on},get dock(){return get().dock},get crops(){return get().crops},get dex(){return get().dex},get casts(){return CASTS-today().casts},
@@ -42,15 +42,15 @@ export function createSea({count=()=>{},get,now,poor,spend,earn,done,crops}){
     send(i,way){const s=get(),t=TRIPS[way];if(!s.on||s.boats[i]!==0||!t)return tr('지금은 보낼 수 없어요');if(poor(t.bait))return need(t.bait);spend(t.bait);s.boats[i]=[way,now()];return done()},
     // 돌아온 배에서 물고기를 내린다. {fish:{이름:몇 마리}, coins, fresh:[처음 잡은 것]}. 아직이면 null
     unload(i){const s=get(),b=s.boats[i];if(!b||A.boat(i).left)return null;const t=TRIPS[b[0]],night=[0,.5,1].some(k=>dark(b[1]+t.min*MIN*k)),out={fish:{},coins:0,fresh:[]};
-      for(let n=0;n<t.n;n++){const k=fishAt(Math.floor(b[1]/1000)*31+i*7+n*1013,b[0]+1,night);out.fish[k]=(out.fish[k]||0)+1;out.coins+=FISH[k].pay;if(tally(k))out.fresh.push(k)}s.boats[i]=0;earn(out.coins);done();return out},
-    // 무역선. 밭에서 거둔 작물은 항구를 연 뒤부터 창고에도 하나씩 쌓인다
-    store(c){const s=get();if(s.on)s.crops[c]=Math.min(HOLD,(s.crops[c]||0)+1)},
+      for(let n=0;n<t.n;n++){const k=fishAt(Math.floor(b[1]/1000)*31+i*7+n*1013,b[0]+1,night);out.fish[k]=(out.fish[k]||0)+1;out.coins+=FISH[k].pay;if(tally(k))out.fresh.push(k)}s.boats[i]=0;for(const k in out.fish)catches(k,out.fish[k]);earn(out.coins);done();return out},
+    // 무역선. 밭에서 거둔 작물은 항구를 열거나 목장을 지은 뒤부터 창고에도 하나씩 쌓인다
+    store(c){const s=get();s.crops[c]=Math.min(HOLD,(s.crops[c]||0)+1)},
     get order(){const s=today(),o=orderOf(s.day,crops);return{...o,done:!!s.ok,ready:Object.keys(o.need).every(k=>(s.crops[k]||0)>=o.need[k])}},
     // 보내고 받은 동전. 못 보내면 0
     trade(){const s=today(),o=A.order;if(!s.on||o.done||!o.ready)return 0;for(const k in o.need)if(!(s.crops[k]-=o.need[k]))delete s.crops[k];s.ok=1;earn(o.pay);count('trade');done();return o.pay},
     // 낚시. 던질 때 한 번을 쓰고, 제때 당기면 reel로 물고기를 받는다
     cast(){const s=today();if(!s.on)return tr('항구를 먼저 열어 주세요');if(s.casts>=CASTS)return tr('오늘은 다 했어요. 내일 또 낚시해요');s.casts++;return done()},
-    reel(){const s=today(),k=fishAt(Math.floor(now()/1000)*13+s.casts,0,dark(now())),fresh=tally(k);count('fish');earn(FISH[k].pay);done();return{k,pay:FISH[k].pay,fresh}},
+    reel(){const s=today(),k=fishAt(Math.floor(now()/1000)*13+s.casts,0,dark(now())),fresh=tally(k);count('fish');catches(k,1);earn(FISH[k].pay);done();return{k,pay:FISH[k].pay,fresh}},
     // 친구 한입타운에서 손 흔들기. 친구마다 하루 한 번
     waved:id=>get().hi[tagOf(id)]?.[0]==dayOf(now()),
     wave(id){if(A.waved(id))return 0;const h=get().hi,k=tagOf(id);h[k]=[dayOf(now()),h[k]?.[1]||0];earn(WAVE);count('wave');done();return WAVE},
