@@ -40,7 +40,7 @@ export const galaxy={
   const l=[];for(let t=0;l.length<(rich?230:110)&&t<4000;t++){const i=Math.floor(rnd()*N),q=spot(i,(rnd()<.5?-1:1)*(EDGE+5+rnd()**1.6*70)),k=near(q.x,q.z)[0];if(k<EDGE+4)continue;l.push({x:q.x,y:q.y-10+rnd()*28,z:q.z,r:rnd()*6,rx:rnd()*6,rz:rnd()*6,s:.7+rnd()**2*3.2})}cols.forEach((c,n)=>{for(const z of C.zone(l.filter((_,i)=>i%6==n),4))many(sugar(c),glossy,z,{cast:false})});
   // 음식 행성. 넓은 빈자리마다 하나씩, 멀리에도
   const free=roomy(C,rich?9:6,EDGE+13,44,210),K=Object.keys(PLANET);galaxy.spin=[];const geo={};const add=(k,x,y,z,s,n)=>{const o=new T.Mesh(geo[k]||=PLANET[k](),glossy);o.position.set(x,y,z);o.scale.setScalar(s);o.rotation.set(.3*Math.sin(n),n,.25*Math.cos(n*2));S.add(o);galaxy.spin.push([o,.05+.03*(n%3)]);return o};
-  free.forEach((p,n)=>add(K[n%5],p.x,p.y+(n%2?2:-4),p.z,(p.r-EDGE*.62)*.74,n));for(let n=0;n<8;n++){const a=n/8*TAU+.3,R=300+n%3*36;add(K[(n*2+1)%5],Math.cos(a)*R,30+(n*37)%90,Math.sin(a)*R,20+n%3*9,n+3)}
+  free.map((p,n)=>add(K[n%5],p.x,p.y+(n%2?2:-4),p.z,(p.r-EDGE*.62)*.74,n)).forEach((o,n)=>{/* 고리까지 길 밖에 */o.geometry.computeBoundingSphere();o.scale.setScalar(Math.min(o.scale.x,(free[n].r-EDGE)/o.geometry.boundingSphere.radius))});for(let n=0;n<8;n++){const a=n/8*TAU+.3,R=300+n%3*36;add(K[(n*2+1)%5],Math.cos(a)*R,30+(n*37)%90,Math.sin(a)*R,20+n%3*9,n+3)}
   // 별 문과 도넛 문
   set(X.donut(),[{...across(.44,3.6),s:EDGE/11.5}]);const gate=(u,c)=>{const p=across(u,0),R=EDGE+3.6,L=[];for(let i=0;i<=18;i++){const a=i/18*Math.PI;L.push([put(star(i%2?1.5:2.2,.7),Math.cos(a)*R,Math.sin(a)*R*.92,0,{z:a}),c[i%c.length]])}many(fuse(L),glossy,[p])};gate(.03,['#ffe04a','#ff8adf','#8df0ff']);gate(.3,['#ffe04a','#ffffff']);gate(.93,['#ff8adf','#ffe04a']);
   // 굴 앞의 소용돌이 원반

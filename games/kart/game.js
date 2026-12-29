@@ -34,7 +34,9 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
  // ---- 경주. p: 출발선부터 나아간 거리, d: 길 가운데에서 떨어진 거리
  let N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp,stage,SEAT,LAND,boxes=[],plan;let K=[],me,rank=[],traps=[],shots=[],time=0,wait=0,shown='',slides=0,ended=0,bot=0,fake=null,tried=[0,0],taught=0;
  // 고른 맵의 길과 풍경을 차린다. plan: 작은 지도의 가운데와 크기
- function visit(id){if(music.now.song!=id)music.play(id);stage?.dispose();const W=track(id,grade());built=id+grade();({N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp}=W);LAND=LANDS[id];SEAT={...LAND.seat,i:W.mark(LAND.seat.i/track(id).N)};stage=createStage(G,W);if(G.look?.q)stage.level(G.look.q);boxes=stage.gifts.map((g,i)=>({g,wait:0,...GIFTS[i]}));const X=P.map(p=>p.x),Z=P.map(p=>p.z),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Z),d=Math.max(...Z);plan=[(a+b)/2,(c+d)/2,174/Math.max(b-a,d-c)]}
+ let over=[];function visit(id){if(music.now.song!=id)music.play(id);stage?.dispose();const W=track(id,grade());built=id+grade();({N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp}=W);LAND=LANDS[id];SEAT={...LAND.seat,i:W.mark(LAND.seat.i/track(id).N)};stage=createStage(G,W);if(G.look?.q)stage.level(G.look.q);boxes=stage.gifts.map((g,i)=>({g,wait:0,...GIFTS[i]}));const X=P.map(p=>p.x),Z=P.map(p=>p.z),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Z),d=Math.max(...Z);plan=[(a+b)/2,(c+d)/2,174/Math.max(b-a,d-c)];
+  // 다른 길이 머리 위로 지나가는 칸
+  over=new Uint8Array(N);const other=[...P.filter((_,j)=>j%4==0),...CUTS.flatMap(q=>q.P.filter((_,j)=>j%4==0))];P.forEach((p,i)=>{if(other.some(q=>q.y>p.y+5&&q.y<p.y+19&&(q.x-p.x)**2+(q.z-p.z)**2<(EDGE+4)**2))over[i]=1})}
  // 지름길 위에 있으면 그 지름길, 거기서의 옆자리. 큰길이면 null과 k.d
  const cut=k=>k.d>CUT/2?CUTS[Math.round(k.d/CUT)-1]:null,beside=k=>k.d-(cut(k)?.base||0),level=(a,b)=>Math.abs(a.y+(a.air||0)-b.y-(b.air||0))<3.5;
  const oilM=G.look?G.look.gloss('#c07a12',{roughness:.06}):G.mat('#c07a12',{roughness:.1}),peaM=G.look?G.look.gloss('#7fd048'):G.mat('#7fd048');
@@ -123,7 +125,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
  // ---- 보기
  // 달릴 때 카메라: 뒤로(back), 위로(up), 바라보는 곳(look 앞, aim 높이), 넓이(fov), 앞길(far칸 앞)을 돌아보는 정도(turn)
  const WIDE={back:5.8,up:4.1,look:9,aim:1.3,fov:62,far:0,turn:0},TALL={back:12,up:12.5,look:15,aim:0,fov:72,far:32,turn:.5};
- // 굴(warp) 안에서는 벽 밖으로 나가지 않게 낮고 가깝게 따라간다
+ // 굴(warp) 안과 다리 밑에서는 벽이나 윗길에 가리지 않게 낮고 가깝게 따라간다
  const LOW={back:7.6,up:5,look:10,aim:1.3,fov:74,far:20,turn:.25};let cave=0;
  let ch=null,seen=0,fov=60,snap=[0,0,0];const L0=new T.Vector3(-8,13,5.5).normalize(),LX=new T.Vector3(0,1,0).cross(L0).normalize(),LY=L0.clone().cross(LX),v=new T.Vector3();
  function lens(f){fov+=(f-fov)*(G.snap?1:.12);if(Math.abs(cam.fov-fov)>.02){cam.fov=fov;cam.updateProjectionMatrix()}}
@@ -140,7 +142,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
   ending(t,dt){race(dt);world(dt)},
   camera(m){const tall=G.tall;if(m=='menu'){const b=lobby.box,H=innerHeight,W=innerWidth,a=dir(SEAT.i).h+SEAT.turn,R=11.5;lens(cl(2*Math.atan(Math.max(4.5*H/b.h,5*H/b.w)/2/R)*57.3,20,84));return[me.x+Math.sin(a)*R,me.y+SEAT.up,me.z+Math.cos(a)*R,me.x,me.y+1.35,me.z]}
    if(m!='play'){const a=me.h+.55+(calm?0:Math.sin(G.clock/2.6)*.3),r=9.2;lens(tall?52:44);return[me.x+Math.sin(a)*r,me.y+3.1,me.z+Math.cos(a)*r,me.x,me.y+(tall?1.6:1.5),me.z]}
-   /* 세로 화면은 옆이 좁아서 더 뒤, 더 위에서 내려다보고, 굽은 길에서는 앞길 쪽으로 미리 돌아본다 */const dt=cl(G.clock-seen,0,.05);seen=G.clock;const deep=[-8,4,16].some(q=>warp(Math.round(me.p)+q))?1:0;cave=G.snap?deep:cave+(deep-cave)*(1-Math.exp(-dt*5));const E=tall?Object.fromEntries(Object.keys(TALL).map(q=>[q,mix(TALL[q],LOW[q],cave)])):WIDE,t=me.h+me.yaw*.35+Math.sin(dir(me.i+Math.round(E.far),me.d).h-me.h)*E.turn;if(ch==null||G.snap)ch=t;ch+=wrap(t-ch)*(1-Math.exp(-dt*6));const r=E.back,b=calm?0:me.suck?20:me.boost>0?9:0,Y=me.y+(me.air||0)*.7;const V=[r,Y+E.up-me.up*r*.8,E.look,Y+E.aim+me.up*E.look*.67],l=left(),u=l<=0?1:l>LEAD?0:st(0,1,(LEAD-l)/1.2);
+   /* 세로 화면은 옆이 좁아서 더 뒤, 더 위에서 내려다보고, 굽은 길에서는 앞길 쪽으로 미리 돌아본다 */const dt=cl(G.clock-seen,0,.05);seen=G.clock;const deep=[-14,-8,4,16,28,36].some(q=>{const i=mod(Math.round(me.p)+q);return over[i]||q>-9&&q<17&&warp(i)})?1:0;cave=G.snap?deep:cave+(deep-cave)*(1-Math.exp(-dt*5));const E=tall?Object.fromEntries(Object.keys(TALL).map(q=>[q,mix(TALL[q],LOW[q],cave)])):WIDE,t=me.h+me.yaw*.35+Math.sin(dir(me.i+Math.round(E.far),me.d).h-me.h)*E.turn;if(ch==null||G.snap)ch=t;ch+=wrap(t-ch)*(1-Math.exp(-dt*6));const r=E.back,b=calm?0:me.suck?20:me.boost>0?9:0,Y=me.y+(me.air||0)*.7;const V=[r,Y+E.up-me.up*r*.8,E.look,Y+E.aim+me.up*E.look*.67],l=left(),u=l<=0?1:l>LEAD?0:st(0,1,(LEAD-l)/1.2);
    // 출발 전: 앞에서 얼굴을 보여주다가 옆으로 돌아 뒤로 간다. d는 바깥쪽이라 앞에 선 카트에 가리지 않는다
    if(u<1){const w=me.d<0?1:-1,q=calm?0:cl((l-LEAD)/SHOW,0,1),a=ch+w*(calm&&l<=LEAD?Math.PI:mix(.2+.5*q,Math.PI,u)),z=mix(tall?6.4:5.6,V[0],u),n=calm&&l<=LEAD?1:u;lens(mix(tall?58:46,E.fov+b,n));return[me.x+Math.sin(a)*z,mix(me.y+2.1+q*.8,V[1],n),me.z+Math.cos(a)*z,me.x+Math.sin(ch)*V[2]*n,mix(me.y+1.55,V[3],n),me.z+Math.cos(ch)*V[2]*n]}
    lens(E.fov+b);return[me.x-Math.sin(ch)*r,V[1],me.z-Math.cos(ch)*r,me.x+Math.sin(ch)*V[2],V[3],me.z+Math.cos(ch)*V[2]]},
@@ -154,5 +156,5 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
   tut:[{text:tr('동그란 조이스틱을 좌우로 밀어 보세요. 왼쪽과 오른쪽으로 한 번씩 돌면 돼요! (또는 좌우 화살표)'),hand:'side',begin(){tried=[0,0]},done:()=>tried[0]>.35&&tried[1]>.35},{text:tr('돌면서 "DRIFT"를 꾹 누르고 있다가 파란 불꽃이 나오면 떼세요. 쌩 하고 빨라져요! (또는 Shift)'),begin(){slides=0},done:()=>slides>0},{text:tr('보자기 꾸러미를 지나면 아이템이 생겨요. 고추 단추를 눌러 써 보세요! (또는 스페이스)'),begin(){taught=0;me.item='chili'},done:()=>taught>0}],
   lobby,seat:o=>Object.assign(SEAT,o),get me(){return me},get K(){return K},get rank(){return rank},get time(){return time},get first(){return first},get full(){return full()},
   // 시험용: 카트를 길 위의 한 자리로 옮긴다, 기름 앞으로 간다
-  at(k,p,d=0){const q=place(p,d),i=Math.floor(p),f=dir(i,d);Object.assign(k,{x:q.x,y:q.y,z:q.z,i,p,d,h:f.h,m:f.h,spin:0,safe:0,drift:0})},toTrap(){const o=traps[0]?.o.position,q=o&&locate(o.x,o.z,me.i,300,300);if(q){this.at(me,q.p-6,q.d)}},get traps(){return traps.length},get shots(){return shots.length},get wait(){return left()},skipWait(){wait=.001},give(k,it){k.item=it},useItem,hit};
+  at(k,p,d=0){const q=place(p,d),i=Math.floor(p),f=dir(i,d);Object.assign(k,{x:q.x,y:q.y,z:q.z,i,p,d,h:f.h,m:f.h,spin:0,safe:0,drift:0})},toTrap(){const o=traps[0]?.o.position,q=o&&locate(o.x,o.z,me.i,300,300);if(q){this.at(me,q.p-6,q.d)}},settle(){G.snap=true;world(0)},get traps(){return traps.length},get shots(){return shots.length},get wait(){return left()},skipWait(){wait=.001},give(k,it){k.item=it},useItem,hit};
  return g});
