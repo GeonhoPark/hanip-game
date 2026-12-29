@@ -8,7 +8,7 @@
       "$d": {
         "$k": {
           ".write": "newData.exists() && $d == '' + ((now + 32400000) - (now + 32400000) % 86400000) / 86400000",
-          ".validate": "$k.matches(/^(visit|new|multi|p-(tofu|egg|kimbap|pancake|tteok|shrimp|mandu|fridge|chef|pang|tok|bento|sushi|fruit|kart))$/) && newData.isNumber() && (data.exists() ? newData.val() == data.val() + 1 : newData.val() == 1)"
+          ".validate": "$k.matches(/^(visit|new|multi|p-(tofu|egg|kimbap|pancake|tteok|shrimp|mandu|fridge|chef|pang|tok|bento|sushi|fruit|bung|kart))$/) && newData.isNumber() && (data.exists() ? newData.val() == data.val() + 1 : newData.val() == 1)"
         }
       }
     },

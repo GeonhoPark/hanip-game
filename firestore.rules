@@ -123,11 +123,11 @@ service cloud.firestore {
     match /boards/{board}/scores/{uid} {
       // 게임마다 나올 수 있는 가장 큰 점수. 아주 오래 잘해도 닿지 않을 만큼 넉넉하다. js/rules.js의 TOP과 같아야 한다
       function top(b) {
-        return {'tofu': 100000, 'egg': 40000, 'kimbap': 100000, 'pancake': 30000, 'tteok': 40000, 'shrimp': 30000, 'mandu': 40000, 'fridge': 60000, 'chef': 60000, 'pang': 200000, 'tok': 200000, 'bento': 200000, 'sushi': 200000, 'fruit': 200000, 'kart': 20000, 'kartspeed': 20000, 'kartice': 20000, 'kartspeedice': 20000, 'kartkitchen': 20000, 'kartspeedkitchen': 20000, 'kartvolcano': 20000, 'kartspeedvolcano': 20000, 'kartcloud': 20000, 'kartspeedcloud': 20000, 'kartgalaxy': 20000, 'kartspeedgalaxy': 20000, 'kartsea': 20000, 'kartspeedsea': 20000}[b.split('-')[0]];
+        return {'tofu': 100000, 'egg': 40000, 'kimbap': 100000, 'pancake': 30000, 'tteok': 40000, 'shrimp': 30000, 'mandu': 40000, 'fridge': 60000, 'chef': 60000, 'pang': 200000, 'tok': 200000, 'bento': 200000, 'sushi': 200000, 'fruit': 200000, 'bung': 200000, 'kart': 20000, 'kartspeed': 20000, 'kartice': 20000, 'kartspeedice': 20000, 'kartkitchen': 20000, 'kartspeedkitchen': 20000, 'kartvolcano': 20000, 'kartspeedvolcano': 20000, 'kartcloud': 20000, 'kartspeedcloud': 20000, 'kartgalaxy': 20000, 'kartspeedgalaxy': 20000, 'kartsea': 20000, 'kartspeedsea': 20000}[b.split('-')[0]];
       }
       allow read: if true;
       allow create, update: if me(uid)
-        && board.matches('^((tofu|kimbap|pancake|shrimp|fridge|tok|bento|sushi|fruit)-one|(egg|tteok|mandu|chef|pang|kart(speed)?(ice|kitchen|volcano|cloud|galaxy|sea)?)-(easy|normal|hard))(-s2)?$')
+        && board.matches('^((tofu|kimbap|pancake|shrimp|fridge|tok|bento|sushi|fruit|bung)-one|(egg|tteok|mandu|chef|pang|kart(speed)?(ice|kitchen|volcano|cloud|galaxy|sea)?)-(easy|normal|hard))(-s2)?$')
         && request.resource.data.keys().hasOnly(['nick', 'score'])
         && request.resource.data.nick is string
         && request.resource.data.nick.size() >= 1 && request.resource.data.nick.size() <= 20

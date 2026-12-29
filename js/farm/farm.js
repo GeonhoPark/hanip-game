@@ -1,5 +1,6 @@
 // 한입타운 화면. 3D 한입타운을 그리고, 심고 거두고 꾸민다. 규칙과 저장은 plan.js, 모양은 models.js에 있다.
 // 같은 물건은 종류마다 한 번에 그린다(InstancedMesh). 그래서 물건이 늘어도 그리는 횟수는 거의 같다.
+import {myKart} from '../../games/kart/garage.js';
 import {tr} from '../lang.js';
 import * as T from '../../vendor/three.module.min.js';
 import {createLook,createQuality} from '../look.js';
@@ -13,7 +14,7 @@ import {createLife} from './life.js';
 import {createFilm} from '../film.js';
 import {NORTH,SAND,WATER,WAVE,TRIPS} from './sea.js';
 const H=SIZE/2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),PITCH=.68,FOV=30,TAN=Math.tan(FOV*Math.PI/360);
-const PAL={tofu:tr('두부'),egg:tr('계란'),kimbap:tr('김밥'),pancake:tr('팬케이크'),tteok:tr('떡'),shrimp:tr('새우'),mandu:tr('만두'),fridge:tr('푸딩'),chef:tr('셰프 두부'),pang:tr('도시락'),tok:tr('주먹밥'),bento:tr('문어 소시지'),sushi:tr('연어 초밥'),fruit:tr('완두콩'),kart:tr('카트 두부')};
+const PAL={tofu:tr('두부'),egg:tr('계란'),kimbap:tr('김밥'),pancake:tr('팬케이크'),tteok:tr('떡'),shrimp:tr('새우'),mandu:tr('만두'),fridge:tr('푸딩'),chef:tr('셰프 두부'),pang:tr('도시락'),tok:tr('주먹밥'),bento:tr('문어 소시지'),sushi:tr('연어 초밥'),fruit:tr('완두콩'),bung:tr('붕어빵')};
 // 서울 시각에 따른 빛. [시각, 안개 색, 해 색, 해 세기, 하늘빛, 주변빛, 밤 정도, 해 위치]. 사이 시각은 앞뒤를 섞는다
 // 해는 아침에 왼쪽, 한낮에 머리 위, 저녁에 오른쪽에 있다. 보는 사람 등 뒤로 지나가면 그림자가 물건 뒤에 숨는다
 const DARK=['#1d3a52','#9db8ff',.95,.33,.15,1,[-15,20,8]],SKY=[[0,...DARK],[5,...DARK],[6.2,'#e8bfa8','#ffc2a0',1.9,.32,.26,.35,[-18,14,8]],[8,'#b0dcbc','#ffeccc',3.2,.28,.33,0,[-17,17,8]],[11,'#a8dab4','#fff0da',3.5,.28,.34,0,[-14,22,7]],[14.5,'#a8dab4','#fff0da',3.5,.28,.34,0,[14,22,-3]],[16,'#b4d9a8','#ffe9c4',3.4,.28,.33,0,[17,19,-3]],[18.3,'#f5c396','#ffb272',3.1,.34,.32,.2,[19,15,-3]],[19.3,'#5a5a86','#b79be0',1.3,.33,.19,.8,[16,17,2]],[20.3,...DARK],[24,...DARK]];
@@ -23,7 +24,7 @@ const STAGE=o=>o.k!='field'?o.k:['soil','sprout','young',o.c][o.st||0];
 const ART=n=>`<img src="art/i_${n}.webp" alt="">`;
 const HTML=`<canvas id="fview" aria-label="${tr('내 한입타운. 끌어서 둘러보고 두 손가락으로 확대하거나 돌려요')}"></canvas>
 <div class="ftimes" aria-hidden="true"></div><header><h1></h1><p class="fcoin" aria-label="${tr('동전')}"><i></i><b></b></p></header><p class="fhint" role="status"></p>
-<nav aria-label="${tr('보기')}"><button class="fport" aria-label="${tr('항구 가기')}">${ART('sea')}<span>${tr('바다')}</span></button><button class="fwhole" aria-label="${tr('전체 보기')}">${ART('map')}<span>${tr('전체')}</span></button><button class="fturn" aria-label="${tr('한입타운 돌리기')}">${ART('turn')}<span>${tr('돌리기')}</span></button><button class="fnight" aria-label="${tr('밤 풍경 보기')}">${ART('moon')}<span>${tr('밤')}</span></button></nav>
+<nav aria-label="${tr('보기')}"><button class="fmenu" aria-expanded="false" aria-label="${tr('메뉴')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg></button><div class="fdrop" hidden><button class="fport" aria-label="${tr('항구 가기')}">${ART('sea')}<span>${tr('바다')}</span></button><button class="fwhole" aria-label="${tr('전체 보기')}">${ART('map')}<span>${tr('전체')}</span></button><button class="fturn" aria-label="${tr('한입타운 돌리기')}">${ART('turn')}<span>${tr('돌리기')}</span></button><button class="fnight" aria-label="${tr('밤 풍경 보기')}">${ART('moon')}<span>${tr('밤')}</span></button></div></nav>
 <div class="fbar"><button class="fsafe" hidden>${tr('이 휴대폰에만 저장돼요. ')}<b>${tr('로그인하고 보관하기')}</b></button><button class="fpal" hidden></button><button class="go fback" hidden>${tr('돌아가기')}</button><button class="go fwave" hidden>${tr('손 흔들기')}</button><button class="go freap" hidden></button><button class="go fplant" hidden>${tr('심기')}</button><button class="go fedit">${tr('꾸미기')}</button></div>
 <section class="fseeds" aria-label="${tr('씨앗 고르기')}" hidden><div class="frow"><strong role="status"></strong><button class="mini2 fall"></button><button class="mini2 fclose">${tr('닫기')}</button></div><div class="ftray"></div><button class="go fsow"></button></section>
 <section class="fdeco" aria-label="${tr('꾸미기')}" hidden><div class="frow"><strong></strong><button class="mini2 fspin">${tr('돌리기')}</button><button class="mini2 fkeep" aria-label="${tr('가방에 넣기')}">${tr('가방에')}</button><button class="mini2 fsell"></button></div><div class="fcats" role="group" aria-label="${tr('종류')}"></div><div class="ftray"></div><button class="go fdone">${tr('다 꾸몄어요')}</button></section>
@@ -140,13 +141,15 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   const reaped=n=>dispatchEvent(new CustomEvent('reaped',{detail:n}));// 스킨 도전(app.js)이 센다
   $('.freap').onclick=()=>{let n=0,k=0;for(const o of plan.items)if(o.c){const c=plan.harvest(o.id);if(c){n+=c;k++;hop(o.id)}}changed();if(k)reaped(k);if(n)say(tr`모두 거뒀어요! 동전 +${n}`)};
   $('.fspin').onclick=()=>{plan.turn(sel);hop(sel)};$('.fkeep').onclick=()=>{const why=plan.keep(sel);if(why)return say(why);choose(0);changed();if(cat=='bag')shelf(cat);say(tr('가방에 넣었어요. 언제든 다시 꺼낼 수 있어요'))};
+  // 오른쪽 위의 메뉴 단추. 누르면 보기 단추들이 내려오고, 바다로 가거나 화면을 만지면 접힌다
+  const menu=v=>{$('.fdrop').hidden=!v;$('.fmenu').setAttribute('aria-expanded',v)};$('.fmenu').onclick=()=>menu($('.fdrop').hidden);$('#fview').addEventListener('pointerdown',()=>menu(false),{signal:off.signal});
   $('.fwhole').onclick=()=>{dock.close();port=false;wide=!wide;Object.assign(W,wide?far():near())};$('.fturn').onclick=()=>{W.a+=Math.PI/2};$('.fnight').onclick=()=>{flip=!flip;light(myHour)};
   $('.fpal').onclick=()=>lead(null);$('.fback').onclick=()=>visit?.();$('.fsafe').onclick=()=>guest?.();
   // ---- 항구. 배 단추를 누르면 바다로 가고, 창을 닫은 뒤 다시 누르면 한입타운으로 돌아온다
   let port=false;const coastal=z=>{const out=plan.sea.on&&plan.sea.boats.some(b=>b.st=='out')&&z==null;return{x:out?1.4:3.2,z:z??(out?-22.2:-16.6),d:out?cl(36/Math.min(1,W0/H0*1.75),36,46):cl(25/Math.min(1,W0/H0*1.45),25,42),a:Math.round((W.a-.4)/6.2832)*6.2832+.4}};
   function toSea(k){if(!plan.sea.on||k=='grow')k='';wide=false;port=true;if(who)lead(null);Object.assign(W,coastal(k=='fish'?coast.tip()+1.2:undefined));if(!$('.fsea').hidden){const s=W0>H0?.02:.13;if(H0<=480){W.x+=Math.cos(W.a)*5.5;W.z-=Math.sin(W.a)*5.5}W.x+=Math.sin(W.a)*W.d*s;W.z+=Math.cos(W.a)*W.d*s}}
   const dock=createDock({el,plan,coast,say,changed:()=>changed(),view:k=>{say('');seeds(false);$('.fbar').hidden=true;toSea(k)},shut:()=>{$('.fbar').hidden=editing;if(port)toSea()},pic:k=>{shoot([k]);return pics[k]}});
-  $('.fport').onclick=()=>{if(editing){port=!port;wide=false;Object.assign(W,port?coastal():near());return}if(port&&!dock.open){port=false;Object.assign(W,near());return}if(dock.open)return dock.close();if(visit){if(plan.sea.on)toSea();else say(tr('친구는 아직 항구를 열지 않았어요'));return}dock.show()};
+  $('.fport').onclick=()=>{menu(false);if(editing){port=!port;wide=false;Object.assign(W,port?coastal():near());return}if(port&&!dock.open){port=false;Object.assign(W,near());return}if(dock.open)return dock.close();if(visit){if(plan.sea.on)toSea();else say(tr('친구는 아직 항구를 열지 않았어요'));return}dock.show()};
   async function hail(){const b=$('.fwave');if(b.disabled)return;b.disabled=true;toSea();try{await wave.go();wave.done=true;coast.greet();say(tr`${nick}네 배에 손을 흔들었어요! 둘 다 동전 +${WAVE}`,6500);b.textContent=tr('내일 또 흔들어요')}catch(e){console.warn('wave',e);b.disabled=false;say(tr('지금은 손을 흔들 수 없어요. 조금 뒤에 다시 해주세요'))}}$('.fwave').onclick=hail;
   // 바다에서 누른 것. 닫힌 항구는 어디를 눌러도 여는 창이 나온다
   function harbor(k){const i=+k.slice(4);if(visit)return say(!plan.sea.on?tr('친구는 아직 항구를 열지 않았어요'):/^boat/.test(k)?tr`${nick}네 ${i+1}호 배예요`:tr('친구의 항구예요'));if(!plan.sea.on)return dock.show();if(/^boat/.test(k)&&plan.sea.boat(i).st=='back'){dock.show('boats');return dock.unload(i)}dock.show(/^boat|hut/.test(k)?'boats':k=='ship'?'ship':k=='tower'?'grow':'fish')}
@@ -186,7 +189,8 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   function float(){tagBox.hidden=editing||!!quick||H0/(2*TAN*V.d)<17;if(tagBox.hidden)return;const s=cl(34/V.d,.62,1.1);for(const[id,t]of tags){const o=plan.get(id),q=!o&&coast.berth(+id.slice?.(1));if(!o&&!q)continue;if(o)tp.set(o.x+1-H,.95,o.y+1-H);else tp.set(q[0]+Math.sin(V.a)*2.5,0,q[1]+Math.cos(V.a)*2.5);tp.project(cam);t.style.transform=`translate(${((tp.x+1)/2*W0).toFixed(1)}px,${((1-tp.y)/2*H0).toFixed(1)}px) translate(-50%,-50%) scale(${s.toFixed(2)})`}}
 
   // ---- 캐릭터: 빈 칸과 돌길을 콩콩 뛰어다닌다. 최근에 한 게임의 친구들이 놀러 온다
-  const pals=[...new Set(['tofu',...want,'egg','pancake','mandu'])].filter(k=>PAL[k]).slice(0,5).map((id,i)=>{const f=friend(id),m=new T.Mesh(f[0],mat);m.castShadow=m.receiveShadow=true;S.add(m);const[x,y]=[[9,9],[12,8],[8,12],[13,13],[11,7]][i];return{id,f,m,x,y,fx:x,fy:y,t:1,wait:1+i*.7,joy:0,a:.5,ph:i}});
+  // 카트를 대표로 정했으면 카트는 두고 운전하는 캐릭터만 돌아다닌다
+  const pals=[...new Set(['tofu',...want.map(k=>k=='kart'?myKart(store).who:k),'egg','pancake','mandu'])].filter(k=>PAL[k]).slice(0,5).map((id,i)=>{const f=friend(id),m=new T.Mesh(f[0],mat);m.castShadow=m.receiveShadow=true;S.add(m);const[x,y]=[[9,9],[12,8],[8,12],[13,13],[11,7]][i];return{id,f,m,x,y,fx:x,fy:y,t:1,wait:1+i*.7,joy:0,a:.5,ph:i}});
   const walk=(x,y)=>{if(!plan.inside(x,y))return false;const o=plan.at(x,y);return!o||!!THINGS[o.k].walk},busy=(p,x,y)=>pals.some(q=>q!=p&&q.x==x&&q.y==y);
   // 서 있던 자리에 물건이 놓이면 가까운 빈 칸으로 비켜난다
   function settle(){for(const p of pals){if(walk(p.x,p.y))continue;let b=null;for(let y=plan.ly;y<plan.ly+plan.deep;y++)for(let x=plan.lo;x<plan.lo+plan.land;x++)if(walk(x,y)&&!busy(p,x,y)){const d=Math.hypot(x-p.x,y-p.y);if(!b||d<b[0])b=[d,x,y]}if(b){p.fx=p.x;p.fy=p.y;[,p.x,p.y]=b;p.t=0}}}

@@ -56,6 +56,22 @@ const MAKE={
     const q=new T.SphereGeometry(1.14,low?28:60,low?10:22,0,6.2832,0,1.12),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),e=cl((1.14-y)/.62,0,1),k=1+e*e*.42*Math.pow(Math.abs(x)/1.05,3);p.setXYZ(i,x*k*1.02,y-e*.05+e*e*.3*Math.pow(Math.abs(x)/1.05,2),z*(1-.02*e))}q.computeVertexNormals();const hat=add(q,pod,0,.02,0,g);hat.rotation.x=-.12;pod.side=2;
     const N=low?40:72,ed=new T.CatmullRomCurve3([...Array(28)].map((_,i)=>{const a=i/28*6.2832,x=Math.sin(a)*1.03,z=Math.cos(a)*1.03,k=1+.42*Math.pow(Math.abs(x)/1.05,3);return new T.Vector3(x*k*1.02,.5-.05+.3*Math.pow(Math.abs(x)/1.05,2),z*.98)}),true);add(new T.TubeGeometry(ed,N,.06,low?5:9,true),rim,0,.02,0,hat.parent).rotation.x=-.12;
     const c=new T.CatmullRomCurve3([[0,1.1,0],[.05,1.42,.02],[.28,1.6,.05],[.46,1.46,.06],[.38,1.3,.06],[.26,1.38,.06]].map(v=>new T.Vector3(...v)));add(new T.TubeGeometry(c,low?12:30,.06,low?6:10),pod,0,0,0,g);for(const s of[-1,1])add(sph(.22),pm,s*.4,-1,.28,g).scale.y=.6;g.rotation.set(.1,-.26,.04);return face(g,0,-.08,1.04,1.1,0)},
+  // 붕어빵: 머리를 위로 하고 옆지느러미를 날개처럼 폈다. 배에는 비늘 무늬가 찍혀 있고 비행 안경과 빨간 목도리를 했다
+  bung(){const g=grp(0,-.03,0),d=mat('#f2ac52',{roughness:.5,t:'cake'}),k=mat('#c8792b',{roughness:.6,t:'cake'}),e=mat('#e2933c',{roughness:.6,t:'cake'}),F=.62,pts=[[.12,-.92],[.26,-.8],[.47,-.6],[.72,-.32],[.9,0],[.96,.3],[.9,.6],[.7,.86],[.4,1.03],[0,1.1]],cv=new T.CatmullRomCurve3(pts.map(([r,y])=>new T.Vector3(r,y,0))),prof=cv.getPoints(low?18:40),R=y=>{for(let i=1;i<prof.length;i++)if(prof[i].y>=y){const a=prof[i-1],b=prof[i];return a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y||1)}return 0},Zf=(x,y)=>F*Math.sqrt(Math.max(0,R(y)**2-x*x));
+    add(new T.LatheGeometry(prof.map(p=>new T.Vector2(Math.max(0,p.x),p.y)),low?26:56),d,0,0,0,g).scale.z=F;
+    // 틀에서 새어 나온 얇은 테두리
+    const ed=[...prof.map(p=>new T.Vector3(p.x+.05,p.y,0)),...prof.slice(0,-1).reverse().map(p=>new T.Vector3(-p.x-.05,p.y,0))];add(new T.TubeGeometry(new T.CatmullRomCurve3(ed),low?40:90,.065,low?5:8),k,0,0,0,g);
+    // 비늘
+    for(let r=0;r<4;r++){const y=-.12-r*.19,n=4-r+(r<1?0:0),w=.36-r*.03;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*w*1.02,q=[];for(let j=0;j<=8;j++){const a=Math.PI*(1+j/8),X=x+Math.cos(a)*w*.5,Y=y+Math.sin(a)*w*.46;q.push(new T.Vector3(X,Y,Zf(X,Y)+.012))}if(q.every(p=>p.z>.1))add(new T.TubeGeometry(new T.CatmullRomCurve3(q),low?8:14,.03,5),k,0,0,0,g)}}
+    // 꼬리와 옆지느러미
+    for(const s of[-1,1]){const t=add(sph(.36),e,s*.3,-1.0,0,g);t.scale.set(.62,1.15,.42);t.rotation.z=s*.85;for(const q of[-.09,.09]){const l=add(new T.CapsuleGeometry(.024,.3,4,8),k,s*.33+q*.6,-1.03+q*s*.6,.15,g);l.rotation.z=s*.85}
+      const f=grp(s*1.04,-.02,0,g);f.rotation.z=s*-.62;add(sph(.42),e,0,0,0,f).scale.set(.62,1.12,.36);for(const q of[-.11,0,.11]){const l=add(new T.CapsuleGeometry(.022,.36,4,8),k,q,-.05,.145,f);l.rotation.z=q*1.6}}
+    const top=add(sph(.24),e,0,1.1,-.02,g);top.scale.set(.42,1,.5);
+    // 비행 안경
+    const st=mat('#6a3a20',{roughness:.6,t:'cloth'}),b=add(new T.TorusGeometry(.79,.06,8,low?28:56),st,0,.74,0,g);b.rotation.x=Math.PI/2;b.scale.set(1,F*1.03,1.5);for(const s of[-1,1]){const o=grp(s*.25,.79,.47,g);o.rotation.set(-.42,s*.3,0);const rim=add(cyl(.225,.24,.1),mat('#ffd24a',{roughness:.25}),0,0,0,o);rim.rotation.x=Math.PI/2;const l=add(sph(.18),mat('#8fe0ff',{roughness:.08}),0,0,.04,o);l.scale.z=.35;add(sph(.045),glow('#fff'),-.06,.07,.1,o)}
+    // 목도리
+    const red=mat('#e2392c',{roughness:.7,t:'cloth'}),n=add(new T.TorusGeometry(.93,.1,10,low?28:56),red,0,.02,0,g);n.rotation.x=Math.PI/2;n.scale.set(1,F*1.02,1.1);for(const[x,z,l]of[[.62,.55,.5],[.8,.42,.38]]){const q=add(rbox(.2,l,.08,.03),red,x,-.12-l/2,z,g);q.rotation.set(.1,.4,.16)}
+    g.rotation.set(.04,-.16,0);return face(g,0,.36,.585,1.02,-.05)},
   // 한입 레이스: 내가 고른 캐릭터(입은 스킨 그대로), 탈것, 색. 비치는 배경이 없는 화면이라 쇠붙이는 밝은 칠로 바꾼다(fine)
   kart(my=myKart()){const g=grp(.1,-.98,0),{g:c,look,lid,flames}=createRides({T,mat,fine:!low,clock:0,group:(x=0,y=0,z=0,p)=>{const q=new T.Group();q.position.set(x,y,z);p?.add(q);return q}}).build(my.ride,my.who,my.color,dressed(my.who));for(const o of[lid,...flames])o.removeFromParent();g.add(c);c.scale.setScalar(.7);g.rotation.set(.14,-.5,0);return look}};
 // 스킨 이름(tofu_bee)이면 그 캐릭터를 만든 다음 입힌다. 모르는 스킨이면 기본 모습
@@ -67,7 +83,7 @@ export{add,grp,rbox};
 export function model(f,fine=false){const was=S,g=S=new T.Group();low=!fine;try{return[g,f()]}finally{S=was;low=false}}
 export const character=(id,fine)=>model(()=>make(id),fine);
 // 캐릭터마다 다른 몸짓: 말랑함, 뒤뚱거림, 도는 정도, 점프 높이
-const WAY={tofu:{sq:1.35,wob:0,spin:0,hop:1},egg:{sq:.5,wob:1,spin:0,hop:.8},kimbap:{sq:.7,wob:.2,spin:1,hop:.9},pancake:{sq:1.2,wob:.35,spin:0,hop:.7},tteok:{sq:1.1,wob:.3,spin:0,hop:1.25},shrimp:{sq:.6,wob:.5,spin:0,hop:1.1,flap:1},mandu:{sq:1.4,wob:.45,spin:0,hop:1},fridge:{sq:1.9,wob:.25,spin:0,hop:.8},chef:{sq:1.1,wob:.2,spin:0,hop:1},pang:{sq:1,wob:.4,spin:0,hop:.95},tok:{sq:1.5,wob:.3,spin:0,hop:1.15},bento:{sq:1.3,wob:.45,spin:0,hop:1.1},sushi:{sq:1.3,wob:.3,spin:0,hop:.95},fruit:{sq:1.1,wob:.45,spin:0,hop:1.05},kart:{sq:.5,wob:.35,spin:0,hop:.8}};
+const WAY={tofu:{sq:1.35,wob:0,spin:0,hop:1},egg:{sq:.5,wob:1,spin:0,hop:.8},kimbap:{sq:.7,wob:.2,spin:1,hop:.9},pancake:{sq:1.2,wob:.35,spin:0,hop:.7},tteok:{sq:1.1,wob:.3,spin:0,hop:1.25},shrimp:{sq:.6,wob:.5,spin:0,hop:1.1,flap:1},mandu:{sq:1.4,wob:.45,spin:0,hop:1},fridge:{sq:1.9,wob:.25,spin:0,hop:.8},chef:{sq:1.1,wob:.2,spin:0,hop:1},pang:{sq:1,wob:.4,spin:0,hop:.95},tok:{sq:1.5,wob:.3,spin:0,hop:1.15},bento:{sq:1.3,wob:.45,spin:0,hop:1.1},sushi:{sq:1.3,wob:.3,spin:0,hop:.95},fruit:{sq:1.1,wob:.45,spin:0,hop:1.05},bung:{sq:1,wob:.5,spin:0,hop:1.2},kart:{sq:.5,wob:.35,spin:0,hop:.8}};
 let R,cam,env,MAX=600,raf=0,last=0,turn=0;const all=new Set(),seen=new Map();
 const io=new IntersectionObserver(es=>{for(const e of es){const a=seen.get(e.target);if(a)a.on=e.isIntersecting}wake()});
 function boot(){if(R)return;const c=document.createElement('canvas');R=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});R.setSize(MAX,MAX,false);R.setClearColor(0,0);R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.1;env=shineOf(R,'lobby').texture;cam=new T.PerspectiveCamera(30,1,.1,60);cam.position.set(0,.5,5.9);cam.lookAt(0,0,0)}

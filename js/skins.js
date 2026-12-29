@@ -8,11 +8,11 @@ import {PRIZE} from './quests.js';
 // 별사탕(candy.js)으로 팔 스킨과 값(별사탕 수). 지금은 시험 기간이라 모두 무료다. 있던 스킨도 여기에 적으면 유료로 바뀌고, 그전에 얻은 사람은 그대로 가진다.
 // 예) {tofu_king:20}. firestore.rules의 paid에도 똑같이 적어 게시해야 한다 (tests/skins.mjs가 확인). 결제가 이어지기 전에는 살 수 없다고 나온다
 export const PAID={};
-export const CHARS={tofu:tr('두부'),mandu:tr('만두'),chef:tr('셰프 두부'),pang:tr('도시락'),tok:tr('주먹밥'),kimbap:tr('김밥'),pancake:tr('팬케이크'),shrimp:tr('새우'),fridge:tr('푸딩'),bento:tr('문어 소시지'),sushi:tr('초밥'),fruit:tr('완두콩')};
+export const CHARS={tofu:tr('두부'),mandu:tr('만두'),chef:tr('셰프 두부'),pang:tr('도시락'),tok:tr('주먹밥'),kimbap:tr('김밥'),pancake:tr('팬케이크'),shrimp:tr('새우'),fridge:tr('푸딩'),bento:tr('문어 소시지'),sushi:tr('초밥'),fruit:tr('완두콩'),bung:tr('붕어빵')};
 // 출석체크: 일곱 칸을 되풀이한다. 칸마다 받는 동전이고, BIG번째마다 큰 선물이다
 export const STAMPS=7,BIG=28,DAILY=[30,40,50,60,80,100,200],GRAND=500;
 export const payOf=n=>n%BIG?DAILY[(n-1)%STAMPS]:GRAND;
-const base={tofu:tr('말랑말랑하고 잘 웃어요. 칼 소리가 나면 제일 먼저 달아나요.'),mandu:tr('속이 꽉 찬 만두예요. 통통 튀는 배로 누구든 밀어내요.'),chef:tr('두부인데 셰프예요. 모자가 구겨지는 것을 가장 싫어해요.'),pang:tr('칸마다 맛있는 것이 가득해요. 뚜껑은 늘 어디 있는지 몰라요.'),tok:tr('김 띠를 두른 동글동글 주먹밥이에요. 깨를 솔솔 뿌렸어요.'),kimbap:tr('구르는 것이 제일 빨라요. 속 재료를 자랑하고 다녀요.'),pancake:tr('폭신폭신 네 장을 쌓았어요. 버터가 미끄러질까 늘 조심해요.'),shrimp:tr('튀김옷이 바삭해요. 뜨거운 것은 여전히 무서워해요.'),fridge:tr('찰랑찰랑 커스터드 푸딩이에요. 셰프가 돌아보면 얼음이 돼요.'),bento:tr('다리가 여덟 개라 도시락에서 제일 바빠요. 깃발이 자랑이에요.'),sushi:tr('연어 이불을 덮고 김 띠를 꼭 맸어요. 벨트를 타면 늘 졸려요.'),fruit:tr('꼬투리 모자를 쓴 통통한 완두콩이에요. 언젠가 특대 도시락이 되는 것이 꿈이에요.')};
+const base={tofu:tr('말랑말랑하고 잘 웃어요. 칼 소리가 나면 제일 먼저 달아나요.'),mandu:tr('속이 꽉 찬 만두예요. 통통 튀는 배로 누구든 밀어내요.'),chef:tr('두부인데 셰프예요. 모자가 구겨지는 것을 가장 싫어해요.'),pang:tr('칸마다 맛있는 것이 가득해요. 뚜껑은 늘 어디 있는지 몰라요.'),tok:tr('김 띠를 두른 동글동글 주먹밥이에요. 깨를 솔솔 뿌렸어요.'),kimbap:tr('구르는 것이 제일 빨라요. 속 재료를 자랑하고 다녀요.'),pancake:tr('폭신폭신 네 장을 쌓았어요. 버터가 미끄러질까 늘 조심해요.'),shrimp:tr('튀김옷이 바삭해요. 뜨거운 것은 여전히 무서워해요.'),fridge:tr('찰랑찰랑 커스터드 푸딩이에요. 셰프가 돌아보면 얼음이 돼요.'),bento:tr('다리가 여덟 개라 도시락에서 제일 바빠요. 깃발이 자랑이에요.'),sushi:tr('연어 이불을 덮고 김 띠를 꼭 맸어요. 벨트를 타면 늘 졸려요.'),fruit:tr('꼬투리 모자를 쓴 통통한 완두콩이에요. 언젠가 특대 도시락이 되는 것이 꿈이에요.'),bung:tr('비행 안경을 쓴 붕어빵이에요. 식기 전에 온 하늘을 날아 보는 것이 소원이에요.')};
 const s=(id,name,short,text,get)=>({id,char:id.split('_')[0],name,short,text,get});
 // get: 얻는 방법. stamp 출석체크 횟수, best [게임, 난이도, 점수], count [세는 것, 몇 번], coin 한입타운 동전, free 상점에서 무료, month 그달의 퀘스트 선물(1~12월), invite 친구를 몇 명 초대하면 받는 히든 스킨(얻기 전에는 ???로 보인다)
 export const SKINS=[

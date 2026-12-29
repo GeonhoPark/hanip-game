@@ -40,7 +40,7 @@ export function createLobby(cv,{store,still,foot,moved}){
   // 캐릭터는 지금 입은 스킨으로 만든다
   const suitOf=id=>{if(id!='kart')return dressed(id);const k=myKart();return[dressed(k.who),k.ride,k.color].join()};
   function person(id,g){const suit=suitOf(id),[c,look]=character(id=='kart'?id:suit,rich);look('idle',false);const x=new T.Box3().setFromObject(c),h=x.max.y-x.min.y,o=new T.Group();c.position.y-=x.min.y;o.add(c);const s=id=='kart'?1.08:2.15/Math.max(h,1.9);/* 카트는 모자가 커도 차 크기를 그대로 */o.scale.setScalar(s);o.position.set(0,.29,4);shine(o);g.add(o);return{o,look,s,suit,face:''}}
-  function build(id){let q=made.get(id);if(q)return q;const g=new T.Group(),[b]=model(H.B[id]);b.position.z=-6.4;b.scale.setScalar(id=='fridge'?1.05:id=='chef'?1.06:id=='pang'?1.02:id=='tok'?1.04:id=='bento'||id=='sushi'||id=='fruit'?.88:id=='kart'?1.02:1.2);shine(b);g.add(b);L.shade(0,.03,-6.4,3.9,.35,g);
+  function build(id){let q=made.get(id);if(q)return q;const g=new T.Group(),[b]=model(H.B[id]);b.position.z=-6.4;b.scale.setScalar(id=='fridge'?1.05:id=='chef'?1.06:id=='pang'?1.02:id=='tok'?1.04:id=='bento'||id=='sushi'||id=='fruit'||id=='bung'?.88:id=='kart'?1.02:1.2);shine(b);g.add(b);L.shade(0,.03,-6.4,3.9,.35,g);
     L.shade(0,.3,4,1.35,.5,g);S.add(g);made.set(id,q={g,...person(id,g),h:-1,joy:0,wait:2});return q}
   let later=0;function fill(){clearTimeout(later);const i=ids.map((_,i)=>i).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at)).find(i=>!made.has(ids[i]));if(i==null)return;
     if(Math.abs(i-at)<2){seat(i);fill()}else later=setTimeout(()=>{seat(i);fill()},180)}

@@ -29,7 +29,7 @@ export const SONGS={
     'a5 - c6 a5 - f5 - g5','- g5 - e5 c5 - - -','f5 - a5 f5 - d5 - e5','- f5 - d5 bb4 - - -','a5 - c6 a5 - f5 - a5','- g5 - c6 g5 - e5 -','d5 f5 bb5 - bb5 a5 f5 -','g5 - e5 - c5 - e5 g5',
     'a5 a5 - f5 a5 - d6 -','c6 c6 - a5 e5 - - -','bb5 bb5 - g5 bb5 - d6 -','c6 - a5 - f5 - - -','d6 - bb5 - f5 - bb5 -','c6 - g5 - e5 - g5 -','f5 - a5 - c6 - a5 -','g5 - c5 d5 e5 - g5 -']},
   ...KART};
-const OF={farm:'home',tofu:'sneak',tteok:'sneak',fridge:'sneak',egg:'run',kimbap:'run',shrimp:'run',mandu:'duel',chef:'duel',pancake:'pop',pang:'pop',tok:'pop',bento:'pop',sushi:'pop',fruit:'pop'};
+const OF={farm:'home',tofu:'sneak',tteok:'sneak',fridge:'sneak',egg:'run',kimbap:'run',shrimp:'run',mandu:'duel',chef:'duel',pancake:'pop',pang:'pop',tok:'pop',bento:'pop',sushi:'pop',fruit:'pop',bung:'duel'};
 // 카트는 고른 맵의 곡
 export const songOf=id=>id=='kart'?(m=>KART[m]?m:'picnic')(get('kart-map')):SONGS[id]?id:OF[id]||'home';
 const N={c:0,d:2,e:4,f:5,g:7,a:9,b:11},pitch=s=>{const m=/^([a-g])([#b]?)(\d)$/.exec(s);if(!m)throw Error(korean`음 이름: ${s}`);return N[m[1]]+(m[2]=='#'?1:m[2]=='b'?-1:0)+12*(m[3]-4)},hz=n=>261.63*2**(n/12);

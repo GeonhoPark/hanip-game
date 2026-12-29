@@ -22,6 +22,7 @@ export const all=[
   g('bento',tr('퍼즐'),tr('한입 도시락'),tr('칸마다 쏙쏙, 빈틈없이 담아 봐요'),['#ff9a4a','#ffb673','#ffe08a','#d8431f','#8a2a10'],{hand:tr('음식을 끌어서 담고, 톡 누르면 돌아가요'),solo:true,fresh:true}),
   g('sushi',tr('맞추기'),tr('한입 초밥'),tr('같은 초밥 셋을 모아 손님께 척척'),['#2f7fc4','#55a0dc','#ffc98a','#d8402a','#16466f'],{hand:tr('벨트의 초밥을 톡 눌러 셋을 모아요'),solo:true,fresh:true}),
   g('fruit',tr('쌓기'),tr('한입 뭉치기'),tr('같은 음식을 뭉쳐 특대 도시락까지'),['#ff7f9c','#ffa0b6','#b6e48a','#d42a55','#8c1840'],{hand:tr('좌우로 끌어 자리를 잡고 손을 떼면 떨어져요'),solo:true,fresh:true}),
+  g('bung',tr('슈팅'),tr('한입 비행대'),tr('붕어빵이 팥알을 쏘며 대장까지'),['#3f9fe8','#6fbdf4','#9ad672','#d8431f','#1c5a96'],{hand:tr('끌어서 날고, 위험하면 황금 단추로 필살기'),solo:true,fresh:true}),
   g('kart',tr('달리기'),tr('한입 레이스'),tr('별 다섯 난이도까지 맵 일곱 개'),['#38a9e8','#63c2f2','#9ad672','#d8351f','#8a2413'],{hand:tr('좌우로 밀어 달리고, 코너에서는 DRIFT를 눌러요'),panel:'#34219a',duo:true,fresh:true,ways:[['kart',tr('간식전')],['kartspeed',tr('질주전')]],maps:[['',tr('소풍 식탁')],['ice',tr('빙수 산')],['kitchen',tr('한밤의 부엌')],['volcano',tr('떡볶이 화산')],['cloud',tr('솜사탕 하늘')],['galaxy',tr('별사탕 은하')],['sea',tr('용궁 바다')]]}),
   g('kimbap',tr('달리기'),tr('김밥 말이 런'),tr('굴러가며 재료를 모아 김밥 한 줄'),['#22a07a','#3cb88f','#ffe08a','#0f7a5a','#0a5540'],{hand:tr('좌우로 밀어서 재료는 먹고 고추는 피해요')}),
   g('pancake',tr('쌓기'),tr('팬케이크 탑'),tr('딱 맞춰 톡톡, 어디까지 쌓을까'),['#ff86a6','#ffa3bb','#ffe08e','#d63a6a','#9c2650'],{hand:tr('팬케이크가 탑 위에 왔을 때 톡 눌러요')}),

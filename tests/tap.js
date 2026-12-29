@@ -15,7 +15,7 @@ const FIND=q=>{const bad=[],seen=[],roots=[...document.querySelectorAll(q)],say=
   if(miss.length)bad.push(`"${n}" ← ${miss.join(' / ')}`)}
  return{n:seen.length,bad}};
 const W=(p,f)=>p.waitForFunction(f,null,{timeout:40000}),wait=(p,t)=>p.waitForTimeout(t),push=(p,q)=>p.locator(q).first().evaluate(e=>e.click());
-const GAMES='tofu mandu chef pang tok bento sushi fruit kart kimbap pancake shrimp fridge'.split(' ');
+const GAMES='tofu mandu chef pang tok bento sushi fruit bung kart kimbap pancake shrimp fridge'.split(' ');
 const SETS={
  async hub(p,see){
   await p.evaluate(()=>Object.assign(localStorage,{recent:'kart',skins:JSON.stringify({n:{reap:12,tofu:30}})}));await p.reload();await p.waitForSelector('#home .play');await wait(p,1200);await see('홈','#home,#bar,#tabs');
@@ -38,7 +38,7 @@ const SETS={
  async farm(p,see){
   await p.tap('#myfarm');await W(p,()=>window.myFarm&&!document.querySelector('#farm .wait'));await wait(p,700);await see('한입타운','#farm,#bar,#tabs');
   await push(p,'.fedit');await wait(p,400);for(const c of await p.$$eval('[data-cat]',l=>l.map(e=>e.dataset.cat))){await push(p,`[data-cat=${c}]`);await wait(p,200);await see('꾸미기 '+c,'#farm')}await push(p,'.fdone');await wait(p,400);
-  if(await p.isVisible('.fport')){await push(p,'.fport');await wait(p,1200);await see('항구','#farm')}},
+  if(await p.isVisible('.fmenu')){await push(p,'.fmenu');await push(p,'.fport');await wait(p,1200);await see('항구','#farm')}},
  async kart(p,see){
   await p.evaluate(()=>{localStorage.setItem('tut-kart',1);location.hash='kart'});await W(p,()=>window.mini);await wait(p,700);await see('카트 로비','#start');
   await push(p,'#kgear');await wait(p,200);await see('카트 설정','#start');await push(p,'#back');await wait(p,150);await push(p,'.kmapb');await wait(p,200);await see('맵 고르기','#start');await push(p,'#back');await wait(p,150);

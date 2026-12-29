@@ -7,7 +7,7 @@ import {tr} from './lang.js';
 import {all} from './games.js';
 import {dayOf} from './farm/sea.js';
 export const GOAL=30,PRIZE=2000;// 달 선물에 드는 도장, 그달 스킨이 없거나 이미 있을 때 대신 받는 동전
-export const POOL=[['tofu','kimbap','shrimp','kart'],['pancake','mandu','fridge','chef'],['pang','tok','bento','sushi','fruit']];
+export const POOL=[['tofu','kimbap','shrimp','kart'],['pancake','mandu','fridge','chef'],['pang','tok','bento','sushi','fruit','bung']];
 export const NAMES={d:tr('일일'),w:tr('주간'),m:tr('월간'),x:tr('한정')};
 // 한정 퀘스트: 한 번만 할 수 있다. 새내기는 하루에 하나씩 열리고 LAST일 안에 끝낸다. 하루쯤 빠져도 따라잡을 수 있다
 export const LAST=14,DAY1=100,WELCOME=1000;

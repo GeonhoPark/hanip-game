@@ -1,5 +1,5 @@
 // 조작 연습: 안내 카드가 손을 대면 사라지고, 다시 볼 수 있고, 성공하면 다음 안내가 나오는지. node learn.js 390|320 [게임]
-const{launch,open,srv,OUT}=require('./helper.js');const o=(n,v,x='')=>console.log(v?'ok  ':'FAIL',n,v?'':x),W=+process.argv[2]||390,H=W==320?568:660,ids=(process.argv[3]||'tofu,kimbap,pancake,shrimp,mandu,fridge,chef,pang,tok,kart,bento,sushi,fruit').split(',');
+const{launch,open,srv,OUT}=require('./helper.js');const o=(n,v,x='')=>console.log(v?'ok  ':'FAIL',n,v?'':x),W=+process.argv[2]||390,H=W==320?568:660,ids=(process.argv[3]||'tofu,kimbap,pancake,shrimp,mandu,fridge,chef,pang,tok,kart,bento,sushi,fruit,bung').split(',');
 (async()=>{const b=await launch();const q=[...ids];await Promise.all([0,1].map(async()=>{let id;while(id=q.shift()){const p=await open(b,'두부','',{viewport:{width:W,height:H},hasTouch:true,isMobile:true}),n=` ${id} ${W}`;await p.evaluate(id=>{location.hash=id},id);await p.waitForFunction(()=>window.mini||window.tofuGame,null,{timeout:40000});await p.waitForTimeout(300);
  // 성공은 nx로 대신 알린다. 두부는 진짜로 움직여 본다
  const steps=await p.evaluate(()=>{const m=window.mini;if(!m){tofuGame.learn();return 0}window.nx=-1;m.g.tut.forEach((s,i)=>{s.done=()=>window.nx>=i});m.learn();return m.g.tut.length});

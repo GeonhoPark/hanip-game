@@ -50,7 +50,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'sushi',title:tr('한입 
   step(dt){if(shape!=(G.tall?'t':'w')){layout();shop.fillUp()}advance(dt);G.extra('');draw(dt)},
   endStart(){sfx.win();stage.crowd.cheer(3)},ending(t,dt){draw(dt)},
   camera(m){const area=G.tall?[-4.05,4.05,-7.6,7]:[-7.7,7.7,-8.6,3.7],c=frame(G.cam,area,{y:.35,pitch:PITCHES[+G.tall],top:G.tall?cl(150/innerHeight,.14,.24):.17,bottom:G.tall?.05:.02});if(m=='over')return[0,7,6.5,0,.6,-3];if(m=='menu'){c[1]*=1.06;c[2]+=1.4}return c},
-  tempo:()=>[shop.seats.some(g=>g&&!g.gone&&g.left/g.max<.25)?1.14:1,full],status:()=>tr`손님 ${happy}명`,stat:()=>tr`초밥 ${served}접시, 최고 ${best}접시 연속`,net:()=>[combo,served],far:()=>served/42,watch:()=>null,
+  tempo:()=>[shop.seats.some(g=>g&&!g.gone&&g.left/g.max<.25)?1.14:1,full],status:()=>tr`손님 ${happy}명`,stat:()=>tr`초밥 ${served}접시, 최고 ${best}접시 연속`,net:()=>[combo,served],/* 손님이 기다리는 시간은 2분 동안 점점 짧아지고 그 뒤로는 그대로다(rules.js의 wait) */far:()=>Math.max(served/42,G.t/120),watch:()=>null,
   bot(){auto(1/60,.3);return{}},
   tut:[{text:tr('벨트에서 손님이 시킨 초밥을 눌러 셋을 모아 보세요. 노란 접시가 주문한 초밥이에요!'),begin(){teach([0])},done:()=>served>lesson.at&&!flies.length},
    {text:tr('나무판이 꽉 차면 못 집어요. 안 쓰는 나무판을 눌러 치워 보세요!'),begin(){teach([2],()=>[1,3,0,1].forEach((k,i)=>{shop.trays[i].k=k;shop.trays[i].n=i==3?1:2}));shop.trays[3].k=4},done:()=>lesson.dumped},

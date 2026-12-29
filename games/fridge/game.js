@@ -4,9 +4,10 @@ import {createParts,st,rgb,blend} from '../../js/parts.js';
 import {createChef} from '../../js/chef.js';
 import {createLiving} from '../../js/living.js';
 import {createCrowd} from '../../js/crowd.js';
+import {createTraps} from './traps.js';
 // 냉장고 습격. 녹기 전에 냉장고로 돌아가려는 푸딩이 셰프 몰래 부엌을 건넌다
 const def={id:'fridge',title:tr('냉장고 습격'),bg:'#3d3478',ground:'#5b4b96',rich:true,film:{foc:[26,70],soft:.6,dark:'#e2e6ff',light:'#fff8ee',glow:.75},times:[{at:20,bg:'#2b2f78',sun:'#bcd0ff',k:.95,sky:'#8fb0ff'},{at:40,bg:'#8a5aa0',sun:'#ffd0c4',k:1.2,env:1.1,sky:'#ffc4e4'},{at:60,bg:'#ffc79a',sun:'#fff0cc',k:1.45,env:1.35,sky:'#fff0d6'}],multi:{limit:90,free:true},lives:3,life:['#ffe07a','#e9a92a','45% 45% 20% 20%'],stick:true,endLen:4.4,camSpeed:6,tipLift:.1,
- how:[tr('위로 끌면 달리고, 손을 떼면 멈춰요.'),tr('셰프가 돌아보면 꼼짝 마세요!'),tr('큰 상자 뒤 초록 자리에 숨으면 안 들켜요.')],
+ how:[tr('위로 끌면 달리고, 손을 떼면 멈춰요.'),tr('셰프가 돌아보면 꼼짝 마세요!'),tr('큰 상자 뒤 초록 자리에 숨으면 안 들켜요.'),tr('가시와 레이저에 닿으면 뒤로 튕겨요. 셰프가 볼 때면 들켜요!')],
  ranks:[[0,tr('말랑 푸딩')],[500,tr('우유 푸딩')],[1300,tr('커스터드 푸딩')],[2600,tr('캐러멜 푸딩')],[4500,tr('황금 푸딩')],[7500,tr('냉장고의 주인')]]};
 const LEN=32,HW=3.3;
 export const mount=(root,env)=>createGame(root,env,def,G=>{
@@ -43,15 +44,18 @@ const foilM=K.steel(.32,{color:'#dfe8f2',metalness:.8}),foilG=K.lump(new T.Spher
 function pudding(){const g=group(),b=group(0,0,0,g);b.add(pudT());const f=G.face(b,-.72,.8,.42);f.g.rotation.set(.2,Math.PI,0,'YXZ');const w=add(foilG,foilM,0,.72,0,b);w.scale.set(1,1,1);w.visible=false;
  // 뒤에서 봐도 표정이 보이게 머리 위쪽에 눈을 하나 더 단다
  const e=G.face(b,.72,.8,.42);e.g.rotation.x=-.2;return{g,b,f,e,w,sq:0,sv:0,sh:0,sw:0}}
-const me=pudding(),P={x:0,d:0,v:0,vx:0,best:0,stage:0,stun:0,inv:0,from:0,enter:0,slide:0,melt:1,hid:false};let bonus=0,entered=0;
+const me=pudding(),P={x:0,d:0,v:0,vx:0,best:0,stage:0,stun:0,inv:0,jolt:0,jx:0,safe:0,from:0,enter:0,slide:0,melt:1,hid:false};let bonus=0,entered=0;
 const jelly=(v,dt,sp,ax)=>{v.sv+=(-190*v.sq-7*v.sv)*dt;v.sq=cl(v.sq+v.sv*dt,-.4,.45);v.sw+=((ax||0)*.12-v.sh)*150*dt-v.sw*6*dt;v.sh=cl(v.sh+v.sw*dt,-.35,.35);const w=G.clock*15,h=Math.abs(Math.sin(w))*Math.min(1,sp/4),s=1-v.sq*.45+h*.05;v.b.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));v.b.rotation.set(-Math.min(.2,sp*.035)+v.sq*.12,0,-v.sh+Math.sin(w)*.06*Math.min(1,sp/3));return h*.22};
 // ---- 장애물: 숨는 상자와 쏟은 우유. 칸마다 따로 정한 난수라서 누가 먼저 가도 똑같다
 const boxT=proto(g=>{const c=food('#d9a263',{roughness:.9,bumpMap:M.crumb,bumpScale:.4}),d=food('#c18a4c',{roughness:.9});add(rbox(1.9,2,1.2,.06),c,0,1,0,g);add(rbox(.3,2.02,1.22,.03),food('#efd9a8'),0,1,0,g,false);add(new T.PlaneGeometry(.95,.6),food('#fff',{map:K.label(tr('감자'),'#8a4a1c','#f6e2b8'),roughness:.9}),-.38,1.1,.612,g,false).position.x=-.42;[-1,1].forEach(s=>{const f=add(rbox(.9,.05,1.2,.02),d,s*1.02,2.12,0,g);f.rotation.z=s*.5})});
 const cartT=proto(g=>{const m=prop.milk();m.scale.set(1.35,1,.9);g.add(m)}),puddleM=wet('#fdfbff',.05,1),puddleG=(()=>{const g=new T.CircleGeometry(1.25,40),p=g.attributes.position;for(let i=1;i<p.count;i++){const a=Math.atan2(p.getY(i),p.getX(i)),k=1+Math.sin(a*3)*.12+Math.sin(a*5+1)*.09;p.setXY(i,p.getX(i)*k,p.getY(i)*k*.8)}return g})(),safeM=glow('#58e08a',{transparent:true,opacity:.55,depthWrite:false});
 let obs=[];const clearObs=()=>{obs.forEach(o=>K.free(o.g));obs=[]};
-function layout(k){clearObs();const R=G.fork(1000+k),n=4+Math.min(2,k>>1),x3=[-2.1,0,2.1];for(let i=0;i<n;i++){const d=6.5+i*(LEN-12)/(n-1||1),r=R(),q=Math.floor(R()*3),j=R();if(G.tut&&i!=1)continue;
+function layout(k){clearObs();traps.clear();const R=G.fork(1000+k),n=4+Math.min(2,k>>1),x3=[-2.1,0,2.1];for(let i=0;i<n;i++){const d=6.5+i*(LEN-12)/(n-1||1),r=R(),q=Math.floor(R()*3),j=R();if(G.tut&&i!=1)continue;
   const put=(t,x,dd)=>{const g=group(x,0,-dd,room);if(t=='puddle'){const m=add(puddleG,puddleM,0,.025,0,g,false);m.rotation.x=-Math.PI/2}else{g.add(t=='box'?boxT():cartT());const m=add(new T.RingGeometry(.62,.8,32),safeM,0,.045,1.45,g,false);m.rotation.x=-Math.PI/2;if(L)L.shade(0,.012,.1,1.5,.5,g)}obs.push({t,x,d:dd,g})};
-  put(j<.6?'box':'cart',x3[q],d);if(r<.62&&!G.tut)put('puddle',x3[(q+1+Math.floor(r*20)%2)%3],d+(r-.3)*3)}}
+  put(j<.6?'box':'cart',x3[q],d);if(r<.62&&!G.tut)put('puddle',x3[(q+1+Math.floor(r*20)%2)%3],d+(r-.3)*3)}
+  // 칸이 올라갈수록 가시와 레이저가 늘어난다. 상자 줄과 줄 사이에 놓는다
+  if(!G.tut)traps.lay(k,G.fork(2000+k),obs.filter(o=>o.t!='puddle'))}
+const traps=createTraps(G,K,room,HW);
 const base=()=>P.stage*LEN,loc=()=>P.d-base();
 // ---- 셰프의 눈치. 시간과 공통 난수로만 정한다
 const W={ph:'back',tm:2.4,t:0,n:0,fake:false};let turn=1,notesT=0;
@@ -77,27 +81,29 @@ function sting(msg){V.poof(P.x,.6,-P.d,'#fff1c4',5,.9);P.v=P.vx=0;P.stun=1.25;P.
 function run(dt){P.inv-=dt;P.slide-=dt;
  if(P.enter>0){P.enter-=dt;const k=1-P.enter/.95;P.x+=(FX-P.x)*Math.min(1,dt*7);P.d=base()+LEN-2.2+k*2.6;door.rotation.y=AJAR-ease(cl(k*2.4,0,1))*1.7;if(P.enter<=0)next();return}
  if(P.stun>0){P.stun-=dt;const k=1-cl(P.stun/1.25,0,1),u=ease(cl(k/.75,0,1));P.d=P.from+(P.to-P.from)*u;P.y=Math.sin(u*3.14)*2.4;if(P.stun<=0){P.y=0;P.inv=1;me.sv+=8;sfx.plop()}return}
- P.y=0;const l=loc(),wet1=obs.some(o=>o.t=='puddle'&&Math.hypot(P.x-o.x,(l-o.d)*1.25)<1.3);if(wet1)P.slide=Math.max(P.slide,.25);const slip=P.slide>0||G.items.active('banana'),V=5.3*Math.sqrt(G.D.sp),go=-G.az*V,gx=G.ax*V*.8,acc=slip?3.2:20;
+ P.y=0;const l=loc(),wet1=obs.some(o=>o.t=='puddle'&&Math.hypot(P.x-o.x,(l-o.d)*1.25)<1.3);if(wet1)P.slide=Math.max(P.slide,.25);P.jolt-=dt;const slip=P.slide>0||G.items.active('banana'),V=5.3*Math.sqrt(G.D.sp),go=-G.az*V,gx=G.ax*V*.8,acc=slip?3.2:20;
  P.v+=cl(go-P.v,-acc*dt,(slip?9:20)*dt);P.vx+=cl(gx-P.vx,-acc*dt*1.3,acc*dt*1.3);P.v=Math.max(P.v,-2.6);
+ // 가시나 레이저에 닿으면 깜짝 놀라 뒤로 튕긴다. 셰프가 보고 있으면 움직인 것이라 들킨다
+ if(P.jolt>0){P.v=-7*P.jolt/JOLT-1;P.vx=P.jx*3.4*P.jolt/JOLT}else if(P.inv<=0&&P.safe<=0&&traps.hit(P.x,l)){P.jolt=JOLT;P.safe=JOLT+.9;P.jx=P.x>1.2?-1:P.x<-1.2?1:Math.sin(P.d*7)>0?1:-1;me.sv+=10;sfx.bad();G.stop(.06);G.shake=Math.max(G.shake,.3);G.spray(P.x,.7,-P.d,12,'#ffe07a',5);if(!G.out)G.say(tr('앗 따가워!'))}P.safe-=dt;
  let nd=Math.max(base(),P.d+P.v*dt),nx=cl(P.x+P.vx*dt,-HW+.4,HW-.4);P.hid=false;
  for(const o of obs){if(o.t=='puddle')continue;const a=nd-base()-o.d,b=nx-o.x;if(Math.abs(a)<1.12&&Math.abs(b)<1.5){if(1.12-Math.abs(a)<1.5-Math.abs(b)){nd=base()+o.d+Math.sign(a||-1)*1.12;P.v=0}else{nx=o.x+Math.sign(b||1)*1.5;P.vx=0}}const c=o.d-(nd-base());if(c>.4&&c<2.5&&Math.abs(nx-o.x)<1.05)P.hid=true}
  P.d=nd;P.x=nx;const sp=Math.hypot(P.v,P.vx);
  if(P.d>P.best){if(G.items.active('rage')&&!G.tut)bonus+=(P.d-P.best)*10;P.best=P.d}bill();
  if(looking()&&W.t>.3&&sp>.75&&!P.hid&&P.inv<=0&&!G.items.active('foil')){if(sting(tr('들켰다!')))return}
  if(!MP&&!G.tut){P.melt-=dt*G.D.sp/Math.max(17,34-P.stage*2.2);if(P.melt<=0){P.melt=.6;if(sting(tr('녹아버렸다!')))return}}
- if(loc()>LEN-2.3){P.enter=.95;P.inv=2;P.v=P.vx=0;sfx.power();if(!G.tut){const b=150+Math.min(P.stage,6)*50;bonus+=b;G.say(tr`시원하다! +${b}`)}entered++}}
+ if(loc()>LEN-2.3){P.enter=.95;P.jolt=0;P.inv=2;P.v=P.vx=0;sfx.power();if(!G.tut){const b=150+Math.min(P.stage,6)*50;bonus+=b;G.say(tr`시원하다! +${b}`)}entered++}}
 function next(){P.stage++;P.d=base()+.4;P.x=0;P.best=Math.max(P.best,P.d);P.melt=1;door.rotation.y=AJAR;wipe();if(!G.tut)layout(P.stage);room.position.z=-base();flash=1;G.snap=true;bill()}
-const AJAR=-.2;let flash=0;const white=document.createElement('div');white.style.cssText='position:absolute;inset:0;background:#f2fdff;opacity:0;pointer-events:none';root.querySelector('#cv').after(white);
-function show(dt,sp){const h=jelly(me,dt,sp,P.vx/4);me.g.position.set(P.x,(P.y||0)+h,-P.d);me.g.visible=!G.out&&!(P.inv>0&&P.enter<=0&&P.stun<=0&&Math.sin(G.clock*36)<-.3);const foil=G.items.active('foil');me.w.visible=foil;const m=P.stun>0?1:looking()?1:P.hid?2:0;me.f.mood(m);me.e.mood(m);me.b.rotation.y=P.stun>0?G.clock*14:P.vx*-.09;
+const AJAR=-.2,JOLT=.45;let flash=0;const white=document.createElement('div');white.style.cssText='position:absolute;inset:0;background:#f2fdff;opacity:0;pointer-events:none';root.querySelector('#cv').after(white);
+function show(dt,sp){traps.step(dt);const h=jelly(me,dt,sp,P.vx/4);me.g.position.set(P.x,(P.y||0)+h,-P.d);me.g.visible=!G.out&&!(P.inv>0&&P.enter<=0&&P.stun<=0&&Math.sin(G.clock*36)<-.3);const foil=G.items.active('foil');me.w.visible=foil;const m=P.stun>0?1:looking()?1:P.hid?2:0;me.f.mood(m);me.e.mood(m);me.b.rotation.y=P.stun>0?G.clock*14:P.vx*-.09;
  if(flash>0){flash-=dt*2;white.style.opacity=cl(flash,0,1)}else if(white.style.opacity!='0')white.style.opacity=0;{const o=Math.max(0,-door.rotation.y);rays.forEach((m,i)=>{m.scale.x=1+o*1.3;m.material.opacity=m.userData.o*(1+o*.7)*(G.calm?1:.93+.07*Math.sin(G.clock*2+i*2))});cold.intensity=(L?26:8)*(1+o)}if(chillL)chillL.material.opacity=Math.max(0,-door.rotation.y)*.22;
  if(!MP&&!G.tut)G.extra(`<div class="air" role="img" aria-label="${tr('녹기까지 남은 시간')}"><i style="width:${Math.round(P.melt*50)*2}%"${P.melt<.3?' class="low"':''}></i></div>`);else G.extra('')}
 G.ghosts(p=>{const m=pudding(),b={d:0,x:0};return{g:m.g,top:2.1,v0:[0,.4,0,0],draw(v,dt){const sp=Math.hypot(v[1]-b.d,v[0]-b.x)/Math.max(dt,.005);if(sp<20){b.s=(b.s||0)+(sp-(b.s||0))*.2}b.d=v[1];b.x=v[0];const h=jelly(m,dt,b.s||0,0);m.g.position.set(v[0],(v[2]||0)+h,-v[1]);m.b.rotation.y=v[2]>.1?G.clock*14:0;m.w.visible=v[3]>.5;m.f.mood(0);m.e.mood(v[2]>.1?1:0)}}},.8);
 // 엔딩: 냉장고 선반 위에서 시원하게
 const din=group(0,0,0);{const gl=wet('#dff6fb',.1,1);add(rbox(11,.3,5,.1),gl,0,-.15,0,din);add(new T.PlaneGeometry(24,16),glow('#c9f0f7'),0,5,-2.8,din,false);add(rbox(11,.3,5,.1),gl,0,5.2,-.6,din);[['milk',-3.4,-.6,1.15],['fruit',3.3,-.5,1]].forEach(([k,x,z,s])=>{const p=prop[k]();p.position.set(x,0,z);p.scale.setScalar(s);din.add(p)});for(let i=0;i<2;i++){const m=pudding();m.g.position.set(i?1.5:-1.6,0,-.9);m.g.scale.setScalar(.85);m.f.mood(2);m.e.mood(2);din.add(m.g)}}
-return{hero:()=>[P.x,.7,-P.d,0,3.6],time:()=>P.stage*20,far:()=>Math.max(G.t/110,P.stage/7),P,W,see,get obs(){return obs},
+return{hero:()=>[P.x,.7,-P.d,0,3.6],time:()=>P.stage*20,far:()=>Math.max(G.t/80,P.stage/5),P,W,see,traps,get obs(){return obs},
  net:()=>[P.x,P.d,P.y||0,G.items.active('foil')?1:0],
  items:{foil:{spawn:()=>put('foil'),start(){},end(){P.inv=Math.max(P.inv,.5)}},berry:{spawn:()=>put('berry')},rage:{start(){},end(){}},banana:{spawn:()=>put('banana'),start(){G.spray(P.x,.3,-P.d,14,'#ffdc3a',4)}}},
- reset(){wipe();Object.assign(P,{x:0,y:0,d:0,v:0,vx:0,best:0,stage:0,stun:0,inv:0,enter:0,slide:0,melt:1,hid:false});if(MP)P.x=(MP.roster.findIndex(p=>p.slot==MP.slot)+.5)/MP.roster.length*5-2.5;Object.assign(W,{ph:'back',tm:2.4,t:0,n:0,fake:false});turn=1;bonus=entered=flash=0;me.f.mine=me.e.mine=true;room.position.z=0;room.visible=me.g.visible=true;din.visible=false;door.rotation.y=AJAR;me.g.scale.setScalar(1);me.b.rotation.set(0,0,0);layout(0);show(.01,0);glare.material.opacity=0},
+ reset(){wipe();Object.assign(P,{x:0,y:0,d:0,v:0,vx:0,best:0,stage:0,stun:0,inv:0,jolt:0,safe:0,enter:0,slide:0,melt:1,hid:false});if(MP)P.x=(MP.roster.findIndex(p=>p.slot==MP.slot)+.5)/MP.roster.length*5-2.5;Object.assign(W,{ph:'back',tm:2.4,t:0,n:0,fake:false});turn=1;bonus=entered=flash=0;me.f.mine=me.e.mine=true;room.position.z=0;room.visible=me.g.visible=true;din.visible=false;door.rotation.y=AJAR;me.g.scale.setScalar(1);me.b.rotation.set(0,0,0);layout(0);show(.01,0);glare.material.opacity=0},
  idle(dt){W.tm=9;watch(dt);me.g.position.y=0;if(G.clock%2.2<dt)me.sv+=7;jelly(me,dt,0,Math.sin(G.clock*2));me.f.mood(0);me.e.mood(0);G.extra('')},
  pose(){watch(.016);show(.016,0)},
  status:()=>entered?tr`냉장고 ${entered}번 도착`:tr('냉장고까지 몰래!'),
@@ -106,7 +112,7 @@ return{hero:()=>[P.x,.7,-P.d,0,3.6],time:()=>P.stage*20,far:()=>Math.max(G.t/110
  ending(t,dt){din.visible=true;const d=ease(seg(t,.3,1));me.g.position.set(0,(1-d)*6,.7);if(d>=1&&!this.w){this.w=1;me.sv+=11;sfx.plop()}if(t<.3)this.w=0;jelly(me,dt,0,0);me.b.rotation.y=0;me.f.mood(d>=1?2:1);me.e.mood(d>=1?2:1);me.g.scale.setScalar(1.25);if(t>2&&this.w==1){this.w=2;sfx.win();G.say(tr('아이 시원해!'))}},
  camera(m){const w=G.wide,z=-P.d;if(m=='end'||m=='over'){const k=Math.min(w,1.65);return[0,1.2+2.2*k,1.5+5.6*k,0,1.1,0]}if(m=='menu')return[0,3.4*w,7.4*w,0,2.2,-4];return[P.x*.5,1.8+4.2*w,z+6.9*w,P.x*.4,2.7,z-7]},focus:()=>G.mode=='end'||G.mode=='over'?0:-P.d-2,
  stat:()=>tr`냉장고 ${entered}번 도착`,
- bot(){const l=loc(),o=obs.filter(o=>o.t!='puddle'&&o.d-l>-1&&o.d-l<4).find(o=>Math.abs(o.x-P.x)<1.6),x=o?G.tut?cl(o.x-P.x,-1,1):o.x>=0?-1:1:0;return W.ph=='back'?{x,z:-1}:{x:0,z:0}},
+ bot(){const l=loc(),o=obs.filter(o=>o.t!='puddle'&&o.d-l>-1&&o.d-l<4).find(o=>Math.abs(o.x-P.x)<1.6),x=o?G.tut?cl(o.x-P.x,-1,1):o.x>=0?-1:1:0;const wait=W.ph=='back'&&traps.wait(P.x,l);return W.ph!='back'?{x:0,z:0}:{x,z:wait?0:-1}},
  tut:[{text:tr('화면을 위로 끌어서(또는 위쪽 방향키) 달려 보세요.'),hand:'drag',begin(){this.d=P.d},done(){return P.d-this.d>3}},
   {text:tr('셰프가 돌아보면 멈춰야 해요. 손을 떼고 기다리세요!'),hand:'',brief:2.2,begin(){this.t=0;W.ph='warn';W.t=0;W.fake=false;W.tm=99;this.s=0},done(dt){this.t+=dt;if(this.t>2.4&&!this.s){this.s=1;see();W.tm=99}if(G.failed){W.ph='back';return'retry'}if(this.t>4.4){W.ph='back';W.tm=99;return true}return false}},
   {text:tr('상자 뒤 초록 자리에 숨으면 셰프가 봐도 안 들켜요. 가 보세요!'),hand:'drag',begin(){W.ph='back';W.tm=99;P.inv=0},done(){return P.hid}}]};

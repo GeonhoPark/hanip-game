@@ -2,7 +2,7 @@
 import * as T from '../vendor/three.module.min.js';
 // foc: 흐려지기 시작하는 거리와 다 흐려지는 거리. soft: 먼 곳이 흐려지는 정도. dark, light: 어두운 곳과 밝은 곳에 입히는 색. glow: 번지는 정도. edge: 가장자리가 어두운 정도
 const MOST=17e5;
-export function createFilm(R,{foc=[70,260],soft=.8,dark='#fff',light='#fff',sat=1.08,glow=.55,edge=.42}={}){
+export function createFilm(R,{foc=[70,260],soft=.8,dark='#fff',light='#fff',sat=1.08,glow=.55,edge=.42,most=MOST}={}){
   if(!R.extensions.has('EXT_color_buffer_float')&&!R.extensions.has('EXT_color_buffer_half_float'))return null;
   const rt=(o)=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,...o}),main=rt({samples:4,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)}),A=rt({depthBuffer:false}),B=rt({depthBuffer:false}),C=rt({depthBuffer:false}),D=rt({depthBuffer:false});
   const cam=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2)),S=new T.Scene();quad.frustumCulled=false;S.add(quad);
@@ -31,7 +31,7 @@ export function createFilm(R,{foc=[70,260],soft=.8,dark='#fff',light='#fff',sat=
    }`);last.toneMapped=true;
   let w=0,h=0;const v2=new T.Vector2(),U=last.uniforms,pass=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(S,cam)};
   // rush: 빠를 때 가장자리가 빨려 드는 정도. haze: 뜨거운 곳의 아지랑이. wave: 비친 모습이 일렁이는 정도
-  return{on:true,rush:0,haze:0,wave:0,focus(a,b){U.foc.value.set(a,b)},render(scene,camera){R.getDrawingBufferSize(v2);if(v2.x!=w||v2.y!=h){w=v2.x;h=v2.y;/* 화소가 아주 촘촘한 화면은 조금 작게 그려서 키운다. 눈으로는 구별되지 않고 훨씬 가볍다 */const c=Math.min(1,Math.sqrt(MOST/(w*h)));main.setSize(Math.round(w*c),Math.round(h*c));for(const[r,k]of[[A,3],[B,3],[C,8],[D,8]])r.setSize(Math.ceil(w/k),Math.ceil(h/k))}
+  return{on:true,rush:0,haze:0,wave:0,focus(a,b){U.foc.value.set(a,b)},render(scene,camera){R.getDrawingBufferSize(v2);if(v2.x!=w||v2.y!=h){w=v2.x;h=v2.y;/* 화소가 아주 촘촘한 화면은 조금 작게 그려서 키운다. 눈으로는 구별되지 않고 훨씬 가볍다 */const c=Math.min(1,Math.sqrt(most/(w*h)));main.setSize(Math.round(w*c),Math.round(h*c));for(const[r,k]of[[A,3],[B,3],[C,8],[D,8]])r.setSize(Math.ceil(w/k),Math.ceil(h/k))}
     const auto=R.shadowMap.autoUpdate;R.setRenderTarget(main);R.render(scene,camera);R.shadowMap.autoUpdate=false;
     down.uniforms.t.value=main.texture;down.uniforms.px.value.set(1/main.width,1/main.height);down.uniforms.k.value=0;pass(down,A);
     const bl=(a,b,n)=>{for(let i=0;i<n;i++){blur.uniforms.t.value=a.texture;blur.uniforms.d.value.set((1+i)/a.width,0);pass(blur,b);blur.uniforms.t.value=b.texture;blur.uniforms.d.value.set(0,(1+i)/a.height);pass(blur,a)}};

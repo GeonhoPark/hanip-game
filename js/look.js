@@ -62,6 +62,8 @@ export const PLACES={room:ROOM,
  bento:{low:['#ffe0b0',.7],high:['#fff6e4',.78],floor:['#d9a066',.45],L:[[9,11,'#fff3cc',11,-10,9,-4],[3,12,'#ffe2c0',5,11,5,7],[14,5,'#ffffff',3,0,14,-3]],env:.42,sun:['#fff0d0',3.4],hemi:'#fff0dc'},
  sushi:{low:['#8a5a3c',.7],high:['#ffe6c0',.6],floor:['#a5673c',.45],L:[[6,6,'#ffd9a0',10,-9,9,6],[4,8,'#bfe0ff',6,11,6,-5],[14,5,'#fff2dc',3.4,0,14,-2]],env:.44,sun:['#ffedd0',3.2],hemi:'#ffe9d0'},
  fruit:{low:['#ffd0dc',.7],high:['#f0fbff',.8],floor:['#e8a890',.45],L:[[9,11,'#fffbe6',11,-10,9,6],[3,12,'#d8f4ff',6,11,5,7],[14,5,'#ffffff',3.2,0,14,-3]],env:.46,sun:['#fff4dc',3.4],hemi:'#fff0f4'},
+ // 구름 위의 맑은 하늘
+ bung:{low:['#d8f0ff',.8],high:['#6fb8f2',.8],floor:['#a8d890',.5],L:[[7,7,'#fff2d2',14,-8,13,8],[4,10,'#e6f6ff',6,11,5,7]],env:.46,sun:['#fff1d2',3.3],hemi:'#dff3ff'},
  // 해 질 녘 야시장
  tok:{low:['#ff9a78',.55],high:['#5a4aa0',.6],floor:['#a8605a',.45],L:[[5,5,'#ffcf7a',10,-9,8,7],[5,5,'#ff9a5a',9,10,7,6],[14,5,'#ffe9ff',3,0,14,-3]],env:.4,sun:['#ffeacc',3.4],hemi:'#ffd6ea'}};
 Object.assign(PLACES,{lobby:PLACES.out,farm:PLACES.out,kart:PLACES.out});

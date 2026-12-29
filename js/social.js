@@ -25,5 +25,5 @@ const PALS=['tofu','egg','kimbap','pancake','tteok','shrimp','mandu','fridge'];
 export const faceOf=uid=>{if(!uid)return'tofu';let n=7;for(const c of String(uid))n=(n*31+c.charCodeAt(0))>>>0;return PALS[n%PALS.length]};
 export const faceArt=uid=>`art/f_${faceOf(uid)}.webp`;
 // 대표 캐릭터를 정한 사람은 그 모습(스킨 이름)으로, 아니면 번호로 고른 얼굴로 보인다
-const TINT={tofu:'#ffd0c4',egg:'#ffdf8f',kimbap:'#cdeec4',pancake:'#ffc9d8',tteok:'#ffd2a8',shrimp:'#c3cdff',mandu:'#ffc2ad',fridge:'#d9ccff',chef:'#cfe6ff',pang:'#ffe08a',tok:'#cdeec4',bento:'#ffd2a8',sushi:'#c3e0ff',fruit:'#ffc9d8',kart:'#cfe6ff'};
+const TINT={tofu:'#ffd0c4',egg:'#ffdf8f',kimbap:'#cdeec4',pancake:'#ffc9d8',tteok:'#ffd2a8',shrimp:'#c3cdff',mandu:'#ffc2ad',fridge:'#d9ccff',chef:'#cfe6ff',pang:'#ffe08a',tok:'#cdeec4',bento:'#ffd2a8',sushi:'#c3e0ff',fruit:'#ffc9d8',bung:'#bfe2ff',kart:'#cfe6ff'};
 export const faceTint=(uid,face='')=>TINT[(face||faceOf(uid)).split('_')[0]];

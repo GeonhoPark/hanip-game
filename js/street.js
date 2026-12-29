@@ -4,7 +4,7 @@ import * as T from '../vendor/three.module.min.js';
 import {createCrowd} from './crowd.js';
 import {artOf} from './skins.js';
 // 게임마다 다른 색 [진한 색, 밝은 색]. 무대, 깃발, 메뉴판에 함께 쓴다
-const HUE={tofu:['#e8503a','#ffe3c4'],egg:['#ffb21f','#fff3c0'],kimbap:['#3f9b5a','#ffe27a'],pancake:['#f0935a','#ffe0ea'],tteok:['#e4472f','#ffd0b0'],shrimp:['#f08a2c','#ffe9b0'],mandu:['#c98a4a','#fff0d2'],fridge:['#38b8a6','#d8fbf2'],chef:['#d9402a','#fff0dc'],pang:['#f2609a','#ffe27a'],tok:['#8a5bd0','#ffd24a'],bento:['#f07a2c','#ffe9b0'],sushi:['#2a6fb8','#fff0dc'],fruit:['#ff6f91','#d9f5b0'],kart:['#3f7df0','#ffd23f']},WALK=['mandu','shrimp','fridge','egg'],PEEK=['tteok','egg','kimbap','tofu','pancake'];
+const HUE={tofu:['#e8503a','#ffe3c4'],egg:['#ffb21f','#fff3c0'],kimbap:['#3f9b5a','#ffe27a'],pancake:['#f0935a','#ffe0ea'],tteok:['#e4472f','#ffd0b0'],shrimp:['#f08a2c','#ffe9b0'],mandu:['#c98a4a','#fff0d2'],fridge:['#38b8a6','#d8fbf2'],chef:['#d9402a','#fff0dc'],pang:['#f2609a','#ffe27a'],tok:['#8a5bd0','#ffd24a'],bento:['#f07a2c','#ffe9b0'],sushi:['#2a6fb8','#fff0dc'],fruit:['#ff6f91','#d9f5b0'],bung:['#3f8fdc','#ffe08a'],kart:['#3f7df0','#ffd23f']},WALK=['mandu','shrimp','fridge','egg'],PEEK=['tteok','egg','kimbap','tofu','pancake'];
 export const hue=id=>HUE[id]||HUE.tofu;
 export function createStreet(S,{H,m,GAP,still}){
   const {cy,sp,box,wood,woodD}=H,G={S,get calm(){return still()}},rnd=i=>Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1,mesh=(g,mt,x,y,z,p,cast=true)=>{const o=new T.Mesh(g,typeof mt=='string'?m(mt):mt);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=cast;p.add(o);return o};
