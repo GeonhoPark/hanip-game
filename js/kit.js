@@ -47,7 +47,11 @@ const mat=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.7,...o}),glow=(c
 const add=(geo,m,x=0,y=0,z=0,p=S,cast=true)=>{const o=new T.Mesh(geo,typeof m=='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o};
 const group=(x=0,y=0,z=0,p=S)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
 const box=(w,h,d)=>new T.BoxGeometry(w,h,d),cyl=(a,b,h,n=28)=>new T.CylinderGeometry(a,b,h,n),sph=(r,n=24)=>new T.SphereGeometry(r,n,Math.ceil(n*.66));
-const tex=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;t.redraw=q=>{q(g);t.needsUpdate=true};return t};
+const tex=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),words=[],F=document.fonts,late=()=>words.filter(w=>!F.check(...w));let own=true;
+  // 간판에 쓴 글자의 글꼴이 아직 안 내려왔으면 내려온 뒤에 한 번 더 그린다. 글꼴은 글자 묶음마다 따로 내려온다
+  g.fillText=function(s,...a){words.push([g.font,String(s)]);return CanvasRenderingContext2D.prototype.fillText.call(g,s,...a)};g.save();f(g);g.restore();delete g.fillText;
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;t.redraw=q=>{own=false;q(g);t.needsUpdate=true};
+  if(words.length&&F&&late().length)Promise.all(late().map(w=>F.load(...w))).then(()=>{if(!own)return;g.save();g.clearRect(0,0,w,h);f(g);g.restore();t.needsUpdate=true},()=>{});return t};
 const tiles=(a,b,gap,rx,ry)=>tex(256,256,g=>{g.fillStyle=gap;g.fillRect(0,0,256,256);for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?a:b;g.fillRect(x*128+4,y*128+4,120,120);g.fillStyle='#ffffff2e';g.fillRect(x*128+12,y*128+12,104,9)}},rx,ry);
 function rbox(w,h,d,r){r=Math.min(r,w/2.01,h/2.01,d/2.01);const g=new T.BoxGeometry(1,1,1,7,7,7),p=g.attributes.position,n=g.attributes.normal,H=[w/2,h/2,d/2];
  for(let i=0;i<p.count;i++){const a=[p.getX(i),p.getY(i),p.getZ(i)],v=[],e=[];for(let k=0;k<3;k++){const j=Math.round((a[k]+.5)*7),c=H[k]-r,q=j<4?-H[k]+r*j/3:H[k]-r*(7-j)/3;v[k]=cl(q,-c,c);e[k]=q-v[k]}

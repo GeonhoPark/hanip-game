@@ -5,7 +5,7 @@ import {createParts} from '../../js/parts.js';
 import {createBoard,FOODS,LAST,HIGH,wide} from './board.js';
 import {createStage,COLOR,HAND,SHOW} from './stage.js';
 // 만든 음식의 점수
-const PTS=[0,4,8,14,24,40,64,100,150,260],BOOM=600,WAIT=.42,LIMIT=1.7;
+const PTS=[0,3,6,11,18,30,50,78,116,200],BOOM=460,WAIT=.42,LIMIT=1.7;
 export const mount=(root,env)=>createGame(root,env,{id:'fruit',title:tr('한입 뭉치기'),bg:'#ffd3dc',ground:'#e8b28c',rich:true,endLen:3.6,camSpeed:7,
  how:[tr('손가락을 움직여 자리를 잡고 떼면 음식이 떨어져요.'),tr('같은 음식 둘이 닿으면 더 큰 음식으로 변해요.'),tr('끝까지 뭉치면 특대 도시락이 나와요!'),tr('음식이 선 위로 넘치면 끝나요.')],
  ranks:[[0,tr('콩 한 알')],[700,tr('반찬 한 접시')],[2000,tr('푸짐한 한 상')],[4000,tr('잔칫상')],[7000,tr('특대 도시락 장인')],[11000,tr('뭉치기의 달인')]]},G=>{
