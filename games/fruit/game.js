@@ -1,4 +1,4 @@
-// 한입 과일: 유리잔에 과일을 떨어뜨려 같은 것끼리 합친다. 움직임은 board.js, 가게와 과일 모형은 stage.js에 있다
+// 한입 과일: 네모난 통에 과일을 떨어뜨려 같은 것끼리 합친다. 움직임은 board.js, 가게와 과일 모형은 stage.js에 있다
 import {tr,SIGN} from '../../js/lang.js';
 import {createGame,T,cl,ease,seg} from '../../js/kit.js';
 import {createParts} from '../../js/parts.js';
@@ -26,7 +26,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'fruit',title:tr('한입 
    else{const first=n>big;if(first)big=n;const name=FRUITS[n].name;if(G.mode=='play')note(e.x,e.y+r*.6,'+'+pts,first&&n>3?name+'!':ch>1?tr`콤보 ${ch}`:'');if(first&&n>3){stage.cheer(2);sfx.good();if(n==LAST){sfx.win();G.say(tr('특별한 과일 빙수 완성!'))}}else if(ch>2)stage.cheer(1)}
    // 한 번에 세 번 이어 합치면 별사탕
    if(ch==3&&!G.tut&&next!='star'){next='star';sfx.power();note(0,HIGH-.6,tr('별사탕!'),'')}}
-  if(!G.tut&&B.over>LIMIT){over=1e-3;aim=false;sfx.warn();if(G.mode=='play')G.say(tr('유리잔이 넘쳤어요!'))}}
+  if(!G.tut&&B.over>LIMIT){over=1e-3;aim=false;sfx.warn();if(G.mode=='play')G.say(tr('과일이 넘쳤어요!'))}}
  function draw(dt){const t=G.clock,play=G.mode=='play',danger=over?1:cl((B.top-(HIGH-1.3))/1.1,0,1);
   if(!hero.length){for(const b of B.list){const near=danger>.5&&b.y+b.r>HIGH-.5,u=b.born?cl(b.age/.26,0,1):1,pop=b.born&&!calm?1+Math.sin(u*3.14)*.16-(1-u)*.28:1,v=calm?0:cl((b.y-b.py)*2.2,-.12,.12);stage.put(b.k,b.x+(over&&!calm?Math.sin(t*50+b.id)*.03:0),b.y,0,b.r*pop,b.a,over||near?2:b.born&&b.age<.9?1:0,1-Math.abs(v)*.5,1+Math.abs(v))}
    if(load!=null&&!over){const k=load,s=ease(shown);stage.put(k,x,HAND+(1-s)*.7,.05,R(k)*(.5+.5*s),0,aim?1:0)}

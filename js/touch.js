@@ -25,6 +25,10 @@ const KIND={
  gloss:`float a=tn(p*5.),k=tn(p*52.);return vec4(a*.35+k*.1,.98+.05*(a-.4),.09*k,0.);`,
  // 채소와 과일
  leaf:`float a=tn(p*7.),k=tn(p*30.);return vec4(a+k*.35,.86+.26*a,.12*k,0.);`,
+ // 귤과 레몬 껍질: 촘촘한 기름구멍
+ peel:`float c=tc(p*11.),h=1.-smoothstep(.12,.5,c),a=tn(p*2.5);return vec4(a*.5-h*1.15,.97+.06*(a-.5)-.07*h,.08*h,0.);`,
+ // 코코넛 겉: 거친 올
+ husk:`float f=tn(p*vec3(9.,9.,34.)),k=tn(p*vec3(26.,8.,26.));return vec4(f*1.6+k*1.2,.72+.34*f+.22*k,.1,0.);`,
  // 사람 살: 잔 숨구멍과 얼룩얼룩한 핏기
  skin:`float a=tn(p*2.2),b=tn(p*6.),k=tn(p*38.);return vec4(b*.3+k*.22,.975+.05*(b-.5),.13*k,.075*(a-.35));`,
  // 옷감: 느슨한 주름과 올

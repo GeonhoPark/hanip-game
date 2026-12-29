@@ -1,8 +1,8 @@
-// 한입 과일의 판 규칙과 움직임. 화면은 모른다. 유리그릇 안에서 동그란 과일들이 굴러 쌓이고, 같은 과일 둘이 닿으면 하나 더 큰 과일이 된다
+// 한입 과일의 판 규칙과 움직임. 화면은 모른다. 네모난 유리 통 안에서 동그란 과일들이 굴러 쌓이고, 같은 과일 둘이 닿으면 하나 더 큰 과일이 된다
 import {tr} from '../../js/lang.js';
 // 작은 것부터. 마지막은 과일을 모두 모은 특별한 디저트다. r: 반지름
 export const FRUITS=[['berry',tr('블루베리'),.3],['cherry',tr('앵두'),.41],['straw',tr('딸기'),.54],['tange',tr('귤'),.69],['kiwi',tr('키위'),.85],['lemon',tr('레몬'),1.0],['peach',tr('복숭아'),1.18],['apple',tr('사과'),1.38],['coco',tr('코코넛'),1.6],['melon',tr('멜론'),1.86],['bingsu',tr('과일 빙수'),2.12]].map(([id,name,r])=>({id,name,r}));
-export const LAST=FRUITS.length-1,HIGH=8.1,FLOOR=2.95,LIP=3.72;// 넘치는 선의 높이, 바닥의 반 너비, 선 높이에서의 반 너비
+export const LAST=FRUITS.length-1,HIGH=8.1,FLOOR=3.35,LIP=FLOOR;// 넘치는 선의 높이, 바닥의 반 너비, 선 높이에서의 반 너비. 둘이 같으면 반듯한 네모 통이다
 const TILT=(LIP-FLOOR)/HIGH,NL=Math.hypot(1,TILT),NX=1/NL,NY=TILT/NL,G=-34,H=1/120,ITER=8;
 // 높이 y에서 그릇 안쪽의 반 너비
 export const wide=y=>FLOOR+TILT*y;
