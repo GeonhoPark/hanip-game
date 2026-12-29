@@ -1,5 +1,6 @@
 // 한입 카트의 길. 맵마다 점을 이은 곡선 하나로 길의 모양, 지도, 상대의 운전, 부딪히는 자리를 모두 정한다. 화면은 모른다(tests/kart.mjs)
 import {CatmullRomCurve3,CubicBezierCurve3,Vector3} from '../../vendor/three.module.min.js';
+import {ROADS} from './roads.js';
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // long: 한 바퀴 길이(m)에 맞춰 넓힌다, soft: 굽이를 둥글게 하는 정도(길이 넓으면 굽이도 커야 한다), half: 길 반너비, edge: 울타리까지, start: 출발선 둘레의 자리, grip: 바퀴가 길을 붙잡는 힘(작을수록 미끄러진다. 없으면 안 미끄러짐), slick: 더 미끄러운 구간 [시작, 끝], pads: 빨라지는 판, gifts: 꾸러미 줄, rollers: 길을 가로질러 구르는 것 [자리, 빠르기]
 // cuts: 지름길 [들어가는 곳, 나오는 곳, 들어가는 쪽(1이 오른쪽), 나오는 쪽, 반너비, 휘는 정도], jumps: 점프대 [자리, 날아가는 길이, 높이], warps: 빨려 들어가는 굴 [시작, 끝]. 첫 굴부터 둘째 굴까지는 다른 세상이다
@@ -19,11 +20,11 @@ export const MAP={
  sea:{long:1720,soft:6,half:12.5,edge:16,start:[-30,187],pads:[[.06,-3],[.2,2],[.43,0],[.62,-2],[.84,3],[.95,0]],gifts:[.09,.23,.4,.5,.6,.73,.9],rollers:[[.45,1],[.46,1.2],[.66,1.1],[.67,.9]],cuts:[[.46,.585,1,1,5.5,.35]],jumps:[[.13,34,5],[.87,34,5]],warps:[[.255,.295],[.755,.79]],
   pts:[[-70,14,185],[10,14,190],[95,14,185],[170,14,165],[210,13,105],[185,11,45],[125,9,30],[80,4,-5],[110,-2,-55],[175,-7,-75],[205,-12,-130],[155,-16,-180],[85,-17,-165],[40,-18,-115],[-10,-18,-75],[-55,-18,-115],[-100,-16,-170],[-170,-12,-165],[-205,-8,-110],[-175,-3,-60],[-115,1,-45],[-75,5,0],[-100,9,50],[-165,12,60],[-205,14,110],[-170,14,165]]}};
 export const CUT=1000,RAMP=9,LIP=1.5;
-const loop=l=>{const c=new CatmullRomCurve3(l,true,'centripetal');c.arcLengthDivisions=800;return c};
+const loop=(l,n=800)=>{const c=new CatmullRomCurve3(l,true,'centripetal');c.arcLengthDivisions=n;return c};
 // 모서리를 둥글게: 둘레 점들의 평균으로 옮긴다
 const soften=(c,w)=>{let l=c.getSpacedPoints(480).slice(0,480);for(let t=0;t<2;t++)l=l.map((_,i)=>{const v=new Vector3();for(let j=-w;j<=w;j++)v.add(l[(i+j+480)%480]);return v.divideScalar(w*2+1)});return loop(l.filter((_,i)=>i%6==0))};
 // 길 하나를 만든다. M.soft가 0이면 점을 그대로 잇는다(roads.js의 길은 이미 둥글다)
-export function create(id,M=MAP[id],lv='easy'){let curve=loop(M.pts.map(p=>new Vector3(...p)));if(M.soft)curve=soften(curve,M.soft);{const k=M.long/curve.getLength();curve=loop(curve.points.map(p=>new Vector3(p.x*k,p.y,p.z*k)))}
+export function create(id,M=MAP[id],lv='easy'){const fine=M.soft?800:4000;let curve=loop(M.pts.map(p=>new Vector3(...p)),fine);if(M.soft)curve=soften(curve,M.soft);{const k=M.long/curve.getLength();curve=loop(curve.points.map(p=>new Vector3(p.x*k,p.y,p.z*k)),fine)}
   // 한 칸이 1m쯤. 0번이 출발선이다
   const N=Math.round(curve.getLength()),[sx,sz]=M.start,raw=curve.getSpacedPoints(N).slice(0,N),far=p=>Math.hypot(p.x-sx,p.z-sz),off=raw.reduce((b,p,i)=>far(p)<far(raw[b])?i:b,0);
   const P=raw.map((_,i)=>raw[(i+off)%N]),mod=i=>(i%N+N)%N,at=i=>P[mod(i)];
@@ -48,13 +49,18 @@ export function create(id,M=MAP[id],lv='easy'){let curve=loop(M.pts.map(p=>new V
   // ---- 점프대: RAMP칸을 올라가 길이 끊긴 곳을 날아서 건넌다. 높이는 자리만으로 정해져서 누가 봐도 같다
   const JUMPS=(M.jumps||[]).map(([u,len,h])=>({i:cell(u),len,h})),lift=(p,d=0)=>{if(d>CUT/2)return 0;for(const j of JUMPS){const q=p-j.i-Math.round((p-j.i)/N)*N;if(q>-RAMP&&q<=0)return LIP*(q+RAMP)/RAMP;if(q>0&&q<j.len){const u=q/j.len;return LIP*(1-u)+j.h*4*u*(1-u)}}return 0},gap=i=>JUMPS.some(j=>{const q=mod(i-j.i);return q>=0&&q<j.len-3});
   const WARPS=(M.warps||[]).map(l=>l.map(cell)),k=M.half/7.4,slick=(M.slick||[]).map(s=>s.map(cell));
-  return{id,CUTS,open,JUMPS,lift,gap,WARPS,warp:i=>WARPS.some(([a,b])=>mod(i)>=a&&mod(i)<=b),other:i=>WARPS.length>1&&mod(i)>(WARPS[0][0]+WARPS[0][1])/2&&mod(i)<(WARPS[1][0]+WARPS[1][1])/2,HALF:M.half,EDGE:M.edge,N,P,mod,at,dir,spot,locate,grip:M.grip||0,slick,
+  // 쉬움 길의 자리(u)가 이 길의 어디인지(칸). 문처럼 길을 가로지르는 것(long칸 길이)이 다른 길, 지름길, 점프대, 굴과 부딪히지 않는 가장 가까운 곳으로 옮긴다
+  const mark=(u,long=0)=>{if(!M.mark)return cell(u);const n=M.mark.findIndex(q=>q[0]>u),a=M.mark[n-1],b=M.mark[n],i0=cell(a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0])),poor=i=>{let bad=gap(i-14)||gap(i)||gap(i+14)||WARPS.some(([a,b])=>mod(i)>a-16&&mod(i)<b+16)?60:0;for(let j=-5;j<=5;j+=5)if(open[0].has(mod(i+j))||open[1].has(mod(i+j)))bad+=40;for(const s of[-1,1]){const q=side(i,s*(M.edge+6));for(let j=0;j<N;j+=3){const m=Math.abs(mod(i-j+N/2)-N/2);if(m<45)continue;const p=P[j],d=Math.hypot(p.x-q.x,p.z-q.z);if(d<M.edge+4)bad+=1}for(const c of CUTS)for(let j=0;j<=c.L;j+=4)if(Math.hypot(c.P[j].x-q.x,c.P[j].z-q.z)<c.half+4)bad+=1}return bad};
+    let best=i0,m=1e9;for(let d=0;d<=110&&m>0;d+=5)for(const s of[1,-1]){const i=mod(i0+d*s);let v=0;for(let k=0;k<=long;k+=12)v+=poor(i+k);if(v<m){m=v;best=i}}return best};
+  return{id,lv,mark,cuts:M.cuts||[],CUTS,open,JUMPS,lift,gap,WARPS,warp:i=>WARPS.some(([a,b])=>mod(i)>=a&&mod(i)<=b),other:i=>WARPS.length>1&&mod(i)>(WARPS[0][0]+WARPS[0][1])/2&&mod(i)<(WARPS[1][0]+WARPS[1][1])/2,HALF:M.half,EDGE:M.edge,N,P,mod,at,dir,spot,locate,grip:M.grip||0,slick,
     // 빨라지는 판과 아이템 꾸러미 [칸, 옆자리]
     PADS:[...M.pads.map(([u,d])=>({i:cell(u),d:d*k*.8,w:M.half/2})),...CUTS.filter(w=>w.b-w.a-w.L<75).map(w=>({i:Math.round((w.a+w.b)/2),d:w.base,w:w.half*.6}))],GIFTS:M.gifts.flatMap(u=>[-5.6,-3.4,-1.15,1.15,3.4,5.6].map(d=>({i:cell(u),d:d*k}))),
     ROLL:(M.rollers||[]).map(([u,v],n)=>({i:cell(u),v,n})),
     icy:i=>slick.some(([a,b])=>mod(i)>=a&&mod(i)<=b)}}
 export const IDS=Object.keys(MAP),made={};
-export const track=id=>made[id]||=create(MAP[id]?id:'picnic');
+// lv: 난이도(easy, normal, hard). 난이도가 오를수록 길이 길고 복잡하다. 보통과 어려움의 길은 roads.js에 있다
+export const LEVELS=['easy','normal','hard'];
+export const track=(id,lv='easy')=>{if(!MAP[id])id='picnic';const M=ROADS[id]?.[lv];if(!M)lv='easy';return made[id+lv]||=create(id,M||MAP[id],lv)};
 // 구르는 것이 지금 있는 옆자리와 빠르기. 시각만으로 정해진다
 export const roll=(t,r,time)=>{const w=t.EDGE-2.6;return{d:Math.sin(time*r.v*.62+r.n*2.1)*w,v:Math.cos(time*r.v*.62+r.n*2.1)*w*r.v*.62}};
 // 등수마다 받는 점수

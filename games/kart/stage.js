@@ -13,7 +13,7 @@ import {cloud} from './land_cloud.js';
 import {galaxy} from './land_galaxy.js';
 import {sea} from './land_sea.js';
 export const LANDS={picnic,ice,kitchen,volcano,cloud,galaxy,sea};
-export function createStage(G,way){const{T,calm}=G,{HALF,EDGE,N,P,at,dir,spot,PADS,GIFTS,ROLL,slick,CUTS,open,JUMPS,gap,lift,WARPS,other}=way,Z=LANDS[way.id],L=G.look,rich=!!L,paint=painter('kart-'+way.id);
+export function createStage(G,way){const{T,calm}=G,{HALF,EDGE,N,P,at,dir,spot,PADS,GIFTS,ROLL,slick,CUTS,open,JUMPS,gap,lift,WARPS,other}=way,Z=LANDS[way.id],L=G.look,rich=!!L,/* 무늬는 그린 차례로 기억해 두고 다시 쓴다. 점프대나 미끄러운 구간이 있으면 차례가 달라지므로 따로 기억한다 */paint=painter('kart-'+way.id+(JUMPS.length?'-j':'')+(slick.length?'-s':''));
  // 풍경은 한 묶음에 넣어 두고, 맵을 바꾸면 통째로 치운다
  const sky=G.S,all=new T.Group(),S={add:(...o)=>all.add(...o)};sky.add(all);
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,free=[];
@@ -67,7 +67,7 @@ export function createStage(G,way){const{T,calm}=G,{HALF,EDGE,N,P,at,dir,spot,PA
  function scatter(n,near0,far,w,s0,s1){const l=[];for(let t=0;l.length<n&&t<n*50;t++){const i=Math.floor(rnd()*N),d=(rnd()<.5?-1:1)*(near0+rnd()*rnd()*(far-near0)),q=spot(i,d),s=s0+rnd()*(s1-s0);if(!clear(q.x,q.z,near0-1.5+w*s*.35)||!fits(q.x,q.z,w*s))continue;l.push(place(q.x,q.z,w*s,{s}))}return l}
  const set=([g,m],l,soft=matte)=>{for(const z of zone(l,5)){many(g,glossy,z);many(m,soft,z)}};
  // 길을 가로지르는 것
- const across=(u,sink)=>{const i=Math.round(u*N),p=at(i),f=dir(i);for(const s of[-1,1]){const q=spot(i,s*(EDGE+5.5));used.push({x:q.x,z:q.z,w:7})}return{x:p.x,y:p.y+sink,z:p.z,r:f.h+Math.PI}};
+ const across=(u,sink)=>{const i=way.mark(u),p=at(i),f=dir(i);for(const s of[-1,1]){const q=spot(i,s*(EDGE+5.5));used.push({x:q.x,z:q.z,w:7})}return{x:p.x,y:p.y+sink,z:p.z,r:f.h+Math.PI}};
  const C={S,G,T,rich,calm,paint,rnd,near,clear,fits,place,scatter,set,many,zone,across,ground,std,fine,M,glossy,matte,crumb,strip,used,O,HALF,EDGE,N,P,at,dir,spot,mats,way};Z.decor(C);
  // ---- 울타리: 삼색 경단 꼬치와 늘어진 줄, 출발선 둘레에는 삼각 깃발
  {const no={'-1':shut(-1),1:shut(1)},bad=(i,s)=>{for(let k=0;k<9;k++)if(no[s](i+k))return true;return false},l=[];for(let i=0;i<N;i+=9)for(const s of[-1,1]){if(no[s](i))continue;const q=spot(i,s*(EDGE+.75),-.1);l.push({x:q.x,y:q.y,z:q.z,r:rnd()*6})}const g=Z.post();for(const z of zone(l))many(g,glossy,z);

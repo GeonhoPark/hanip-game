@@ -10,6 +10,8 @@ const candy=([a,b],n)=>{const f=fluff(a,b,n);f.scale(3.1,3.6,3.1);f.translate(0,
 // 색이 이미 칠해진 조각들을 하나로
 function mergeC(l){const c=new T.Color();return fuse(l.map(g=>{const k=g.attributes.color,p=g.attributes.position,m=new Map();for(let i=0;i<p.count;i++)m.set(p.getX(i)+','+p.getY(i)+','+p.getZ(i),i);return[g,(x,y,z)=>c.fromBufferAttribute(k,m.get(x+','+y+','+z))]}))}
 export const cloud={
+ // 어려움 길에서 굴러다니는 알사탕
+ roller:()=>fuse([[sp(1.75,36,26),(x,y,z)=>['#ff8fbb','#fffafc','#8fcbff','#fffafc'][Math.floor((Math.atan2(z,y)/TAU+1)*8+x*.6)%4]]]),
  seat:{i:60,d:0,turn:3.14,up:2.4},
  fog:['#ffe3f0',170,620],sun:['#ffe6cf',3.7,2.4],hemi:['#fff0fb','#ffd9ec',.75,1.9],env:.66,glow:1,sky:['#6fa8ff','#ffdcec','#ffc4de'],float:true,
  dome:(u,v)=>{const y=(v-.5)*2,a=blend(rgb('#ffd3e6'),rgb('#ffe9d8'),st(-.2,-.02,y)),b=blend(blend(a,rgb('#a9cdff'),st(.0,.2,y)),rgb('#5b96f2'),st(.18,.7,y)),n=noiseSky(u,v*1.7),k=st(.44,.62,n)*st(-.02,.08,y)*(1-st(.75,.95,y));return blend(b,blend([255,255,255],[255,196,222],st(.45,.85,noiseSky(u+.008,v*1.7+.03))),k)},

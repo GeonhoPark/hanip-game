@@ -6,6 +6,8 @@ import * as X from './props.js';
 const plank=u=>Math.floor(u*8),grain=(u,v)=>{const p=plank(u),x=u*8-p,q=NF((u+p*.37)%1,(v*.12+p*.61)%1,5),l=NF((u*6+p*.2)%1,(v*.05+p*.3)%1,3);return{p,x,q,ring:.5+.5*Math.sin((x*2.2+q*5+l*3)*5),seam:Math.min(st(0,.035,x),st(0,.035,1-x)),end:Math.min(1,Math.abs(((v+p*.37)%1)-.5)*180)}};
 const cuts=(u,v)=>st(.985,1,Math.sin((u*31+v*17+Math.sin(v*9)*.4)*3.1))*st(.6,.75,NG(u,v,3))+st(.988,1,Math.sin((u*29-v*13)*3.7))*st(.62,.78,NG(v,u,3));
 export const picnic={
+ // 어려움 길에서 굴러다니는 수박
+ roller:()=>fuse([[sp(1.75,36,26),(x,y,z)=>Math.sin(Math.atan2(z,y)*8+Math.sin(x*3)*.7)>.25?'#1f6b34':'#6cc04a']]),
  // 로비에서 카트가 서는 자리(칸, 옆자리)와 보는 쪽. turn은 길 방향에서 돌린 각, up은 눈높이
  seat:{i:600,d:0,turn:3.14,up:2.6},
  fog:['#c4e6f2',120,520],sun:['#ffeccb',3.9,2.5],hemi:['#fff6e8','#cfe0a0',.3,1.8],env:.62,glow:1,sky:['#5aaef0','#dff1f6','#7fae4c'],

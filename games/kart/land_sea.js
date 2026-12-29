@@ -28,7 +28,7 @@ export const sea={
  dome:(u,v)=>{const y=(v-.5)*2,b=blend(blend(rgb('#e4f7fb'),rgb('#8fd4f8'),st(0,.25,y)),rgb('#2f88e4'),st(.2,.8,y)),n=noiseSky(u,v*1.6),k=st(.52,.72,n)*st(.02,.14,y)*(1-st(.7,.95,y));return blend(b,blend([255,255,255],[206,226,242],st(.5,.9,noiseSky(u+.006,v*1.6+.02))),k)},
  far:[[470,46,'#9ecfe0',3,.5],[415,24,'#7fc0a8',6,1]],
  other:{fog:['#1f93b4',36,400],sun:['#f2fcff',3.1,2.1],hemi:['#c8f6ff','#6fa6a0',.75,2],env:.55,glow:.5,sky:['#5fe0f0','#1e8fb0','#0c4a62'],
-  dome:(u,v)=>{const y=(v-.5)*2,b=blend(rgb('#0a4a6a'),rgb('#1c90b2'),st(-.15,.3,y)),c=blend(b,rgb('#a8f8f4'),st(.35,1,y)),r=st(.5,.9,Math.sin(u*62+Math.sin(u*23)*3)*.5+.5)*st(.1,.7,y);return blend(c,[226,255,250],r*.35)},far:[[330,70,'#0f6480',7,1],[260,34,'#126f8a',11,1.4]]},
+  dome:(u,v)=>{const y=(v-.5)*2,b=blend(rgb('#0a4a6a'),rgb('#1c90b2'),st(-.15,.3,y)),c=blend(b,rgb('#a8f8f4'),st(.35,1,y)),r=st(.5,.9,Math.sin(u*62+Math.sin(u*23)*3)*.5+.5)*st(.1,.7,y);return blend(c,[226,255,250],r*.35)},far:[[350,74,'#0f6480',7,1],[312,40,'#126f8a',11,1.4]]},
  warp:[['#06405e','#1fa6d8','#e8ffff'],['#0a5a72','#3fd0e0','#fff8d0']],
  hill:()=>0,rise:(x,z,y)=>{const q=1.8*Math.sin(x*.06+z*.04)+1.4*Math.sin(x*.031-z*.07),r=Math.hypot(x,z);const g=y>4?mix(y-3,-9,st(4,9,y))+q*.4:y-1.5+q+16*st(215,300,r);/* 용궁이 서는 가운데는 깊고 평평하다 */return mix(-16,g,st(26,62,Math.hypot(x-HOME[0],z-HOME[1])))},river:12,fine:180,landBump:2,
  tint(x,z,q){return q.setRGB(1,.97,.93)},
@@ -47,7 +47,7 @@ export const sea={
   // 물: 위에서는 바다, 아래에서는 반짝이는 천장
   {const map=paint(512,512,(u,v)=>{const n=NF(u,v,5);return blend(blend(rgb('#1fa3cf'),rgb('#52d3dc'),st(.3,.7,n)),[255,255,255],cl(caust(u,v),0,1)*.75)},9,9),o={map,transparent:true,opacity:.86,side:2,depthWrite:false},m=new T.Mesh(new T.PlaneGeometry(1000,1000).rotateX(-Math.PI/2),rich?new T.MeshPhysicalMaterial({...o,roughness:.12,clearcoat:1,envMapIntensity:1.2}):new T.MeshLambertMaterial(o));m.position.y=LEVEL;m.renderOrder=2;S.add(m);sea.water=map;sea.top=m;const bed=new T.Mesh(new T.PlaneGeometry(1100,1100).rotateX(-Math.PI/2),new T.MeshLambertMaterial({color:'#cfae74'}));bed.position.y=-27;S.add(bed)}
   // 용궁과 넓은 빈자리의 커다란 것들
-  {const h=dir(Math.round(.485*N)).h;set(palace(),[{x:HOME[0],y:-16.6,z:HOME[1],s:1.15,r:h+Math.PI}]);used.push({x:HOME[0],z:HOME[1],w:34})}const free=roomy(C,12,EDGE+13,46,205),low=free.filter(p=>ground(p.x,p.z)<LEVEL-9),high=free.filter(p=>!low.includes(p));
+  {const h=dir(way.mark(.485)).h;set(palace(),[{x:HOME[0],y:-16.6,z:HOME[1],s:1.15,r:h+Math.PI}]);used.push({x:HOME[0],z:HOME[1],w:34})}const free=roomy(C,12,EDGE+13,46,205),low=free.filter(p=>ground(p.x,p.z)<LEVEL-9),high=free.filter(p=>!low.includes(p));
   low.forEach((p,n)=>{const y=ground(p.x,p.z)-1,R=p.r-EDGE*.6;set([octo(),clam('#ffb0c8','#ff7a9f'),coral('#ff5a7a','#ffd0b0',3),shrimp()][n%4],[{x:p.x,y,z:p.z,s:R/[4,3.4,4,3.6][n%4],r:n}])});
   // 바다 위 섬: 모래섬에 파라솔과 수박, 떠 있는 튜브
   high.forEach((p,n)=>{const R=p.r-EDGE*.5;if(n%3==1){many(fuse([[tor(1,.36,TAU,60,20).rotateX(Math.PI/2),(x,y,z)=>Math.floor((Math.atan2(z,x)/TAU+1)*8)%2?'#ff6f8f':'#ffffff']]),glossy,[{x:p.x,y:LEVEL+.6,z:p.z,s:R*.4}]);return}

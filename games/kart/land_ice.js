@@ -25,6 +25,8 @@ function cone(c){const m=[],g=[],w=turn([[0,0],[.35,.1],[2.35,6],[2.5,6.5],[0,6.
 const mochi=()=>{const g=[],m=[];for(const[x,z,c,s]of[[0,0,'#fffaf4',1],[3,.8,'#ffc4d3',.88],[1.4,2.7,'#cfe8b0',.8]]){m.push([put(sp(1.75*s,26,18),x,1.1*s,z,{s:[1,.72,1]}),c]);for(const k of[-1,1])g.push([put(sp(.15*s,9,7),x+k*.5*s,1.45*s,z+1.55*s),'#3b2119'],[put(sp(.2*s,9,7),x+k*.88*s,1.1*s,z+1.45*s,{s:[1,.6,.5]}),'#ff8fa6'])}return[fuse(g),fuse(m)]};
 const spoon=()=>[fuse([[put(sp(3,30,20),0,1.2,0,{s:[1,.32,1.35]}),'#dfe8f2'],[put(cap(.42,17,14),0,3.8,-11.6,{x:Math.PI/2-.28}),'#d4dfeb'],[put(sp(.95,16,12),0,6.4,-20),'#ff7fa0']]),null];
 export const ice={
+ // 어려움 길에서 굴러다니는 눈덩이 빙수
+ roller:()=>fuse([[sp(1.75,36,26),(x,y,z)=>{const k=Math.sin(x*5+y*3)*Math.sin(z*5-y*2);return k>.62?'#ff5a7d':k<-.66?'#54b8ff':'#f4fbff'}]]),
  seat:{i:480,d:0,turn:-0.57,up:1.6},
  fog:['#d9e9f8',130,540],sun:['#fff0dc',3.3,2.3],hemi:['#eaf4ff','#c6def3',.32,1.7],env:.6,glow:1,sky:['#5fa9ee','#ffe6ee','#cfe4f5'],
  dome:(u,v)=>{const y=(v-.5)*2,a=blend(rgb('#ffe3ea'),rgb('#9fd0f7'),st(.02,.3,y)),b=blend(a,rgb('#3f8fe2'),st(.25,.85,y)),n=noiseSky(u,v*1.6),k=st(.47,.7,n)*st(.02,.12,y)*(1-st(.7,.95,y));return blend(b,blend([255,255,255],[214,222,246],st(.5,.9,noiseSky(u+.006,v*1.6+.02))),k)},
@@ -44,7 +46,7 @@ export const ice={
   // 얼음 벽돌 문과 와플 과자 굴
   const clear3=rich?new T.MeshPhysicalMaterial({vertexColors:true,roughness:.08,clearcoat:1,transparent:true,opacity:.78,envMapIntensity:1.4}):new T.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.85});
   {const L=[],n=21;for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI,R=EDGE+4.9;for(const z of[-1.35,1.35])L.push([put(brick(4.3,3.3,2.55,.35),Math.cos(a)*R,Math.sin(a)*R,z,{z:a}),i%2?'#a9defa':'#d9f3ff'])}many(fuse(L),clear3,[across(.64,-.5)],{cast:false});}
-  {const g=[],a=Math.round(.335*N);const L=[[tor(EDGE+3.1,1.3,Math.PI,64,12),(x,y)=>Math.sin(Math.atan2(y,x)*50)>0?'#f0c27a':'#b8702f'],...[-1,1].map(s=>[put(cy(1.7,1.9,1,20),s*(EDGE+3.1),.3,0),'#fff6e6'])];const q=fuse(L);for(let k=0;k<4;k++){const i=a+k*8,p=at(i);across(i/N,0);g.push({x:p.x,y:p.y-.5,z:p.z,r:dir(i).h+Math.PI})}many(q,glossy,g)}
+  {const g=[],a=C.way.mark(.335,24);const L=[[tor(EDGE+3.1,1.3,Math.PI,64,12),(x,y)=>Math.sin(Math.atan2(y,x)*50)>0?'#f0c27a':'#b8702f'],...[-1,1].map(s=>[put(cy(1.7,1.9,1,20),s*(EDGE+3.1),.3,0),'#fff6e6'])];const q=fuse(L);for(let k=0;k<4;k++){const i=a+k*8,p=at(i);for(const s of[-1,1]){const q=C.spot(i,s*(EDGE+5.5));used.push({x:q.x,z:q.z,w:7})}g.push({x:p.x,y:p.y-.5,z:p.z,r:dir(i).h+Math.PI})}many(q,glossy,g)}
   // 빙수 산: 길에서 가장 멀리 떨어진 빈자리부터 크게 쌓는다
   const spots=[];for(let x=-250;x<=250;x+=12)for(let z=-230;z<=230;z+=12){const d=near(x,z)[0];if(d>EDGE+17)spots.push([x,z,d])}
   const pick=[],hues=['#ff4568','#ffb71f','#59c46a','#c8763a','#ff6fa5','#6f7bf0','#ff8a3c','#3fb6e8'];spots.sort((a,b)=>Math.min(b[2],58)-Math.hypot(b[0],b[1])*.09-Math.min(a[2],58)+Math.hypot(a[0],a[1])*.09);

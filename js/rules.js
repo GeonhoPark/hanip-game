@@ -38,7 +38,7 @@ const TUNE={
   tok:{all:{fever:{first:25,every:45,last:9}},
     easy:{d:tr('친구가 넷만 나오고 점선이 끝까지 보여요.'),kinds:4,start:4,row:14,quick:.955,guide:99,pts:10},normal:{d:tr('친구가 다섯! 줄이 더 자주 내려와요.'),kinds:5,start:5,row:11.5,quick:.95,guide:99,pts:14},hard:{d:tr('친구가 여섯! 점선이 짧아서 눈대중이 필요해요.'),kinds:6,start:5,row:10,quick:.945,guide:5.5,pts:20}},
   // top: 내 빠르기, foe: 상대의 빠르기(나를 1로), laps: 바퀴 수, use: 상대가 아이템을 쓰기까지 기다리는 시간(초)
-  kart:{easy:{d:tr('느긋하게 달려요. 상대도 조금 천천히 가요.'),top:33,foe:.92,laps:2,use:3},normal:{d:tr('더 빨라지고 상대도 잘 달려요.'),top:36,foe:.965,laps:2,use:2},hard:{d:tr('아주 빨라요! 세 바퀴를 달려요.'),top:39,foe:.99,laps:3,use:1.2}}};
+  kart:{easy:{d:tr('느긋하게 달려요. 상대도 조금 천천히 가요.'),top:33,foe:.92,laps:2,use:3},normal:{d:tr('더 빨라지고, 길도 길고 구불구불해져요.'),top:36,foe:.965,laps:2,use:2},hard:{d:tr('아주 빨라요! 가장 길고 복잡한 길을 세 바퀴 달려요.'),top:39,foe:.99,laps:3,use:1.2}}};
 export const MODES=BASE;
 const over=(a,b)=>{const r={...a};for(const k in b||{})r[k]=b[k]&&typeof b[k]=='object'?{...a[k],...b[k]}:b[k];return r};
 export const rules=id=>Object.fromEntries(Object.entries(BASE).map(([k,b])=>[k,{k,...over(over(b,TUNE[id]?.all),TUNE[id]?.[k])}]));

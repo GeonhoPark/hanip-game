@@ -17,7 +17,7 @@ const mix=(a,b,k)=>a+(b-a)*k,st=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*
 const LAST=10,LEAD=5,SHOW=2.6,ICON=Object.fromEntries(ITEMS.kart.map(x=>[x.id,x]));
 export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 카트'),bg:'#9fdcf4',ground:'#cfe0a0',rich:true,endLen:3.2,camSpeed:15,opening:true,stick:true,follow:true,fixed:true,
  // 함께 달리기. 1등이 들어오고 LAST초 뒤에 끝난다
- multi:{limit:240,race:true,how:[tr('조이스틱으로 돌고, 굽은 길에서는 DRIFT!'),tr('1등이 들어오면 10초 안에 결승선을 지나야 해요')]},
+ multi:{limit:300,race:true,how:[tr('조이스틱으로 돌고, 굽은 길에서는 DRIFT!'),tr('1등이 들어오면 10초 안에 결승선을 지나야 해요')]},
  how:[],
  ranks:[[0,tr('도시락 배달')],[2600,tr('골목 배달왕')],[4200,tr('소풍길 단골')],[5200,tr('도마 위의 바람')],[6200,tr('번개 도시락')],[7600,tr('전설의 카트')]]},G=>{
  const{T,S,cam,sfx,tone,hiss,calm,mp:MP}=G,$=s=>root.querySelector(s),store=env.store;cam.near=.3;cam.far=620;G.look?.reach(4);
@@ -27,12 +27,13 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
  const map=mk('canvas','kmap'),slide=mk('button','kslide','DRIFT<i><b></b></i>'),item=mk('button','kitem','',tr('아이템 없음')),mc=map.getContext('2d');map.width=map.height=208;map.setAttribute('aria-hidden','true');slide.type=item.type='button';
  let held=false;slide.onpointerdown=e=>{e.preventDefault();held=true;try{slide.setPointerCapture(e.pointerId)}catch{}};slide.onpointerup=slide.onpointercancel=slide.onlostpointercapture=()=>held=false;item.onpointerdown=e=>{e.preventDefault();useItem(me)};slide.oncontextmenu=item.oncontextmenu=e=>e.preventDefault();item.onclick=e=>{if(!e.detail)useItem(me)};
  // 로비에서 고른 것. 스피드전은 아이템 없이 드리프트로 모은 부스터만 쓴다
- let turnTo=.75,twist=0;const lobby=createLobby({root,store,changed(k){if(k=='map')visit(set.map);if(k!='way')reset();hand()},spin(v){turnTo+=v;twist=v}}),set=MP?Object.assign(lobby.set,MP.roster.find(p=>p.slot==MP.slot).kart,{map:MP.course,way:MP.way}):lobby.set,speed=()=>!G.tut&&set.way=='speed',hand=()=>$('#hud').classList.toggle('lefty',!!set.hand),
+ // built: 지금 차려 둔 길(맵과 난이도). 난이도마다 길이 달라서 난이도를 바꿔도 새로 차린다
+ let turnTo=.75,twist=0,built='';const grade=()=>MP?MP.mode:store.get('mode-kart')||G.D?.k||'easy',lobby=createLobby({root,store,changed(k){if(k=='map')visit(set.map);if(k!='way')reset();hand()},spin(v){turnTo+=v;twist=v},stale:()=>built!=set.map+grade()}),set=MP?Object.assign(lobby.set,MP.roster.find(p=>p.slot==MP.slot).kart,{map:MP.course,way:MP.way}):lobby.set,speed=()=>!G.tut&&set.way=='speed',hand=()=>$('#hud').classList.toggle('lefty',!!set.hand),
   FLAME='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 3c3 9 14 13 14 26a15 15 0 0 1-30 0c0-7 4-10 6-15 3 3 4 5 4 8 5-5 7-11 6-19z" fill="#ff6a1c" stroke="#4a1f14" stroke-width="3" stroke-linejoin="round"/><path d="M24 24c1 5 7 7 7 13a7 7 0 0 1-14 0c0-5 5-7 7-13z" fill="#ffd84a"/></svg>';
  // ---- 경주. p: 출발선부터 나아간 거리, d: 길 가운데에서 떨어진 거리
  let N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp,stage,SEAT,LAND,boxes=[],plan;let K=[],me,rank=[],traps=[],shots=[],time=0,wait=0,shown='',slides=0,ended=0,bot=0,fake=null,tried=[0,0],taught=0;
  // 고른 맵의 길과 풍경을 차린다. plan: 작은 지도의 가운데와 크기
- function visit(id){stage?.dispose();const W=track(id);({N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp}=W);LAND=LANDS[id];SEAT={...LAND.seat};stage=createStage(G,W);if(G.look?.q)stage.level(G.look.q);boxes=stage.gifts.map((g,i)=>({g,wait:0,...GIFTS[i]}));const X=P.map(p=>p.x),Z=P.map(p=>p.z),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Z),d=Math.max(...Z);plan=[(a+b)/2,(c+d)/2,174/Math.max(b-a,d-c)]}
+ function visit(id){stage?.dispose();const W=track(id,grade());built=id+grade();({N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp}=W);LAND=LANDS[id];SEAT={...LAND.seat,i:W.mark(LAND.seat.i/track(id).N)};stage=createStage(G,W);if(G.look?.q)stage.level(G.look.q);boxes=stage.gifts.map((g,i)=>({g,wait:0,...GIFTS[i]}));const X=P.map(p=>p.x),Z=P.map(p=>p.z),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Z),d=Math.max(...Z);plan=[(a+b)/2,(c+d)/2,174/Math.max(b-a,d-c)]}
  // 지름길 위에 있으면 그 지름길, 거기서의 옆자리. 큰길이면 null과 k.d
  const cut=k=>k.d>CUT/2?CUTS[Math.round(k.d/CUT)-1]:null,beside=k=>k.d-(cut(k)?.base||0),level=(a,b)=>Math.abs(a.y+(a.air||0)-b.y-(b.air||0))<3.5;
  const oilM=G.look?G.look.gloss('#c07a12',{roughness:.06}):G.mat('#c07a12',{roughness:.1}),peaM=G.look?G.look.gloss('#7fd048'):G.mat('#7fd048');
@@ -53,7 +54,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
  function count(dt){const l=left(),n=Math.ceil(l),on=l>0&&l<=LEAD;if(n<beat&&on){if(!MP)G.say(String(n));tone(440,440,.15,.3,'triangle')}beat=n;$('#hud').classList.toggle('show',l>LEAD);slide.classList.toggle('ready',on);if(l>0)slide.classList.toggle('on',on&&press());if(on&&press())for(const a of[-1.08,1.08])if(R()<dt*(l<1?60:18)){const s=Math.sin(me.h),c=Math.cos(me.h);fx.puff(me.x-s*1.2+c*a,me.y+.2,me.z-c*1.2-s*a,{vx:-s*3+j(2),vy:1+R(),vz:-c*3+j(2),s:.5,e:2,life:.6,a:.4,c:LAND.smoke});if(l<1)fx.puff(me.x-s*1.4+c*a,me.y+.25,me.z-c*1.4-s*a,{vx:-s*5+j(4),vy:2+R()*3,vz:-c*5+j(4),g:12,s:.2,e:.05,life:.4,a:1,add:1,c:'#ff7a1a',hot:1.7})}}
  // 출발하는 순간. 상대도 가끔 시작 부스터에 성공한다
  function launch(){slide.classList.remove('ready','on');tone(880,880,.4,.35,'triangle');if(!MP)for(const k of K)if(!k.me&&G.rand()<.3)k.boost=.8;if(press()){me.boost=1.5;G.say(tr('시작 부스터!'));hiss(500,3200,.5,.4);tone(400,1200,.25,.3,'triangle')}else G.say(tr('출발!'))}
- function reset(){held=false;grid();time=0;wait=G.tut||MP?0:LEAD+SHOW;beat=9;G.snap=true;shown='';slides=ended=bot=0;fake=null;tried=[0,0];taught=0;hand();if(G.tut){for(const k of K)if(!k.me)k.g.visible=false}G.snap=true;ch=null;fx.clear();hud(true)}
+ function reset(){if(built!=set.map+grade())visit(set.map);held=false;grid();time=0;wait=G.tut||MP?0:LEAD+SHOW;beat=9;G.snap=true;shown='';slides=ended=bot=0;fake=null;tried=[0,0];taught=0;hand();if(G.tut){for(const k of K)if(!k.me)k.g.visible=false}G.snap=true;ch=null;fx.clear();hud(true)}
  const solo=()=>G.tut?[me]:K,laps=()=>G.D.laps||2,full=()=>N*laps(),place=(p,d,y=0)=>{const i=Math.floor(p);return spot(i,d,y).lerp(spot(i+1,d,y),p-i)};
  // ---- 친구들과 주고받기. first: 첫 사람이 들어온 시각
  let first=0;const news=MP&&createNews((slot,e)=>{const by=K.find(k=>k.slot==slot);if(!by)return;const old=cl(time-e.t,0,30);
@@ -126,7 +127,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
   reset,key(c){if(c=='Space')useItem(me)},
   // 로비: 선택한 맵에서 가장 멋진 자리에 내 카트를 세워 두고 천천히 돌린다
   idle(dt){if(raced){raced=false;lobby.home()}for(const k of K)k.g.visible=k.me;const p=spot(SEAT.i,SEAT.d);Object.assign(me,{x:p.x,y:p.y,z:p.z,i:SEAT.i});if(!lobby.held){twist*=.93;turnTo+=twist+(calm?0:dt*.32)}world(dt);pose(me,0);const f=dir(SEAT.i);me.g.rotation.set(0,f.h+SEAT.turn+turnTo,0)},
-  menuShift(w,h){const b=lobby.box;return[w/2-(b.x+b.w/2),h/2-(b.y+b.h/2)]},stepBack:()=>G.mode=='menu'&&lobby.back(),rankId:()=>(set.way=='speed'?'kartspeed':'kart')+(set.map=='picnic'?'':set.map),
+  menuShift(w,h){const b=lobby.box;return[w/2-(b.x+b.w/2),h/2-(b.y+b.h/2)]},tuned:()=>lobby.draw(),stepBack:()=>G.mode=='menu'&&lobby.back(),rankId:()=>(set.way=='speed'?'kartspeed':'kart')+(set.map=='picnic'?'':set.map),
   // 앞모습은 화면을 누르면 건너뛴다
   tap(){if(wait>LEAD)wait=LEAD+.01},
   step(dt){raced=true;if(wait>0){wait-=dt;count(dt);for(const k of K)pose(k,dt)}else race(dt);world(dt);if(bot>0)bot-=dt;if(!G.tut&&!me.end&&!G.out)G.score=score();hud();if(ended>0&&(ended-=dt)<=0)G.end()},

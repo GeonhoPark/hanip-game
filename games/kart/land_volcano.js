@@ -37,9 +37,10 @@ export const volcano={
  decor(C){const{S,G,rich,rnd,near,used,scatter,set,many,across,ground,paint,std,M,glossy,matte,EDGE,HALF,N,at,dir,spot,way}=C,W=EDGE-11.5,sc=(n,a,b,...o)=>scatter(n,a+W,b+W,...o),
   sauce=paint(512,512,(u,v)=>{const n=NF(u,v,5),k=NG(u,v,4);return blend(blend(rgb('#d8260e'),rgb('#ff5a1e'),st(.3,.7,n)),rgb('#ffc04a'),st(.62,.8,k)*.8)},3,3),lava=rich?new T.MeshPhysicalMaterial({map:sauce,emissive:'#ff5a28',color:'#8a3a2a',emissiveIntensity:.5,emissiveMap:sauce,roughness:.3,envMapIntensity:.25}):new T.MeshLambertMaterial({map:sauce,emissive:'#a01c06'});volcano.sauce=sauce;
   // 국물 강: 점프대 아래를 흐른다
-  for(const j of way.JUMPS){const i=j.i+j.len/2|0,p=at(i),o=new T.Mesh(new T.PlaneGeometry(210,j.len+34,30,4).rotateX(-Math.PI/2),lava);o.position.set(p.x,p.y-6.2,p.z);o.rotation.y=dir(i).h;S.add(o)}
+  // 강이 넘쳐서 낮은 곳의 다른 길을 덮지 않게, 양옆으로 땅이 낮아지거나 다른 길이 나오면 멈춘다
+  for(const j of way.JUMPS){const i=j.i+j.len/2|0,p=at(i),y=p.y-6.2,[l,r]=[-1,1].map(s=>{let d=EDGE+8;for(;d<105;d+=3){const q=spot(i,s*(d+3));if(ground(q.x,q.z)<y-1)break;let hit=false;for(const c of[C.P,...way.CUTS.map(c=>c.P)])for(let k=0;k<c.length;k+=3)if((c!=C.P||Math.abs(way.mod(k-i+N/2)-N/2)>60)&&Math.hypot(c[k].x-q.x,c[k].z-q.z)<EDGE+(j.len+34)/2)hit=true;if(hit)break}return d}),o=new T.Mesh(new T.PlaneGeometry(l+r,j.len+34,30,4).translate((l-r)/2,0,0).rotateX(-Math.PI/2),lava);o.position.set(p.x,y,p.z);o.rotation.y=dir(i).h;S.add(o)}
   // 길을 가로지르는 고추 문
-  const gate=u=>{const i=Math.round(u*N),h=dir(i).h;across(u,0);for(const s of[-1,1]){const q=spot(i,s*(EDGE+3.4),-.4);many(chili()[0],glossy,[{x:q.x,y:q.y,z:q.z,r:h+(s>0?Math.PI:0)+Math.PI,s:1.5}])}};gate(.12);gate(.44);gate(.88);
+  const gate=u=>{const i=way.mark(u),h=dir(i).h;across(u,0);for(const s of[-1,1]){const q=spot(i,s*(EDGE+3.4),-.4);many(chili()[0],glossy,[{x:q.x,y:q.y,z:q.z,r:h+(s>0?Math.PI:0)+Math.PI,s:1.5}])}};gate(.12);gate(.44);gate(.88);
   // 가운데의 뚝배기 화산과 둘레의 작은 뚝배기들
   const pots=roomy(C,rich?6:4,EDGE+16,62,200);volcano.vents=[];pots.forEach((p,n)=>{const R=(p.r-EDGE*.6)*(n?.62:.86),H=n?R*.95:Math.min(58,R*1.15),y=ground(p.x,p.z)-3,g=new T.Group();g.position.set(p.x,y,p.z);S.add(g);
     // 돌산: 울퉁불퉁한 비탈 위에 뚝배기의 테두리
