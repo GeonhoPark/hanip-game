@@ -10,7 +10,7 @@ import {CAST,RIDES,rideOf} from './garage.js';
 import {createRides,powers} from './rides.js';
 import {createLobby} from './lobby.js';
 import {createFilm} from '../../js/film.js';
-import {createFx} from './fx.js';
+import {createFx,BITS} from './fx.js';
 import {tag} from '../../js/rival.js';
 import {createNews,follow,packState,readState,OIL,PEA,GONE} from './mates.js';
 // 출발: 앞모습을 SHOW초 보여주고 LEAD초를 센다. 드리프트를 누른 채 출발하면 시작 부스터
@@ -22,7 +22,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
  how:[],
  ranks:[[0,tr('도시락 배달')],[2600,tr('골목 배달왕')],[4200,tr('소풍길 단골')],[5200,tr('도마 위의 바람')],[6200,tr('번개 도시락')],[7600,tr('전설의 카트')]]},G=>{
  const{T,S,cam,sfx,tone,hiss,calm,mp:MP}=G,$=s=>root.querySelector(s),store=env.store;cam.near=.3;cam.far=620;G.look?.reach(4);
- const cars=createRides(G),fx=createFx(G);let film=G.look&&!G.look.q?createFilm(G.R):null,raced=false;
+ const cars=createRides(G),fx=createFx(G);/* 맵마다 다른 색감 */const TONE={picnic:{light:'#fffaf0'},ice:{dark:'#dce8ff',light:'#f8fcff'},kitchen:{dark:'#fff0e4',light:'#fff8ec'},volcano:{dark:'#ffe2dc',light:'#fff2e0',glow:.7},cloud:{dark:'#fbeaff',light:'#fffafc'},galaxy:{dark:'#e6e0ff',light:'#fffaff',glow:.75},sea:{dark:'#d8f4ff',light:'#f6ffff',glow:.6}},filmOf=id=>{film?.dispose();film=G.look&&!G.look.q?createFilm(G.R,TONE[id]):null;if(film&&!calm){film.haze=id=='volcano'?1:0;film.wave=id=='ice'?.3:0}};let film=null,raced=false;
  // ---- 화면 단추와 지도
  const mk=(tag,id,html,label)=>{const e=document.createElement(tag);e.id=id;if(html)e.innerHTML=html;if(label)e.setAttribute('aria-label',label);$('#hud').append(e);return e};
  const map=mk('canvas','kmap'),slide=mk('button','kslide','DRIFT<i><b></b></i>'),item=mk('button','kitem','',tr('아이템 없음')),mc=map.getContext('2d');map.width=map.height=208;map.setAttribute('aria-hidden','true');slide.type=item.type='button';
@@ -34,7 +34,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
  // ---- 경주. p: 출발선부터 나아간 거리, d: 길 가운데에서 떨어진 거리
  let N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp,stage,SEAT,LAND,boxes=[],plan;let K=[],me,rank=[],traps=[],shots=[],time=0,wait=0,shown='',slides=0,ended=0,bot=0,fake=null,tried=[0,0],taught=0;
  // 고른 맵의 길과 풍경을 차린다. plan: 작은 지도의 가운데와 크기
- let over=[];function visit(id){if(music.now.song!=id)music.play(id);stage?.dispose();const W=track(id,grade());built=id+grade();({N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp}=W);LAND=LANDS[id];SEAT={...LAND.seat,i:W.mark(LAND.seat.i/track(id).N)};stage=createStage(G,W);if(G.look?.q)stage.level(G.look.q);boxes=stage.gifts.map((g,i)=>({g,wait:0,...GIFTS[i]}));const X=P.map(p=>p.x),Z=P.map(p=>p.z),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Z),d=Math.max(...Z);plan=[(a+b)/2,(c+d)/2,174/Math.max(b-a,d-c)];
+ let bits=BITS.picnic;let over=[];function visit(id){if(music.now.song!=id)music.play(id);stage?.dispose();const W=track(id,grade());built=id+grade();({N,P,HALF,EDGE,PADS,GIFTS,ROLL,at,dir,spot,locate,mod,grip,icy,CUTS,lift,warp}=W);LAND=LANDS[id];bits=BITS[id];filmOf(id);SEAT={...LAND.seat,i:W.mark(LAND.seat.i/track(id).N)};stage=createStage(G,W);if(G.look?.q)stage.level(G.look.q);boxes=stage.gifts.map((g,i)=>({g,wait:0,...GIFTS[i]}));const X=P.map(p=>p.x),Z=P.map(p=>p.z),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Z),d=Math.max(...Z);plan=[(a+b)/2,(c+d)/2,174/Math.max(b-a,d-c)];
   // 다른 길이 머리 위로 지나가는 칸
   over=new Uint8Array(N);const other=[...P.filter((_,j)=>j%4==0),...CUTS.flatMap(q=>q.P.filter((_,j)=>j%4==0))];P.forEach((p,i)=>{if(other.some(q=>q.y>p.y+5&&q.y<p.y+19&&(q.x-p.x)**2+(q.z-p.z)**2<(EDGE+4)**2))over[i]=1})}
  // 지름길 위에 있으면 그 지름길, 거기서의 옆자리. 큰길이면 null과 k.d
@@ -108,6 +108,8 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
  function dust(k,dt){if(k.air>.4)return;const s=Math.sin(k.h+k.yaw),c=Math.cos(k.h+k.yaw),back=(b,a,y)=>[k.x-s*b+c*a,k.y+y,k.z-c*b-s*a],out=!cut(k)&&Math.abs(k.d)>HALF+.8;
   if(k.drift&&k.spin<=0){const col=k.charge>1.5?'#ff7a1a':k.charge>.65?'#2fa2ff':'';for(const a of[-1.08,1.08]){const[x,y,z]=back(1,a,.18);if(!out)fx.skid(x,k.y+.16,z,k.h,Math.max(.3,k.v*dt),k.up);if(R()<dt*26)fx.puff(x,y,z,{vx:j(2),vy:1+R(),vz:j(2),s:.5,e:2.3,life:.7,a:.34,c:LAND.smoke});if(col&&R()<dt*55)fx.puff(x,y,z,{vx:-s*4+j(5),vy:2+R()*3.5,vz:-c*4+j(5),g:12,s:.2,e:.05,life:.42,a:1,add:1,c:col,hot:1.7})}}
   if(k.boost>0&&R()<dt*50){const[x,y,z]=back(2.7,R()<.5?-.55:.55,1.1);fx.puff(x,y,z,{vx:j(1.5),vy:.6+R(),vz:j(1.5),s:.5,e:.85,life:.26,a:.85,add:.25,c:R()<.5?'#ff5a1c':'#ffc23a',hot:1.2})}
+  // 달리면 맵마다 다른 가루가 뒤로 흩날린다
+  if(!calm&&k.v>14&&R()<dt*bits.every*(k.me?1:.4)){const[x,y,z]=back(1.4+R(),j(2.6),.3+R()*.5);fx.puff(x,y,z,{...bits,vx:-s*2+j(2.4),vy:bits.up*(.6+R()*.8),vz:-c*2+j(2.4),c:bits.c[Math.floor(R()*bits.c.length)]})}
   if(out&&k.v>8&&R()<dt*34){const[x,y,z]=back(1,R()<.5?-1:1,.2);fx.puff(x,y,z,{vx:j(3),vy:3+R()*2.5,vz:j(3),g:11,s:.3,e:.16,life:.55,a:1,c:LAND.dust[R()<.6?0:1]})}}
  function race(dt){if(!time&&!G.tut)launch();time+=dt;const L=solo();for(const k of L)k.far?mirror(k,dt):drive(k,dt);
   for(let a=0;a<L.length;a++)for(let b=a+1;b<L.length;b++){const p=L[a],q=L[b];if(p.far&&q.far||p.away||q.away||!level(p,q))continue;const x=q.x-p.x,z=q.z-p.z,l=Math.hypot(x,z)||1;if(l<2.5){const o=(2.5-l)/2;if(!p.far){p.x-=x/l*o;p.z-=z/l*o}if(!q.far){q.x+=x/l*o;q.z+=z/l*o}if((p.me||q.me)&&time-(race.b||0)>.4){race.b=time;sfx.thud()}}}
