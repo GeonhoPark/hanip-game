@@ -54,7 +54,7 @@ export function createTown({get,crops,sea,items,now,poor,spend,earn,count=()=>{}
     // 꺼낸 음식. 못 꺼내면 빈 글
     take(i){const q=A.lines[i];if(q?.st!='back'||!room(q.k,1))return'';put(q.k,1);get().mill.line[i]=0;done();return q.k},
     // ---- 한입식당
-    get seats(){return(get().diner?.seat||[]).map((t,i)=>{const l=Math.max(0,t-now());if(l)return{st:'out',left:l};const o=orderAt(t,i,sea());return{st:'back',left:0,...o,ready:enough(o.need)}})},
+    get seats(){const seen=new Set();return(get().diner?.seat||[]).map((t,i)=>{const l=Math.max(0,t-now());if(l)return{st:'out',left:l};const o=orderAt(t,i,sea());/* 같은 친구가 두 자리에 앉지 않게 한다 */while(seen.has(o.who))o.who=GUESTS[(GUESTS.indexOf(o.who)+1)%GUESTS.length];seen.add(o.who);return{st:'back',left:0,...o,ready:enough(o.need)}})},
     // 대접하고 받은 동전. 못 하면 0
     serve(i){const q=A.seats[i];if(!q?.ready)return 0;for(const k in q.need)put(k,-q.need[k]);get().diner.seat[i]=now()+WAIT*MIN;earn(q.pay);done();return q.pay},
     // 만들 수 없는 주문이면 손님을 돌려보내고 다음 손님을 기다린다
