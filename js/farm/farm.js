@@ -225,7 +225,8 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   const roomy=(p,cx,cy)=>{let b=null;for(let y=plan.ly;y<plan.ly+plan.deep;y++)for(let x=plan.lo;x<plan.lo+plan.land;x++)if(walk(x,y)&&!busy(p,x,y)){const d=Math.hypot(x+.5-cx,y+.5-cy);if(!b||d<b[0])b=[d,x,y]}return b&&b.slice(1)};
   function pose(p){doll=p;sel=0;choose(0);if(p){p.joy=1;say(tr`${josa(nameOf(p.id),tr('을'),tr('를'))} 골랐어요. 끌거나 옮길 칸을 누르세요`)}}
   function stand(p,x,y){fix();plan.stand(p.id,x,y);p.home=[x,y];p.fx=p.x;p.fy=p.y;p.x=x;p.y=y;p.t=0;p.path=null}
-  function bring(id){const at=roomy(null,W.x+H,W.z+H);if(!at)return say(tr('빈 땅이 없어요. 땅을 넓히거나 다른 것을 치워 주세요'));fix();const p=born(id,...at,true);shape(p);plan.stand(id,...at);pose(p);p.joy=1.6;shelf('bag');say(tr`${josa(nameOf(id),tr('이'),tr('가'))} 나왔어요! 끌어서 자리를 정해 주세요`)}
+  // 캐릭터마다 한 마리만 나온다. 이미 나와 있으면 그 캐릭터를 고른다
+  function bring(id){const out=pals.find(p=>p.id==id);if(out){pose(out);return shelf('bag')}const at=roomy(null,W.x+H,W.z+H);if(!at)return say(tr('빈 땅이 없어요. 땅을 넓히거나 다른 것을 치워 주세요'));fix();plan.stand(id,...at);const p=born(id,...at,true);shape(p);pose(p);p.joy=1.6;shelf('bag');say(tr`${josa(nameOf(id),tr('이'),tr('가'))} 나왔어요! 끌어서 자리를 정해 주세요`)}
   function stow(p){fix();plan.hide(p.id);S.remove(p.m);pals.splice(pals.indexOf(p),1);pose(null);if(cat=='bag')shelf(cat);say(tr`${josa(nameOf(p.id),tr('을'),tr('를'))} 가방에 넣었어요`)}
   const walk=(x,y)=>{if(!plan.inside(x,y))return false;const o=plan.at(x,y);return!o||!!THINGS[o.k].walk},busy=(p,x,y)=>pals.some(q=>q!=p&&q.x==x&&q.y==y);
   // 서 있던 자리에 물건이 놓이면 가까운 빈 칸으로 비켜난다

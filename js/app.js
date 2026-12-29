@@ -24,7 +24,7 @@ import {createCalls} from './calls.js';
 import {createChat} from './chat.js';
 import {fetchWords,learn} from './words.js';
 import {createSkins,artOf,ALL} from './skins.js';
-import {keep,freshen} from './update.js';
+import {keep,freshen,stale} from './update.js';
 import {createReport} from './report.js';
 import {createSupport} from './support.js';
 import {createStats} from './stats.js';
@@ -92,7 +92,7 @@ try{learn(JSON.parse(store.get('words'))||[])}catch{}if(firebase?.databaseURL)se
 let farm=null,visiting='';const dot=()=>$('myfarm').classList.toggle('dot',news(store,account.now).ripe>0);
 function closeFarm(){farm?.destroy?.();farm=null;visiting='';$('farm').hidden=true;$('farm').replaceChildren()}
 async function openFarm(id=''){const me=farm={},el=$('farm');visiting=id;light(id?'friends':'farm');if(!id)$('myfarm').classList.remove('dot');$('gift')?.remove();el.hidden=false;el.innerHTML=waiting('l_farm','party','#7fcdf2','games/tofu/face.webp',tr('한입타운 가는 중'));
-  try{const m=await import('./farm/farm.js');
+  try{if(await stale())return;const m=await import('./farm/farm.js');
     if(id){if(!account.user)return panel(el,tr('친구 한입타운'),tr('로그인하면 친구 한입타운에 놀러 갈 수 있어요.'),login.buttons());let f;try{f=await friends.farmOf(id)}catch(e){console.warn(e);if(e.status!=403)report('visit',e);if(farm==me)panel(el,tr('한입타운에 들어가지 못했어요'),e.status==403?tr('서로 친구일 때만 놀러 갈 수 있어요.'):e.say||tr('인터넷 연결을 확인해 주세요.'),button(tr('친구 목록으로'),()=>open('multi')));return}
       if(farm!=me)return;farm=m.mount(el,{store:{get:k=>k=='farm'?f.farm:store.get(k),set(){}},nick:f.nick,pals:[],clock:account.now,visit:()=>open('multi'),wave:{done:createPlan(store,account.now).sea.waved(id),async go(){await friends.wave(id);createPlan(store,account.now).sea.wave(id)}}});return}
     let weak=false;
@@ -147,7 +147,7 @@ async function route(data){
   view.played(g.id);
   const v=veil(g,900);paint(g);
   cur={id:g.id};
-  try{const[m]=await Promise.all([g.load(),v.ready()]);if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,data,rank});v.lift();$('stage').querySelector('#start .sub')?.append(rankButton('',tr('전체 순위'),tr`${g.title} 전체 순위 보기`,()=>ranking(cur.inst?.board?.()||g.id)));if(how)cur.inst.begin?.(how)}
+  try{if(await stale())return;const[m]=await Promise.all([g.load(),v.ready()]);if(my!=token)return;$('stage').innerHTML='';cur.inst=m.mount($('stage'),{home,store,data,rank});v.lift();$('stage').querySelector('#start .sub')?.append(rankButton('',tr('전체 순위'),tr`${g.title} 전체 순위 보기`,()=>ranking(cur.inst?.board?.()||g.id)));if(how)cur.inst.begin?.(how)}
   catch(e){console.error(e);report('game',e);if(my!=token)return;$('stage').innerHTML=`<div class="wait"><p>${tr('게임을 열지 못했어요. 새로고침해 주세요.')}</p><button class="go" id="backhome">${tr('나가기')}</button></div>`;$('backhome').onclick=home}
 }
 const paint=g=>{const s=$('stage').style;s.setProperty('--t',g.colors[3]);s.setProperty('--d',g.colors[4])};
