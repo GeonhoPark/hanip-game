@@ -9,7 +9,7 @@ import {createStage,LANDS} from './stage.js';
 import {CAST,RIDES,rideOf} from './garage.js';
 import {createRides,powers} from './rides.js';
 import {createLobby} from './lobby.js';
-import {createFilm} from './film.js';
+import {createFilm} from '../../js/film.js';
 import {createFx} from './fx.js';
 import {tag} from '../../js/rival.js';
 import {createNews,follow,packState,readState,OIL,PEA,GONE} from './mates.js';
@@ -116,7 +116,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
   traps=traps.filter(t=>{t.t-=dt;t.l-=dt;for(const k of L)if(!(MP&&!k.me)&&(t.by!=k||t.t<-2)&&t.l>0&&Math.hypot(t.o.position.x-k.x,t.o.position.z-k.z)<2.3&&Math.abs(t.o.position.y-k.y-k.air)<3){hit(k);t.l=0;gone(t)}if(t.l<=0)S.remove(t.o);return t.l>0});
   shots=shots.filter(s=>{s.l-=dt;s.i+=62*dt;const next=MP?s.to&&!s.to.away&&wrapN(s.to.p-s.i)>-3?s.to:null:L.filter(k=>k!=s.by&&wrapN(k.p-s.i)>-2&&wrapN(k.p-s.i)<45).sort((a,b)=>wrapN(a.p-s.i)-wrapN(b.p-s.i))[0];if(next)s.d=Math.abs(next.d-s.d)>CUT/2?next.d:s.d+cl(next.d-s.d,-16*dt,16*dt);const j=Math.floor(s.i);s.o.position.copy(spot(j,s.d,.8)).lerp(spot(j+1,s.d,.8),s.i-j);s.o.rotation.x+=dt*14;for(const k of L)if(k!=s.by&&s.l>0&&(!MP||k==s.to)&&Math.hypot(s.o.position.x-k.x,s.o.position.z-k.z)<2.2){if(!MP||k.me){hit(k);gone(s)}else G.spray(k.x,k.y+1.5,k.z,8,'#7fd048',5,k.y);s.l=0}if(s.l<=0)S.remove(s.o);return s.l>0});
   rank=[...K].sort(order);if(MP&&!G.out&&G.mode=='play'&&rest()<=0){G.score=score();G.bow('RETIRE')}for(const k of L){pose(k,dt);dust(k,dt)}}
- function world(dt){fx.step(dt,(G.R.domElement.height||800)*.9);if(film)film.rush+=((me.boost>0&&G.mode=='play'&&!calm?1:0)-film.rush)*Math.min(1,dt*7);for(const b of boxes)b.g.rotation.y+=dt*1.6;stage.step(dt,me,K,time)}
+ function world(dt){fx.step(dt,(G.R.domElement.height||800)*.9);if(film)film.rush+=((G.mode!='play'||calm?0:me.boost>0?1:cl((me.v-20)/18,0,1)*.34)-film.rush)*Math.min(1,dt*7);for(const b of boxes)b.g.rotation.y+=dt*1.6;stage.step(dt,me,K,time)}
  const near=()=>Math.floor(cl(me.p,0,N*laps()-1)/N)+1;
  function hud(force){const n=rank.filter(k=>!k.away).indexOf(me)+1,l=near();G.extra(G.tut?'':`<div class="kpos${n<4?' g'+n:''}">${n}<small>${tr('등')}</small></div>`);if(l!=shown){if(l==laps()&&shown&&l>1&&!G.tut)G.say(tr('마지막 바퀴!'));shown=l}
   if(speed()){const f=me.tank>1?1:me.fuel;item.style.setProperty('--f',f.toFixed(2)*100+'%');const i='s'+me.tank;if(force||item.dataset.i!=i){item.dataset.i=i;item.className='fuel'+(me.tank?' has':'');item.innerHTML=FLAME+(me.tank?`<b>${me.tank}</b>`:'');item.setAttribute('aria-label',tr`부스터 ${me.tank}개`)}}else if(force||item.dataset.i!=me.item){item.dataset.i=me.item;item.className=me.item?'has':'';item.innerHTML=me.item?ICON[me.item].icon:'';item.setAttribute('aria-label',me.item?tr`${ICON[me.item].name} 쓰기`:tr('아이템 없음'))}

@@ -2,8 +2,9 @@ import {tr,SIGN} from '../../js/lang.js';
 import {createGame,cl,rnd,seg,ease,T} from '../../js/kit.js';
 import {createParts,st,rgb,blend} from '../../js/parts.js';
 import {createLiving} from '../../js/living.js';
+import {createCrowd} from '../../js/crowd.js';
 import {outfit,dressed} from '../../js/suit.js';
-const def={id:'kimbap',title:tr('김밥 말이 런'),bg:'#0f6e63',ground:'#c9b070',rich:true,multi:{limit:90},lives:3,life:['#fffdf5','#d9e6cf','50%'],endLen:4.6,camSpeed:9,
+const def={id:'kimbap',title:tr('김밥 말이 런'),bg:'#0f6e63',ground:'#c9b070',rich:true,film:{foc:[30,70],soft:.6,dark:'#eef6ff',light:'#fff8ea',glow:.5},times:[{at:40,bg:'#8a3324',sun:'#ffd9a8',sky:'#ffd0b0'},{at:80,bg:'#2c3a86',sun:'#ffe6c0',k:.9,sky:'#b8c8ff'},{at:120,bg:'#7a3f86',sun:'#ffd6e6',sky:'#ffd0f0'}],multi:{limit:90},lives:3,life:['#fffdf5','#d9e6cf','50%'],endLen:4.6,camSpeed:9,
  how:[tr('좌우로 움직여 재료를 모아요.'),tr('다섯 가지를 다 모으면 김밥 한 줄!'),tr('고추, 와사비, 칼은 피하세요.')],
  ranks:[[0,tr('꼬마김밥')],[800,tr('야채김밥')],[2200,tr('참치김밥')],[4500,tr('돈가스김밥')],[8000,tr('왕김밥')],[13000,tr('전설의 김밥 장인')]]};
 const KIND=[[tr('당근'),'#ff8a2b'],[tr('단무지'),'#ffdc3a'],[tr('시금치'),'#3f9b3f'],[tr('햄'),'#ff9aa8'],[tr('우엉'),'#a8703c']];
@@ -15,7 +16,13 @@ const GAPZ=.46,PER=GAPZ*6,NS=138,road=group(0,0,0),cane=food('#fff',{map:K.pic(3
  const t=new T.TorusGeometry(.235,.035,4,6,Math.PI);t.rotateY(Math.PI/2);many(t,food('#c8432c',{roughness:.8}),[...Array(NS)].flatMap((_,i)=>[-2.95,-1.05,1.05,2.95].map(x=>[x+(i%2?.045:-.045),-.12,8-i*GAPZ])),road,false)}
 add(box(7.3,.4,64),food('#8f6a34',{roughness:.8}),0,-.44,-20,S,false);
 // 옻칠한 나무 식탁
-const TP=8,tbm=wet('#fff',.38,.55,{map:K.pic(512,768,(u,v)=>{const k=.82+K.n3(u,v,3)*.2-st(.6,.78,K.n1(u*3,v*.5,3))*.12,l=Math.abs((u*2+.01)%1-.01)<.01;return[18,137,122].map(x=>x*(l?.5:k))},30,90/TP),envMapIntensity:.7}),tb=add(new T.PlaneGeometry(120,90),tbm,0,-.6,-30,S,false);tb.rotation.x=-Math.PI/2;if(L)for(const q of[-1,1]){const m=K.shade(q*3.9,-.585,-20,1,.5);m.scale.set(1.3,34,1)}
+const TP=8,tbm=wet('#0f7d6e',.38,.55,{map:K.pic(512,768,(u,v)=>{const k=.82+K.n3(u,v,3)*.2-st(.6,.78,K.n1(u*3,v*.5,3))*.12,l=Math.abs((u*2+.01)%1-.01)<.01;return[250,250,250].map(x=>x*(l?.5:k))},30,90/TP),envMapIntensity:.7}),tb=add(new T.PlaneGeometry(120,90),tbm,0,-.6,-30,S,false);tb.rotation.x=-Math.PI/2;if(L)tbm.defines.MIRROR='.3';if(L)for(const q of[-1,1]){const m=K.shade(q*3.9,-.585,-20,1,.5);m.scale.set(1.3,34,1)}
+// 오래 달리면 식탁이 바뀐다: 청록 옻칠, 붉은 옻칠, 남색, 보라
+const CLOTH=['#0f7d6e','#b8402c','#2c4aa8','#8f479c'].map(c=>new T.Color(c));const table=t=>{const k=cl(t/40,0,3),i=Math.floor(k);tbm.color.copy(CLOTH[i]).lerp(CLOTH[Math.min(3,i+1)],ease(seg(k-i,.78,1)))};
+// 식탁에 흩어진 밥알과 깨, 길가에서 구경하는 손님들
+const LP=21.6,litter=group(0,-.57,0),crowd=G.crowd=createCrowd(G,['tofu','egg','shrimp','mandu','tteok','tok','fridge','pancake'].map((id,i)=>[id,(i%2?1:-1)*(4.55+i%3*.12),-.58,0,(i%2?-1:1)*.75,.72]),{shadow:!!L});crowd.all.forEach((f,i)=>f.z=-i*8.1-3);
+{const at=(n,s)=>[...Array(n)].flatMap((_,i)=>{const h=q=>Math.abs(Math.sin(i*12.9898+q+s)*43758.5453)%1,a=h(1),b=h(78),x=(i%2?1:-1)*(3.75+a*a*4),z=-b*LP;return[0,1,2,3].map(k=>[x,.05,z+LP-k*LP,i%2*.3,i*2.1,Math.PI/2*(i%3?1:.8),1])});
+ const rg=new T.CapsuleGeometry(.055,.13,4,8);many(rg,wet('#fffdf4',.35,.5),at(70,.3),litter,!!L);K.sesame(at(60,.7).map(q=>[q[0],q[1]-.02,q[2],1.1]),litter)}
 // 양옆을 지나가는 접시와 잔
 const slice1=(g,x,y,z,c,k=1)=>{const o=group(x,y,z,g);o.scale.setScalar(k);const p=o;add(cyl(.46,.46,.36,20),X.noriM,0,0,0,p);add(cyl(.41,.41,.375,20),X.rice,0,0,0,p);[0,1,2,3,4].forEach(i=>{const a=i*1.257+c;add(i==2?lump(sph(.13,7),.1,9):box(.16,.1,.16),X.fill[i],Math.cos(a)*.19,.15,Math.sin(a)*.19,p,false)});return o};
 X.noriM=food('#1d3a28',{roughness:.5,bumpMap:X.noriB(),bumpScale:1.4});X.rice=food('#fffdf4',{roughness:.6,bumpMap:X.crumb,bumpScale:3});X.fill=[wet('#ff8420',.4,.4),wet('#ffd92e',.25,.8),food('#3b8c36',{roughness:.6}),wet('#ff9aa8',.4,.4),wet('#8f5a2c',.3,.7)];
@@ -100,13 +107,13 @@ const sl=[...Array(7)].map((_,i)=>add(roll(.95,.5),[nori,capM,capM],0,0,0,fin)),
 const kn=group(0,0,0,fin);{const b=blade(),h=grip();b.rotation.y=h.rotation.y=-Math.PI/2;b.scale.set(1.5,1.2,1);h.position.set(.03,1.1,1.6);h.scale.setScalar(1.3);kn.add(b,h)}
 let cuts=0;
 G.ghosts((p,i)=>{const g=group(0,.6,0),s=group(0,0,0,g);add(roll(.6,1.5),[mat('#1d3527',{roughness:.5}),mat('#fffdf5'),mat('#fffdf5')],0,0,0,s);add(box(1.5,.05,.12),'#35553f',0,.6,0,s);white(G.face(g,.62,.85,.05));wear(g,p.suit('kimbap'));const skin=s.children[0];let x=0,base;return{g,top:1.35+i%4*.45,v0:[0,0,0],draw(v,dt){const q=cl(v[2]||0,0,1);const sk=skin.material[0];base??=sk.color.clone();sk.emissive.set('#ffb21f').multiplyScalar(q*.8);sk.color.copy(base).lerp(gold,q);const k=(1+Math.min(v[1],20)*.012)*(.97-i*.012);g.scale.setScalar(k);g.position.set(v[0],.6*k,0);g.rotation.z=cl((x-v[0])*1.6,-.4,.4);x=v[0];if(G.mp.time()>0)s.rotation.x-=speed*dt/.6}}},.8);
-return{far:()=>G.t/75,
- reset(){obs.forEach(kill);obs=[];got=[];all=[];rolls=n=0;dist=0;nextD=0;speed=8*G.D.sp;Object.assign(P,{x:0,tx:0,inv:0,sq:0});draw([]);slots();dash=broke=traps=0;gift=[];big=false;glowUp(0);me.visible=true;me.scale.setScalar(1);fin.visible=false;road.visible=true;tutSpawn=null},
+fc.mine=true;return{far:()=>G.t/75,hero:()=>[P.x,.7,0,0,3.6],
+ reset(){obs.forEach(kill);obs=[];got=[];all=[];rolls=n=0;dist=0;nextD=0;speed=8*G.D.sp;Object.assign(P,{x:0,tx:0,inv:0,sq:0});draw([]);slots();dash=broke=traps=0;gift=[];big=false;glowUp(0);table(0);me.visible=true;me.scale.setScalar(1);fin.visible=false;road.visible=true;tutSpawn=null},
  idle(dt){this.scroll(5*dt);P.x=Math.sin(G.clock)*1.4;me.position.set(P.x,.6,0);spin.rotation.x-=8*dt;fc.mood(0)},
- scroll(d){road.position.z=(road.position.z+d)%PER;for(const t of[tbm.map])t.offset.y=(t.offset.y+d/TP)%1;side.forEach(g=>{g.position.z+=d;if(g.position.z>10)g.position.z-=64.8})},
+ scroll(d){road.position.z=(road.position.z+d)%PER;litter.position.z=(litter.position.z+d)%LP;crowd.all.forEach(f=>{f.z+=d;if(f.z>9)f.z-=64.8;f.g.position.z=f.z});for(const t of[tbm.map])t.offset.y=(t.offset.y+d/TP)%1;side.forEach(g=>{g.position.z+=d;if(g.position.z>10)g.position.z-=64.8})},
  net:()=>[P.x,n,dash],
  items:{rain:{start(){nextD=Math.min(nextD,2)},end(){big=true;if(!G.out)G.say(tr('큰 칼 조심!'))}},trap:{spawn(){gift.push('trap')},start(){traps=3}},oil:{spawn(){gift.push('oil')},start(){broke=0;P.sq=.4},end(){P.inv=Math.max(P.inv,1.1)}}},
- step(dt){if(G.out){P.inv=9;const v=G.mp.sample(G.mp.leader());if(v)P.tx=v[0]}speed=G.tut?7:Math.min(20,(8.5+G.t*.085)*G.D.sp);const D=G.items.active('oil');dash+=((D?1:0)-dash)*Math.min(1,dt*(D?9:5));if(dash<.01)dash=0;glowUp(dash*(.8+.2*Math.sin(G.clock*22)));if(!G.mp)speed*=1+dash*.8;const d=speed*dt;dist+=d;this.scroll(d);P.inv-=dt;
+ step(dt){if(G.out){P.inv=9;const v=G.mp.sample(G.mp.leader());if(v)P.tx=v[0]}speed=G.tut?7:Math.min(20,(8.5+G.t*.085)*G.D.sp);const D=G.items.active('oil');dash+=((D?1:0)-dash)*Math.min(1,dt*(D?9:5));if(dash<.01)dash=0;glowUp(dash*(.8+.2*Math.sin(G.clock*22)));table(G.t);if(G.film)G.film.rush=dash;if(!G.mp)speed*=1+dash*.8;const d=speed*dt;dist+=d;this.scroll(d);P.inv-=dt;
   if(dash){for(const l of lines){l.position.z+=(speed+26)*dt;if(l.position.z>8){l.position.z-=54;l.position.x=P.x+(Math.random()<.5?-1:1)*rnd(1.3,4.6)}}if(D&&(puff-=dt)<0){puff=.045;G.spray(P.x+rnd(-.6,.6),.3,.7,2,'#ffd34d',3)}}
   if(!G.out)P.tx=cl(P.tx+G.mx*9+G.ax*8.5*dt,-2.6,2.6);G.mx=0;const px=P.x;P.x+=(P.tx-P.x)*Math.min(1,dt*16);
   if(!G.tut&&(nextD-=d)<=0){row();nextD=gap}
@@ -125,7 +132,7 @@ return{far:()=>G.t/75,
     else if(P.inv<=0&&(o.ty!='knife'||o.b.position.y<.9)){o.done=true;P.inv=1.3;V.poof(P.x,.8,0,'#fff6e0',5,.8);G.spray(P.x,.7,0,16,'#fffdf5',5);if(G.hurt(o.ty=='chili'?tr('매워!'):o.ty=='was'?tr('코가 찡!'):tr('싹둑!')))return;if(got.length)got.pop();draw(got);slots()}}
   }
   obs=obs.filter(o=>o.z<8||(kill(o),false));fc.mood(D?2:near||P.inv>0?1:0);if(!G.tut&&!G.out)G.score+=dt*(D?10:5)},
- endStart(){dash=0;glowUp(0);obs.forEach(kill);obs=[];const L=all.slice(-5);draw(L);cuts=0;fin.visible=true;me.visible=false;road.visible=true;G.say(tr('도마 위로!'))},
+ endStart(){dash=0;if(G.film)G.film.rush=0;glowUp(0);obs.forEach(kill);obs=[];const L=all.slice(-5);draw(L);cuts=0;fin.visible=true;me.visible=false;road.visible=true;G.say(tr('도마 위로!'))},
  ending(t){fin.position.set(0,0,-1);dish.visible=sg.visible=t>2.15;sg.visible=t>3;dish.scale.setScalar(Math.max(.01,ease(seg(t,2.1,2.4))));
   const c=Math.floor(cl((t-.7)/.2,0,6));sl.forEach((m,i)=>{const x0=(i-3)*.5+(i-3)*.09*seg(t,.7+i*.2,.9+i*.2),u=ease(seg(t,2.3+i*.09,2.9+i*.09)),a=(i-1)/6*6.283,R=i==0?0:1.94;
    m.position.set(x0*(1-u)+Math.cos(a)*R*u,1.38+Math.sin(u*3.14)*1.6-u*.5,Math.sin(a)*R*u);m.rotation.set(0,0,u*Math.PI/2)});

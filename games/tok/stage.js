@@ -3,6 +3,7 @@ import {T,cl,ease} from '../../js/kit.js';
 import {character} from '../../js/chars.js';
 import {outfit,dressed} from '../../js/suit.js';
 import {createLiving} from '../../js/living.js';
+import {createCrowd} from '../../js/crowd.js';
 import {st,rgb,blend} from '../../js/parts.js';
 export const TOPY=10.6,LINE=TOPY-8.23,GUN=1.25,BOX=3.25;
 export function createStage(G,K){
@@ -27,7 +28,17 @@ export function createStage(G,K){
  // ---- 가게: 뒤판, 기둥, 줄무늬 차양, 계산대
  const wood=K.M.wood('#b0663c',.5),dark=K.M.wood('#80452c',.6),gold=K.steel(.24,{color:'#ffcf5a'});
  const back=add(box(8.3,TOPY+1,.3),K.food('#fff',{roughness:.8,map:V.pic('stall',640,768,(u,v)=>{const i=Math.floor(u*8),f=u*8%1,g=K.n3(u*.9+i*.37,v,4),b=K.n1(u*4+i*.3,v*.5,3),e=Math.min(f,1-f);let c=blend(rgb(i%2?'#96594f':'#884f48'),rgb('#6e3d38'),st(.35,.75,g)*.6+st(.6,.76,b)*.25);return blend(c,rgb('#4a2523'),(1-st(.012,.03,e))*.85)}),bumpMap:V.bump('stallB',320,384,(u,v)=>st(.012,.05,Math.min(u*8%1,1-u*8%1))*.6+K.n3(u,v,3)*.35),bumpScale:1.2}),0,(TOPY+.6)/2-.2,-.75);back.castShadow=back.receiveShadow=false;
+ // 빈 나무판에 분필로 그린 은은한 메뉴판
+ menu();
+ // 차양 위에 올라앉은 구경꾼과 가게 옆에 선 손님들
+ G.crowd=createCrowd(G,[['egg',-3.1,TOPY+1.5,-.75,.25,.62],['tteok',-1.1,TOPY+1.5,-.8,.1,.56],['mandu',1.2,TOPY+1.5,-.8,-.1,.58],['pancake',3.1,TOPY+1.5,-.75,-.25,.56],['kimbap',-6.2,-.7,.6,.5,1.25],['shrimp',6.2,-.7,.6,-.5,1.25],['tofu',-8.6,-.7,-.4,.6,1.2],['chef',8.6,-.7,-.4,-.6,1.2]],{shadow:false});
  for(const s of[-1,1]){add(rbox(.34,TOPY+1.4,.6,.12),wood,s*4.24,TOPY/2+.1,-.1);add(rbox(.42,.24,.7,.08),gold,s*4.24,2.15,-.1)}
+ function menu(){const t=paint(768,768,g=>{g.strokeStyle=g.fillStyle='#ffe9c4';g.lineWidth=7;g.lineCap=g.lineJoin='round';const P=(...q)=>{g.beginPath();q.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.stroke()},O=(x,y,a,b=a,s=0,e=7)=>{g.beginPath();g.ellipse(x,y,a,b,0,s,e);g.stroke()},steam=(x,y)=>{for(const d of[-26,0,26]){g.beginPath();g.moveTo(x+d,y);g.bezierCurveTo(x+d-16,y-18,x+d+16,y-30,x+d,y-50);g.stroke()}},price=(x,y)=>{for(let i=0;i<9;i++){g.beginPath();g.arc(x+i*16-64,y,2.6,0,7);g.fill()}};
+  g.beginPath();g.roundRect(26,26,716,716,34);g.stroke();g.lineWidth=3;g.beginPath();g.roundRect(44,44,680,680,24);g.stroke();g.lineWidth=7;P([384,60],[384,708]);P([60,384],[708,384]);
+  O(205,200,92,24);g.beginPath();g.moveTo(113,204);g.bezierCurveTo(124,300,286,300,297,204);g.stroke();steam(205,154);price(205,340);
+  for(const[x,y]of[[500,230],[590,230],[545,160]]){O(x,y,46);O(x,y,30);O(x-9,y-6,8);O(x+9,y-4,8);O(x,y+10,8)}price(545,340);
+  P([110,640],[300,470]);for(let i=0;i<4;i++)O(150+i*38,604-i*34,25);price(205,690);
+  for(let i=0;i<3;i++){g.beginPath();g.roundRect(460,610-i*36,170,32,16);g.stroke()}g.beginPath();g.roundRect(520,508,50,28,6);g.stroke();price(545,690)});add(new T.PlaneGeometry(5.6,5.6),glow('#fff',{map:t,transparent:true,opacity:.17,depthWrite:false}),0,LINE+3.4,-.585,S,false)}
  const strip=8.96/12;for(let i=0;i<12;i++){const c=K.food(i%2?'#fff6e6':'#ea4a37',{roughness:.85,bumpMap:V.cloth(),bumpScale:.6}),x=(i-5.5)*strip,a=add(box(strip,.08,1.5),c,x,TOPY+1.0,.1);a.rotation.x=.5;const f=add(cyl(strip/2,strip/2,.07,20),c,x,TOPY+.62,.8);f.rotation.x=Math.PI/2}add(rbox(9.2,.22,.3,.09),wood,0,TOPY+1.42,-.6);
  add(rbox(9.1,.5,2.4,.12),wood,0,-.1,.2);add(rbox(9.3,.16,2.6,.07),dark,0,.2,.2);
  // ---- 넘으면 끝나는 선

@@ -7,6 +7,8 @@ import {cheer} from '../../js/cheer.js';
 import {rules,soloRules,climb,bestKey,titleOf} from '../../js/rules.js';
 import {createLook,createQuality,wants} from '../../js/look.js';
 import {bake} from '../../js/bake.js';
+import {createFilm} from '../../js/film.js';
+import {createCrowd} from '../../js/crowd.js';
 import {outfit,dressed} from '../../js/suit.js';
 import {createBadges,createCount} from '../../js/badge.js';
 import {createItems} from '../../js/items.js';
@@ -65,7 +67,7 @@ const amb=S.children.at(-1),sun=new T.DirectionalLight('#fff1d6',2.6);sun.positi
 sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,far:34});sun.shadow.normalBias=.04;S.add(sun);
 // 고화질(js/look.js). 느린 휴대폰에서는 L이 없고, 모양은 같은 채 단순한 재질로 그린다
 const L=wants(store)?createLook(R,S,sun,amb,'tofu'):null;let sharp=gameSharp();if(L){sun.position.set(-6,14.5,8);sun.color.set('#fff8ee');L.reach(1.25)}
-const SUN=sun.intensity,AMB=amb.intensity,ENV=S.environmentIntensity;
+const DAY=sun.color.clone(),EVE=new T.Color('#ffb878'),SUN=sun.intensity,AMB=amb.intensity,ENV=S.environmentIntensity;
 
 const mat=(c,o)=>L?L.food({color:c,roughness:.62,...o}):new T.MeshStandardMaterial({color:c,roughness:.75,...o});
 const wet=(c,r=.25,coat=1,o)=>L?L.gloss(c,{roughness:r,clearcoat:coat,...o}):mat(c,{roughness:r,...o}),steel=(r=.25)=>mat('#d3dae2',L?{color:'#c9d6e6',metalness:.55,roughness:r,envMap:S.environment,envMapIntensity:.8}:{metalness:.25,roughness:r});
@@ -180,9 +182,16 @@ add(cyl(.77,.77,1),mat('#fffaf0',{map:tex(512,128,g=>{g.fillStyle='#fffaf0';g.fi
  for(let i=0;i<7;i++){const l=add(cyl(.02,.04,.95,6),'#5fae3c',1.25,.05+Math.sin(i)*.16,Math.cos(i*1.9)*.2,g);l.rotation.set(Math.cos(i*1.9)*.35,0,-1.45+Math.sin(i*2.2)*.3);for(let n=0;n<4;n++)add(sph(.1,8),green,1.4+n*.13,.08+Math.sin(i)*.2+Math.sin(n*2+i)*.09,Math.cos(i*1.9)*(.25+n*.06),g,false).scale.set(1.3,.5,.8)}
  if(L){L.shade(7.35,-.692,1.3,1.6,.5);L.shade(8.4,-.692,3.3,1.5,.6)}}
 
+// 도마 앞: 고춧가루와 소금 종지, 마늘, 애호박, 버섯, 다진 파
+{const bowl=(x,z,r,c,f,m)=>{const g=new T.Group();g.position.set(x,-.7,z);S.add(g);add(lathe([[0,0],[r*.6,0],[r*.68,.06],[r*.95,r*.5],[r,r*.6],[r*.9,r*.56],[r*.6,r*.16],[0,r*.12]],40),wet(c,.2,1,{side:2}),0,0,0,g);const h=add(new T.SphereGeometry(r*.84,28,10,0,6.3,0,1.15),mat(f,{roughness:.95,...m}),0,r*.12,0,g);h.scale.y=.62;if(L)L.shade(x,-.688,z,r*1.5,.6);return g};
+ bowl(2.1,5.35,.72,'#fffaf2','#d23a1c',L?{bumpMap:FD.chop,bumpScale:2.5}:{});bowl(3.55,5.9,.56,'#2f5fe0','#ffffff',L?{bumpMap:FD.chop,bumpScale:1.5}:{});const s=bowl(.55,6.15,.62,'#e8573f','#5fae45');rings([...Array(16)].map((_,i)=>[Math.cos(i*2.4)*.1*(i%5),.42-(i%5)*.03,Math.sin(i*2.4)*.1*(i%5),.7,i*.5,i*.3]),s);
+ const gl=mat('#fff6e4',{roughness:.45});for(const[x,z,k]of[[-1.15,5.2,1],[-.55,5.55,.8],[-1.5,5.75,.7]]){const g=new T.Group();g.position.set(x,-.7,z);g.scale.setScalar(k);S.add(g);for(let i=0;i<6;i++){const a=i*1.047,m=add(sph(.24,16),gl,Math.cos(a)*.17,.24,Math.sin(a)*.17,g);m.scale.set(.8,1.1,.8)}add(cyl(.05,.13,.34,10),gl,0,.55,0,g);if(L)L.shade(x,-.688,z,.65*k,.6)}
+ const zg=new T.Group();zg.position.set(4.6,-.62,4.75);S.add(zg);for(let i=0;i<5;i++)zucc(i*.24-.5,.06+i*.05,Math.sin(i)*.12,.3+i*.35,zg,.1+i*.05);mush(3,-.42,4.75,.5,S);mush(2.9,-.42,6.9,-.4,S);chiliR(1.35,-.66,6.75,S,1.2);chiliR(-.1,-.66,5.05,S,1.1,'#3f9b3f')}
 // 여기까지 놓은 주방은 움직이지 않으니 한 덩어리로 합친다
 bake(S,[...steam,...soups.flatMap(o=>[o.items,o.bub,...(o.steam||[])])],p=>p.z<-5?0:p.x<-5.5?1:p.x>5.5?2:0);
 
+// 찬장과 조리대에서 마음 졸이며 구경하는 친구들
+const fans=createCrowd({S,calm},[['egg',-2.15,.26,-9.2,.2,.8],['mandu',2.5,.26,-9.1,-.25,.85],['kimbap',6.6,.26,-9.1,-.4,.85],['shrimp',-6.9,.26,-9.1,.4,.85],['tteok',5.9,-.68,5.1,-.9,.8],['tok',-5.4,-.68,5,.9,.75]],{shadow:!!L});
 // ---------- 셰프 ----------
 const chef=new T.Group();chef.position.set(0,-1,-6.3);S.add(chef);
 const cloth=(c,o)=>L?L.food({color:c,roughness:.92,bumpMap:G3.cloth,bumpScale:.5,...o}):mat(c,o),white=cloth('#fff8ec'),skin=L?L.gloss('#f3b98c',{roughness:.55,clearcoat:.15,clearcoatRoughness:.5}):mat('#f3b98c'),cheek=skin.clone(),blue=cloth('#2450d6'),hair=mat('#4a2214',{roughness:.5});
@@ -387,10 +396,10 @@ function slice(ax,c){if(out||P.inv>0)return false;const dim={x:'w',y:'h',z:'d'}[
  o[dim]=small;o[ax]=keepLow?c+small/2:c-small/2;const s=keepLow?1:-1;
  debris(o.w,o.h,o.d,o.x,o.y,o.z,ax=='x'?s*4:ax=='y'?K.dir*5:rnd(-1,1),ax=='y'&&!keepLow?1:4.5,ax=='z'?s*4:rnd(-1,1));
  P[dim]=big;if(ax=='y'){if(!keepLow)P.y=c}else{P[ax]=keepLow?c-big/2-.06:c+big/2+.06;P[ax=='x'?'vx':'vz']=-s*5}
- reshape();P.sv-=7;P['lv'+(ax=='z'?'z':'x')]+=-s*5;spray(P.x,P.y+P.h/2,P.z,16,'#fffdf6');sfx.cut();combo=0;shake=.5;slow=.22;if(tut){failed=true;P.inv=1.1;say(tr('싹둑!'));regrow();return true}lives--;P.inv=1.1;hud();const l=$('lives');l.classList.remove('hit');void l.offsetWidth;l.classList.add('hit');if(lives<=0){if(MP)bow(tr('탈락!'));else{items.out();cook()}}else{say(tr('싹둑!'));regrow()}return true}
+ reshape();P.sv-=7;P['lv'+(ax=='z'?'z':'x')]+=-s*5;spray(P.x,P.y+P.h/2,P.z,16,'#fffdf6');sfx.cut();combo=0;shake=.5;slow=.22;fans.gasp();if(tut){failed=true;P.inv=1.1;say(tr('싹둑!'));regrow();return true}lives--;P.inv=1.1;hud();const l=$('lives');l.classList.remove('hit');void l.offsetWidth;l.classList.add('hit');if(lives<=0){if(MP)bow(tr('탈락!'));else{items.out();cook()}}else{say(tr('싹둑!'));regrow()}return true}
 // 함께 하기에서 내 판이 끝났다. 카메라는 살아 있는 친구를 따라간다
 function bow(msg){if(out)return;out=true;items.out();MP.finish(score,t);say(msg)}
-function near(txt){combo++;nears++;score+=20*Math.min(combo,5);say(txt+(combo>1?' x'+combo:''));sfx.near()}
+function near(txt){combo++;nears++;score+=20*Math.min(combo,5);say(txt+(combo>1?' x'+combo:''));fans.cheer(.7);sfx.near()}
 
 // ---------- 셰프의 공격 ----------
 const aimT=()=>Math.max(.68,1.25-level*.07)*D.aim,lockT=()=>Math.max(.38,.6-level*.025)*D.lock;
@@ -499,9 +508,12 @@ function player(dt){let ix=jx,iz=jz;const k=(...c)=>c.some(x=>keys.has(x))?1:0;
  for(const[a,v,q]of[['lx','lvx',P.vx-pvx],['lz','lvz',P.vz-pvz]]){P[v]+=(-170*P[a]-8*P[v])*dt-q*.9;P[a]=cl(P[a]+P[v]*dt,-.5,.5)}
 }
 function drawTofu(){const mv=Math.hypot(P.vx,P.vz),walk=P.ground?Math.abs(Math.sin(clock*13))*Math.min(1,mv/4)*.1:0,sy=1+P.sq+Math.sin(clock*3)*.012,k=1/Math.sqrt(sy),fy=.1;
- tofu.matrix.set(k,P.lx*.5,0,P.x, 0,sy,0,P.y+fy+walk, 0,P.lz*.5,k,P.z, 0,0,0,1);tofu.matrixWorldNeedsUpdate=true;
- feet.forEach((f,i)=>{const s=i?1:-1,c=clock*13+i*Math.PI,m=P.ground?Math.min(1,mv/4):0;f.position.set(P.x+s*P.w*.25+Math.cos(c)*m*P.vx*.03,P.y+.1+Math.max(0,Math.sin(c))*m*.16,P.z+P.d*.28+Math.cos(c)*m*P.vz*.03);f.scale.set(1,.7,1).multiplyScalar(Math.min(1,P.w/.9))});
- const fear=K.ph!='rest'&&mode=='play',bl=clock%3.1<.11;eyes.forEach(e=>e.scale.set(fear?1.25:1,bl?.1:fear?1.35:1,.4));lips.scale.set(fear?1.2:1,fear?1.3:.5,.4)}
+ tofu.matrix.set(k,P.lx*.5,0,P.x, 0,sy,0,P.y+fy+walk, 0,Math.min(.1,P.lz*.5),k,P.z, 0,0,0,1);tofu.matrixWorldNeedsUpdate=true;
+ feet.forEach((f,i)=>{if(mode=='play'&&!out)f.visible=flesh.visible;const s=i?1:-1,c=clock*13+i*Math.PI,m=P.ground?Math.min(1,mv/4):0;f.position.set(P.x+s*P.w*.25+Math.cos(c)*m*P.vx*.03,P.y+.1+Math.max(0,Math.sin(c))*m*.16,P.z+P.d*.28+Math.cos(c)*m*P.vz*.03);f.scale.set(1,.7,1).multiplyScalar(Math.min(1,P.w/.9))});
+ const fear=K.ph!='rest'&&mode=='play',bl=clock%3.1<.11;eyes.forEach(e=>e.scale.set(fear?1.25:1,bl?.1:fear?1.35:1,.4));lips.scale.set(fear?1.2:1,fear?1.3:.5,.4);scare(fear)}
+// 칼이 노리면 오들오들 떨며 식은땀을 흘리고, 다치면 눈을 질끈 감는다. 셰프 쪽이 궁금해 힐끔 돌아보기도 한다
+const sweat=[-1,1,-1].map((s,i)=>{const m=add(sph(.07,12),wet('#8fd8ff',.1),0,0,0,face,false);m.userData={s,k:i/3};return m});
+function scare(on){const q=calm?0:on?Math.sin(clock*46)*.022:0,peek=!on&&!calm&&mode=='play'&&clock%5<1.1?Math.sin(clock%5/1.1*Math.PI)*.16*(clock%10<5?1:-1):0,ow=P.inv>.75&&mode=='play';face.position.x=q+peek;face.position.y+=0;if(ow)eyes.forEach(e=>e.scale.set(1.5,.18,.4));sweat.forEach(m=>{const k=(clock*1.5+m.userData.k)%1;m.visible=on&&!calm;m.position.set(m.userData.s*(.42+k*.3),.28+k*.35-k*k*.5,.02);m.scale.set(1-k*.5,1.35-k*.6,1-k*.5)})}
 function beans(dt){if(bean.visible){beanLife-=dt;bean.position.y=.65+Math.sin(clock*4)*.12;bean.rotation.y+=dt*2;halo.position.set(bean.position.x,.03,bean.position.z);halo.rotation.y+=dt;bean.scale.setScalar(bean.got?0:cl(.5+beanLife*.5,.5,1));
   if(!out&&!bean.got&&Math.abs(bean.position.x-P.x)<P.w/2+.35&&Math.abs(bean.position.z-P.z)<P.d/2+.35&&P.y<1){score+=50;P.sv+=5;spray(bean.position.x,.6,bean.position.z,10,'#f2c53d');sfx.bean();say(tr('+50점'));items.take('bean');if(MP){bean.got=true;bean.scale.setScalar(0)}else beanLife=0}
   if(beanLife<=0){bean.visible=halo.visible=false}halo.visible=bean.visible&&!bean.got;beanN.show(halo.visible?beanLife:0);beanN.position.set(bean.position.x,bean.position.y+.8,bean.position.z)}}
@@ -528,7 +540,8 @@ function simmer(){if(calm)return;for(const o of soups){const v=o.hard?1.9:1.1;o.
 let wide=1;const look=new T.Vector3();
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;wide=cl(1.15/cam.aspect,1,1.72);cam.updateProjectionMatrix()}
 on('resize',size);size();
-const QL=L&&createQuality(store,q=>{sharp=[gameSharp(),1.6,1.25][q];L.level(q);L.reach(1.25);size()});
+let film=null;const QL=L&&createQuality(store,q=>{if(q){film?.dispose();film=null}sharp=[gameSharp(),1.6,1.25][q];L.level(q);L.reach(1.25);size()});
+if(L&&!QL.level)film=createFilm(R,{foc:[24,60],soft:.6,dark:'#fff0ea',light:'#fffaf0',glow:.5});
 // 함께 하기의 친구들과, 지금 노려지는 사람 머리 위 표시
 const aimed=new T.Group();S.add(aimed);aimed.visible=false;{const c=add(new T.ConeGeometry(.3,.62,4),new T.MeshBasicMaterial({color:'#ff1f0f'}),0,0,0,aimed,false);c.rotation.x=Math.PI;add(box(.22,.5,.22),new T.MeshBasicMaterial({color:'#ff1f0f'}),0,.5,0,aimed,false)}const aimed2=aimed.clone();S.add(aimed2);
 if(MP)rivals=createRivals(S,MP,p=>{const g=new T.Group();S.add(g);const o=outfit(p.suit('tofu'),false),milk=plain.clone();milk.color.set(o?.dye('#fffdf6')||'#fffefb');if(o){o.box(...FULL);g.add(o.root)}const f=add(rbox(...FULL,.16),milk,0,0,0,g);for(const s of[-1,1]){const e=add(sph(.1),ink,s*.27,.12,.76,g,false);e.scale.z=.4;add(sph(.17),milk,s*.38,-.62,.42,g).scale.y=.7}const l=add(sph(.08),mat('#a8261a'),0,-.08,.76,g,false);l.scale.set(1,.6,.4);
@@ -548,13 +561,13 @@ function step(dt){clock+=dt;if(mode=='play'&&tut){P.inv-=dt;grow(dt);flesh.visib
  if(mode=='cook'||mode=='over')cooking(dt);else if(!out)player(dt);if(mode=='play')chefAI(dt);else{const c=mode!='menu';knives.forEach((k,i)=>{k.snap=false;k.kqt.copy(QZ);k.kt.set(c?(i?-3:3):Math.sin(clock*.8+i*2)*.5+(i?-2:2),(c?4.6:3.5)+Math.sin(clock*2+i)*.3,c?-3.6:-1.2)});if(mode=='menu'&&P.ground&&clock%2.4<dt)P.sv+=4}
  fx(dt);pose(dt);drawTofu();
  // 필살기 동안 주방 불이 꺼지고 셰프의 눈만 번쩍인다
- dim+=((mode=='play'&&items.active('dark')?1:0)-dim)*Math.min(1,dt*5);sun.intensity=SUN*(1-dim*.77);amb.intensity=AMB*(1-dim*.74);if(L)S.environmentIntensity=ENV*(1-dim*.7);pupils.forEach(p=>{p.material.emissive.set('#ffdc3a').multiplyScalar(dim*2)})}
+ dim+=((mode=='play'&&items.active('dark')?1:0)-dim)*Math.min(1,dt*5);{const e=mode=='menu'?0:cl((t-45)/40,0,1);sun.color.copy(DAY).lerp(EVE,e)}sun.intensity=SUN*(1-dim*.77);amb.intensity=AMB*(1-dim*.74);if(L)S.environmentIntensity=ENV*(1-dim*.7);pupils.forEach(p=>{p.material.emissive.set('#ffdc3a').multiplyScalar(dim*2)})}
 let last=0;
-function frame(n){if(dead)return;requestAnimationFrame(frame);let dt=Math.min(.05,(n-last)/1000||0);QL?.frame(n-last);last=n;if(MP)multi(dt);else if(mode!='pause'){if(slow>0){slow-=dt;if(!calm)dt*=.3}const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(mode=='play')hud()}camera(dt);R.render(S,cam)}
+function frame(n){if(dead)return;requestAnimationFrame(frame);let dt=Math.min(.05,(n-last)/1000||0);QL?.frame(n-last);last=n;if(MP)multi(dt);else if(mode!='pause'){if(slow>0){slow-=dt;if(!calm)dt*=.3}const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(mode=='play')hud()}camera(dt);if(mode!='pause'||MP)fans.live(dt);film?film.render(S,cam):R.render(S,cam)}
 reset();P.z=1;
 window.tofuGame={S,MP,Q:QL,get stars(){return starG.visible},items,drops,marks,beanN,get ult(){return ult},get hunt(){return hunt},get out(){return out},P,K,C,bean:bean.position,step,play,learn,get tutI(){return tut?.i},pick,get state(){return{mode,t,score,level,lives,vol:vol(),nears,bean:bean.visible}},set time(v){t=v;level=D.from+Math.floor(v/12);items.set('bean',99)},set lives(v){lives=v;shown='';hud()},strike(q){K.q=q;next()},keys};
 if(MP){dk=MP.mode;D=MODES[dk];reset();show('play');hud()}else pick(dk);if(data?.run&&MODES[data.run.dk]){const r=data.run;pick(r.dk);play();t=r.t;score=r.score;lives=r.lives;level=D.from+Math.floor(t/12);regrow();hud();show('pause')}
 camera(0,true);requestAnimationFrame(frame);
 return{hold(){if(mode!='play')return false;show('pause');return true},snapshot:()=>!MP&&(mode=='play'||mode=='pause')&&!tut?{run:{dk,t,score,lives}}:null,
- destroy(){dead=true;MP?.close();root.classList.remove('multi','record');stopTut();off.abort();AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.bumpMap?.dispose();o.material.dispose()}});L?.dispose();R.dispose();R.forceContextLoss();delete window.tofuGame}};
+ destroy(){dead=true;MP?.close();root.classList.remove('multi','record');stopTut();off.abort();AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.bumpMap?.dispose();o.material.dispose()}});film?.dispose();L?.dispose();R.dispose();R.forceContextLoss();delete window.tofuGame}};
 }
