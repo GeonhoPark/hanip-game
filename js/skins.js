@@ -101,6 +101,8 @@ export function createSkins({store,account=null,wore=()=>{},clock=()=>account?.n
     // 받을 것이 있는지. 홈의 스킨 단추에 빨간 점이 뜬다
     get news(){const d=get();return SKINS.some(x=>ready(x,d))},
     tally(k,n=1){const d=get();d.n[k]=int((d.n[k]||0)+n,99999);put(d)},
+    // 가장 멀리 간 곳을 적는다(한입 비행대의 스테이지)
+    reach(k,n){const d=get();if(n>(d.n[k]||0)){d.n[k]=int(n,99999);put(d)}},
     // 출석한다. 스킨은 스킨 얻기의 도전에서 따로 받는다
     stamp(){const d=get();if(!stampable(d))return null;d.stamp=[d.stamp[0]+1,today()];const coin=payOf(d.stamp[0]);createPlan(store,clock).earn(coin);put(d);return{coin}},
     // 얻는다. 안 되면 까닭을 돌려준다

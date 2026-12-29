@@ -5,7 +5,7 @@ import {createSea,readSea,zone,NORTH} from './sea.js';
 import {createTown,readTown,BUILD} from './town.js';
 import {createQuests,readQuests} from '../quests.js';
 // SIZE: 정사각형으로 커지는 땅의 끝. 그 뒤로는 바닷가를 따라 WIDE×DEEP칸까지 길어진다. LEFT: 칸 번호가 왼쪽으로 -LEFT까지 간다
-export const SIZE=22,WIDE=44,DEEP=28,LEFT=(WIDE-SIZE)/2,MAX=600,FIELDS=20,GIFT=20;
+export const SIZE=22,WIDE=44,DEEP=28,LEFT=(WIDE-SIZE)/2,MAX=600,FIELDS=20,GIFT=20,CAST=60;
 // cost: 씨앗 값, pay: 거두면 받는 동전, min: 자라는 시간(분)
 export const CROPS={bean:{name:tr('콩'),cost:0,pay:6,min:3},wheat:{name:tr('밀'),cost:5,pay:20,min:30},carrot:{name:tr('당근'),cost:15,pay:60,min:240}};
 // 꾸미기 탭의 종류. 새 물건은 THINGS에 한 줄, models.js에 모양 하나를 더하면 된다
@@ -51,9 +51,11 @@ export function createPlan(store,clock=Date.now,endless=false){
   const coast=(k,x,y)=>{const t=THINGS[k],want=t.wet?'water':'sand';if(!S.sea.on||!t.cost||k=='field')return false;for(let j=0;j<t.n;j++)for(let i=0;i<t.n;i++)if(zone(x+i,y+j,...shore())!=want)return false;return true};
   function free(k,x,y,me=0){const n=THINGS[k].n;if(y<0||THINGS[k].wet||x<lo||y<ly||x+n>hi||y+n>hy){if(!coast(k,x,y))return false}let ok=true;cells(k,x,y,c=>{if(map[c]&&map[c]!=me)ok=false});return ok}
   const paint=()=>{map.fill(0);for(const o of S.items)cells(o.k,o.x,o.y,c=>{map[c]=o.id})};
+  // 내놓은 캐릭터들 [스킨, x, y]. 아직 한 번도 정하지 않았으면 null이고, 그때는 최근에 한 게임의 친구들이 놀러 온다
+  const readCast=l=>{if(!Array.isArray(l))return null;const had=new Set();return l.filter(c=>Array.isArray(c)&&typeof c[0]=='string'&&/^[a-z]{2,10}(_[a-z]{2,10})?$/.test(c[0])&&!had.has(c[0])&&had.add(c[0])&&Number.isInteger(c[1])&&Number.isInteger(c[2])&&c[1]>=-LEFT&&c[1]<WIDE-LEFT&&c[2]>=0&&c[2]<DEEP).slice(0,CAST).map(c=>c.slice(0,3))};
   // 저장된 것이 망가졌어도 읽을 수 있는 만큼 살린다. 모르는 물건, 겹친 물건, 이상한 숫자는 버린다
   function read(){let d=null;try{d=JSON.parse(store.get(KEY))}catch{}
-    const raw=d&&typeof d=='object'&&Array.isArray(d.items)?d:first(now()),bag={};lo=-LEFT;hi=WIDE-LEFT;ly=0;hy=DEEP;S={coins:int(raw.coins,0,1e9),land:int(raw.land,0,LANDS.length-1),items:[],bag,sea:readSea(raw.sea,now(),CROPS),town:readTown(raw.town,now()),q:readQuests(raw.q,now()),day:String(raw.day||''),done:Array.isArray(raw.done)?raw.done.filter(x=>typeof x=='string').slice(0,99):[]};map.fill(0);let homes=0,fields=0;const built=new Set();
+    const raw=d&&typeof d=='object'&&Array.isArray(d.items)?d:first(now()),bag={};lo=-LEFT;hi=WIDE-LEFT;ly=0;hy=DEEP;S={coins:int(raw.coins,0,1e9),land:int(raw.land,0,LANDS.length-1),items:[],bag,sea:readSea(raw.sea,now(),CROPS),town:readTown(raw.town,now()),q:readQuests(raw.q,now()),cast:readCast(raw.cast),day:String(raw.day||''),done:Array.isArray(raw.done)?raw.done.filter(x=>typeof x=='string').slice(0,99):[]};map.fill(0);let homes=0,fields=0;const built=new Set();
     for(const o of raw.items){if(!o||!has(THINGS,o.k)||!Number.isInteger(o.x)||!Number.isInteger(o.y)||S.items.length>=MAX||!free(o.k,o.x,o.y)||o.k=='house'&&homes++||THINGS[o.k].build&&(!S.town[o.k]||built.has(o.k))||o.k=='field'&&fields++>=FIELDS)continue;
       built.add(o.k);const q={id:id++,k:o.k,x:o.x,y:o.y,r:int(o.r,0,3)};if(o.k=='field'&&has(CROPS,o.c)&&Number.isFinite(o.t)){q.c=o.c;q.t=Math.min(o.t,now())}S.items.push(q);cells(q.k,q.x,q.y,c=>{map[c]=q.id})}
     if(!homes){S.items=S.items.filter(o=>!(o.x<9&&o.x+THINGS[o.k].n>6&&o.y<8&&o.y+THINGS[o.k].n>5));S.items.unshift({id:id++,k:'house',x:6,y:5,r:0});paint()}
@@ -70,7 +72,7 @@ export function createPlan(store,clock=Date.now,endless=false){
   // 긴 땅, 항구 물건처럼 예전 화면이 모르는 것을 한 번이라도 쓰면 sea 맨 앞에 w를 적는다. 그 뒤로 규칙은 w가 없는 글을 받지 않는다
   const fresh=()=>S.land>5||S.items.length>400||S.items.filter(o=>o.k=='field').length>12||S.items.some(o=>THINGS[o.k].c=='port')||Object.keys(S.bag).some(k=>THINGS[k].c=='port');
   // 건물을 한 번이라도 지으면 그 뒤에 t를 적는다. t가 있으면 w도 늘 있다
-  const save=()=>{S.t||=town.any;S.w||=S.t||fresh();store.set(KEY,JSON.stringify({v:2,sea:S.w?{w:1,...S.t?{t:1}:{},...S.sea}:S.sea,coins:S.coins,land:S.land,items:S.items.map(({id,...o})=>o),bag:S.bag,old:S.old,day:S.day,done:S.done,q:S.q,...S.t?{town:S.town}:{}}))};
+  const save=()=>{S.t||=town.any;S.w||=S.t||fresh();store.set(KEY,JSON.stringify({v:2,sea:S.w?{w:1,...S.t?{t:1}:{},...S.sea}:S.sea,coins:S.coins,land:S.land,items:S.items.map(({id,...o})=>o),bag:S.bag,old:S.old,...S.cast?{cast:S.cast}:{},day:S.day,done:S.done,q:S.q,...S.t?{town:S.town}:{}}))};
   read();
   const get=id=>S.items.find(o=>o.id==id),left=o=>o.c?Math.max(0,o.t+CROPS[o.c].min*MIN-now()):0;
   const done=(why='')=>{if(!why)save();return why};
@@ -79,7 +81,9 @@ export function createPlan(store,clock=Date.now,endless=false){
   const quest=createQuests({get:()=>S.q,now,sea:()=>!!S.sea.on,earn:n=>{S.coins+=n},done});
   const sea=createSea({count:quest.count,get:()=>S.sea,now,poor,spend,earn:n=>{S.coins+=n},done,crops:CROPS,catches:(k,n)=>{if(town.any)town.store('fish',n)}});
   const town=createTown({get:()=>S.town,crops:()=>S.sea.crops,sea:()=>!!S.sea.on,items:()=>S.items,now,poor,spend,earn:n=>{S.coins+=n},done});
-  const P={sea,town,quest,get coins(){return endless?Infinity:S.coins},get items(){return S.items},get bag(){return S.bag},get,free,left,save,inside,
+  const P={sea,town,quest,get coins(){return endless?Infinity:S.coins},get items(){return S.items},get bag(){return S.bag},get cast(){return S.cast},
+    // 캐릭터를 내놓거나 자리를 옮기고, 가방에 넣는다. all: 지금 나와 있는 모두를 처음으로 적는다
+    set cast(l){S.cast=readCast(l);done()},stand(s,x,y){const c=S.cast?.find(c=>c[0]==s);if(c){c[1]=x;c[2]=y}else(S.cast??=[]).push([s,x,y]);return done()},hide(s){S.cast=(S.cast||[]).filter(c=>c[0]!=s);return done()},get,free,left,save,inside,
     // 땅: 가로 칸(land), 세로 칸(deep), 시작 칸(lo, ly), 화면에서 가운데(cz), 다음에 넓힐 땅 [가로, 값, 세로]
     get land(){return hi-lo},get lo(){return lo},get ly(){return ly},get deep(){return hy-ly},get cz(){return(ly+hy-SIZE)/2},get shore(){return shore()},get next(){const l=LANDS[S.land+1];return l?[l[0],l[1],l[2]||l[0]]:null},
     widen(){const l=LANDS[S.land+1];if(!l)return tr('땅을 끝까지 넓혔어요');if(poor(l[1]))return tr`동전이 ${l[1].toLocaleString()}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;spend(l[1]);S.land++;edge();return done()},

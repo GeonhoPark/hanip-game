@@ -15,7 +15,7 @@ let saving=null;async function film(id,signal){await saving;const url=`art/v_${i
 // go(id, how): how가 'play'면 준비 화면 없이 바로 시작하고 'learn'이면 조작 연습부터 한다. 난이도나 맵을 고르는 게임은 준비 화면으로 간다
 export function openPeek(g,{best='',go,rank}){
   document.getElementById('peek')?.remove();
-  const from=document.activeElement,off=new AbortController(),one=single(g.id),el=h('div'),c=h('div','pk'),view=h('div','pkview'),body=h('div','pkin'),name=h('h2','',g.title);let src='';
+  const from=document.activeElement,off=new AbortController(),one=single(g.id)&&!g.pick,el=h('div'),c=h('div','pk'),view=h('div','pkview'),body=h('div','pkin'),name=h('h2','',g.title);let src='';
   const close=()=>{off.abort();el.remove();if(src)URL.revokeObjectURL(src);if(from?.isConnected)from.focus({preventScroll:true})},start=how=>{if(how)warm();close();go(g.id,how)};
   el.id='peek';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','pkname');name.id='pkname';c.style.setProperty('--d',g.panel||g.colors[4]);
   view.append(pic(`art/${g.off?'c_':'p_'}${g.id}.webp`));
@@ -24,7 +24,7 @@ export function openPeek(g,{best='',go,rank}){
   if(g.hand){const d=h('p','pkhand');d.append(h('b','',tr('조작')),h('span','',g.hand));body.append(d)}
   body.append(play);
   // 준비 화면을 건너뛰는 게임은 그 화면에 있던 단추를 여기에 둔다
-  if(one){const s=h('div','sub');s.append(btn('',tr('조작 연습하기'),()=>start('learn')),btn('',tr('전체 순위'),()=>rank(g)));body.append(s)}
+  if(single(g.id)){const s=h('div','sub');s.append(btn('',tr('조작 연습하기'),()=>start('learn')),btn('',tr('전체 순위'),()=>rank(g)));body.append(s)}
   c.tabIndex=-1;c.append(view,body,x);el.append(c);el.onclick=e=>e.target==el&&close();
   el.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')close();if(e.key=='Tab'){const l=[...el.querySelectorAll('button')],i=l.indexOf(document.activeElement)+(e.shiftKey?-1:1);e.preventDefault();l.at(i%l.length).focus()}};
   addEventListener('hashchange',close,{signal:off.signal});document.body.append(el);c.focus({preventScroll:true});

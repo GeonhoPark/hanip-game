@@ -6,13 +6,15 @@ import {character} from '../../js/chars.js';
 import {dressed} from '../../js/suit.js';
 import {bake} from '../../js/bake.js';
 import {createWar,W,EDGE,SUPER} from './war.js';
+import {STAGES,NAME,LAST} from './stages.js';
+import {createLobby} from './lobby.js';
 import {createFoes} from './foes.js';
 import {createLand} from './land.js';
-const FAR=60,NAME={toaster:tr('토스터 대장'),cooker:tr('압력솥 장군'),mixer:tr('믹서 마왕')};
+const FAR=60;
 export const mount=(root,env)=>createGame(root,env,{id:'bung',title:tr('한입 비행대'),bg:'#8fd3f5',ground:'#9ad672',rich:true,sharp:3,sunAt:[-5,9,15],film:{foc:[60,140],soft:0,dark:'#eef0ff',light:'#fffaf0',glow:.8,edge:.25,most:25e5},lives:3,life:['#f6b25c','#c9772a','50%'],endLen:3.4,camSpeed:7,
  how:[tr('화면을 끌면 날아요. 팥알은 저절로 나가요.'),tr('위험하면 필살기로 모두 쓸어버려요!')],
  ranks:[[0,tr('갓 구운 붕어빵')],[1500,tr('하늘을 나는 붕어빵')],[5000,tr('비행대원')],[12000,tr('비행대장')],[25000,tr('하늘의 영웅')],[50000,tr('전설의 붕어빵')]]},G=>{
- const{S,sfx,tone,hiss,calm,cam}=G,K=createParts(G,'bung'),land=createLand(G,K),foes=createFoes(G,K);
+ const{S,sfx,tone,hiss,calm,cam}=G,K=createParts(G,'bung'),land=createLand(G,K),foes=createFoes(G,K),lobby=createLobby({root,store:env.store,changed:i=>{if(G.mode=='menu')land.reset(i)}});
  Object.assign(G.sun.shadow.camera,{left:-15,right:15,top:17,bottom:-17,near:1,far:60});G.sun.shadow.camera.updateProjectionMatrix();
  // ---- 붕어빵
  const hero=G.group(0,0,0),[fish,look]=character(dressed('bung'),true);{const f=[];fish.traverse(o=>{if(o.name=='face')f.push(o)});bake(fish,f);fish.traverse(o=>{if(o.isMesh)o.castShadow=true})}const body=G.group(0,0,0,hero);body.add(fish);fish.position.y+=.42;const SC=.72;body.scale.setScalar(SC);
@@ -40,13 +42,13 @@ export const mount=(root,env)=>createGame(root,env,{id:'bung',title:tr('한입 �
  const btn=document.createElement('button');btn.id='boom';btn.type='button';btn.setAttribute('aria-label',tr('필살기'));btn.innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3c8 5 12 11 12 18 0 6-4 11-8 15l5 8-9-3-9 3 5-8c-4-4-8-9-8-15 0-7 4-13 12-18z" fill="#ffd23a" stroke="#7a3a08" stroke-width="3" stroke-linejoin="round"/><path d="M17 25q3.500 4 7 0 3.500 4 7 0M20 31q2 3 4 0 2 3 4 0" fill="none" stroke="#c9772a" stroke-width="2.500" stroke-linecap="round"/><circle cx="19.500" cy="16" r="2.300" fill="#2b1512"/><circle cx="28.500" cy="16" r="2.300" fill="#2b1512"/></svg><b></b>`;document.getElementById('hud').append(btn);const cnt=btn.querySelector('b');btn.onpointerdown=e=>{e.preventDefault();e.stopPropagation();boom()};btn.onclick=e=>{if(!e.detail)boom()};btn.oncontextmenu=e=>e.preventDefault();
  let w=createWar(G.rand,()=>G.D),rain=0,rainT=0,shownStock=-1,bossM=null,unit=.03,hop=0,cheer=0,flash=0,blink=0,last=null,best=0,downs=0,trail=0,chain=0;
  function boom(){if(G.mode!='play'||G.out||!w.boom()){return}flash=1;G.shake=.55;hiss(300,5000,1.1,.7);[392,523,659,784,1047].forEach((n,i)=>tone(n,n*1.5,.35,.3,'triangle',i*.07));G.say(tr('황금 붕어빵 떼!'));for(let i=0;i<14&&!calm;i++)pop('spark',w.me.x,w.me.y,{vx:Math.cos(i*.45)*9,vy:Math.sin(i*.45)*9,t:.6,s:1,c:'#ffcf3a'});pop('ring',w.me.x,w.me.y,{t:.7,s:16,c:'#ffd76a'});used=true}
- let used=false,ate=false;
+ let used=false,ate=false,soon=0;
  // ---- 화면에 보이는 만큼을 싸움터로
  const dist=()=>Math.max(20.6,(W*2+1.3)/(.8284*cam.aspect));
  function area(){const h=dist()*.4142;w.top=Math.min(12.5,h*.985);w.low=-h*.985;unit=h*2/innerHeight}
  // 필살기 단추와 겹치지 않게 처음 자리는 조금 위로
  const home=()=>w.low+4.6;
- function fresh(){for(const q of drops.values())q.removeFromParent();drops.clear();for(const f of w.foes)if(f.m)foes.put(f.m);if(bossM){foes.put(bossM);bossM=null}fx.length=0;w=createWar(G.rand,()=>G.D);area();w.me.y=w.me.ty=home();rain=0;last=null;downs=0;used=ate=false;chain=0}
+ function fresh(){for(const q of drops.values())q.removeFromParent();drops.clear();for(const f of w.foes)if(f.m)foes.put(f.m);if(bossM){foes.put(bossM);bossM=null}fx.length=0;w=createWar(G.rand,()=>G.D,G.tut?0:lobby.at);area();w.me.y=w.me.ty=home();rain=0;last=null;downs=0;used=ate=false;chain=0}
  function sync(dt){const m=w.me,t=G.clock;
   hero.position.set(m.x,m.y,0);const lean=cl(m.vx*.045,-.5,.5);body.rotation.set(.06,lean*1.1+Math.sin(t*2)*.04,-lean*.55+(calm?0:Math.sin(t*9)*.03));const sq=hop*.12;body.scale.set(SC*(1-sq),SC*(1+sq),SC);hop=Math.max(0,hop-dt*5);cheer-=dt;hero.visible=!(m.inv>0&&w.sup<=0&&Math.sin(t*34)<-.25);
   const sup=w.sup>0,shut=t%3.3<.11;const f=(G.lives==1&&cheer<0?'sad':cheer>0||sup?'happy':'idle')+(shut?1:0);if(f!=last){last=f;look(f.replace('1',''),shut)}
@@ -55,8 +57,8 @@ export const mount=(root,env)=>createGame(root,env,{id:'bung',title:tr('한입 �
   // 꼬리에서 나는 따끈한 김
   if((trail-=dt)<0&&!calm){trail=.05;pop('puff',m.x+(Math.random()-.5)*.25,m.y-.6,{vy:-5.5,vx:(Math.random()-.5)*.8,t:.38,s:.6,g:.9})}
   // 적
-  for(const f of w.foes){f.m??=foes.get(f.k);const g=f.m.g,s=1+Math.max(0,f.hit)*1.7;g.position.set(f.x,f.y,0);g.scale.setScalar(s);g.rotation.set(.1,Math.sin(f.t*2+f.x)*.3,f.go=='cross'?-f.s*.35+Math.sin(f.t*5)*.1:Math.sin(f.t*3+f.x)*.09);f.m.part.rotation.y=t*(f.k=='whisk'?16:3)}
-  const b=w.boss;if(b){if(!bossM){bossM=foes.get(b.k)}const g=bossM.g,s=(b.k=='mixer'?.92:1)*(1+Math.max(0,b.hit)*.35);g.position.set(b.x,b.y,0);g.scale.setScalar(s);g.rotation.set(.1,Math.sin(t*1.4)*.22,Math.sin(t*(b.rage?16:2.2))*(b.rage?.05:.04));if(b.k=='toaster')bossM.part.position.y=b.in<1?0:Math.max(0,1-b.cool*2.4)*.45-.1;else bossM.part.rotation.y=t*(b.rage?14:7);if(b.rage&&!calm&&Math.random()<dt*14)pop('puff',b.x+(Math.random()-.5)*2.6,b.y+1,{vy:2,t:.7,s:.8,g:1})}
+  for(const f of w.foes){f.m??=foes.get(f.k);const g=f.m.g,s=1+Math.max(0,f.hit)*1.7;g.position.set(f.x,f.y,0);g.scale.setScalar(s);g.rotation.set(.1,Math.sin(f.t*2+f.x)*.3,f.go=='cross'?-f.s*.35+Math.sin(f.t*5)*.1:Math.sin(f.t*3+f.x)*.09);if(f.k=='timer'){const u=f.t/f.fuse;f.m.part.rotation.z=Math.sin(t*(12+u*50))*(.05+u*.14);if(u>.6)g.scale.multiplyScalar(1+Math.abs(Math.sin(t*16))*.16)}else f.m.part.rotation.y=t*(f.k=='whisk'?16:3)}
+  const b=w.boss;if(b){if(!bossM){bossM=foes.get(b.k)}const g=bossM.g,s=({mixer:.92,pan:.9,pot:.95}[b.k]||1)*(1+Math.max(0,b.hit)*.35);g.position.set(b.x,b.y,0);g.scale.setScalar(s);g.rotation.set(.1,Math.sin(t*1.4)*.22,Math.sin(t*(b.rage?16:2.2))*(b.rage?.05:.04));if(b.k=='toaster'||b.k=='waffle')bossM.part.position.y=b.in<1?0:Math.max(0,1-b.cool*2.4)*.45-.1;else if(b.k=='pan'){const u=t*1.1%1;bossM.part.position.y=Math.sin(u*Math.PI)*.9;bossM.part.rotation.x=u*6.283}else if(b.k=='oven')bossM.part.scale.y=1+Math.sin(t*17)*.2;else bossM.part.rotation.y=t*(b.rage?14:7);if(b.rage&&!calm&&Math.random()<dt*14)pop('puff',b.x+(Math.random()-.5)*2.6,b.y+1,{vy:2,t:.7,s:.8,g:1})}
   mine.begin();for(const s of w.mine)mine.put(s.x,s.y,.1,-Math.atan2(s.vx,s.vy),s.k?.72:s.d>1.4?1.15:.95);mine.end();
   for(const q of shot)q.begin();const big=1+Math.sin(t*16)*.06;for(const s of w.shots)shot[s.k].put(s.x,s.y,.5,s.k==2?s.t*5:0,big);for(const q of shot)q.end();
   beads.begin();for(const[q,v]of drops)if(!w.items.includes(q)){v.removeFromParent();drops.delete(q)}for(const q of w.items)if(q.k=='bead')beads.put(q.x,q.y,.2,q.t*4,1);else{let v=drops.get(q);if(!v){v=icon(q.k);v.material.depthTest=false;v.renderOrder=16;S.add(v);drops.set(q,v)}v.position.set(q.x,q.y+Math.sin(t*4)*.08,.4);v.scale.setScalar(1.35+Math.sin(t*7)*.08)}beads.end();
@@ -69,18 +71,18 @@ export const mount=(root,env)=>createGame(root,env,{id:'bung',title:tr('한입 �
  const PTS=k=>k*(G.items.active('rain')?2:1),NAMES={pow:tr('팥 가득!'),wing:tr('꼬마 붕어빵!'),star:tr('필살기 하나 더!'),milk:tr('따끈한 우유!')};
  // 끝나는 장면: 봉투에 쏙 들어간 붕어빵
  const bag=G.group(0,FAR,0);{const paper=K.food('#e9c48c',{roughness:.9,side:2}),dark=K.food('#b98a52',{roughness:1,side:2}),front=G.add(G.rbox(2.6,2.2,.14,.06),paper,0,-1.15,.75,bag),back=G.add(G.rbox(2.6,3,.14,.06),dark,0,-.75,-.75,bag);for(const s of[-1,1])G.add(G.rbox(.14,2.4,1.5,.06),paper,s*1.26,-1.05,0,bag);const lab=G.add(new T.CircleGeometry(.62,40),G.glow('#ffffff',{map:draw(256,256,g=>{g.fillStyle='#e2432c';g.fillRect(0,0,256,256);g.fillStyle='#fff6dc';g.beginPath();g.arc(128,128,104,0,7);g.fill();g.fillStyle='#e2432c';g.beginPath();g.moveTo(128,44);g.bezierCurveTo(190,80,186,150,150,172);g.lineTo(172,212);g.lineTo(128,196);g.lineTo(84,212);g.lineTo(106,172);g.bezierCurveTo(70,150,66,80,128,44);g.fill()})}),0,-1.1,.84,bag,false);const t=G.add(new T.CylinderGeometry(4,4.2,.4,60),K.wet('#fff3dc',.35),0,-2.5,0,bag);G.add(new T.PlaneGeometry(60,40),G.glow('#ffd9a0'),0,4,-9,bag,false);bag.visible=false}
- const FOES=foes.kinds;let ready=0;
+ const FOES=foes.kinds;let ready=0,won=false;const small=FOES.filter(k=>!NAME[k]);
  return{hero:()=>[w.me.x,w.me.y,0,.35,5],get war(){return w},boom,get downs(){return downs},
-  far:()=>G.t/210,time:()=>0,
+  far:()=>w.stage/(LAST-1),stepBack:()=>G.mode=='menu'&&lobby.back(),tuned(){lobby.home();const b=root.querySelector('#dtext');b.textContent=tr('대장을 물리치면 다음 스테이지가 열려요.')+b.textContent.slice(G.D.d.length)},time:()=>0,
   tempo:()=>w.boss?[1.12,true]:[1,false],
   items:{rain:{start(){rain=1;rainT=0},end(){rain=0}}},
-  reset(){fresh();land.reset();for(const k of FOES)if(!ready)foes.warm(k);ready=1;hero.visible=true;hero.scale.setScalar(1);bag.visible=false;w.calm=G.tut;btn.hidden=false;last=null;sync(.001);G.extra('')},
-  idle(dt){area();land.step(dt);w.me.x=w.me.tx=Math.sin(G.clock*.9)*1.6;w.me.y=w.me.ty=-1.2+Math.sin(G.clock*1.7)*.4;w.me.vx=Math.cos(G.clock*.9)*1.6;sync(dt);spot.visible=rim.visible=false;G.extra('')},
-  status:()=>tr`${w.stage+1}단계`,
+  reset(){fresh();land.reset(w.stage);for(const k of small)if(!ready)foes.warm(k);ready=1;won=false;foes.warm(STAGES[w.stage].boss);hero.visible=true;hero.scale.setScalar(1);bag.visible=false;w.calm=G.tut;btn.hidden=false;last=null;sync(.001);G.extra('')},
+  idle(dt){area();land.step(dt);w.me.x=w.me.tx=Math.sin(G.clock*.9)*1.6;w.me.y=w.me.ty=(G.tall?1.5:-1.2)+Math.sin(G.clock*1.7)*.4;w.me.vx=Math.cos(G.clock*.9)*1.6;sync(dt);spot.visible=rim.visible=false;G.extra('')},
+  status:()=>tr`${w.stage+1}스테이지`,
   down(e){this.px=e.clientX;this.py=e.clientY},move(e){if(this.px==null)return;const k=unit*1.18;w.me.tx=cl(w.me.tx+(e.clientX-this.px)*k,-EDGE,EDGE);w.me.ty=cl(w.me.ty-(e.clientY-this.py)*k,w.low+1.5,w.top-2.6);this.px=e.clientX;this.py=e.clientY},up(){this.px=null},
   key(c){if(c=='Space')boom()},
   step(dt){area();const m=w.me;if(G.ax||G.az){const key=this.px==null;if(key){m.tx=cl(m.tx+G.ax*11*dt,-EDGE,EDGE);m.ty=cl(m.ty-G.az*11*dt,w.low+1.5,w.top-2.6)}}
-   land.step(dt,w.boss?2.6:w.ph=='rest'&&w.stage?7:3.6);if(rain>0&&(rainT-=dt)<0){rainT=.16;w.items.push({k:'bead',x:(Math.random()*2-1)*W,y:w.top+.5,vx:0,vy:-2,t:0})}
+   land.step(dt,w.boss?2.6:w.ph=='rest'&&G.t>5?7:3.6);if(rain>0&&(rainT-=dt)<0){rainT=.16;w.items.push({k:'bead',x:(Math.random()*2-1)*W,y:w.top+.5,vx:0,vy:-2,t:0})}
    const list=w.foes.slice();
    for(const e of w.step(dt)){
     if(e.type=='die'){G.score+=PTS(e.f.pts);const s=e.f.r*1.25;burst(e.f.x,e.f.y,s,e.f.k=='lid'?'#ff7a4a':e.f.k=='whisk'?'#6fe0c4':'#ffb03a');if(e.f.m)foes.put(e.f.m);e.f.m=null;G.shake=Math.max(G.shake,e.f.pts>200?.35:.06);if(e.f.pts>200){sfx.thud();hiss(1200,120,.5,.5,'lowpass')}else{chain=(chain+1)%6;tone(200+chain*24,70,.12,.22,'triangle');hiss(2400,500,.09,.16)}}
@@ -90,15 +92,18 @@ export const mount=(root,env)=>createGame(root,env,{id:'bung',title:tr('한입 �
     else if(e.type=='score')G.score+=PTS(e.n);
     else if(e.type=='take'){if(e.k=='bead'){G.score+=PTS(10);if(!(downs++%2))tone(1180+downs%8*70,1500+downs%8*70,.05,.1,'triangle')}else{G.score+=PTS(100);ate=true;hop=1;cheer=1.2;sfx.power();G.say(NAMES[e.k]);pop('ring',m.x,m.y,{t:.5,s:4,c:'#ffd76a'});if(e.k=='milk')G.lives=Math.min(3,G.lives+1)}}
     else if(e.type=='boss'){sfx.warn();G.say(tr`${NAME[e.k]} 등장!`)}
-    else if(e.type=='bossdown'){const b=e.f;for(let i=0;i<9;i++)burst(b.x+(Math.random()-.5)*3,b.y+(Math.random()-.5)*2.2,.8+Math.random()*1.2,['#ff7a4a','#ffd24a','#fff'][i%3]);flash=.8;G.shake=.8;G.stop(.16);sfx.win();hiss(900,80,1,.7,'lowpass');cheer=3;if(bossM){foes.put(bossM);bossM=null}land.to(w.stage);G.say(tr('대장을 물리쳤다!'))}
-    else if(e.type=='stage'&&w.stage)G.say(tr`${w.stage+1}단계`)}
+    else if(e.type=='bossdown'){const b=e.f;for(let i=0;i<9;i++)burst(b.x+(Math.random()-.5)*3,b.y+(Math.random()-.5)*2.2,.8+Math.random()*1.2,['#ff7a4a','#ffd24a','#fff'][i%3]);flash=.8;G.shake=.8;G.stop(.16);sfx.win();hiss(900,80,1,.7,'lowpass');cheer=3;if(bossM){foes.put(bossM);bossM=null}if(e.won){G.score+=3000;hop=1;G.say(tr('모든 스테이지를 지켜 냈어요!'))}else{const first=lobby.reach(w.stage+1);land.to(w.stage);G.say(first?tr`${w.stage+1}스테이지가 열렸어요!`:tr`${w.stage}스테이지 클리어!`);soon=1.6}}
+    else if(e.type=='burst'){burst(e.f.x,e.f.y,1.3,'#ff5a4a');if(e.f.m)foes.put(e.f.m);e.f.m=null;sfx.thud()}
+    else if(e.type=='stage'&&!G.tut)G.say(tr`${w.stage+1}스테이지: ${STAGES[w.stage].name}`)}
+   // 다음 대장은 구름을 지나는 동안 미리 만들어 둔다. 마지막 대장을 물리치면 잠깐 기뻐한 다음 끝난다
+   if(soon>0&&(soon-=dt)<=0)foes.warm(STAGES[w.stage].boss);if(w.won&&w.tm<1.4&&!won){won=true;G.end();return}
    for(const f of list)if(f.m&&!w.foes.includes(f)){foes.put(f.m);f.m=null}
    if(!G.tut)G.score+=dt*5;sync(dt);bar()},
   endStart(){for(const f of w.foes)if(f.m)foes.put(f.m);w.foes=[];w.shots=[];w.mine=[];w.items=[];w.warns=[];w.sup=0;if(bossM){foes.put(bossM);bossM=null}w.boss=null;kids.forEach(k=>k.visible=false);sync(.001);spot.visible=rim.visible=false;btn.hidden=true;bag.visible=true;G.snap=true;last=null;G.extra('')},
   ending(t,dt){effects(dt);const u=ease(seg(t,.2,1.1)),j=t>1.1?Math.exp(-(t-1.1)*4)*Math.cos((t-1.1)*16)*.12:0;hero.visible=true;hero.position.set(0,FAR+.05+(1-u)*7,.0);body.rotation.set(0,Math.sin(t*1.2)*.12,(1-u)*4);body.scale.set(SC*1.5*(1+j),SC*1.5*(1-j),SC*1.5);const hap=t>1.1,k=(hap?'happy':'sad');if(k!=last){last=k;look(k,false);if(hap){sfx.plop();sfx.win()}}},
   camera(m){if(m=='end'||m=='over'){const k=Math.min(G.wide,1.6);return[0,FAR+1.2,5.4+4.6*k,0,FAR-.4,0]}const d=dist();if(m=='menu')return[0,-5.2,d*.72,0,-.4,0];return[0,-d*.17,d*.985,0,0,0]},focus:()=>G.mode=='end'||G.mode=='over'?[0,FAR,0]:[0,0,-6],
   menuShift:null,
-  stat:()=>tr`${w.stage+1}단계까지`,
+  stat:()=>won?tr('10스테이지까지 모두 깸'):tr`${w.stage+1}스테이지까지`,
   bot(){const c=w.bot();if(c>4.5&&w.me.inv<=0)boom();return{}},
   tut:[{text:tr('화면을 끌어 보세요(또는 방향키). 붕어빵이 손가락을 따라 날아요.'),hand:'drag',begin(){w.calm=true;this.s=0;this.x=w.me.x;this.y=w.me.y},done(){this.s+=Math.abs(w.me.x-this.x)+Math.abs(w.me.y-this.y);this.x=w.me.x;this.y=w.me.y;return this.s>4}},
    {text:tr('뚜껑 비행접시에 팥알을 맞혀 보세요!'),hand:'drag',begin(){w.calm=false;w.ph='wait';w.foes.push();for(const x of[-2,2])w.foe('lid',x,w.top+1,{go:'hover',at:4.5,leave:999,cool:999})},done(){w.ph='wait';return!w.foes.length}},
