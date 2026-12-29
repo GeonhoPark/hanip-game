@@ -12,7 +12,7 @@ const STEPS=()=>[
   {on:'',text:tr('안녕! 난 두부야. 한입 게임에 잘 왔어! 어떻게 노는지 내가 하나씩 알려줄게.'),next:tr('좋아!')},
   {on:'',at:()=>[...document.querySelectorAll('#home .arr')].reverse().find(b=>!b.disabled),tap:true,text:tr('화살표를 누르거나 옆으로 밀면 다른 게임이 나와. 한번 눌러 봐!')},
   {on:'',at:()=>$('#allgames'),tap:true,text:tr('게임을 한눈에 보고 싶으면 여기! "게임"을 눌러 봐.')},
-  {on:'games',at:()=>{const g=$('#list .game');return g&&g.offsetHeight>innerHeight*.38&&g.querySelector('.pill')||g},text:tr('그림을 누르면 게임이 시작돼. MULTI가 붙은 게임은 친구와 함께 할 수 있어.')},
+  {on:'games',at:()=>{const g=$('#list .game');return g&&g.offsetHeight>innerHeight*.3&&g.querySelector('.pill')||g},text:tr('그림을 누르면 게임이 시작돼. MULTI가 붙은 게임은 친구와 함께 할 수 있어.')},
   {on:'games',at:()=>$('#myfarm'),tap:true,text:tr('이번에는 한입타운에 가 볼까? 작물을 키우고 마을을 꾸미는 곳이야.')},
   {on:'farm',at:()=>field(ripe),did:()=>!field(ripe),tap:true,wait:20,may:true,text:tr('마침 콩이 다 자랐네! 밭을 누르면 거두고 동전을 받아.')},
   {on:'farm',at:()=>$('#farm .fplant'),tap:true,wait:4,may:true,text:tr('밭이 비었으니 또 심어 보자. "심기"를 눌러!')},

@@ -10,7 +10,7 @@ import {createFoes} from './foes.js';
 import {createLand} from './land.js';
 const FAR=60,NAME={toaster:tr('토스터 대장'),cooker:tr('압력솥 장군'),mixer:tr('믹서 마왕')};
 export const mount=(root,env)=>createGame(root,env,{id:'bung',title:tr('한입 비행대'),bg:'#8fd3f5',ground:'#9ad672',rich:true,sharp:3,sunAt:[-5,9,15],film:{foc:[60,140],soft:0,dark:'#eef0ff',light:'#fffaf0',glow:.8,edge:.25,most:25e5},lives:3,life:['#f6b25c','#c9772a','50%'],endLen:3.4,camSpeed:7,
- how:[tr('화면을 끌면 붕어빵이 날아요. 팥알은 저절로 나가요.'),tr('떨어진 팥을 먹으면 팥알이 점점 세져요.'),tr('위험할 때 필살기를 누르면 황금 붕어빵 떼가 모두 쓸어버려요!'),tr('무리를 다 물리치면 대장이 나와요.')],
+ how:[tr('화면을 끌면 날아요. 팥알은 저절로 나가요.'),tr('위험하면 필살기로 모두 쓸어버려요!')],
  ranks:[[0,tr('갓 구운 붕어빵')],[1500,tr('하늘을 나는 붕어빵')],[5000,tr('비행대원')],[12000,tr('비행대장')],[25000,tr('하늘의 영웅')],[50000,tr('전설의 붕어빵')]]},G=>{
  const{S,sfx,tone,hiss,calm,cam}=G,K=createParts(G,'bung'),land=createLand(G,K),foes=createFoes(G,K);
  Object.assign(G.sun.shadow.camera,{left:-15,right:15,top:17,bottom:-17,near:1,far:60});G.sun.shadow.camera.updateProjectionMatrix();

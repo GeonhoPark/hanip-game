@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),{launch,open,srv}=require('./helper.js'),A=path.join(__dirname,'../art/');
 (async()=>{const b=await launch();let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)};
 const src=fs.readFileSync(__dirname+'/../js/games.js','utf8'),on=[...src.matchAll(/^  g\('(\w+)'.*$/gm)].filter(m=>!/off:true/.test(m[0])),ids=on.map(m=>m[1]);
-o('그림과 영상이 모두 있음',ids.length==13&&ids.every(i=>['s_#.webp','p_#.webp','f_#.webp','v_#.mp4'].every(f=>fs.existsSync(A+f.replace('#',i)))),ids.length);o('조작 설명이 모두 있음',on.every(m=>/hand:tr\(/.test(m[0])));
+o('그림과 영상이 모두 있음',ids.length==14&&ids.every(i=>['s_#.webp','p_#.webp','f_#.webp','v_#.mp4'].every(f=>fs.existsSync(A+f.replace('#',i)))),ids.length);o('조작 설명이 모두 있음',on.every(m=>/hand:tr\(/.test(m[0])));
 o('영상은 3MB 아래',ids.every(i=>fs.statSync(`${A}v_${i}.mp4`).size<3e6));o('영상은 미리 받는 목록에 없음',!/\.mp4/.test(fs.readFileSync(__dirname+'/../files.json','utf8')));
 const p=await open(b,'두부');await p.waitForSelector('#home .play');await p.tap('#allgames');let got=0;p.on('request',r=>{if(/\.mp4/.test(r.url()))got++});await p.waitForSelector('#open-kart');o('목록만 볼 때는 영상을 안 받음',!got);
 const show=id=>p.evaluate(id=>document.getElementById('open-'+id).click(),id),kept=n=>p.waitForFunction(async n=>(await(await caches.open('films')).keys()).length>=n,n);

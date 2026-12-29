@@ -45,6 +45,9 @@
   - 난이도마다 길이 다릅니다. 쉬움은 `games/kart/track.js`의 `MAP`, 보통과 어려움은 `games/kart/roads.js`에 있고, `tests/kartgrow.mjs`가 쉬움 길을 늘여 굽이, 지름길, 점프대, 구르는 것을 더해 만들었습니다. 새로 지으면 예전 기록과 견줄 수 없고 `TOGETHER`도 올려야 합니다.
 - 한입 톡톡: 판 규칙과 던지는 길은 `games/tok/board.js`, 화면과 손가락은 `games/tok/game.js`, 야시장과 셰프 두부는 `games/tok/stage.js`. `tests/tok.mjs`와 `tests/tok.js`가 확인합니다. 지금은 혼자 하기만 있습니다
 - 한입 도시락, 한입 초밥, 한입 뭉치기: 게임마다 규칙은 `games/<id>/board.js`, 가게와 음식 모양은 `stage.js`, 손가락과 점수는 `game.js`. 규칙은 `tests/<id>.mjs`, 화면은 `node puzzle.js <id>`가 확인합니다. 음식의 결과 색 번짐(연어의 흰 줄, 사과의 결)은 `js/dye.js`로 모형에 바로 칠합니다. 비스듬히 내려다보는 카메라는 `js/frame.js`가 화면에 맞춥니다. 모은 도시락은 기기에 `bento-box`로 남습니다. 셋 다 혼자 하기만 있습니다
+- 한입 비행대: 규칙(무리, 대장, 아이템, 필살기)은 `games/bung/war.js`, 적의 모습은 `foes.js`, 아래 풍경은 `land.js`, 화면과 손가락은 `game.js`. 난이도 숫자는 `js/rules.js`의 `bung`. `tests/bung.mjs`가 규칙을, `node bung.mjs bal`이 솜씨에 따라 얼마나 버티는지, `node puzzle.js bung`이 화면을 확인합니다. 지금은 혼자 하기만 있습니다
+- 냉장고 습격의 가시와 레이저는 `games/fridge/traps.js`. 게임 시계와 칸마다 정한 난수로만 움직여서 함께 할 때도 모두 같습니다
+- 게임 중 아이템 안내 카드의 자리는 `theme.css`와 `app.css`의 `#tip`. `tests/tip.js`가 단추, 점수와 겹치는지 봅니다
 - 한입 팡: 판 규칙은 `games/pang/board.js`(화면 없이 칸만 다룸. 넷이 나란하거나 2×2 네모면 화살표, 다섯이면 젓가락), 화면과 손가락은 `games/pang/game.js`, 아이템(화살표와 젓가락)의 모양과 움직임은 `games/pang/items.js`, 풀밭과 응원단장은 `games/pang/stage.js`. `tests/pang.mjs`와 `tests/pang.js`가 확인합니다. 함께 하기를 붙일 때는 `js/games.js`의 `solo`를 지우고 `database.rules.json`의 방 게임 목록에 더합니다
 - 카트의 시야: 길 위를 가로지르는 간판과 문은 `stage.js`의 `veil`에 넣으면 지나갈 때 비치고, 다리 밑과 굴에서는 `game.js`의 카메라가 낮아집니다(`over`, `LOW`). `tests/kartview.js`가 모든 맵과 난이도에서 카트와 앞길이 가리는지 확인합니다
 - 배경 음악: `js/music.js`. 소리 파일 없이 `SONGS`의 악보를 그 자리에서 연주합니다(홈과 한입타운, 달리기, 숨기, 겨루기, 맞추기 다섯 곡, 카트의 맵 일곱 곡은 `js/kartsongs.js`). 새 게임은 `OF`에 어떤 곡을 쓸지 한 칸 더합니다. `tests/music.js`가 확인합니다
