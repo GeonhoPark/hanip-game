@@ -58,7 +58,7 @@ const jobs={
   const guest=await p.locator('.rkin').count()>0,right=guest?!log.length&&/이 휴대폰 기준/.test(o.back):log.join()=='700'&&!/이 휴대폰/.test(o.back);console.log(right?'ok':'FAIL','online',o,'sent',log,'tags',await p.evaluate(()=>document.querySelectorAll('#rank span i').length))},
  async nick(b){const p=await open(b,{...M,nonick:1});await p.waitForSelector('#nform');await p.waitForTimeout(300);await shot(p,'gate');const o={};/* 아무도 쓰지 않는 닉네임이라고 답한다 */await p.route(/\/names\//,r=>r.fulfill({status:404,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{}'}));
   await p.fill('#nick',' 가 ');await p.tap('#nok');o.short=await p.textContent('#nerr');await p.evaluate(()=>localStorage.setItem('egg-best-easy-s2','777'));
-  await p.fill('#nick','<b>두부왕</b>임');await p.tap('#nok');await p.waitForSelector('#gate',{state:'hidden'});o.who=await p.textContent('#who');
+  await p.fill('#nick','<b>두부왕</b>임');o.strip=await p.inputValue('#nick');await p.tap('#nok');await p.waitForSelector('#gate',{state:'hidden'});o.who=await p.textContent('#who');
   await p.reload();await p.waitForSelector('#home .play');o.kept=await p.isHidden('#gate')&&await p.textContent('#who');
   await p.evaluate(()=>localStorage.setItem('rank-shrimp-one-s2',JSON.stringify([{nick:'튀김장인',score:900},{nick:'바삭이',score:500},{nick:'새우깡깡깡',score:300},{nick:'꼴찌',score:0}])));
   await p.goto('http://t/#shrimp');await p.reload();await p.waitForFunction(()=>window.mini);o.deep=await p.isHidden('#gate');

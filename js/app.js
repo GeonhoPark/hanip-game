@@ -2,7 +2,8 @@ import {tr} from './lang.js';
 import './press.js';
 import {board,bestKey,modesOf,fold} from './rules.js';
 import {games,all,boards} from './games.js';
-import {createRank,cleanNick,nickOf} from './rank.js';
+import {createRank,nickOf} from './rank.js';
+import {fit,cells,CELLS} from './names.js';
 import {rude} from './words.js';
 import {tester} from './testers.js';
 import {createFaces} from './faces.js';
@@ -63,8 +64,11 @@ const drawWho=()=>{$('who').querySelector('span').textContent=entered;$('who').s
 const drawCoins=()=>{const id=account.user?.uid||'',n=createPlan(store,account.now).coins;$('coins').querySelector('b').textContent=rich&&rich==id?'∞':n>999999?tr`${Math.floor(n/1e4)}만`:n.toLocaleString();drawCandy();$('coins').setAttribute('aria-label',tr`한입타운 동전 ${n.toLocaleString()}개, 한입타운 가기`);if(id&&rich!=id)tester(id).then(y=>{if(y&&rich!=id&&account.user?.uid==id){rich=id;drawCoins()}})};$('coins').onclick=()=>open('farm');
 // 위쪽 별사탕. 아직 문을 열지 않아서 0개다. 시험 계정은 미리보기로 충전한 수가 나오고, 누르면 상점 미리보기로 간다(js/candy.js)
 const candyLeft=()=>rich&&rich==account.user?.uid?createTrial(store).total:0,drawCandy=()=>{const n=candyLeft();$('candy').querySelector('b').textContent=n.toLocaleString();$('candy').setAttribute('aria-label',tr`별사탕 ${n.toLocaleString()}개`)};$('candy').onclick=()=>rich&&rich==account.user?.uid?wardrobe('','candy'):login.note(tr('별사탕은 스킨을 살 때 쓰는 특별한 사탕이에요. 지금 준비하고 있으니 조금만 기다려 주세요!'));
-function ask(next,draft){after=next;$('gate').hidden=false;$('gate').classList.toggle('edit',!!entered);$('nick').value=draft??entered;const t=account.taken;$('nerr').textContent=t?tr`'${t}'은(는) 다른 사람이 쓰고 있어요. 새 닉네임을 정해 주세요.`:'';$('ncancel').parentNode.hidden=!entered;$('nlogin').hidden=!account.enabled||!!account.user||!!entered;$('ntitle').textContent=entered?tr('닉네임 바꾸기'):tr('닉네임을 정해 주세요');$('nok').textContent=entered?tr('바꾸기'):tr('이 이름으로 시작');if(entered)$('nick').focus()}
-let naming=false;$('nform').onsubmit=async e=>{e.preventDefault();if(naming)return;const n=cleanNick($('nick').value);if([...n].length<2){$('nerr').textContent=tr('두 글자 이상 적어 주세요.');$('nick').focus();return}if(rude($('nick').value)){$('nerr').textContent=tr('다른 이름으로 적어 주세요.');$('nick').focus();return}
+function ask(next,draft){after=next;$('gate').hidden=false;$('gate').classList.toggle('edit',!!entered);$('nick').value=draft??entered;meter();const t=account.taken;$('nerr').textContent=t?tr`'${t}'은(는) 다른 사람이 쓰고 있어요. 새 닉네임을 정해 주세요.`:'';$('ncancel').parentNode.hidden=!entered;$('nlogin').hidden=!account.enabled||!!account.user||!!entered;$('ntitle').textContent=entered?tr('닉네임 바꾸기'):tr('닉네임을 정해 주세요');$('nok').textContent=entered?tr('바꾸기'):tr('이 이름으로 시작');if(entered)$('nick').focus()}
+// 못 쓰는 글자와 넘치는 글자는 적는 동안 바로 뺀다. 글자를 조합하는 동안에는 건드리지 않고, 남은 길이는 막대로 보여준다
+const nickWhy=f=>f.odd?tr('한글, 일본어, 한자, 영어, 숫자만 쓸 수 있어요. 띄어쓰기와 이모지는 안 돼요.'):f.long?tr('한글은 8글자, 영어는 16글자까지 쓸 수 있어요.'):'',meter=()=>{const n=cells($('nick').value.trim());$('nbar').firstElementChild.style.width=Math.min(100,n/CELLS*100)+'%';$('nbar').classList.toggle('full',n>=CELLS);$('nick').classList.toggle('long',n>11)};
+$('nick').addEventListener('input',e=>{const i=$('nick');$('nerr').textContent='';if(!e.isComposing&&i.value!=entered){const f=fit(i.value);if(i.value!=f.nick){const at=fit(i.value.slice(0,i.selectionStart)).nick.length;i.value=f.nick;i.setSelectionRange(at,at);$('nerr').textContent=nickWhy(f)}}meter()});$('nick').addEventListener('compositionend',()=>setTimeout(()=>$('nick').dispatchEvent(new Event('input'))));
+let naming=false;$('nform').onsubmit=async e=>{e.preventDefault();if(naming)return;const typed=$('nick').value.trim(),mine=!!entered&&typed==entered,f0=fit(typed),n=mine?entered:f0.nick;if(!mine&&(f0.odd||f0.long)){$('nick').value=n;meter();$('nerr').textContent=nickWhy(f0);$('nick').focus();return}if([...n].length<2){$('nerr').textContent=tr('두 글자 이상 적어 주세요.');$('nick').focus();return}if(rude(n)){$('nerr').textContent=tr('다른 이름으로 적어 주세요.');$('nick').focus();return}
   // 로그인한 사람끼리는 닉네임이 겹칠 수 없다. 서버가 받아 준 다음에 바꾼다
   if(n!=entered){naming=true;$('nok').disabled=true;let ok=false,why=tr`이미 다른 사람이 쓰는 닉네임이에요.${account.enabled&&!account.user?tr(' 내 닉네임이면 로그인해 주세요.'):''}`;try{ok=await account.rename(n)}catch(x){why=x.say||tr('닉네임을 바꾸지 못했어요. 다시 해주세요.')}finally{naming=false;$('nok').disabled=false}
     if($('gate').hidden)return;if(!ok){$('nerr').textContent=why;$('nick').focus();return}if(entered&&account.user)rank.carry(ids,account.bests()).catch(x=>console.warn('carry',x))}
@@ -79,7 +83,7 @@ let looked=0;addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.
 const center=async page=>{try{desk??=(await import('./center.js')).createCenter({support,login,account,settings:()=>setup(),seen:mark});desk.open(page)}catch(e){console.warn(e);report('center',e);login.note(tr('고객센터를 열지 못했어요. 인터넷을 확인하고 다시 해주세요.'))}};
 const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup(),swapped:()=>again()});const setup=()=>openSettings({sheet:login.sheet,store,tour:()=>{store.set('tour','new');open('');showTour()},seen:!!online&&!!account.user,help:support&&{count:replies,open:()=>center()},changed:k=>{if(k=='set-seen'){online?.changed();if(location.hash=='#multi')pals?.draw()}sky();music.refresh()}});const hills=createScene($('hub'),account.now);function sky(){hills();view?.sky();$('hub').classList.toggle('still',store.get('look')=='basic')}applyCalm();sky();$('gear').onclick=setup;rank.login=()=>login.open(tr('로그인하면 지금 기록이 순위에 올라가요.'));
 $('who').onclick=()=>account.enabled?login.profile():ask();$('nlogin').onclick=()=>login.open(tr('전에 쓰던 방법으로 로그인하면 기록과 한입타운을 다시 불러와요.'));
-$('nick').oninput=()=>{$('nerr').textContent=''};
+
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다
 const guest=()=>account.enabled&&!account.user;let tab='home';view=createHome({sky:()=>$('hub').dataset.sky,home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store,account.now),go:(h,how)=>{quick=how?[h,how]:null;location.hash=h},closet:()=>wardrobe(),quests:questing,attend:attending,today:()=>skins.stampable,todo:()=>quests().ready()>0});dress();
 const light=t=>{for(const b of $('tabs').children)b.dataset.tab==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};

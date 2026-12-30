@@ -47,7 +47,7 @@ p,h1,h2{margin:0;font-weight:400}
 #gate h2{font-size:31px;line-height:1.15;margin-bottom:6px;word-break:keep-all}#gate p{word-break:keep-all}
 #nick{width:100%;height:58px;margin-top:16px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);padding:0 16px;font:24px var(--body);user-select:text;-webkit-user-select:text}
 #nick:focus{outline:4px solid var(--blue);outline-offset:2px}#nick::placeholder{color:#8f7a70}
-#nerr{min-height:26px;color:#b3240f;font-size:16px;margin:4px 0 6px}
+#nbar{height:6px;margin:8px 14px 5px;border-radius:9px;background:#0000001a;overflow:hidden}#nbar i{display:block;width:0;height:100%;border-radius:9px;background:#3f9a3a;transition:width .12s}#nbar.full i{background:#d9321f}#nrule{display:block;font-size:14px;line-height:1.35;word-break:keep-all}#nrule:has(+#nerr:not(:empty)){display:none}#nick.long{font-size:19px;padding:0 10px}@media(max-height:600px){#gate .roll{display:none}#gate #nick{margin-top:8px;height:52px}}#nerr{min-height:26px;color:#b3240f;font-size:16px;margin:4px 0 6px}
 #over #final{font-size:44px}#over .panel h2,#over h2{font-size:30px}#over .card{padding:14px 18px}#over #stats{margin:0 0 8px;font-size:15px}
 #rank{background:#f7e8c9;border-radius:16px;padding:9px 12px;margin-bottom:12px;min-height:44px}
 .rk{font-size:22px;line-height:1.3}.rk small{font-size:14px;margin-left:8px}

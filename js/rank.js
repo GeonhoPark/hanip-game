@@ -3,8 +3,10 @@ import {tr} from './lang.js';
 import {firebase} from './config.js';
 import {board,bestKey,allBoards,TOP} from './rules.js';
 import {tidy} from './words.js';
+import {cut} from './names.js';
 const json=(s,d)=>{try{return JSON.parse(s)??d}catch{return d}};
-export const cleanNick=s=>tidy([...String(s??'').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,'').replace(/\s+/g,' ').trim()].slice(0,10).join('').trim());
+// 남의 닉네임도 이것을 거친다. 예전 닉네임(한글 10글자)과 방에서 붙인 숫자까지 들어가게 20칸까지 보여준다
+export const cleanNick=s=>tidy(cut(String(s??'').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,'').replace(/\s+/g,' ').trim(),20).trim());
 export const nickOf=store=>cleanNick(store.get('nick'));
 
 // 전체 순위는 한 번에 이만큼씩 가져온다
