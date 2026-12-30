@@ -236,5 +236,7 @@ function bedroom(night){const RW=2160,RH=1350,S=new T.Scene(),L=light(S,'card'),
  const C=new T.PerspectiveCamera(30,RW/RH,.5,60);C.position.set(0,3.3,13.4);C.lookAt(0,1.75,0);C.updateMatrixWorld();const q=new T.Vector3(0,.46,0).project(C);window.feet=[(1-q.y)/2,(new T.Vector3(1.1,.46,0).project(C).x)/2];
  R.setSize(RW,RH,false);R.render(S,C);return save(RW,RH,.84)}
 if(want('room_')){out.room_day=bedroom(false);out.room_night=bedroom(true)}
+// 앱 아이콘과 스토어 그림에 쓰는 큰 조각들(mock/icon.js가 부른다)
+if(only=='big_'){for(const[id,m,o]of[['tofu','happy',{ry:.3,rx:.13}],['tofu','idle',{ry:.3,rx:.13}],['kimbap','idle',{ry:.18,rx:.1}],['mandu','idle',{ry:.18,rx:.1}],['shrimp','idle',{ry:.18,rx:.1}],['bung','idle',{ry:.18,rx:.1}],['bento','idle',{ry:.18,rx:.1}],['fruit','idle',{ry:.18,rx:.1}],['chef','idle',{ry:.18,rx:.1}],['fridge','idle',{ry:.18,rx:.1}]])out['big_'+id+(id=='tofu'&&m=='happy'?'_joy':'')]=shoot(face(id,0,0,0,2,0,m),800,{pad:1.02,...o});for(const[k,o]of[['game',{ry:0,rx:.5}],['star',{ry:-.22,rx:.08}],['coin',{ry:-.45,rx:.1}],['candy',{}]]){const g=new T.Group(),[q]=model(()=>I[k](g));g.add(q);out['big_'+k]=shoot(g,k=='game'?800:400,o)}}
 window.out=out;
 </script>

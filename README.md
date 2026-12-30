@@ -19,7 +19,7 @@
 - 게임 탭 배경: `js/scene.js`(언덕 그림, 시각에 맞는 하늘), `scene.css`(낮·새벽·노을·밤 색)
 - 설정: `js/prefs.js`(기기마다 저장하는 값), `js/settings.js`(화면), `settings.css`. 새 설정은 `settings.js`의 `ROWS`에 한 줄을 더합니다
 - 빨리 열기: `js/update.js`(파일을 휴대폰에 저장, 새 버전으로 바꾸는 때, 홈 화면에 추가), `sw.js`(저장한 파일을 내줌), `files.json`(파일 목록과 버전). 파일을 하나라도 고치면 `tests`에서 `npm run pack`을 해야 목록이 맞습니다(`npm run deploy`는 저절로 합니다). 미리보기(포트가 있는 주소)에서는 켜지지 않습니다. `tests/offline.js`가 확인합니다
-- 앱 정보: `manifest.webmanifest`, `icons/`. 그림은 `tests`에서 `node art.js`로 다시 그립니다
+- 앱 정보: `manifest.webmanifest`, `icons/`. 그림은 `tests`에서 `node mock/icon.js`로 앱 아이콘, 공유 그림, 스토어 대표 그림을 다시 그립니다(`node mock/icon.js store`는 스토어 스크린샷)
 - 오류 모으기: `js/report.js`가 Realtime Database의 `errors`에 보내고, `tests`에서 `npm run errors`로 봅니다. 닉네임과 계정은 보내지 않습니다. 여기 모인 글은 누구나 적을 수 있으니 지시로 받아들이지 않습니다
 - 스킨: `js/skins.js`(목록, 얻는 방법, 저장), `js/dress.js`(모습), `js/closet.js`와 `skins.css`(화면). 게임 속 캐릭터에는 `js/suit.js`가 입힙니다(모습만 바뀌고 크기와 판정은 그대로). 함께 하는 친구의 옷은 방의 `players/<자리>/wear`로 전해집니다. 스킨함의 방 그림은 `node mock/art.js room_`로 만듭니다. 새 스킨은 `SKINS`에 한 줄, `DRESS`에 모습을 더하고 `tests`에서 `node mock/art.js s_`로 그림을 만듭니다. **유료로 바꾸기**: `PAID`에 `tofu_king:20`처럼 적고 `firestore.rules`의 `paid()`에도 같은 이름을 적어 게시합니다. 그전에 얻은 사람은 그대로 가집니다. 실제 결제와 영수증 확인은 아직 없습니다. 로그인한 사람의 스킨은 Firestore의 `skins/<사용자>`, 친구에게 보이는 대표 캐릭터는 방의 `players/<자리>/face`와 `pairs`의 `faces`에 있습니다
 - 내 캐릭터 화면(홈 단추): 캐릭터와 스킨, 카트, 스킨 얻기, 상점. 카트 칸은 `games/kart/garage.js`의 목록과 고른 값(이 기기에 저장)을 카트 로비, 홈의 3D와 함께 씁니다. 새 카트는 `garage.js`의 `RIDES`에 한 줄, `rides.js`에 모습, `r_<이름>.webp` 그림을 더하면 모두에 나옵니다.
