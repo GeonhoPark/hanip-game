@@ -186,7 +186,7 @@ const begun=hot?.ready?hot.ready(begin):begin(hot?.data);
 // ---- 휴대폰 알림(앱에서만). 30분 이상 자라는 작물을 처음 심었을 때 한 번만 묻는다. 그 뒤로는 설정에서 켜고 끈다
 bell=createNotify({store,read:()=>({now:account.now(),left:growing(store,account.now),can:skins.stampable}),go:to=>arrive({go:to})});
 // 알림을 눌러서 열었을 때. 게임이나 방에 있으면 그대로 둔다
-function arrive({go,room}){Promise.resolve(begun).catch(()=>{}).then(()=>{if(cur||rooms.room||tour||!$('gate').hidden)return;if(go=='farm')open('farm');if(go=='stamp')attending();if(go=='room')open('r'+room);if(go=='pal')open('multi');if(go=='help')center('box');if(go=='late'){open('multi');login.note(tr('초대한 지 오래돼서 방에 들어가지 않았어요.'))}})}
+function arrive({go,room}){Promise.resolve(begun).catch(()=>{}).then(()=>{if(cur||rooms.room||tour||!$('gate').hidden)return;/* 설정 같은 창이 열려 있으면 새 화면이 그 뒤에 가려진다 */for(const x of[login,desk,closet,book,desk2,pals])x?.close();if(go=='farm')open('farm');if(go=='stamp')attending();if(go=='room')open('r'+room);if(go=='pal')open('multi');if(go=='help')center('box');if(go=='late'){open('multi');login.note(tr('초대한 지 오래돼서 방에 들어가지 않았어요.'))}})}
 if(bell)addEventListener('planted',e=>{if(e.detail<30||bell.on(CROP)||store.get(ASKED))return;setTimeout(()=>{if(!farm||visiting||document.querySelector('[role=dialog]')||store.get(ASKED))return;store.set(ASKED,'1');
   login.sheet(tr('작물 알림'),(c,close)=>{const p=document.createElement('p'),t=document.createElement('h2');t.textContent=tr('다 자라면 알려드릴까요?');p.textContent=tr('작물이 다 자라면 휴대폰 알림으로 한 번 알려드려요. 밤에는 울리지 않고, 설정에서 언제든 끌 수 있어요.');const b=button(tr('알림 받기'),async()=>{b.disabled=true;if(await bell.enable(CROP))close();else p.textContent=tr('알림을 켜지 않았어요. 나중에 설정에서 켤 수 있어요.')});c.append(t,p,b)})},1500)});
 // 게임, 방, 한입타운, 창이 열려 있거나 닉네임을 적는 중에는 새 버전으로 바꾸지 않는다

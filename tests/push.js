@@ -18,7 +18,7 @@ await p.tap('[data-tab=home]');await p.tap('#gear');await row(p,'문의 답변 �
 await row(p,'친구 신청 알림','끄기').click();o('하나만 끄기',await until(async()=>!Object.values((await mine()).d)[0].p));await p.keyboard.press('Escape');
 await p.reload();await p.waitForSelector('#home .play');o('다시 열면 새 번호로',await until(async()=>await p.evaluate(()=>calls.some(c=>c[1]=='register')))&&Object.keys((await mine()).d).length==1);
 // 눌러서 열기
-const tap=x=>p.evaluate(x=>window.on_pushNotificationActionPerformed({notification:{data:{at:String(Date.now()),...x}}}),x),hash=()=>p.evaluate(()=>location.hash);await tap({go:'help'});await p.waitForSelector('#center');o('답변을 누르면 내 문의함',await until(async()=>/내 문의함/.test(await p.textContent('#center h2'))));
+const tap=x=>p.evaluate(x=>window.on_pushNotificationActionPerformed({notification:{data:{at:String(Date.now()),...x}}}),x),hash=()=>p.evaluate(()=>location.hash);await p.tap('#gear');await p.waitForSelector('.setbox');await tap({go:'help'});await p.waitForSelector('#center');o('열려 있던 설정 창에 가려지지 않음',!await p.$('.setbox'));o('답변을 누르면 내 문의함',await until(async()=>/내 문의함/.test(await p.textContent('#center h2'))));
 await p.tap('#center .cback');if(await p.$('#center'))await p.tap('#center .cback');await tap({go:'pal'});await p.waitForSelector('.pals2');o('신청을 누르면 친구 탭',await hash()=='#multi');
 await tap({go:'call',room:'0123',at:String(Date.now()-11*6e4)});await p.waitForSelector('#login');o('오래된 초대로는 들어가지 않음',/오래돼서/.test(await p.textContent('#login'))&&await hash()=='#multi');await p.keyboard.press('Escape');await tap({go:'<b>'});await tap({go:'call',room:'../1'});await p.waitForTimeout(300);await p.keyboard.press('Escape');
 // 친구가 방에서 부르기
