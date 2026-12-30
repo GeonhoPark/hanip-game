@@ -69,12 +69,22 @@ Node 24 이상, 자바 21, Android SDK(`~/Library/Android/sdk`)가 필요하다.
 | 카테고리 | 아케이드 |
 | 개인정보처리방침 | https://mini-bddfc.web.app/privacy.html |
 | 계정 삭제 주소 | https://mini-bddfc.web.app/privacy.html#keep |
-| 앱 액세스 권한 | 일부 기능 제한됨. "게임과 한입타운은 로그인 없이 됩니다. 온라인 순위와 친구 기능은 본인의 Google, 카카오, 라인 계정으로 로그인하면 볼 수 있습니다" |
+| 로그인 세부정보(예전 이름: 앱 액세스) | 예. 검토용으로 새로 만든 구글 계정(2단계 인증 끔)을 직접 적고, 아래 영어 안내를 붙여 넣는다. 계정과 비밀번호는 저장소에 적지 않는다 |
 | 광고 | 없음 |
 | 타겟층 | 13~15세, 16~17세, 18세 이상 (로그인은 만 14세부터라서 어린이는 고르지 않는다) |
 | 콘텐츠 등급 | 게임. 만화 같은 가벼운 폭력(칼로 두부 썰기) 있음. 사용자끼리 채팅 있음, 신고와 가리기 있음. 피, 성적 내용, 욕설, 도박, 약물, 위치 공유, 결제 없음 |
 | 광고 ID | 사용하지 않음 |
 | 뉴스, 금융, 건강, 정부 앱 | 모두 아님 |
+
+**로그인 세부정보의 영어 안내**
+
+    No login is needed for the games and Hanip Town. Tap "건너뛰기" (Skip) on the first screen, then PLAY.
+    Login is only for online rankings, friends and chat. To log in:
+    1. Add the Google account above to the device.
+    2. Open the app and tap the profile picture at the top left.
+    3. Tap "Google로 로그인" and choose that account.
+    4. If asked, type any nickname.
+    There are no payments, ads or 2-step verification.
 
 **데이터 보안**: 수집함, 다른 회사와 공유하지 않음, 보낼 때 암호화함, 삭제 요청 가능
 
