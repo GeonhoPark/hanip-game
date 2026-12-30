@@ -31,10 +31,10 @@ const STEPS=()=>[
 // open: 탭으로 보낸다. ended: 끝났거나 건너뛰었다
 export function startTour({open,face='art/f_tofu.webp',ended}){
   $('#tour')?.remove();const L=STEPS(),off=new AbortController(),signal=off.signal,el=h('div'),hole=h('div','tour-hole'),walls=[0,1,2,3].map(()=>h('div','tour-wall')),lid=h('div','tour-wall'),pic=new Image(),p=h('p'),count=h('small'),next=h('button','tour-next'),box=h('div','tour-say',pic,h('div','tour-bub',p,h('div','tour-foot',count,next))),skip=h('button','tour-skip',tr('건너뛰기'));
-  let i=-1,raf=0,since=0,at=0,ready=false,over=false,from='';
+  let i=-1,raf=0,since=0,at=0,ready=false,over=false,from='',still=0,seen=0;
   el.id='tour';el.setAttribute('role','dialog');el.setAttribute('aria-label',tr('처음 안내'));p.setAttribute('role','status');pic.src=face;pic.alt='';next.type=skip.type='button';el.append(hole,...walls,lid,box,skip);
   const end=done=>{if(over)return;over=true;cancelAnimationFrame(raf);off.abort();el.remove();ended(done)};
-  function go(n){i=n;if(i>=L.length)return end(true);const s=L[i];ready=false;since=performance.now();el.classList.add('wait');p.textContent='';next.hidden=!!s.tap;next.textContent=s.next||tr('다음');count.textContent=`${i+1} / ${L.length}`;if(location.hash.slice(1)!=s.on)open(s.on)}
+  function go(n){i=n;if(i>=L.length)return end(true);const s=L[i];ready=false;from='';seen=0;since=performance.now();el.classList.add('wait');p.textContent='';next.hidden=!!s.tap;next.textContent=s.next||tr('다음');count.textContent=`${i+1} / ${L.length}`;if(location.hash.slice(1)!=s.on)open(s.on)}
   const put=(e,x,y,w,q)=>{e.style.transform=`translate(${x}px,${y}px)`;e.style.width=Math.max(0,w)+'px';e.style.height=Math.max(0,q)+'px'};
   function lay(r){const W=innerWidth,H=innerHeight,m=8;let x=W/2,y=H/2,w=0,q=0;if(r){x=Math.max(2,r.left-m);y=Math.max(2,r.top-m);w=Math.min(W-2,r.right+m)-x;q=Math.min(H-2,r.bottom+m)-y}
     put(hole,x,y,w,q);hole.classList.toggle('none',!r);put(walls[0],0,0,W,r?y:H);put(walls[1],0,y+q,W,r?H-y-q:0);put(walls[2],0,y,x,q);put(walls[3],x+w,y,W-x-w,q);put(lid,x,y,r&&!L[i].tap?w:0,q);
@@ -44,8 +44,8 @@ export function startTour({open,face='art/f_tofu.webp',ended}){
     box.style.transform=`translate(${Math.round(bx)}px,${Math.round(by)}px)`}
   function frame(){if(over)return;raf=requestAnimationFrame(frame);const s=L[i],e=s.at?.(),r=s.at?shown(e||null):null,late=(performance.now()-since)/1e3;
     if(!ready){if(s.at&&!r){if(late>(s.wait||8)){if(s.may||late>12)go(i+1)}return}
-      // 화면이 넘어오는 중이면 자리가 멈출 때까지 잠깐 기다린다
-      const k=r?[r.left,r.top,r.width].map(Math.round).join():'-';if(k!=from){from=k;return}
+      // 화면이 넘어오는 중이면 자리가 0.3초 동안 가만히 있을 때까지 기다린다(길어도 3초)
+      const k=r?[r.left,r.top,r.width].map(Math.round).join():'-';const now=performance.now();seen||=now;if(k!=from){from=k;still=now}if(now-still<300&&now-seen<3000)return;
       ready=true;at=performance.now();el.classList.remove('wait');p.textContent=s.alt&&!e.el?s.alt:s.text;(s.tap&&!e.el?e:next).focus({preventScroll:true});box.classList.remove('pop');void box.offsetWidth;if(!calm.matches)box.classList.add('pop')}
     if(s.did?.())return go(i+1);if(s.may&&next.hidden&&performance.now()-at>12e3)next.hidden=false;// 오래 막혀 있으면 그냥 넘어갈 수 있게 한다
     if(s.at&&!r){/* 단추가 사라졌다. 눌러서 없어진 것이면 다음으로 */if(late>1)go(s.tap?i+1:i);return}lay(r)}
