@@ -67,7 +67,7 @@ export const numbers=(D,item)=>{const r={life:0,last:0,uses:0,cap:0,...D[item.ki
 const GRADE={tofu:[1,1,.6],kimbap:[2,1.3,.8],pancake:[1.3,1,.7],shrimp:[3,2.4,1.6],mandu:[4,1.6,.9],fridge:[2.6,2,1.2],chef:[1.2,.65,.55],pang:[1,1,.85],tok:[1,.85,.7],bento:[1,1,1],sushi:[1,1,1],fruit:[1,1,1],bung:[1,1,1],kart:[1,1,1]},GRADE1={kimbap:1.3,shrimp:2.4,fridge:2,tok:.85};
 export const titleOf=(id,k,ranks,s)=>{const q=(k=='one'?GRADE1[id]:GRADE[id]?.[Object.keys(BASE).indexOf(k)])??1;return ranks.filter(r=>s>=Math.round(r[0]*q/10)*10).pop()[1]};
 // 순위에 올릴 수 있는 가장 큰 점수. firestore.rules의 top과 같아야 한다 (tests/rank-rules.mjs가 확인)
-export const TOP={tofu:100000,egg:40000,kimbap:100000,pancake:30000,tteok:40000,shrimp:30000,mandu:40000,fridge:60000,chef:60000,pang:200000,tok:200000,bento:200000,sushi:200000,fruit:200000,bung:200000,kart:20000,kartspeed:20000,kartice:20000,kartspeedice:20000,kartkitchen:20000,kartspeedkitchen:20000,kartvolcano:20000,kartspeedvolcano:20000,kartcloud:20000,kartspeedcloud:20000,kartgalaxy:20000,kartspeedgalaxy:20000,kartsea:20000,kartspeedsea:20000};
+export const TOP={tofu:100000,egg:40000,kimbap:100000,pancake:30000,tteok:40000,shrimp:30000,mandu:40000,fridge:60000,chef:60000,pang:200000,tok:200000,bento:200000,sushi:200000,fruit:200000,bung:400000,kart:20000,kartspeed:20000,kartice:20000,kartspeedice:20000,kartkitchen:20000,kartspeedkitchen:20000,kartvolcano:20000,kartspeedvolcano:20000,kartcloud:20000,kartspeedcloud:20000,kartgalaxy:20000,kartspeedgalaxy:20000,kartsea:20000,kartspeedsea:20000};
 // 규칙이 크게 바뀌면 시즌을 올려 순위와 최고 기록을 새로 시작한다. 예전 기록은 지우지 않는다. firestore.rules에도 시즌을 추가해야 한다
 const SEASON='s2';
 export const board=(id,k)=>`${id}-${k}-${SEASON}`,bestKey=(id,k)=>`${id}-best-${k}-${SEASON}`;

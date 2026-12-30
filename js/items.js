@@ -117,8 +117,6 @@ export const ITEMS={
       icon:svg(`<g fill="#f2ac52" ${K}><path d="M15 7q9 7 7 17-2 6-5 9l3 8-5-2-5 2 3-8q-4-4-5-9-1-10 7-17z"/><path d="M34 11q8 6 6 15-1 5-4 8l3 7-5-2-5 2 3-7q-4-3-4-8-1-9 6-15z"/></g><g fill="#2b1512"><circle cx="12.500" cy="19" r="1.700"/><circle cx="17.500" cy="19" r="1.700"/><circle cx="32" cy="22" r="1.700"/><circle cx="37" cy="22" r="1.700"/></g>`)},
     {id:'star',kind:'power',made:tr('적을 물리치면'),name:tr('황금 붕어빵'),text:tr('필살기를 하나 더 채워요. 셋까지 모을 수 있어요.'),
       icon:svg(`<path d="M24 3c9 6 13 12 12 20-1 6-4 9-8 13l5 9-9-3-9 3 5-9c-4-4-7-7-8-13-1-8 3-14 12-20z" fill="#ffd23a" ${K}/><path d="M17 27q3.500 4 7 0 3.500 4 7 0" fill="none" stroke="#c9772a" stroke-width="3" stroke-linecap="round"/><circle cx="19.500" cy="18" r="2.400" fill="#2b1512"/><circle cx="28.500" cy="18" r="2.400" fill="#2b1512"/>`)},
-    {id:'milk',kind:'bonus',made:tr('대장을 물리치면'),name:tr('따끈한 우유'),text:tr('목숨을 하나 채워 줘요.'),
-      icon:svg(`<path d="M13 17l5-9h12l5 9v24H13z" fill="#fff" ${K}/><path d="M13 17h22v9H13z" fill="#5aa9ec" ${K}/><path d="M24 39q-7-4-5-8 3-3 5 1 2-4 5-1 2 4-5 8z" fill="#ff5a6a"/>`)},
     {id:'rain',kind:'event',name:tr('별사탕 소나기'),shout:tr('별사탕 소나기! 점수 2배!'),text:tr('하늘에서 별사탕이 쏟아지고 그동안 점수가 두 배예요.'),
       icon:svg(`<path d="M10 24q-7-1-6-8 1-6 8-5 2-8 11-7 8 0 10 6 9-1 10 7 0 7-8 7z" fill="#cfe9ff" ${K}/><path d="M14 30l1.500 3.500 4 .5-3 3 1 4-3.500-2-3.500 2 1-4-3-3 4-.5zM32 29l1.700 4 4.300.500-3.200 3 .9 4.500-3.700-2.200-3.700 2.200.9-4.500-3.200-3 4.300-.5z" fill="#ffd23a" stroke="#5b2a10" stroke-width="2" stroke-linejoin="round"/>`)}],
   // 카트의 아이템은 길 위의 꾸러미에서 나온다. 효과는 games/kart/game.js에 있다

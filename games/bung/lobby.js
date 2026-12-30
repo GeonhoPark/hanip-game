@@ -1,4 +1,4 @@
-// 한입 비행대의 시작 화면: 공통 화면에 스테이지 단추를 더하고, 누르면 열 스테이지 가운데 하나를 고른다. 아직 도달하지 못한 스테이지는 잠겨 있다
+// 한입 비행대의 시작 화면: 공통 화면에 스테이지 단추를 더하고, 누르면 스무 스테이지 가운데 하나를 고른다. 아직 도달하지 못한 스테이지는 잠겨 있다
 import {tr} from '../../js/lang.js';
 import {STAGES,NAME,opened,chosen} from './stages.js';
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10.500" width="16" height="11" rx="3" fill="currentColor"/></svg>';

@@ -23,7 +23,7 @@ export function createQuestbook({quests,skins,prize,show,go,invites=null,closed=
   // 다 했지만 선물이 아직 없는 줄
   const saved=()=>h('em','qsaved',tr('달성!'));
   // 한입 비행대를 처음 모두 깨면 받는 스킨
-  function hero(){const x=skin(HERO),[n,goal]=skins.progress(x),got=skins.has(HERO),r=row({id:'hero',text:howOf(x),skin:HERO,n,goal,go:'bung',ok:skins.prize,got});r.querySelector('.qpic').replaceChildren(img(artOf(HERO)));r.querySelector('.qpay').textContent=x.name;return h('section','ccard qhero',h('h3','',tr('한입 비행대 첫 완주 선물')),r)}
+  function hero(){const x=skin(HERO),[n,goal]=skins.progress(x),got=skins.has(HERO),r=row({id:'hero',text:howOf(x),skin:HERO,n,goal,go:'bung',ok:skins.prize,got});r.querySelector('.qpic').replaceChildren(img(artOf(HERO)));r.querySelector('.qpay').textContent=x.name;return h('section','ccard qhero',h('h3','',tr('한입 비행대 10스테이지 선물')),r)}
   function limited(l){let out=[hero()];const step=x=>x.lock?h('div','kquest qlock',h('i','qpic',tr`${x.day}일`),h('span','',h('b','',x.text),h('small','',tr`${x.day}일째에 열려요`))):row(x);
     if(!l.hide){const all=l.done==l.list.length,next=l.list.find(x=>x.lock),now=l.list.filter(x=>!x.lock&&!x.got);// 받은 것은 빼고, 지금 할 것과 다음에 열릴 것 하나만
       out.push(h('section','ccard qbonus',h('i','qpic',img('art/i_gift.webp')),h('span','',h('b','',tr('새내기 7일 퀘스트')),h('small','',all?tr('새내기 스킨을 준비하고 있어요. 기록은 남아 있어요.'):tr('모두 하면 새내기 스킨 (준비 중)')),bar(l.done,l.list.length)),all?saved():h('em','',`${l.done} / ${l.list.length}`)),
