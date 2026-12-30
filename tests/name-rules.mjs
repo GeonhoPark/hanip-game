@@ -6,7 +6,7 @@ const person=async id=>{const uid=tag+id,t=await as(uid).token(),commit=async wr
 const[a,b,c]=await Promise.all(['a','b','c'].map(person)),X='뚱찌 '+process.pid,Y='Ab/c'+process.pid;
 o('처음 쓰는 닉네임',await a.commit([a.name(X),a.user(X)])==200);o('이름표 없이는 못 씀',await b.commit([b.user('딴이름'+process.pid)])==403);
 o('같은 닉네임은 못 씀',await b.commit([b.name(X),b.user(X)])==403&&await b.commit([b.user(X)])==403);o('띄어쓰기만 달라도 못 씀',await b.commit([b.name(X.replace(' ','')),b.user(X.replace(' ',''))])==403);
-o('이름표만 맡아 둘 수 없음',await b.commit([b.name('찜'+process.pid)])==403);o('남의 이름표는 못 지움',await b.commit([b.drop(X)])==403);o('쓰는 중인 내 이름표도 못 지움',await a.commit([a.drop(X)])==403);
+o('Guest 이름은 못 씀',await b.commit([b.name('Guest12345'),b.user('Guest12345')])==403&&await b.commit([b.name('gUEST두부'),b.user('gUEST두부')])==403);o('이름표만 맡아 둘 수 없음',await b.commit([b.name('찜'+process.pid)])==403);o('남의 이름표는 못 지움',await b.commit([b.drop(X)])==403);o('쓰는 중인 내 이름표도 못 지움',await a.commit([a.drop(X)])==403);
 o('특수 글자와 대문자',await b.commit([b.name(Y),b.user(Y)])==200&&await c.commit([c.name(Y.toLowerCase()),c.user(Y.toLowerCase())])==403);
 o('닉네임 없이 저장',await c.commit([c.user('')])==200&&await c.commit([c.name('')])==403);o('안 바꾸면 그대로 저장',await a.commit([a.user(X)])==200);
 o('남의 닉네임으로 순위에 못 올림',await c.commit([c.score(X)])==403&&await a.commit([a.score(X)])==200);

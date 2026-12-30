@@ -8,5 +8,5 @@
 #login p.lerr,.finvite p.lerr{margin:0;color:#b3240f;font-size:16px}.lerr:empty{display:none}#login p.lnote,.finvite p.lnote{margin:0;font-size:14px;color:#6b4d33}.lnote a,.lnote button{display:inline-block;padding:12px 6px;margin:-8px 0;background:none;color:#6b4d33;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .finvite{height:100%;box-sizing:border-box;overflow:auto;display:flex;padding:24px 16px calc(var(--tab) + 24px);color:var(--brown);text-align:center;word-break:keep-all;background:linear-gradient(#8ed8e8 45%,#a9d86a 45%)}.finvite .card{width:min(400px,100%);margin:auto;padding:22px 20px}.finvite img{width:92px}.finvite .go{width:100%;font-size:22px;min-height:56px}
 .rkin{display:block;margin:8px auto 0;min-height:44px;padding:0 18px;border-radius:99px;background:#fee9a6;color:var(--brown);font-size:16px}
-#nlogin{display:block;margin:12px auto 0;min-height:44px;padding:0 14px;background:none;color:#6b4d33;font-size:16px;text-decoration:underline;text-underline-offset:4px}#nlogin[hidden]{display:none}
+
 @media(max-height:480px){#login .card{padding:14px 20px}.lbtns{gap:7px;margin-top:8px}.finvite img{display:none}}

@@ -8,12 +8,17 @@ const json=(s,d)=>{try{return JSON.parse(s)??d}catch{return d}};
 // 남의 닉네임도 이것을 거친다. 예전 닉네임(한글 10글자)과 방에서 붙인 숫자까지 들어가게 20칸까지 보여준다
 export const cleanNick=s=>tidy(cut(String(s??'').normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu,'').replace(/\s+/g,' ').trim(),20).trim());
 export const nickOf=store=>cleanNick(store.get('nick'));
+// 로그인하지 않은 사람의 이름. Guest와 다섯 자리 수로 저절로 정하고, 같은 휴대폰에서는 그대로 쓴다. 서버에는 맡아 두지 않는다
+export function guestName(store){let g=store.get('guest')||'';if(!/^Guest\d{5}$/.test(g)){g='Guest'+(10000+crypto.getRandomValues(new Uint32Array(1))[0]%90000);store.set('guest',g)}return g}
+const nameOf=store=>nickOf(store)||store.get('guest')||tr('손님');
 
 // 전체 순위는 한 번에 이만큼씩 가져온다
 const PAGE=50;
 function local(store){
   const key=b=>'rank-'+b,read=b=>{const r=json(store.get(key(b)),[]);return Array.isArray(r)?r.filter(x=>x&&typeof x.nick=='string'&&Number.isFinite(x.score)):[]};
   return{online:false,
+    // 이름이 바뀌었을 때 이 휴대폰의 순위에서도 같은 사람으로 남긴다
+    rename(b,from,to){const r=read(b),a=r.find(x=>x.nick==from),c=r.find(x=>x.nick==to);if(!a||from==to)return;if(c){c.score=Math.max(c.score,a.score);r.splice(r.indexOf(a),1)}else a.nick=to;r.sort((a,c)=>c.score-a.score);store.set(key(b),JSON.stringify(r))},
     async list(b,nick){const r=read(b);let i=0;return{total:r.length,get done(){return i>0&&i>=r.length},async next(){return r.slice(i,i+=PAGE).map(x=>({...x,me:x.nick==nick}))}}},
     async submit(b,nick,score){
     const r=read(b),me=r.find(x=>x.nick==nick);if(me)me.score=Math.max(me.score,score);else r.push({nick,score});
@@ -59,12 +64,12 @@ export function online(store,{apiKey,projectId,firestore='https://firestore.goog
 
 export function createRank(store,cfg=firebase,account=null){
   const mine=local(store),net=cfg?online(store,cfg,account):null,guest=()=>!!account?.enabled&&!account.user;let run=0;
-  return{saveLocal:mine.submit,open:null,login:null,
+  return{saveLocal:mine.submit,renameLocal(ids,from,to){for(const b of allBoards(ids))mine.rename(b,from,to)},open:null,login:null,
     // 막 로그인했을 때: 이 기기의 최고 기록을 내 계정의 순위로 옮긴다
     async carry(ids,bests){if(!net||guest())return;const nick=nickOf(store);if(!nick)return;for(const[id,m,s]of bests)await net.raise(board(id,m),nick,s);if(store.get('rank-token'))await net.forget(ids)},
     // 전체 순위 보기: 이 기기의 최고 기록이 있으면 먼저 올려서 내 순위도 함께 보여준다
     async browse(game,mode){
-      const b=board(game,mode),nick=nickOf(store)||tr('손님'),best=+store.get(bestKey(game,mode))||0;let me=best?await mine.submit(b,nick,best):null;
+      const b=board(game,mode),nick=nameOf(store),best=+store.get(bestKey(game,mode))||0;let me=best?await mine.submit(b,nick,best):null;
       if(net)try{let on=null,sent=!best||guest();if(best&&!guest())try{on=await net.submit(b,nick,best);sent=true}catch(e){console.warn('online rank unavailable',e)}
         const l=await net.list(b);if(sent||l.total)return Object.create(l,{mine:{value:on},live:{value:true},guest:{value:guest()}})}catch(e){console.warn('online rank unavailable',e)}
       return Object.create(await mine.list(b,nick),{mine:{value:me},live:{value:false}})},
@@ -73,7 +78,7 @@ export function createRank(store,cfg=firebase,account=null){
       const my=++run,put=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
       el.replaceChildren(put('p','rk',tr('순위 확인 중')));
       try{
-        const b=board(game,mode),nick=nickOf(store)||tr('손님');let r=await mine.submit(b,nick,Math.floor(score)),live=false;
+        const b=board(game,mode),nick=nameOf(store);let r=await mine.submit(b,nick,Math.floor(score)),live=false;
         // 기기의 최고 점수를 보내므로, 연결이 끊겼을 때 낸 기록도 다음 판에 함께 올라간다
         if(net&&!guest())try{r=await net.submit(b,nick,r.best);live=true}catch(e){console.warn('online rank unavailable',e)}
         if(my!=run)return;

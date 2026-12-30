@@ -18,7 +18,8 @@ service cloud.firestore {
     // names/<이름표> {uid}. 닉네임마다 주인이 하나다. 내 users의 닉네임과 한 번에 바꿔야 하고, 주인이 탈퇴했거나 다른 이름으로 바꿨으면 가져갈 수 있다
     match /names/{key} {
       allow get: if true;
-      allow create, update: if signed() && key != '~' && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == my()
+      // Guest로 시작하는 이름은 로그인하지 않은 사람의 것이다
+      allow create, update: if signed() && key != '~' && !key.matches('^~guest.*') && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == my()
         && nameKey(getAfter(user(my())).data.nick) == key
         && (resource == null || resource.data.uid == my() || !exists(user(resource.data.uid)) || nameKey(get(user(resource.data.uid)).data.nick) != key);
       allow delete: if signed() && (resource == null || resource.data.uid == my())

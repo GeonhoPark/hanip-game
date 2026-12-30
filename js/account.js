@@ -98,9 +98,8 @@ export function createAccount({store,cfg,ids}){
     prepare:()=>sdk().then(()=>true,e=>(console.warn(e),false)),sync,
     // 방금 겹쳐서 쓰지 못한 닉네임. 한 번 읽으면 지운다
     get taken(){const t=taken;taken='';return t},
-    // 닉네임 바꾸기. 다른 사람이 쓰고 있으면 false. 로그인하지 않았으면 겹치는지만 보고, 인터넷이 안 되면 그냥 쓰게 한다
+    // 닉네임 바꾸기. 다른 사람이 쓰고 있으면 false. 로그인한 사람만 정한다
     async rename(n){if(!on)return true;const was=store.get('nick')||'';
-      if(!me){try{const r=await fetch(`${base}${root}/names/${encodeURIComponent(nameKey(n))}?key=${cfg.apiKey}`,{signal:AbortSignal.timeout?.(2500)});if(r.ok)return false}catch{/* 확인하지 못했다 */}store.set('nick',n);return true}
       const net=say(tr('연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.'));try{await sync()}catch(e){console.warn(e);throw net}if(!me)throw net;
       store.set('nick',n);try{await sync();if(me&&srv!==n&&store.get('nick')===n)await sync()}catch(e){console.warn(e);if(me)store.set('nick',was);throw net}
       taken='';return store.get('nick')===n},

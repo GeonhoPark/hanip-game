@@ -6,5 +6,5 @@ export function createStats({store,url,now=Date.now}){
   const on=!!url&&(!/^(localhost|127\.)/.test(location.hostname)||/^http:\/\/127\./.test(url));
   const hit=async(...keys)=>{if(!on)return false;try{return(await fetch(url.replace(/\?|$/,`/stats/${dayOf(now())}.json$&`)+(url.includes('?')?'&':'?')+'print=silent',{method:'PATCH',keepalive:true,body:JSON.stringify(Object.fromEntries(keys.map(k=>[k,{'.sv':{increment:1}}])))})).ok}catch{return false}};
   // 한 기기는 하루에 한 번만 센다. 처음 온 기기는 따로도 센다
-  async function visit(){const d=String(dayOf(now()));if(!on||store.get('seen-day')==d)return;const fresh=!store.get('nick')&&!store.get('seen-day');if(await hit('visit',...fresh?['new']:[]))store.set('seen-day',d)}
+  async function visit(){const d=String(dayOf(now()));if(!on||store.get('seen-day')==d)return;const fresh=!store.get('nick')&&!store.get('nick-was')&&!store.get('seen-day');if(await hit('visit',...fresh?['new']:[]))store.set('seen-day',d)}
   return{visit,played:(id,multi)=>hit('p-'+id,...multi?['multi']:[])}}
