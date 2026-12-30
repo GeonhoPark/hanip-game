@@ -29,12 +29,17 @@ export function createFriends({account,nick,listed,dropped,face=()=>''}){
   const wave=id=>commit([{update:{name:doc('pairs/'+pairOf(me(),id)),fields:{waves:{mapValue:{fields:{[me()]:{integerValue:String(dayOf(account.now()))}}}}}},updateMask:{fieldPaths:['waves.`'+me()+'`']},currentDocument:{exists:true}}]);
   const drop=async x=>{await commit([{delete:x.name}]);if(x.ok)Promise.resolve(dropped?.(x.id)).catch(e=>console.warn('online',e.message))};
   async function add(text){const code=cleanCode(text);if(!goodCode(code))throw say(tr('친구 코드 8자리를 확인해 주세요.'));const f=await found('codes/'+code),id=f?.uid?.stringValue;if(!id)throw say(tr('이 코드를 쓰는 친구가 없어요. 다시 확인해 주세요.'));if(id==me())throw say(tr('내 코드예요. 친구의 코드를 적어 주세요.'));
-    const l=await list(),had=l.find(x=>x.id==id);if(had){if(had.ok)throw say(tr`${had.nick} 님과는 이미 친구예요.`);if(had.mine)throw say(tr`${had.nick} 님의 대답을 기다리고 있어요.`);await accept(had);return tr`${had.nick} 님과 친구가 됐어요!`}
-    if(l.length>=FRIENDS)throw say(tr`친구는 ${FRIENDS}명까지 추가할 수 있어요.`);const n=cleanNick(f.nick?.stringValue)||tr('친구');
-    await commit([{update:{name:doc('pairs/'+pairOf(me(),id)),fields:{users:{arrayValue:{values:[me(),id].sort().map(str)}},by:str(me()),ok:{booleanValue:false},nicks:{mapValue:{fields:{[me()]:str(nick()),[id]:str(n)}}},code:str(code)}},currentDocument:{exists:false}}]);return tr`${n} 님에게 친구 신청을 보냈어요.`}
+    return send(id,cleanNick(f.nick?.stringValue)||tr('친구'),code)}
+  // 신청하기. 순위나 채팅방에서 보고 신청할 때는 코드가 없다(프로필 창, who.js). 상대가 먼저 신청했으면 바로 친구가 된다
+  async function send(id,n,code){const l=await list(),had=l.find(x=>x.id==id);if(had){if(had.ok)throw say(tr`${had.nick} 님과는 이미 친구예요.`);if(had.mine)throw say(tr`${had.nick} 님의 대답을 기다리고 있어요.`);await accept(had);return tr`${had.nick} 님과 친구가 됐어요!`}
+    /* 받기만 한 신청은 세지 않는다. 모르는 사람의 신청이 쌓여도 내가 친구를 추가할 수 있다 */if(l.filter(x=>x.ok||x.mine).length>=FRIENDS)throw say(tr`친구는 ${FRIENDS}명까지 추가할 수 있어요.`);
+    try{await commit([{update:{name:doc('pairs/'+pairOf(me(),id)),fields:{users:{arrayValue:{values:[me(),id].sort().map(str)}},by:str(me()),ok:{booleanValue:false},nicks:{mapValue:{fields:{[me()]:str(nick()),[id]:str(n)}}},...code&&{code:str(code)}}},currentDocument:{exists:false}}])}catch(e){if(!code&&e.status==403)throw say(tr('지금은 이 사람에게 친구 신청을 할 수 없어요.'));throw e}return tr`${n} 님에게 친구 신청을 보냈어요.`}
+  const request=(id,n)=>send(id,cleanNick(n)||tr('친구'));
+  // 나와 어떤 사이인지: friend 친구, sent 내가 신청함, asked 상대가 신청함, 없으면 빈 글
+  async function how(id){const x=(await list()).find(x=>x.id==id);return!x?'':x.ok?'friend':x.mine?'sent':'asked'}
   // 친구 한입타운. 친구가 아니면 서버가 거절한다
   async function farmOf(id){const r=(await api(root+':batchGet',{documents:[doc('users/'+id)],mask:{fieldPaths:['nick','farm']}}))[0];if(!r.found)throw say(tr('친구의 한입타운을 찾지 못했어요.'));const f=r.found.fields||{};account.saw(r.readTime);return{nick:cleanNick(f.nick?.stringValue)||tr('친구'),farm:f.farm?.stringValue||''}}
-  return{list,myCode,makeCode,accept,drop,add,farmOf,wave}}
+  return{list,myCode,makeCode,accept,drop,add,request,how,farmOf,wave}}
 
 // 친구 탭에 들어가는 화면
 const SHOW=5;

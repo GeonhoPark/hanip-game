@@ -7,6 +7,7 @@ import {fit,cells,CELLS} from './names.js';
 import {rude} from './words.js';
 import {tester} from './testers.js';
 import {createFaces} from './faces.js';
+import {createWho} from './who.js';
 import {createRanking,rankButton} from './ranking.js';
 import {createHome} from './home.js';
 import {createPlan,news} from './farm/plan.js';
@@ -38,7 +39,7 @@ if(store.get('tofu-best')&&!store.get('tofu-best-easy'))store.set('tofu-best-eas
 
 fold(store);
 const report=createReport({store,url:firebase?.databaseURL}),stats=createStats({store,url:firebase?.databaseURL});stats.visit();
-const ids=boards,account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),faces=firebase?createFaces({account,store,cfg:firebase,face:()=>skins.face||skins.worn('tofu')}):null,ranking=rank.open=createRanking({store,rank,games,faces}),// 불러오는 화면: 그 게임의 풍경(art/l_, 눕히면 w_) 위로 캐릭터가 굴러간다. 그림은 tests/mock/art.html이 그린다
+const ids=boards,account=createAccount({store,cfg:firebase,ids}),rank=createRank(store,firebase,account),faces=firebase?createFaces({account,store,cfg:firebase,face:()=>skins.face||skins.worn('tofu')}):null,who=faces?createWho({account,faces,friends:()=>friends,login:()=>login,changed:()=>pals?.draw()}):null,ranking=rank.open=createRanking({store,rank,games,who}),// 불러오는 화면: 그 게임의 풍경(art/l_, 눕히면 w_) 위로 캐릭터가 굴러간다. 그림은 tests/mock/art.html이 그린다
   waiting=(tall,wide,color,face,text)=>`<div class="wait" style="background:${color}"><picture><source media="(orientation:landscape)" srcset="art/${wide}.webp"><img class="wbg" src="art/${tall}.webp" alt=""></picture><img class="roll" src="${face}" alt=""><p>${text}</p></div>`,WAIT=g=>waiting(g.off?'w_'+g.id:'l_'+g.id,'w_'+g.id,g.colors[0],g.face,tr('불러오는 중'));
 // 불러오는 그림을 게임 위에 그대로 덮어 두었다가 게임이 첫 장면을 그린 다음 스르르 걷는다. 그림이 다 뜨기 전에 게임이 먼저 열려서 색만 보이는 일이 없게, 그림을 받을 때까지 기다린다
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),veil=(g,least)=>{const s=$('stage');s.innerHTML=WAIT(g);const e=s.firstElementChild,i=e.querySelector('.wbg'),t=performance.now();
@@ -114,7 +115,7 @@ const pals=friends&&createFriendsUI({account,net:friends,login,ask:login.ask,onl
 const playing=()=>!!cur&&(!cur.inst||!!cur.multi||!['#start','#over','#pausebox'].some(s=>$('stage').querySelector(s)?.offsetParent));
 const calls=pals&&canMulti?createCalls({url:firebase.databaseURL,account,face:pals.face,names:Object.fromEntries(all.map(g=>[g.id,g.title])),here:()=>rooms.code||'',busy:()=>playing()||!!tour||!$('gate').hidden,join:code=>open('r'+code)}):null;if(calls)account.leaving(calls.purge);
 // ---- 채팅방. 누구나 보고, 로그인한 사람만 말한다
-const chat=account.enabled&&canMulti?createChat({el:$('chat'),url:firebase.databaseURL,store,account,nick:()=>entered,face:()=>skins.face,login,sheet:login.sheet,report}):null;if(chat)account.leaving(chat.purge);$('chattab').hidden=!chat;
+const chat=account.enabled&&canMulti?createChat({el:$('chat'),url:firebase.databaseURL,store,account,nick:()=>entered,face:()=>skins.face,login,sheet:login.sheet,report,who}):null;if(chat)account.leaving(chat.purge);$('chattab').hidden=!chat;
 let peeked='';function peek(){const id=account.user?.uid||'';if(!friends||peeked==id)return;peeked=id;$('friends').classList.remove('dot');if(id)invites?.read().catch(e=>console.warn('invites',e.message));if(id)friends.list().then(l=>{if(peeked==id)$('friends').classList.toggle('dot',l.some(x=>!x.ok&&!x.mine))}).catch(e=>{peeked='';console.warn('friends',e)})}
 // ---- 로그인이 바뀌었을 때 화면을 맞춘다
 const again=()=>{if(!$('gate').hidden||cur||!entered)return;peek();if(farm){const id=visiting;closeFarm();openFarm(id)}else if(!$('hub').hidden)view.show(tab);else if(/^#multi$/.test(location.hash))pals?.draw();chat?.user();drawWho();dot()};

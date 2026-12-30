@@ -92,7 +92,7 @@ service cloud.firestore {
         && request.resource.data.n is int && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 3;
       allow delete: if me(uid) || (signed() && resource.data.by == my());
     }
-    // 친구 신청과 친구. 신청하려면 상대의 코드를 알아야 하고, 받아들이는 것은 상대만 할 수 있다
+    // 친구 신청과 친구. 코드로 신청하면 그 코드가 상대의 것이어야 하고, 순위나 채팅방에서 보고 신청하면(코드 없음) 상대가 가입한 사람이어야 한다. 받아들이는 것은 상대만 할 수 있다
     match /pairs/{id} {
       allow get, list: if signed() && my() in resource.data.users;
       allow create: if signed() && asks(id, request.resource.data);
@@ -116,9 +116,12 @@ service cloud.firestore {
       function asks(id, d) {
         return d.keys().hasOnly(['users', 'by', 'ok', 'nicks', 'code']) && d.users is list && d.users.size() == 2
           && d.users[0] < d.users[1] && id == d.users[0] + '_' + d.users[1]
-          && d.by == my() && my() in d.users && d.ok == false && d.code is string
+          && d.by == my() && my() in d.users && d.ok == false
           && d.nicks.keys().hasOnly(d.users) && name(d.nicks[d.users[0]]) && name(d.nicks[d.users[1]])
-          && get(/databases/$(db)/documents/codes/$(d.code)).data.uid == (d.users[0] == my() ? d.users[1] : d.users[0]);
+          && ('code' in d ? d.code is string && get(/databases/$(db)/documents/codes/$(d.code)).data.uid == other(d) : exists(user(other(d))));
+      }
+      function other(d) {
+        return d.users[0] == my() ? d.users[1] : d.users[0];
       }
     }
     // boards/<게임>-<난이도>-<시즌>/scores/<사용자>. 난이도를 고르지 않는 게임은 one 하나다(js/rules.js의 SINGLE). 시즌이 없는 것은 첫 시즌

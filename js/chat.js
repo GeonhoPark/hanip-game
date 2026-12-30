@@ -18,7 +18,7 @@ const newId=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toStrin
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
 const say=m=>Object.assign(new Error(m),{say:m});
 
-export function createChat({el,url,store,account,nick,face,login,sheet,report}){
+export function createChat({el,url,store,account,nick,face,login,sheet,report,who=null}){
   let on=false,msgs=[],timer=0,full=0,busy=false,again=false,run=0,log=null,foot=null,note=null,draft='',sentAt=0,warned=false;
   const me=()=>account.user?.uid||'',now=()=>account.now();
   async function ask(p,q={},o={}){const u=new URL(url);u.pathname=`/${p}.json`;for(const k in q)u.searchParams.set(k,q[k]);if(o.auth){const t=await account.token();if(t.uid!=me())throw new Error('chat user');u.searchParams.set('auth',t.token)}if(o.method)u.searchParams.set('print','silent');
@@ -37,10 +37,10 @@ export function createChat({el,url,store,account,nick,face,login,sheet,report}){
 
   // ---- 화면
   const tell=t=>{if(note)note.textContent=t},empty=t=>{log.replaceChildren(h('p','tnone',t))};
-  function row(m,prev){const mine=m.u==me(),same=prev?.u==m.u&&m.t-prev.t<120000,li=h('li',mine?'mine':'');if(same)li.className+=' more';
+  function row(m,prev){const mine=m.u==me(),same=prev?.u==m.u&&m.t-prev.t<120000,see=()=>who({id:m.u,nick:m.n,face:m.f||faceOf(m.u),back:()=>log}),li=h('li',mine?'mine':'');if(same)li.className+=' more';
     const b=btn('tsay',m.x,()=>menu(m));b.setAttribute('aria-label',tr`${mine?tr('나'):m.n}: ${m.x}. 누르면 더 보기`);const t=h('time','',clock(m.t));
-    if(!mine){const a=h('i','pface');if(!same){const i=h('img');i.alt='';i.src=artOf(m.f||faceOf(m.u));a.style.background=faceTint(m.u,m.f);a.append(i)}else a.className+=' none';li.append(a)}
-    const box=h('div','tbox');if(!mine&&!same)box.append(h('b','',m.n));const l=h('div','tline');l.append(b,t);box.append(l);li.append(box);return li}
+    if(!mine){const a=same||!who?h('i','pface'):btn('pface',null,see);if(!same){if(who)a.setAttribute('aria-label',tr`${m.n} 님의 프로필 보기`);const i=h('img');i.alt='';i.src=artOf(m.f||faceOf(m.u));a.style.background=faceTint(m.u,m.f);a.append(i)}else a.className+=' none';li.append(a)}
+    const box=h('div','tbox');if(!mine&&!same){const n=h('b');n.append(who?btn('tnick',m.n,see):m.n);box.append(n)}const l=h('div','tline');l.append(b,t);box.append(l);li.append(box);return li}
   function paint(){if(!log)return;const low=log.scrollHeight-log.scrollTop-log.clientHeight<90,first=!log.dataset.on,last=log.dataset.last;log.dataset.on=1;const no=hidden(),l=msgs.filter(m=>!no.has(m.u));
     if(!l.length){empty(tr('아직 아무도 말하지 않았어요. 먼저 인사해 보세요!'));return}
     const ul=h('ol','tlist');let prev=null;for(const m of l){if(!prev||day(prev.t)!=day(m.t)){ul.append(h('li','tday',day(m.t)));prev=null}ul.append(row(m,prev));prev=m}
