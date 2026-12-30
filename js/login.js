@@ -31,7 +31,7 @@ export function createLogin({account,nick,rename,settings,swapped}){
   const open=why=>sheet(tr('로그인'),(c,close)=>c.append(h('h2','',tr('로그인')),h('p','',why||tr('닉네임, 최고 기록, 한입타운을 안전하게 보관해요.')),buttons(close)));
   const row=(...b)=>{const d=h('div','sub');d.append(...b);return d};
   function profile(){sheet(tr('내 정보'),(c,close)=>{const me=account.user,err=h('p','lerr');err.setAttribute('role','alert');c.append(h('h2','',tr`${nick()} 님`));
-      if(!me){c.append(h('p','',tr('로그인하면 내 닉네임을 정하고 순위에 올라요. 친구 한입타운에도 놀러 갈 수 있고, 휴대폰을 바꿔도 기록과 한입타운이 남아요.')),buttons(close),row(btn('',tr('설정'),()=>settings()),btn('',tr('심사용 로그인 (App review)'),review)));return}
+      if(!me){c.append(h('p','',tr('로그인하면 내 닉네임을 정하고 순위에 올라요. 친구 한입타운에도 놀러 갈 수 있고, 휴대폰을 바꿔도 기록과 한입타운이 남아요.')),buttons(close),row(btn('',tr('설정'),()=>settings())));const r=h('p','lnote');r.append(btn('',tr('심사용 로그인 (App review)'),review));c.append(r);return}
       const out=btn('',tr('로그아웃'),async()=>{out.disabled=true;err.textContent='';try{await account.out();close()}catch(e){out.disabled=false;err.textContent=e.say||tr('로그아웃하지 못했어요. 다시 해주세요.')}});
       const a=h('a','',tr('개인정보 안내'));a.href=PRIVACY;a.target='_blank';a.rel='noopener';const more=h('p','lnote');more.append(a,...account.spare?[btn('',tr('밀려난 한입타운 보기'),swap)]:[],btn('',tr('탈퇴하기'),()=>bye(me)));
       c.append(h('p','',tr`${WITH[me.by]} 로그인했어요. 기록과 한입타운이 저절로 저장돼요.`),row(btn('',tr('닉네임 바꾸기'),()=>{close();rename()}),btn('',tr('설정'),()=>settings()),out),err,...(me.by=='kakao'?[h('p','lnote',tr('카카오 설정에서 한입게임 연결을 끊어도 탈퇴돼요. 기록, 한입타운, 친구가 모두 지워지고 복구할 수 없어요.'))]:[]),more)})}
