@@ -109,7 +109,9 @@ function twice(text,f,sure='정말 지울까요? 되살릴 수 없어요'){const
 const QUICK=[['고쳤어요','알려주셔서 고마워요! 말씀하신 문제를 고쳤어요. 게임을 껐다가 다시 열면 바뀐 게임이 나와요.'],['확인 중이에요','알려주셔서 고마워요! 지금 확인하고 있어요. 고치면 여기에 다시 알려드릴게요.'],['더 알려주세요','불편을 드려 죄송해요. 어떤 게임에서 무엇을 누른 다음 그랬는지 조금만 더 알려주시겠어요?'],['제안 고마워요','좋은 생각을 보내 주셔서 고마워요! 다음에 게임을 고칠 때 꼭 살펴볼게요.']];
 function ticket(t){const L=lines(t),d=drafts[t.id]??={x:''},x=area(d,1000,'답변'),why=bad(),b=el('button','main','답변 보내기'),q=el('div','pick'),talk=L.map(m=>el('div','talk '+(m.w=='a'?'op':''),el('small','',`${m.w=='a'?'나':clean(t.nick)||'이름 없음'} · ${when(m.t)}`),el('p','',clean(m.x))));b.type='button';x.placeholder='답변을 적어 주세요';
   for(const[n,s]of QUICK){const c=el('button','',n);c.type='button';c.onclick=()=>{x.value=d.x=s;x.focus()};q.append(c)}
-  b.onclick=()=>{const v=d.x.trim();if(!v){why.textContent='답변을 적어 주세요';x.focus();return}act(b,why,'asks',async()=>{await send('PATCH','tickets/'+t.id,{['log/'+next(t)]:{w:'a',x:v,t:NOW},up:NOW,end:false});delete drafts[t.id]})};
+  b.onclick=()=>{const v=d.x.trim();if(!v){why.textContent='답변을 적어 주세요';x.focus();return}act(b,why,'asks',async()=>{await send('PATCH','tickets/'+t.id,{['log/'+next(t)]:{w:'a',x:v,t:NOW},up:NOW,end:false});delete drafts[t.id];
+    // 앱에서 알림을 켠 사람에게 답변이 왔다고 알린다. 답변은 이미 갔으니 되지 않아도 넘어간다
+    if(cfg.push)fetch(cfg.push,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'help',id:t.id})}).catch(e=>console.warn('push',e.message))})};
   const say=el('div','write',q,x,why,b),head=el('b','',`${t.end?'끝남':waits(t)?'답변 필요':'답변함'} · ${ASKS[t.k]||'문의'} · ${when(t.up)}`),info=note([clean(t.v),clean(t.b)].filter(Boolean).join(' · ')||'휴대폰 정보 없음'),del=twice('이 문의 지우기',c=>act(c,why,'asks',()=>send('DELETE','tickets/'+t.id)));
   if(waits(t))return el('div','box err',head,info,...talk,...L.length<30?[say]:[note('글이 30개를 넘어 더 답할 수 없어요'),why],del);
   const more=el('details','',el('summary','',clean(L[0]?.x).slice(0,60)||'자세히'),info,...talk,...L.length<30?[say]:[why],del);return el('div','box err',head,more)}

@@ -3,6 +3,8 @@
 import {tr} from './lang.js';
 import {native,call,listen} from './native.js';
 export const CROP='note-crop',STAMP='note-stamp',ASKED='note-asked';
+// 서버가 보내는 알림(js/push.js). 허락은 여기서 함께 받는다
+export const CALL='note-call',PAL='note-pal',HELP='note-help',FAR=[CALL,PAL,HELP];
 const MIN=6e4,HOUR=36e5,DAY=24*HOUR,SEOUL=9*HOUR,midnight=t=>Math.floor((t+SEOUL)/DAY)*DAY-SEOUL;
 // 밤 9시부터 아침 8시까지는 울리지 않고 아침 8시로 미룬다. 서울 시각이고, 일본도 같다
 export const awake=t=>{const d=midnight(t),h=(t-d)/HOUR;return h>=21?d+DAY+8*HOUR:h<8?d+8*HOUR:t};
@@ -28,5 +30,5 @@ export function createNotify({store,read,go}){if(!native)return null;
     // 휴대폰이 알림을 허락했는지
     allowed:()=>call(N,'checkPermissions').then(r=>r?.display=='granted',()=>false),
     // 켠다. 휴대폰의 허락 창에서 거절하면 false이고 꺼진 채로 둔다
-    async enable(k){let ok=false;try{ok=(await call(N,'requestPermissions'))?.display=='granted'}catch(e){quiet(e)}if(ok){channels();store.set(k,'1');store.set(ASKED,'1')}return ok}}}
+    async enable(k){let ok=false;try{ok=(await call(N,'requestPermissions'))?.display=='granted'}catch(e){quiet(e)}if(ok){channels();store.set(k,'1');if(k==CROP||k==STAMP)store.set(ASKED,'1')}return ok}}}
 export const BLOCKED=()=>tr('휴대폰에서 알림이 막혀 있어요. 휴대폰 설정 → 앱 → 한입 게임 → 알림을 켜 주세요.');

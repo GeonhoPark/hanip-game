@@ -62,6 +62,7 @@
         "b": { ".validate": "newData.isString() && newData.val().length <= 60" },
         "at": { ".validate": "data.exists() ? newData.val() == data.val() : newData.val() == now" },
         "up": { ".validate": "newData.val() == now || newData.val() == data.val()" },
+        "u": { ".validate": "data.exists() ? newData.val() == data.val() : auth != null && newData.val() == auth.uid && auth.token.firebase.sign_in_provider != 'anonymous'" },
         "end": { ".validate": "newData.isBoolean()" },
         "seen": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 30" },
         "log": {
@@ -81,6 +82,32 @@
         ".read": "auth != null && auth.uid == $uid",
         ".write": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous'",
         ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f,]{1,1000}$/)"
+      }
+    },
+    "push": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid && !newData.exists()",
+        "d": {
+          "$dev": {
+            ".write": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous'",
+            ".validate": "$dev.matches(/^[0-9a-f]{16}$/) && newData.hasChildren(['k', 'l', 't'])",
+            "k": { ".validate": "newData.isString() && newData.val().length <= 500 && newData.val().matches(/^[A-Za-z0-9_:.-]+$/)" },
+            "l": { ".validate": "newData.isString() && newData.val().matches(/^(ko|ja)$/)" },
+            "c": { ".validate": "newData.isBoolean()" },
+            "p": { ".validate": "newData.isBoolean()" },
+            "h": { ".validate": "newData.isBoolean()" },
+            "t": { ".validate": "newData.val() == now" },
+            "$other": { ".validate": false }
+          }
+        },
+        "last": {
+          "$s": {
+            ".write": "auth != null && auth.uid == $uid && auth.token.firebase.sign_in_provider != 'anonymous'",
+            ".validate": "$s.matches(/^[cph][0-9a-f]{2}$/) && newData.val() == now && (!data.exists() || data.val() < now - ($s.beginsWith('p') ? 86400000 : 60000))"
+          }
+        },
+        "$other": { ".validate": false }
       }
     },
     "calls": {

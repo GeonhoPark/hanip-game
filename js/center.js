@@ -10,7 +10,7 @@ const HINT={bug:tr('어떤 게임에서 무엇을 하다가 그랬는지 적어 
 const NET=tr('연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.');
 // 보내기 전에 창을 닫아도 쓰던 글은 남는다
 const draft={k:'bug',x:'',info:true};
-export function createCenter({support,login,account,settings,seen}){
+export function createCenter({bell=null,support,login,account,settings,seen}){
   let el=null,from=null,off=null,stack=[],turn=0,cache=null;
   const close=()=>{if(!el)return;off.abort();el.remove();el=null;turn++;if(from?.isConnected)from.focus({preventScroll:true})};
   const back=()=>{stack.pop();stack.length?draw():close()},go=(page,arg)=>{stack.push([page,arg]);draw()};
@@ -47,7 +47,8 @@ export function createCenter({support,login,account,settings,seen}){
         try{await support.send({k:draft.k,x:t,info:draft.info});draft.x='';if(!on())return;stack.pop();go('sent')}catch(e){console.warn('support',e.message);err.replaceChildren(e.say||tr('보내지 못했어요. 인터넷을 확인하고 다시 해주세요. 계속 안 되면 '),...e.say?[]:[link(tr('이메일로 보내 주세요.'),'privacy.html#contact')])}finally{send.disabled=false;send.textContent=tr('보내기')}},tr('보내기'));
       c.append(h('section','ccard',h('h3','',tr('어떤 일인가요?')),chips,h('h3','',tr('무슨 일이 있었는지 알려주세요')),h('div','cbox',x,n),h('label','cinfo',h('span','',h('b','',tr('휴대폰 정보 함께 보내기')),h('small','',tr('버전과 휴대폰 종류만 보내요. 오류를 찾는 데 도움이 돼요.'))),info)),
         h('p','cnote',tr`닉네임을 함께 보내요. 비밀번호, 전화번호, 주소는 적지 마세요. ${account.user?tr('답변은 내 문의함에서 볼 수 있어요.'):tr('답변은 이 휴대폰의 내 문의함에서만 볼 수 있어요.')}`),err,send)},
-    sent(c){c.append(h('section','ccard cmid',pic('f_tofu','cface'),h('h3','',tr('잘 받았어요!')),h('p','',tr('읽어 보고 답변할게요. 답변이 오면 설정 단추에 빨간 점이 생겨요.')),btn('cgo',()=>{stack.pop();go('box')},tr('내 문의함 보기'))))},
+    sent(c){c.append(h('section','ccard cmid',pic('f_tofu','cface'),h('h3','',tr('잘 받았어요!')),h('p','',tr('읽어 보고 답변할게요. 답변이 오면 설정 단추에 빨간 점이 생겨요.')),btn('cgo',()=>{stack.pop();go('box')},tr('내 문의함 보기'))));
+      if(bell?.off()){const p=h('p','cnote',tr('답변이 오면 휴대폰 알림으로 알려드릴까요?')),b=btn('cgo',async()=>{b.disabled=true;if(await bell.on()){p.textContent=tr('답변이 오면 알려드릴게요.');b.remove()}else{p.textContent=bell.why();b.disabled=false}},tr('알림 받기'));c.append(h('section','ccard cmid cbell',p,b))}},
     box(c,on){load(c,on,mine,l=>{const live=l.filter(t=>!t.end),old=l.filter(t=>t.end);if(!l.length){c.append(h('section','ccard cmid',pic('i_mail','cface'),h('p','',tr('아직 보낸 문의가 없어요.')),btn('cgo',()=>go('ask'),tr('문의하기'))));return}
       if(live.length)c.append(h('section','ccard',...live.map(row)));if(old.length)c.append(h('section','ccard',h('h3','',tr('지난 문의')),...old.map(row)));
       c.append(h('p','cnote',tr`${account.user?'':tr('로그인하지 않으면 이 휴대폰에서만 보여요. ')}마지막 글에서 1년이 지난 문의는 지워요.`))})},

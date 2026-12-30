@@ -1,5 +1,5 @@
 // 고객센터의 문의. Realtime Database의 tickets/<번호>에 두고, 아무도 짐작할 수 없는 32글자 번호를 아는 휴대폰만 볼 수 있다(database.rules.json).
-// 내 문의 번호는 이 기기의 asks에 둔다. 로그인했으면 box/<사용자>에도 적어서 다른 휴대폰에서도 보이고, 탈퇴하면 문의도 함께 지운다.
+// 내 문의 번호는 이 기기의 asks에 둔다. 로그인했으면 box/<사용자>에도 적어서 다른 휴대폰에서도 보이고(답변이 오면 알리려고 문의의 u에도 내 번호를 적는다), 탈퇴하면 문의도 함께 지운다.
 import {tr,korean} from './lang.js';
 import {browser} from './report.js';
 import {version} from './update.js';
@@ -30,8 +30,8 @@ export function createSupport({store,url,account,nick,day=()=>dayOf(account.now(
     // 읽지 않은 답변 수
     waiting:async()=>account.user||ids().length?(await list()).filter(fresh).length:0,
     async send({k,x,info}){if(ids().length>=KEEP)throw say(tr('문의가 많이 쌓였어요. 내 문의함에서 지난 문의를 지우고 다시 보내 주세요.'));const id=rand(),d=day(),t={k,nick:nick().slice(0,20),at:NOW,up:NOW,log:{m00:{w:'u',x,t:NOW}}};
-      if(info)Object.assign(t,{v:await appName(),b:browser(navigator.userAgent)});await call('PATCH','',{['tickets/'+id]:t,['asks/'+d]:{n:{'.sv':{increment:1}},id}});keep([...ids(),id]);
-      const b=await mine().catch(()=>null);if(b)await gather().then(g=>g.b&&put(g.b,g.l)).catch(e=>console.warn('box',e));return id},
+      if(info)Object.assign(t,{v:await appName(),b:browser(navigator.userAgent)});/* 로그인했으면 답변이 왔을 때 알림을 받을 사람을 적는다 */const b=await mine().catch(()=>null);if(b)t.u=b.p.slice(4);await call('PATCH','',{['tickets/'+id]:t,['asks/'+d]:{n:{'.sv':{increment:1}},id}},b?.token);keep([...ids(),id]);
+      if(b)await gather().then(g=>g.b&&put(g.b,g.l)).catch(e=>console.warn('box',e));return id},
     more:(t,x)=>call('PATCH','tickets/'+t.id,{['log/'+next(t)]:{w:'u',x,t:NOW},up:NOW,end:false}),
     done:t=>call('PATCH','tickets/'+t.id,{end:true}),
     read:t=>call('PATCH','tickets/'+t.id,{seen:answers(t)}),

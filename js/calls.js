@@ -5,7 +5,7 @@ export const LIFE=120000,EVERY=5000;
 // 지금 보여줄 초대와 지울 초대. pals는 내 친구, here는 지금 있는 방
 export function sort(box,pals,now,here=''){const ok=[],bad=[];for(const[id,c]of Object.entries(box||{})){const p=pals.find(x=>x.id==id);p&&/^\d{4}$/.test(c?.r||'')&&c.r!=here&&now-c.t<LIFE?ok.push({id,p,r:c.r,t:c.t}):bad.push(id)}return{ok:ok.sort((a,b)=>b.t-a.t),bad}}
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
-export function createCalls({url,account,face,names,here,busy,join}){
+export function createCalls({url,account,face,names,here,busy,join,ring}){
   let pals=[],who='',rest=0,run=false,shown=null,el=null;const me=()=>account.user?.uid||'';
   async function ask(p,method='GET',body){const t=await account.token();if(t.uid!=me())throw new Error('calls user');const u=new URL(url);u.pathname=`/${p}.json`;u.searchParams.set('auth',t.token);if(method!='GET')u.searchParams.set('print','silent');
     const r=await fetch(u,{method,body:body&&JSON.stringify(body),signal:AbortSignal.timeout?.(12000)});if(!r.ok)throw Object.assign(new Error('calls '+r.status),{status:r.status});return method=='GET'?r.json():null}
@@ -23,5 +23,5 @@ export function createCalls({url,account,face,names,here,busy,join}){
   if(typeof document!='undefined'){setInterval(tick,EVERY);document.addEventListener('visibilitychange',()=>document.hidden||tick())}
   return{know(l){fresh();pals=l},
     // 친구 한 명을 부른다. 같은 친구는 8초에 한 번만 된다(보안 규칙)
-    send:(id,r)=>ask(`calls/${id}/${me()}`,'PUT',{t:{'.sv':'timestamp'},r}),
+    send:(id,r)=>ask(`calls/${id}/${me()}`,'PUT',{t:{'.sv':'timestamp'},r}).then(()=>{ring?.('call',id)}),
     async purge(l){hide();await ask('','PATCH',{['calls/'+me()]:null,...Object.fromEntries(l.map(f=>[`calls/${f}/${me()}`,null]))})}}}

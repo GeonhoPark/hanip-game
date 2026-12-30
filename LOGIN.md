@@ -25,7 +25,7 @@
 
 ## 3. Firebase 열쇠 만들기 (3분)
 
-카카오 확인 서버가 로그인 표를 만들 때만 쓰는, 아무 권한도 없는 열쇠입니다.
+확인 서버가 로그인 표를 만들 때 쓰는 열쇠입니다. 처음에는 아무 권한도 없고, 휴대폰 알림을 켤 때 알림 보내기 권한 하나만 줍니다(아래 '휴대폰 알림 켜기').
 
 1. [Google Cloud > 서비스 계정](https://console.cloud.google.com/iam-admin/serviceaccounts?project=mini-bddfc)에서 **서비스 계정 만들기**, 이름은 `hanip-login`.
 2. 권한(역할)은 **아무것도 고르지 않고** 완료합니다.
@@ -63,6 +63,18 @@ https://hanip-login.hanipgame.workers.dev/kakao/events
 
 `js/rules.js`(시즌), `js/social.js`(친구 자료), 게임 목록을 바꾸면 `server/worker.js`의 `GAMES`를 맞추고 확인 서버도 다시 올립니다: `npx --yes wrangler@4 deploy`
 
+## 휴대폰 알림 켜기
+
+친구 초대, 친구 신청, 고객센터 답변은 확인 서버의 `/push`가 보냅니다(`server/push.js`). 순서를 지켜야 합니다. 규칙보다 서버나 사이트가 먼저 바뀌면 문의 보내기와 탈퇴가 실패합니다.
+
+1. `database.rules.json`을 게시합니다.
+2. [Google Cloud > IAM](https://console.cloud.google.com/iam-admin/iam?project=mini-bddfc)에서 **액세스 권한 부여**를 누르고, 새 주 구성원에 서비스 계정 `hanip-login`의 메일 주소, 역할에 **Firebase Cloud Messaging API 관리자**를 골라 저장합니다. 알림 보내기만 할 수 있는 역할입니다. 소유자나 편집자는 주지 않습니다.
+3. [Firebase Cloud Messaging API](https://console.cloud.google.com/apis/library/fcm.googleapis.com?project=mini-bddfc)가 사용 설정되어 있는지 봅니다.
+4. `server` 폴더에서 `npx --yes wrangler@4 deploy`를 하고 사이트를 올립니다.
+5. 앱 파일(build 8부터)에서만 받을 수 있습니다. 그 전에는 보낼 곳이 없어서 아무 일도 일어나지 않습니다.
+
+보내지 못하면 Cloudflare 기록에 `push`로 시작하는 줄이 남습니다. `403`이나 `PERMISSION_DENIED`면 2번, `SERVICE_DISABLED`면 3번을 봅니다.
+
 ## 라인 로그인 켜기 (10분)
 
 코드는 들어 있고, `js/config.js`의 `line.key`가 비어 있는 동안 단추가 나오지 않습니다. 가입, 약관 동의, 채널 만들기는 직접 합니다.
@@ -98,7 +110,7 @@ https://hanip-login.hanipgame.workers.dev/kakao/events
 
 - `js/account.js`: 로그인과 저장. `store`에 적힌 닉네임, 최고 기록, 한입타운이 바뀌면 2.5초 뒤 `users/<사용자 번호>`로 올립니다. 두 기기가 엇갈리면 서버의 한입타운이 이기고, 기록은 높은 쪽이 남습니다.
 - `js/login.js`, `login.css`: 로그인 창과 내 정보 창.
-- `server/worker.js`: 카카오와 라인 확인 서버. 아무것도 저장하지 않습니다.
+- `server/worker.js`: 카카오와 라인 확인 서버. 아무것도 저장하지 않습니다. `server/push.js`는 휴대폰 알림을 보냅니다.
 - 카카오, 구글, 라인은 서로 다른 계정입니다. 나중에 이으려면 구글은 Firebase의 계정 연결로, 카카오는 확인 서버에 회원과 사용자 번호의 짝을 저장해서 할 수 있습니다.
 - 함께 하기의 방은 로그인과 상관없이 기기마다 익명으로 들어갑니다. 그래서 Firebase의 익명 로그인은 끄지 않습니다.
 - 한입타운 값 자체를 고쳐 보내는 것은 막지 않습니다. 한입타운 동전으로 남과 겨루게 되면 서버에서 계산해야 합니다.

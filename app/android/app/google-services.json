@@ -1,0 +1,80 @@
+{
+  "project_info": {
+    "project_number": "286145357725",
+    "firebase_url": "https://mini-bddfc-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "mini-bddfc",
+    "storage_bucket": "mini-bddfc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:286145357725:android:c05cfedbe04bca4ce57174",
+        "android_client_info": {
+          "package_name": "com.hanipgame.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "286145357725-6h53oqfu2a0vf7u737p6okem4qrdmj43.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hanipgame.app",
+            "certificate_hash": "a22a27b3eef0b84f61167bd724988d6acc3644d5"
+          }
+        },
+        {
+          "client_id": "286145357725-a7uaqa1g681gtl5appr06jtkr63km2f8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hanipgame.app",
+            "certificate_hash": "a353476e209ffdb21593fc839a1e3fa26afe4519"
+          }
+        },
+        {
+          "client_id": "286145357725-pf1ed5dh8aqhlvijcsgunihqtioqm0ce.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hanipgame.app",
+            "certificate_hash": "7e28d12b2c7b610d11b7be3efc8350e773850644"
+          }
+        },
+        {
+          "client_id": "286145357725-r8oj1eh1lhh8jke0375fid6jbj10bemj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hanipgame.app",
+            "certificate_hash": "8549f1bb2eab1fcae153a9fbd954befc12e9e28f"
+          }
+        },
+        {
+          "client_id": "286145357725-rjmert476vtal2qp03q7u0te1kh5jdo3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hanipgame.app",
+            "certificate_hash": "f7ef6c2fe96ff12a3338dee429f068d16b197f4a"
+          }
+        },
+        {
+          "client_id": "286145357725-f5jam7j0fbcsos0ffd8tlpme00bdhp09.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA2wmOiE88wR85AcFCW_O_xpZiQ_uLCWyo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "286145357725-f5jam7j0fbcsos0ffd8tlpme00bdhp09.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

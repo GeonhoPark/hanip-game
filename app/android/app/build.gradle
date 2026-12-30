@@ -60,4 +60,6 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+// google-services.json(공개되는 값)을 읽어 서버가 보내는 알림을 받게 한다
+apply plugin: 'com.google.gms.google-services'
 
