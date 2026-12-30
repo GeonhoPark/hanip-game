@@ -2,7 +2,7 @@
 // 앱은 같은 게임 파일을 담고 있다가 공식 주소인 것처럼 연다. 그래서 저장소, 카카오 로그인, 초대 링크가 웹과 똑같이 돈다
 const C=globalThis.Capacitor;
 export const native=!!C?.isNativePlatform?.();
-const call=(plugin,method,o={})=>C.nativePromise(plugin,method,o);
+export const call=(plugin,method,o={})=>C.nativePromise(plugin,method,o),listen=(plugin,event,f)=>C.addListener(plugin,event,f);
 // 플레이스토어에서 받은 앱의 버전
 export const appVersion=()=>call('App','getInfo').then(i=>i?.version||'');
 // 구글 로그인은 앱 안의 웹 화면에서 막혀 있어서 휴대폰의 계정 고르기 창을 쓴다. 그만두면 null

@@ -11,5 +11,11 @@
       "kauth.kakao.com",
       "accounts.kakao.com"
     ]
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_tofu",
+      "iconColor": "#e8462f"
+    }
   }
 }

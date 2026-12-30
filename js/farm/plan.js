@@ -117,6 +117,8 @@ export function createPlan(store,clock=Date.now,endless=false){
   return P}
 
 // 홈 화면에 보여줄 한 줄 소식
+// 자라고 있는 밭마다 남은 시간(ms). 휴대폰 알림(js/notify.js)이 쓴다
+export function growing(store,clock=Date.now){if(!saved(store))return[];const p=createPlan(store,clock);return p.items.filter(o=>o.k=='field'&&o.c).map(p.left).filter(t=>t>0)}
 export function news(store,clock=Date.now){if(!saved(store))return{text:tr('나만의 한입타운이 생겼어요!'),go:tr('구경하기'),ripe:0};
   const p=createPlan(store,clock),f=p.items.filter(o=>o.k=='field'),ripe=f.filter(o=>p.stage(o)==3),back=p.sea.on?p.sea.boats.filter(b=>b.st=='back').length:0,work=p.town.ready,grow=f.filter(o=>o.c&&p.left(o)>0).sort((a,b)=>p.left(a)-p.left(b))[0];
   if(ripe.length)return{text:tr`한입타운에서 ${josa(CROPS[ripe[0].c].name,tr('이'),tr('가'))} 다 자랐어요!`,go:tr('거두기'),ripe:ripe.length+back+work};

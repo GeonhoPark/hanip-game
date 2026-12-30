@@ -10,7 +10,7 @@ import {createFaces} from './faces.js';
 import {createWho} from './who.js';
 import {createRanking,rankButton} from './ranking.js';
 import {createHome} from './home.js';
-import {createPlan,news} from './farm/plan.js';
+import {createPlan,news,growing} from './farm/plan.js';
 import {canMulti} from './net.js';
 import {firebase} from './config.js';
 import {createAccount} from './account.js';
@@ -32,6 +32,7 @@ import {createSupport} from './support.js';
 import {createStats} from './stats.js';
 import {music} from './music.js';
 import {createTrial} from './candy.js';
+import {createNotify,CROP,ASKED} from './notify.js';
 const $=i=>document.getElementById(i);
 export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 // 첫 버전의 최고 기록은 Easy 기록으로 이어받는다
@@ -55,7 +56,7 @@ addEventListener('reaped',e=>skins.tally('reap',e.detail));addEventListener('fli
 let book=null;const quests=()=>createPlan(store,account.now).quest;const invites=account.enabled?createInvites({account,store,know:x=>{quests().know(x);view?.quest(quests().ready()>0||skins.prize)}}):null;account.joining((...a)=>invites?.first(...a));
 async function questing(){try{book??=(await import('./questbook.js')).createQuestbook({quests,skins,prize:m=>skins.award(m),show:wardrobe,go:to=>to=='skins'?wardrobe():open(to),invites:invites&&{read:()=>account.user?invites.read():Promise.resolve(null),user:()=>!!account.user,login:()=>login.open(tr('처음 가입하면 친구를 초대하고 선물을 받을 수 있어요.')),share:()=>pals?.share()},closed(){drawCoins();view?.quest(quests().ready()>0||skins.prize)}});book.open()}catch(e){console.warn(e);report('quests',e);login.note(tr('퀘스트를 열지 못했어요. 인터넷을 확인하고 다시 해주세요.'))}}
 // ---- 출석체크
-let desk2=null;async function attending(){try{desk2??=(await import('./attend.js')).createAttend({skins,earn:()=>wardrobe('','earn'),closed(){drawCoins();view?.quest(quests().ready()>0||skins.prize)}});desk2.open()}catch(e){console.warn(e);report('attend',e);login.note(tr('출석체크를 열지 못했어요. 인터넷을 확인하고 다시 해주세요.'))}}
+let desk2=null,bell=null;async function attending(){try{desk2??=(await import('./attend.js')).createAttend({skins,bell:()=>bell,earn:()=>wardrobe('','earn'),closed(){drawCoins();view?.quest(quests().ready()>0||skins.prize)}});desk2.open()}catch(e){console.warn(e);report('attend',e);login.note(tr('출석체크를 열지 못했어요. 인터넷을 확인하고 다시 해주세요.'))}}
 // ---- 처음 온 사람에게 하는 안내. tour: new 아직 안 봄, 1 봤거나 건너뜀, no 안 보여줌(시험)
 let tour=null,touring=0;const showTour=()=>{clearTimeout(touring);touring=setTimeout(async()=>{if(tour||cur||tab!='home'||location.hash||!$('gate').hidden||document.querySelector('[role=dialog]'))return;try{const m=await import('./tour.js');if(tour||location.hash)return;tour=m.startTour({open,ended(){tour=null;store.set('tour','1')}})}catch(e){console.warn(e);report('tour',e)}},700)};
 // ---- 닉네임: 로그인하면 정하고, 로그인하지 않은 사람은 Guest 이름을 저절로 받는다(rank.js). 로그인을 쓰지 않는 곳(시험)에서는 처음에 묻는다
@@ -84,7 +85,7 @@ const support=firebase?.databaseURL?createSupport({store,url:firebase.databaseUR
 let replies=0,desk=null;const mark=n=>{replies=n;$('gear').classList.toggle('dot',n>0);$('gear').setAttribute('aria-label',n?tr`설정, 문의 답변 ${n}개`:tr('설정'))},look=()=>support?.waiting().then(mark).catch(e=>console.warn('support',e.message));
 let looked=0;addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-looked>6e5){looked=Date.now();look()}});
 const center=async page=>{try{desk??=(await import('./center.js')).createCenter({support,login,account,settings:()=>setup(),seen:mark});desk.open(page)}catch(e){console.warn(e);report('center',e);login.note(tr('고객센터를 열지 못했어요. 인터넷을 확인하고 다시 해주세요.'))}};
-const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup(),swapped:()=>again()});const setup=()=>openSettings({sheet:login.sheet,store,tour:()=>{store.set('tour','new');open('');showTour()},seen:!!online&&!!account.user,help:support&&{count:replies,open:()=>center()},changed:k=>{if(k=='set-seen'){online?.changed();if(location.hash=='#multi')pals?.draw()}sky();music.refresh()}});const hills=createScene($('hub'),account.now);function sky(){hills();view?.sky();$('hub').classList.toggle('still',store.get('look')=='basic')}applyCalm();sky();$('gear').onclick=setup;rank.login=()=>login.open(tr('로그인하면 지금 기록이 순위에 올라가요.'));
+const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>setup(),swapped:()=>again()});const setup=()=>openSettings({sheet:login.sheet,store,bell,tour:()=>{store.set('tour','new');open('');showTour()},seen:!!online&&!!account.user,help:support&&{count:replies,open:()=>center()},changed:k=>{if(k=='set-seen'){online?.changed();if(location.hash=='#multi')pals?.draw()}sky();music.refresh()}});const hills=createScene($('hub'),account.now);function sky(){hills();view?.sky();$('hub').classList.toggle('still',store.get('look')=='basic')}applyCalm();sky();$('gear').onclick=setup;rank.login=()=>login.open(tr('로그인하면 지금 기록이 순위에 올라가요.'));
 $('who').onclick=()=>account.enabled?login.profile():ask();
 
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다
@@ -177,5 +178,9 @@ async function begin(d){
     $('stage').innerHTML='';$('stage').hidden=true;if($('gate').hidden)boot(d);if(t)login.note(t);return}
   boot(d);account.start().catch(e=>console.warn('account',e)).then(()=>setTimeout(look,2500))}
 const begun=hot?.ready?hot.ready(begin):begin(hot?.data);
+// ---- 휴대폰 알림(앱에서만). 30분 이상 자라는 작물을 처음 심었을 때 한 번만 묻는다. 그 뒤로는 설정에서 켜고 끈다
+bell=createNotify({store,read:()=>({now:account.now(),left:growing(store,account.now),can:skins.stampable}),go:to=>Promise.resolve(begun).catch(()=>{}).then(()=>{if(cur||rooms.room||tour||!$('gate').hidden)return;if(to=='farm')open('farm');if(to=='stamp')attending()})});
+if(bell)addEventListener('planted',e=>{if(e.detail<30||bell.on(CROP)||store.get(ASKED))return;setTimeout(()=>{if(!farm||visiting||document.querySelector('[role=dialog]')||store.get(ASKED))return;store.set(ASKED,'1');
+  login.sheet(tr('작물 알림'),(c,close)=>{const p=document.createElement('p'),t=document.createElement('h2');t.textContent=tr('다 자라면 알려드릴까요?');p.textContent=tr('작물이 다 자라면 휴대폰 알림으로 한 번 알려드려요. 밤에는 울리지 않고, 설정에서 언제든 끌 수 있어요.');const b=button(tr('알림 받기'),async()=>{b.disabled=true;if(await bell.enable(CROP))close();else p.textContent=tr('알림을 켜지 않았어요. 나중에 설정에서 켤 수 있어요.')});c.append(t,p,b)})},1500)});
 // 게임, 방, 한입타운, 창이 열려 있거나 닉네임을 적는 중에는 새 버전으로 바꾸지 않는다
 Promise.resolve(begun).catch(()=>{}).then(()=>keep(()=>!!(cur||farm||rooms.code||!$('gate').hidden||document.querySelector('[role=dialog]')||!$('room').hidden&&$('rcode')?.value)));

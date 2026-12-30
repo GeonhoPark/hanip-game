@@ -3,6 +3,7 @@ import {PRIVACY,TERMS} from './login.js';
 import {tr,korean} from './lang.js';
 import {applyCalm,calm} from './prefs.js';
 import {app} from './update.js';
+import {CROP,STAMP,BLOCKED} from './notify.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const SEEN=['set-seen',tr('접속 상태'),[['',tr('친구에게 보이기')],['1',tr('숨기기')]],{'':tr('친구에게 초록 동그라미와 마지막 접속 시간이 보여요. 친구가 아니면 볼 수 없어요.'),1:tr('친구에게 보이지 않아요. 나도 친구의 접속 상태를 볼 수 없어요.')}];
 const LANG=['set-lang',tr('언어')+' / Language',[['',tr('자동')],['ko',korean('한국어')],['ja','日本語']],{'':tr('휴대폰의 언어를 따라가요.')}];
@@ -11,14 +12,16 @@ const ROWS=()=>[LANG,['look',tr('화질'),[['',tr('자동')],['rich',tr('선명�
   ['set-music',tr('배경 음악'),[['',tr('켜기')],['1',tr('끄기')]]],
   ['set-sky',tr('하늘'),[['',tr('실제 시간')],['day',tr('항상 낮')],['night',tr('항상 밤')]],{'':tr('홈과 한입타운의 하늘이 지금 시간처럼 바뀌어요.'),day:tr('홈과 한입타운이 늘 낮이에요.'),night:tr('홈과 한입타운이 늘 밤이에요.')}],
   ...calm.os?[]:[['set-calm',tr('화면 움직임'),[['',tr('보통')],['1',tr('줄이기')]],{'':'',1:tr('화면이 흔들리거나 통통 튀는 효과를 줄여요.')}]]];
-export function openSettings({sheet,store,changed,help,seen,tour}){
+// 앱에서만 나온다. 켤 때 휴대폰의 허락을 받는다
+const BELL=()=>[[CROP,tr('작물 알림'),[['1',tr('켜기')],['',tr('끄기')]],{1:tr('작물이 다 자라면 한 번 알려줘요. 밤 9시부터 아침 8시까지는 울리지 않아요.')}],[STAMP,tr('출석 알림'),[['1',tr('켜기')],['',tr('끄기')]],{1:tr('출석을 안 한 날 저녁 7시에 알려줘요. 앱을 오래 쉬면 더 울리지 않아요.')}]];
+export function openSettings({sheet,store,changed,help,seen,tour,bell}){
   sheet(tr('설정'),(c,close)=>{c.classList.add('setbox');c.append(h('h2','',tr('설정')));
     if(help){const b=h('button','sethelp'),i=new Image(),t=h('span','',tr('고객센터'));b.type='button';i.src='art/i_mail.webp';i.alt='';t.append(h('small','',tr('도움말, 문의, 공지사항')));b.append(i,t);if(help.count)b.append(h('span','cnum',tr`답변 ${help.count}`));b.onclick=()=>{close();help.open()};c.append(b)}
-    for(const[key,name,opts,notes]of[...seen?[SEEN]:[],...ROWS()]){const box=h('div','setrow'),seg=h('div','seg'),note=h('small'),now=()=>{const v=store.get(key)||'';return opts.some(o=>o[0]==v)?v:''};
+    for(const[key,name,opts,notes]of[...seen?[SEEN]:[],...ROWS(),...bell?BELL():[]]){const box=h('div','setrow'),seg=h('div','seg'),note=h('small'),now=()=>{const v=store.get(key)||'';return opts.some(o=>o[0]==v)?v:''};
       box.setAttribute('role','group');box.setAttribute('aria-label',name);note.setAttribute('role','status');
       const draw=()=>{for(const b of seg.children)b.setAttribute('aria-pressed',b.dataset.v==now());note.textContent=notes?.[now()]||''};
-      for(const[v,t]of opts){const b=h('button','',t);b.type='button';b.dataset.v=v;b.onclick=()=>{if(v==now())return;store.set(key,v);if(key=='set-lang'){/* 글은 처음 열 때 정해지므로 화면을 새로 연다 */location.reload();return}applyCalm();draw();changed?.(key)};seg.append(b)}
-      box.append(h('b','',name),seg,note);c.append(box);draw()}
+      for(const[v,t]of opts){const b=h('button','',t);b.type='button';b.dataset.v=v;b.onclick=async()=>{if(v==now())return;if(bell&&v&&(key==CROP||key==STAMP)){if(await bell.enable(key))draw();else note.textContent=BLOCKED();return}store.set(key,v);if(key=='set-lang'){/* 글은 처음 열 때 정해지므로 화면을 새로 연다 */location.reload();return}applyCalm();draw();changed?.(key)};seg.append(b)}
+      box.append(h('b','',name),seg,note);c.append(box);draw();if(bell&&(key==CROP||key==STAMP)&&now())bell.allowed().then(ok=>{if(!ok)note.textContent=BLOCKED()})}
     if(tour){const box=h('div','setrow'),b=h('button','setadd',tr('처음 안내 다시 보기'));b.type='button';b.id='retour';b.onclick=()=>{close();tour()};box.append(h('b','',tr('게임 방법')),b,h('small','',tr('두부가 메뉴를 하나씩 알려줘요.')));c.append(box)}
     if(!app.on){const box=h('div','setrow'),note=h('small'),ios=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,inside=/KAKAOTALK|NAVER|Instagram/i.test(navigator.userAgent);box.append(h('b','',tr('앱처럼 쓰기')));
       if(app.can){const b=h('button','setadd',tr('홈 화면에 추가'));b.type='button';b.onclick=async()=>{b.disabled=true;note.textContent=await app.add().catch(()=>false)?tr('홈 화면에 추가했어요!'):tr('다음에 다시 할 수 있어요.')};box.append(b)}
