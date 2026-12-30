@@ -18,6 +18,10 @@ export const version=async()=>{try{return await(await(await caches.open(BOX)).ma
 const born=on()?version():null;
 // 한입타운이나 게임을 불러오기 전에 본다. 버전이 어긋났으면 화면을 새로 열고 true
 export async function stale(){const a=await born;if(!a||!navigator.serviceWorker.controller)return false;const b=await version();if(!b||a==b)return false;location.reload();return true}
+// 나중에 불러오는 화면(퀘스트, 게임 같은 것)은 이것으로 부른다. 앞서 연 파일과 버전이 어긋나면 화면을 새로 연다.
+// 저장본을 쓰지 않는 브라우저(카카오톡 안의 화면)는 버전을 몰라서, 파일이 서로 맞지 않는다는 오류가 났을 때 한 번만 새로 연다
+export async function load(get){const wait=()=>new Promise(()=>{});if(await stale())return wait();
+  try{return await get()}catch(e){if(!(e instanceof SyntaxError)||native)throw e;try{if(Date.now()-sessionStorage.getItem('mixed')<6e4)throw e;sessionStorage.setItem('mixed',Date.now())}catch{throw e}location.reload();return wait()}}
 const use=async v=>(await caches.open(BOX)).put('/current',new Response(v));
 const olds=async v=>(await caches.keys()).filter(k=>k.startsWith(BOX+'-')&&k!=BOX+'-'+v);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);

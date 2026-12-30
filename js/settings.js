@@ -2,6 +2,7 @@
 import {PRIVACY,TERMS} from './login.js';
 import {tr,korean} from './lang.js';
 import {applyCalm,calm} from './prefs.js';
+import {canBuzz,buzz} from './buzz.js';
 import {app} from './update.js';
 import {CROP,STAMP,CALL,PAL,HELP,BLOCKED} from './notify.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -10,6 +11,7 @@ const LANG=['set-lang',tr('언어')+' / Language',[['',tr('자동')],['ko',korea
 const ROWS=()=>[LANG,['look',tr('화질'),[['',tr('자동')],['rich',tr('선명하게')],['basic',tr('배터리 아끼기')]],{'':tr('휴대폰에 맞춰 저절로 조절해요.'),rich:tr('늘 가장 선명해요. 배터리를 더 쓰고, 느려질 수 있어요.'),basic:tr('화질을 낮추고 가볍게 그려요.')}],
   ['tofu-mute',tr('소리'),[['',tr('켜기')],['1',tr('끄기')]],{'':'',1:tr('효과음과 배경 음악이 모두 꺼져요.')}],
   ['set-music',tr('배경 음악'),[['',tr('켜기')],['1',tr('끄기')]]],
+  ...canBuzz()?[['set-buzz',tr('진동'),[['',tr('켜기')],['1',tr('끄기')]],{'':tr('다치거나 잘했을 때 짧게 울려요.')}]]:[],
   ['set-sky',tr('하늘'),[['',tr('실제 시간')],['day',tr('항상 낮')],['night',tr('항상 밤')]],{'':tr('홈과 한입타운의 하늘이 지금 시간처럼 바뀌어요.'),day:tr('홈과 한입타운이 늘 낮이에요.'),night:tr('홈과 한입타운이 늘 밤이에요.')}],
   ...calm.os?[]:[['set-calm',tr('화면 움직임'),[['',tr('보통')],['1',tr('줄이기')]],{'':'',1:tr('화면이 흔들리거나 통통 튀는 효과를 줄여요.')}]]];
 // 앱에서만 나온다. 켤 때 휴대폰의 허락을 받는다
@@ -22,7 +24,7 @@ export function openSettings({sheet,store,changed,help,seen,tour,bell,far}){
     for(const[key,name,opts,notes]of[...seen?[SEEN]:[],...ROWS(),...bell?BELL():[],...bell&&far?FAR():[]]){const box=h('div','setrow'),seg=h('div','seg'),note=h('small'),now=()=>{const v=store.get(key)||'';return opts.some(o=>o[0]==v)?v:''};
       box.setAttribute('role','group');box.setAttribute('aria-label',name);note.setAttribute('role','status');
       const draw=()=>{for(const b of seg.children)b.setAttribute('aria-pressed',b.dataset.v==now());note.textContent=notes?.[now()]||''};
-      for(const[v,t]of opts){const b=h('button','',t);b.type='button';b.dataset.v=v;b.onclick=async()=>{if(v==now())return;if(bell&&v&&NOTE(key)){if(await bell.enable(key)){draw();changed?.(key)}else note.textContent=BLOCKED();return}store.set(key,v);if(key=='set-lang'){/* 글은 처음 열 때 정해지므로 화면을 새로 연다 */location.reload();return}applyCalm();draw();changed?.(key)};seg.append(b)}
+      for(const[v,t]of opts){const b=h('button','',t);b.type='button';b.dataset.v=v;b.onclick=async()=>{if(v==now())return;if(bell&&v&&NOTE(key)){if(await bell.enable(key)){draw();changed?.(key)}else note.textContent=BLOCKED();return}store.set(key,v);if(key=='set-lang'){/* 글은 처음 열 때 정해지므로 화면을 새로 연다 */location.reload();return}applyCalm();if(key=='set-buzz')buzz('item');draw();changed?.(key)};seg.append(b)}
       box.append(h('b','',name),seg,note);c.append(box);draw();if(bell&&NOTE(key)&&now())bell.allowed().then(ok=>{if(!ok)note.textContent=BLOCKED()})}
     if(tour){const box=h('div','setrow'),b=h('button','setadd',tr('처음 안내 다시 보기'));b.type='button';b.id='retour';b.onclick=()=>{close();tour()};box.append(h('b','',tr('게임 방법')),b,h('small','',tr('두부가 메뉴를 하나씩 알려줘요.')));c.append(box)}
     if(!app.on){const box=h('div','setrow'),note=h('small'),ios=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,inside=/KAKAOTALK|NAVER|Instagram/i.test(navigator.userAgent);box.append(h('b','',tr('앱처럼 쓰기')));

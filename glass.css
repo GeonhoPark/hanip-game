@@ -48,3 +48,5 @@ button.press{transform:translateY(3px) scale(.94);transition:transform .07s ease
 .game.press{transform:scale(.965);filter:brightness(.93)}.side .press,#gear.press,#purse .press{transform:scale(.86)}#jump.press{transform:translateY(5px) scale(.93)}
 #tabs .press{transform:none}#tabs .press img{transform:translateY(2px) scale(.84);transition-duration:.07s}
 html.calm button,html.calm button.press{transition:none}html.calm button.press{transform:none}
+/* 그림 위에 놓이는 큰 단추. 뒤의 소품에 글자가 묻히지 않게 어두운 유리로 받친다 */
+#jump{background:#2b15126b;font-size:27px;-webkit-text-stroke-width:5px}

@@ -15,6 +15,8 @@ import {createPace} from './pace.js';
 import {itemUI,attachGuide} from './guide.js';
 import {music} from './music.js';
 import {open as openSound} from './sound.js';
+import {createBreak} from './break.js';
+import {feel} from './buzz.js';
 export {T};
 const $=i=>document.getElementById(i);
 export const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),ease=u=>u*u*(3-2*u),seg=(t,a,b)=>cl((t-a)/(b-a),0,1);
@@ -82,6 +84,7 @@ const sfx={good(){tone(660,660,.09,.28,'triangle');tone(990,990,.16,.28,'triangl
 let mt=null,tut=null,shown='',last=0,held='play',endT=0,film=null,ouch=0,hold=0,intro=0,met=false;const SHOW=1.7;
 // 친구들이 응원하는 때: 잘했을 때 나는 소리에 맞춘다
 for(const k of['good','win'])sfx[k]=(f=>()=>{f();G.crowd?.cheer(k=='win'?2.6:1)})(sfx[k]);
+feel(sfx,{good:'light',power:'item',bad:'hurt',win:'win'},()=>G.mode!='menu'&&!G.out);
 const G={mp:MP,look:L,lift:0,badge:createBadges(def.id),out:false,rand:MP?MP.rand:Math.random,fork:k=>MP?MP.fork(k):Math.random,label(s){const b=$('jump');if(b&&b.textContent!=s)b.textContent=s},rnd:(a,b)=>a+G.rand()*(b-a),rivals:null,ghosts(make,size){if(MP)G.rivals=createRivals(S,MP,make,size)},T,S,R,cam,sun,hemi,mat,glow,add,group,box,cyl,sph,rbox,tex,tiles,face,plate,spray,tone,hiss,sfx,calm,
  mode:'menu',clock:0,t:0,score:0,crowd:null,get film(){return film},/* 부딪칠 때 아주 잠깐 느려져서 손맛이 난다. 함께 하기에서는 모두의 시간이 같아야 해서 쓰지 않는다 */stop(s=.08){if(!MP&&!calm)hold=Math.max(hold,s)},lives:def.lives||0,D:MODES.one||MODES.easy,ax:0,az:0,mx:0,hold:false,tut:false,failed:false,wide:1,tall:false,shake:0,snap:true,
  say(s){const m=$('msg');m.textContent=s;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')},
@@ -100,31 +103,37 @@ function hud(){$('score').textContent=Math.floor(G.score).toLocaleString();$('cl
 function drop(){keys.clear();G.ax=G.az=G.mx=0;G.hold=false;jid=null;jx=jz=0;rest()}
 // 조이스틱을 제자리로. fixed인 게임은 늘 같은 자리에 보이고, 아니면 숨긴다
 function rest(){$('stick').hidden=!def.fixed;$('knob').style.transform=''}
-function show(m){G.mode=m;if(m!='play'&&m!='pause')intro=0;music.level(m=='play'?1:m=='pause'?.3:.7);if(m!='play')music.drive(1);if(!MP)$('start').hidden=m!='menu';$('hud').hidden=m!='play';$('pausebox').hidden=m!='pause';$('over').hidden=m!='over';if($('tut'))$('tut').hidden=m!='play';drop()}
+function show(m){rest3?.stop();G.mode=m;if(m=='pause')rest3?.note(...G.tut?[]:[Math.floor(G.score),+store.get(bk())||0]);if(m!='play'&&m!='pause')intro=0;music.level(m=='play'?1:m=='pause'?.3:.7);if(m!='play')music.drive(1);if(!MP)$('start').hidden=m!='menu';$('hud').hidden=m!='play';$('pausebox').hidden=m!='pause';$('over').hidden=m!='over';if($('tut'))$('tut').hidden=m!='play';drop()}
 function clear(){tut?.close();tut=null;G.tut=G.failed=false;ouch=hold=0;G.t=G.score=0;G.lives=def.lives||0;G.shake=0;G.snap=true;endT=0;if(ONE)rise(0);cs.forEach((o,i)=>{o.l=0;cr.setMatrixAt(i,M.makeScale(0,0,0))});G.items.reset(G.D);g.reset()}
 function play(){audio();clear();show('play');hud();
  // 처음 한 번은 주인공의 앞모습을 보여주고 뒤로 돌아간다. 누르면 바로 시작한다
  if(g.hero&&!met&&!calm){met=true;intro=SHOW;for(const f of faces)f.was<2&&f.mood(f.was);G.snap=true}else if(!def.opening)G.say(tr('시작!'));document.activeElement?.blur()}
 function learn(){audio();clear();G.tut=true;show('play');hud();const touch=matchMedia('(pointer:coarse)').matches;document.activeElement?.blur();tut=tutorial(root,store,def.id,g.tut.map(s=>({...s,text:touch?s.text.replace(/\(또는[^)]*\)/g,''):s.text,begin(){G.failed=false;s.begin?.call(this)}})),play)}
 const go=()=>firstTime(store,def.id)?learn():play();
+// 결과를 보기 전에 그만두어도 최고 기록은 남긴다
+function bank(){if(MP||G.tut||!['play','pause','end'].includes(G.mode))return;const s=Math.floor(G.score);if(s<=(+store.get(bk())||0))return;store.set(bk(),s);dispatchEvent(new CustomEvent('record',{detail:{id:def.id,mode:dk}}));rank.bank?.(bid(),dk,s)}
 function finish(){if(MP){show('over');cheer(root,def.id,MP.results(root));$('again').focus({preventScroll:true});return}const s=Math.floor(G.score),b=+store.get(bk())||0,rec=s>b;if(rec){store.set(bk(),s);dispatchEvent(new CustomEvent('record',{detail:{id:def.id,mode:dk}}))}$('dish').textContent=titleOf(def.id,dk,def.ranks,s);$('final').textContent=s.toLocaleString();$('stats').textContent=`${G.D.n?G.D.n+', ':''}${g.stat()}. `+(rec?tr('최고 기록!'):tr`최고 ${b.toLocaleString()}점`);rank.show($('rank'),bid(),dk,s);root.classList.toggle('record',rec);show('over');cheer(root,def.id,{party:rec});$('again').focus({preventScroll:true})}
 function pick(k){if(!MODES[k])k='one';dk=k;G.D={k,...MODES[k]};store.set('mode-'+def.id,k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=+store.get(bk())||0;$('dtext').textContent=G.D.d+(b?tr` 최고 ${b.toLocaleString()}점`:'');g.tuned?.()}
-function menu(){clear();show('menu');pick(dk)}
+function menu(){bank();clear();show('menu');pick(dk)}
 // ---- 입력
 const keys=new Set();let jid=null,ox=0,oy=0,px=0,jx=0,jz=0;
 G.key=(...c)=>c.some(x=>keys.has(x));
-const pause=()=>{if(MP)drop();else if(G.mode=='play')show('pause')};
+const pause=()=>{if(MP)drop();else if(G.mode=='play'||rest3.on)show('pause')};
+// 멈춤에서 돌아올 때. 세는 동안 미리 누르고 있던 손가락(early)과 키를 이어받는다. 톡 누르는 게임은 저절로 눌리면 안 되니 손가락은 빼고 이어받는다
+let early=null;const rest3=MP?null:createBreak(root,()=>{const k=[...keys],e=early;early=null;show('play');k.forEach(c=>keys.add(c));if(e&&(!g.tap||def.fixed))press(e)},n=>tone(440,440,.09,.2,'triangle'));
+const resume=()=>{audio();early=null;G.tut?show('play'):rest3.count()};
 const live=()=>G.mode=='play'&&!(MP&&(G.out||MP.time()<0));
 const skip=()=>{if(intro>0){intro=0;G.say(tr('시작!'))}};
 on('keydown',e=>{if(G.mode=='play')skip();if(/^(Arrow|Space)/.test(e.code)&&G.mode=='play')e.preventDefault();if(e.repeat)return;keys.add(e.code);if(live())g.key?.(e.code);if(G.mode=='play'&&(e.code=='Space'||def.anyKey&&/^(Arrow|Key[WASD])/.test(e.code))){G.hold=true;if(live())def.act?e.code=='Space'&&g.act():g.tap?.()}
- if(MP)return;if(e.code=='KeyP'||e.code=='Escape')G.mode=='play'?pause():G.mode=='pause'&&show('play');if(e.code=='Enter'&&e.target.tagName!='BUTTON'&&(G.mode=='menu'||G.mode=='over'))go()});
+ if(MP)return;if(e.code=='KeyP'||e.code=='Escape')G.mode=='play'||rest3.on?pause():G.mode=='pause'&&resume();if(e.code=='Enter'&&e.target.tagName!='BUTTON'&&(G.mode=='menu'||G.mode=='over'))go()});
 on('keyup',e=>{keys.delete(e.code);if(e.code=='Space')G.hold=false});on('blur',pause);
 document.addEventListener('visibilitychange',()=>document.hidden&&pause(),{signal:off.signal});
-$('cv').addEventListener('pointerdown',e=>{if(G.mode=='end'){if(endT>1)endT=Math.max(endT,def.endLen);return}if(G.mode!='play')return;audio();skip();if(jid!==null){if(def.act&&live())g.act();return}jid=e.pointerId;ox=e.clientX;oy=e.clientY;px=ox;G.hold=true;if(live()){g.tap?.();g.down?.(e)}if(def.fixed){/* 조이스틱을 바로 누르면 가운데에서, 다른 곳을 누르면 그 자리에서부터 민 만큼 */const r=$('stick').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(Math.hypot(ox-x,oy-y)<r.width*.65){ox=x;oy=y}push(e)}else if(def.stick&&!G.out){const s=$('stick');s.hidden=false;s.style.left=ox+'px';s.style.top=oy+'px';$('knob').style.transform=''}});
-on('pointermove',e=>{if(e.pointerId!==jid)return;if(live())g.move?.(e);G.mx+=(e.clientX-px)/Math.min(innerWidth,560);px=e.clientX;if(def.stick)push(e)});
+$('cv').addEventListener('pointerdown',e=>{if(rest3?.on){early??={pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY};return}press(e)});
+function press(e){if(G.mode=='end'){if(endT>1)endT=Math.max(endT,def.endLen);return}if(G.mode!='play')return;audio();skip();if(jid!==null){if(def.act&&live())g.act();return}jid=e.pointerId;ox=e.clientX;oy=e.clientY;px=ox;G.hold=true;if(live()){g.tap?.();g.down?.(e)}if(def.fixed){/* 조이스틱을 바로 누르면 가운데에서, 다른 곳을 누르면 그 자리에서부터 민 만큼 */const r=$('stick').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(Math.hypot(ox-x,oy-y)<r.width*.65){ox=x;oy=y}push(e)}else if(def.stick&&!G.out){const s=$('stick');s.hidden=false;s.style.left=ox+'px';s.style.top=oy+'px';$('knob').style.transform=''}}
+on('pointermove',e=>{if(early?.pointerId===e.pointerId){early.clientX=e.clientX;early.clientY=e.clientY}if(e.pointerId!==jid)return;if(live())g.move?.(e);G.mx+=(e.clientX-px)/Math.min(innerWidth,560);px=e.clientX;if(def.stick)push(e)});
 function push(e){let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),k=l>48?48/l:1;if(def.follow&&l>48){ox+=x*(1-k);oy+=y*(1-k);if(!def.fixed){$('stick').style.left=ox+'px';$('stick').style.top=oy+'px'}}x*=k;y*=k;jx=l<7?0:x/48;jz=l<7?0:y/48;$('knob').style.transform=`translate(${x}px,${y}px)`}
-for(const n of['pointerup','pointercancel'])on(n,e=>{if(e.pointerId===jid){g.up?.(e);jid=null;jx=jz=0;G.hold=false;rest()}});if(def.fixed)$('stick').classList.add('fixed');
-if(MP)multiUI(root,back,leave);attachGuide(root,def.id,!!MP);if(!MP){$('play').onclick=$('again').onclick=go;$('lesson').onclick=learn;$('pause').onclick=pause;$('resume').onclick=()=>{audio();show('play')};
+for(const n of['pointerup','pointercancel'])on(n,e=>{if(early?.pointerId===e.pointerId)early=null;if(e.pointerId===jid){g.up?.(e);jid=null;jx=jz=0;G.hold=false;rest()}});if(def.fixed)$('stick').classList.add('fixed');
+if(MP)multiUI(root,back,leave);attachGuide(root,def.id,!!MP);if(!MP){$('play').onclick=$('again').onclick=go;$('lesson').onclick=learn;$('pause').onclick=pause;$('resume').onclick=resume;
 $('diff').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');if(ONE){$('diff').hidden=true;$('over').querySelector('[data-menu]').textContent=tr('처음으로')}$('diff').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
 root.querySelectorAll('[data-menu]').forEach(b=>b.onclick=menu);root.querySelectorAll('[data-home],#back').forEach(b=>b.onclick=()=>b.id=='back'&&g.stepBack?.()||home())}
 const wave=()=>$('wave').setAttribute('d',muted?'M17 9l5 6M22 9l-5 6':'M17 9q2 3 0 6M20 7q3 5 0 10');wave();
@@ -166,5 +175,5 @@ return{snapshot:()=>null,board:bid,
 // 준비 화면 없이 바로 시작한다(js/peek.js). learn이면 조작 연습부터
 begin:how=>how=='learn'?learn():go(),
 // 휴대폰의 뒤로 가기를 처음 누르면 나가지 않고 잠깐 멈춘다
-hold(){if(G.mode=='menu')return!!g.stepBack?.();if(G.mode!='play')return false;show('pause');return true},destroy(){dead=true;delete root.dataset.game;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});film?.dispose();L?.dispose();g.dispose?.();R.dispose();R.forceContextLoss();delete window.mini}};
+hold(){if(G.mode=='menu')return!!g.stepBack?.();if(G.mode!='play'&&!rest3?.on)return false;show('pause');return true},destroy(){bank();rest3?.stop();dead=true;delete root.dataset.game;MP?.close();off.abort();root.classList.remove('tutoring','multi','record');root.style.background='';AC?.close().catch(()=>{});S.traverse(o=>{o.geometry?.dispose();for(const m of[].concat(o.material||[])){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}});film?.dispose();L?.dispose();g.dispose?.();R.dispose();R.forceContextLoss();delete window.mini}};
 }

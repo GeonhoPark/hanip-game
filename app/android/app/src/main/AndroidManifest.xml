@@ -43,6 +43,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 게임에서 다치거나 잘했을 때 짧게 울린다(js/buzz.js) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 알림 부품이 넣는 권한. 몇 분 늦어도 되는 알림뿐이라 쓰지 않는다 -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

@@ -17,6 +17,8 @@
 - 단추는 모두 투명하게 둡니다. 풍경 위는 색 없이, 흰 카드 안은 비치는 색으로(카카오, 구글, 라인만 예외). 단추의 비치는 정도, 글자 가운데 맞춤, 눌리는 움직임: `glass.css`와 `js/press.js`에 모여 있고 `tests/mid.js`가 확인합니다. 새 단추를 만들면 여기에 색을 더합니다
 - 글꼴: 큰 글자는 Black Han Sans(흰 글자에 짙은 테두리, `.out`), 읽는 글은 Noto Sans KR
 - 게임 탭 배경: `js/scene.js`(언덕 그림, 시각에 맞는 하늘), `scene.css`(낮·새벽·노을·밤 색)
+- 멈춤과 진동: 계속하기의 3, 2, 1과 지금 점수는 `js/break.js`, 진동은 `js/buzz.js`(소리 `good`, `bad`에 맞춰 저절로 울립니다). 결과 화면 전에 그만둬도 최고 기록은 `kit.js`의 `bank`가 남깁니다
+- 오래된 휴대폰: 크롬 85~96에 없는 함수는 `js/old.js`가 채웁니다. 나중에 불러오는 화면은 `js/update.js`의 `load`로 부릅니다
 - 설정: `js/prefs.js`(기기마다 저장하는 값), `js/settings.js`(화면), `settings.css`. 새 설정은 `settings.js`의 `ROWS`에 한 줄을 더합니다
 - 빨리 열기: `js/update.js`(파일을 휴대폰에 저장, 새 버전으로 바꾸는 때, 홈 화면에 추가), `sw.js`(저장한 파일을 내줌), `files.json`(파일 목록과 버전). 파일을 하나라도 고치면 `tests`에서 `npm run pack`을 해야 목록이 맞습니다(`npm run deploy`는 저절로 합니다). 미리보기(포트가 있는 주소)에서는 켜지지 않습니다. `tests/offline.js`가 확인합니다
 - 앱 정보: `manifest.webmanifest`, `icons/`. 그림은 `tests`에서 `node mock/icon.js`로 앱 아이콘, 공유 그림, 스토어 대표 그림을 다시 그립니다(`node mock/icon.js store`는 스토어 스크린샷)

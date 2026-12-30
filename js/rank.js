@@ -73,6 +73,8 @@ export function createRank(store,cfg=firebase,account=null){
       if(net)try{let on=null,sent=!best||guest();if(best&&!guest())try{on=await net.submit(b,nick,best);sent=true}catch(e){console.warn('online rank unavailable',e)}
         const l=await net.list(b);if(sent||l.total)return Object.create(l,{mine:{value:on},live:{value:true},guest:{value:guest()}})}catch(e){console.warn('online rank unavailable',e)}
       return Object.create(await mine.list(b,nick),{mine:{value:me},live:{value:false}})},
+    // 결과 화면 없이 끝낸 판의 최고 기록을 순위에 올린다
+    async bank(game,mode,score){try{const b=board(game,mode),nick=nameOf(store),r=await mine.submit(b,nick,score);if(net&&!guest())await net.raise(b,nick,r.best)}catch(e){console.warn('online rank unavailable',e)}},
     // 결과 카드의 순위 칸을 채운다. 닉네임은 다른 사람이 쓴 글자라서 textContent로만 넣는다
     async show(el,game,mode,score){
       const my=++run,put=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
