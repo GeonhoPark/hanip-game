@@ -15,7 +15,8 @@ export function createAccount({store,cfg,ids}){
   const LEFT=tr('아직 저장하지 못한 것이 있어요. 인터넷 연결을 확인하고 다시 해주세요.');
   const state=()=>json(store.get('sync')),keep=o=>set('sync',JSON.stringify({...state(),...o})),set=store.set;
   // 게임과 한입타운은 지금처럼 store에 적기만 하면 된다. 계정에 속한 것이 바뀌면 여기서 알아채고 올린다
-  if(on)store.set=(k,v)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v))mark()};
+  // auto: 날이 바뀌어 저절로 고친 것. 그전까지 서버와 같았으면 이 기기에서 따로 가꾼 것이 아니므로, 다른 기기의 것과 달라도 묻지 않는다
+  if(on)store.set=(k,v,auto)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v)){if(auto&&k=='farm'&&was&&state().f==mark2(was))keep({f:mark2(String(v))});mark()}};
   function mark(){rev++;keep({dirty:true});clearTimeout(timer);timer=setTimeout(flush,2500)}
   const flush=()=>sync().catch(e=>{console.warn('save',e);clearTimeout(timer);timer=setTimeout(flush,30000)});
   function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','asks','favs','sync','me','rank-token','skins','face-sent','invited'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
@@ -47,7 +48,7 @@ export function createAccount({store,cfg,ids}){
     srv=name;if(me)keep({at:r.writeResults.at(-1).updateTime,dirty:rev!=at,f:mark2(farm)})}
   function take(d){const f=d.fields||{},s=state(),had=store.get('farm')||'',farm=f.farm?.stringValue||'',nick=f.nick?.stringValue||'',best=f.best?.mapValue?.fields||{};let more=!!had&&!farm||!nick&&!!store.get('nick');const x={farm:!!farm&&farm!=had,nick:!!nick&&nick!=store.get('nick')};x.lost=x.farm&&!!had&&!!s.at&&!!s.f&&mark2(had)!=s.f;quiet=true;
     // 한입타운은 서버 것이 이긴다. 올리지 못한 이 기기의 한입타운은 버리지 않고 옆에 남겨 둔다
-    if(x.farm){if(had&&(s.dirty||!s.at))set('farm-old',had);set('farm',farm)}if(x.nick)set('nick',nick);
+    if(x.farm){if(had&&(!s.at||s.dirty&&s.f!=mark2(had)))set('farm-old',had);set('farm',farm)}if(x.nick)set('nick',nick);
     for(const k of BEST){const a=+store.get(k)||0,n=+(best[k]?.integerValue||0),b=Math.max(n,.../* 난이도가 셋이던 때의 기록 */(OLD[k]||[]).map(x=>+(best[x]?.integerValue||0)));if(b>a)set(k,String(b));if(Math.max(a,b)>n)more=true}
     quiet=false;keep({at:d.updateTime,dirty:more,f:mark2(farm)});return x}
   // 신호가 잠깐 끊긴 것이면 한 번 더 읽어 본다

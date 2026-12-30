@@ -18,6 +18,7 @@ import {createBadges,createCount} from '../../js/badge.js';
 import {createItems} from '../../js/items.js';
 import {itemUI,attachGuide} from '../../js/guide.js';
 import {calm as still,gameSharp} from '../../js/prefs.js';
+import {createPace} from '../../js/pace.js';
 import {music as bgm} from '../../js/music.js';
 const $=i=>document.getElementById(i);
 const HTML=`<canvas id="cv" aria-label="${tr('두부 살려 게임 화면')}"></canvas>
@@ -544,7 +545,7 @@ function simmer(){if(calm)return;for(const o of soups){const v=o.hard?1.9:1.1;o.
   o.steam?.forEach(s=>{const k=(s.userData.k+clock*.32)%1;s.position.set(Math.sin(k*4+s.userData.k*9)*.45,1.25+k*3,Math.cos(s.userData.k*20)*.4);s.scale.setScalar(.5+k*1.5);s.material.opacity=.24*(1-k)*Math.min(1,k*6)})}
  burn(clock)}
 let wide=1;const look=new T.Vector3();
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;wide=cl(1.15/cam.aspect,1,1.72);cam.updateProjectionMatrix()}
+let draws=2;function size(){draws=2;const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;wide=cl(1.15/cam.aspect,1,1.72);cam.updateProjectionMatrix()}
 on('resize',size);size();
 let film=null;const QL=L&&createQuality(store,q=>{if(q){film?.dispose();film=null}sharp=[gameSharp(),1.6,1.25][q];L.level(q);L.reach(1.25);size()});
 if(L&&!QL.level)film=createFilm(R,{foc:[24,60],soft:.6,dark:'#fff0ea',light:'#fffaf0',glow:.5});
@@ -569,7 +570,8 @@ function step(dt){clock+=dt;if(mode=='play'&&tut){P.inv-=dt;grow(dt);flesh.visib
  // 필살기 동안 주방 불이 꺼지고 셰프의 눈만 번쩍인다
  dim+=((mode=='play'&&items.active('dark')?1:0)-dim)*Math.min(1,dt*5);{const e=mode=='menu'?0:cl((t-45)/40,0,1);sun.color.copy(DAY).lerp(EVE,e)}sun.intensity=SUN*(1-dim*.77);amb.intensity=AMB*(1-dim*.74);if(L)S.environmentIntensity=ENV*(1-dim*.7);pupils.forEach(p=>{p.material.emissive.set('#ffdc3a').multiplyScalar(dim*2)})}
 let last=0;
-function frame(n){if(dead)return;requestAnimationFrame(frame);let dt=Math.min(.05,(n-last)/1000||0);QL?.frame(n-last);last=n;if(MP)multi(dt);else if(intro>0&&mode=='play'){intro-=dt;clock+=dt;pose(dt);drawTofu()}else if(mode!='pause'){if(slow>0){slow-=dt;if(!calm)dt*=.3}const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(mode=='play')hud()}camera(dt);if(mode!='pause'||MP)fans.live(dt);film?film.render(S,cam):R.render(S,cam)}
+// 일시정지 중에는 두 장만 그리고 쉰다
+const due=createPace();function frame(n){if(dead)return;requestAnimationFrame(frame);if(!due(n))return;if(MP||mode!='pause')draws=2;else if(draws--<=0){draws=0;last=n;return}let dt=Math.min(.05,(n-last)/1000||0);QL?.frame(n-last);last=n;if(MP)multi(dt);else if(intro>0&&mode=='play'){intro-=dt;clock+=dt;pose(dt);drawTofu()}else if(mode!='pause'){if(slow>0){slow-=dt;if(!calm)dt*=.3}const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(mode=='play')hud()}camera(dt);if(mode!='pause'||MP)fans.live(dt);film?film.render(S,cam):R.render(S,cam)}
 reset();P.z=1;
 window.tofuGame={S,MP,Q:QL,get stars(){return starG.visible},items,drops,marks,beanN,get ult(){return ult},get hunt(){return hunt},get out(){return out},P,K,C,bean:bean.position,step,play,learn,get tutI(){return tut?.i},pick,get state(){return{mode,t,score,level,lives,vol:vol(),nears,bean:bean.visible}},set time(v){t=v;level=D.from+Math.floor(v/12);items.set('bean',99)},set lives(v){lives=v;shown='';hud()},strike(q){K.q=q;next()},keys};
 if(MP){dk=MP.mode;D=MODES[dk];reset();show('play');hud()}else pick(dk);if(data?.run&&MODES[data.run.dk]){const r=data.run;pick(r.dk);play();intro=0;t=r.t;score=r.score;lives=r.lives;level=D.from+Math.floor(t/12);regrow();hud();show('pause')}

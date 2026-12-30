@@ -1,5 +1,6 @@
 // 한입타운 화면. 3D 한입타운을 그리고, 심고 거두고 꾸민다. 규칙과 저장은 plan.js, 모양은 models.js에 있다.
 // 같은 물건은 종류마다 한 번에 그린다(InstancedMesh). 그래서 물건이 늘어도 그리는 횟수는 거의 같다.
+import {createPace} from '../pace.js';
 import {myKart} from '../../games/kart/garage.js';
 import {tr} from '../lang.js';
 import * as T from '../../vendor/three.module.min.js';
@@ -291,7 +292,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   // 저전력 모드의 아이폰은 초당 30장만 그린다. 한입타운은 그 정도면 충분하므로 25장보다 느릴 때만 낮추고, 한입타운 물건의 그림자는 끝까지 남긴다
   const SHARP=[3,2.5,2,1.6],own=k=>k=='look-q'?'farm-hd':k,qs={get:k=>store.get(own(k)),set:(k,v)=>store.set(own(k),v)};
   const setQ=q=>{sharp=SHARP[q];film?.dispose();film=q?null:createFilm(R,{soft:.55,dark:'#f3ecff',light:'#fffaf0',glow:.4,edge:.34,sat:1.05});L.level(q>2?1:0);for(const k in THINGS)if(THINGS[k].c=='flower')M[k].castShadow=q<2;leafShade=q<2;for(const m of wildM)m.castShadow=leafShade&&m.geometry!=wood.grove;size()},Qy=createQuality(qs,setQ,SHARP.length,40);
-  function frame(now){raf=requestAnimationFrame(frame);const idle=!editing&&now-touched>3000;if(idle&&(skip=!skip))return;const ms=last?now-last:0;last=now;const dt=Math.min(.05,ms/1000);if(!idle&&shown)Qy.frame(ms);
+  const due=createPace();function frame(now){raf=requestAnimationFrame(frame);if(!due(now))return;const idle=!editing&&now-touched>3000;if(idle&&(skip=!skip))return;const ms=last?now-last:0;last=now;const dt=Math.min(.05,ms/1000);if(!idle&&shown)Qy.frame(ms);
     if((tick-=ms)<=0){tick=1000;grow();light(myHour)}else if((beat-=ms)<=0){beat=200;times()}camera(dt);skin.tick(now);life.step(dt,now,night);town.step(dt,now,night);if(!calm)spin+=dt*1.1;if(dirty)place(now);spinAll(now);coast.step(dt,now,night);{const z=Math.min(0,Math.round((V.z+5)/2)*2);if(z!=sunZ){sunZ=z;light(myHour)}}slide(dt);{const p=pals.find(p=>!p.f);if(p)shape(p)}for(const p of pals)step(p,dt,now);rings(now);float();follow2();
     ghost.visible=!!trial;if(trial){const[x,z]=mid(trial.k,trial.x,trial.y);ghost.position.set(x,.12+(calm?0:Math.sin(now/260)*.05),z);ghost.rotation.y=trial.r*Math.PI/2}
     const o=trial||plan.get(drag?.id||quick||sel);mark.visible=!!o&&(editing||!!quick||!o.c);if(mark.visible){const n=THINGS[o.k].n,[x,z]=mid(o.k,drag?.x??o.x,drag?.y??o.y);mark.position.set(x,.03,z);mark.scale.set(n,n,1);mark.material.color.set(drag&&!drag.ok||trial&&!plan.free(trial.k,trial.x,trial.y)?'#ff3d2a':'#ffc93d')}

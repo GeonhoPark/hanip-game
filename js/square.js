@@ -1,6 +1,7 @@
 // 대기실의 3D 연말 광장. 눈 내리는 밤에 큰 트리와 오두막, 전구가 있고 모인 친구들이 광장을 걸어 다닌다.
 // 화면 하나를 만들어 두고 방마다 다시 쓴다. 캐릭터 자리는 yard.js가 화면 좌표(px)로 알려주고, 여기서 바닥 위의 자리로 바꾼다.
 // 보이지 않으면 그리지 않고, 아무도 움직이지 않으면 초당 30장만 그린다
+import {createPace} from './pace.js';
 import * as T from '../vendor/three.module.min.js';
 import {createLook,createQuality,wants} from './look.js';
 import {add,grp,model,character} from './chars.js';
@@ -116,10 +117,10 @@ function build(){
   // x,y: 발이 놓일 화면 자리, size: 키(px), dir: 걷는 방향(라디안, 없으면 앞을 본다)
   function put(s,x,y,size,dir){s.at=[x,y,size,dir];const d=F*EYE/Math.max(8,y-Y);s.unit=size*d/F/s.H*.96;s.o.position.set((x-X)*d/F,0,CAM-d);s.px=size;s.turn=dir??0;moving=performance.now()+120;wake()}
   // ---- 그리기
-  let raf=0,last=0,drawn=0,on=false,once=2,moving=0,time=0;new IntersectionObserver(e=>{on=e.at(-1).isIntersecting;if(on){size();wake()}}).observe(cv);
+  const due=createPace();let raf=0,last=0,drawn=0,on=false,once=2,moving=0,time=0;new IntersectionObserver(e=>{on=e.at(-1).isIntersecting;if(on){size();wake()}}).observe(cv);
   const wake=()=>{once=2;if(!raf&&on&&!document.hidden)raf=requestAnimationFrame(loop)};document.addEventListener('visibilitychange',wake);
   function loop(now){raf=0;if(!on||document.hidden||!cv.isConnected){last=0;return}const still=calm.matches;let busy=now<moving;for(const s of seats.values())if(s.o.visible&&(s.h>=0||Math.abs(s.j)>.02||Math.abs(s.yaw-s.turn)>.03))busy=true;
-    if(!busy&&once<=0&&now-drawn<30){raf=requestAnimationFrame(loop);return}const gap=last?now-last:0,dt=Math.min(.05,gap/1000);last=drawn=now;once--;if(gap)Q?.frame(gap);time+=dt;
+    if(!due(now)||!busy&&once<=0&&now-drawn<30){raf=requestAnimationFrame(loop);return}const gap=last?now-last:0,dt=Math.min(.05,gap/1000);last=drawn=now;once--;if(gap)Q?.frame(gap);time+=dt;
     for(const s of seats.values()){if(!s.o.visible)continue;s.t+=dt;s.joy-=dt;let up=0,pre=0;if(!still&&!low&&(s.wait-=dt)<0){s.wait=3+rnd(s.t)*3;if(s.h<0){s.h=0;s.big=.4}}
       if(s.h>=0){s.h+=dt/.62;const p=s.h;if(p<.2)pre=Math.sin(p/.2*Math.PI);else up=Math.sin(cl((p-.2)/.8,0,1)*Math.PI)*s.big;if(p>=1){s.h=-1;s.jv+=4.6*s.big}}
       s.jv+=(-230*s.j-9*s.jv)*dt;s.j=cl(s.j+s.jv*dt,-.6,.6);if(Math.abs(s.j)<.004&&Math.abs(s.jv)<.05)s.j=s.jv=0;

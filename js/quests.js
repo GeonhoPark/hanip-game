@@ -41,14 +41,15 @@ export function limitedOf(q){const n=x=>q.N[x]||0,many=IDS.filter(g=>n(g)).lengt
     invite:INVITE.map(([goal,p])=>({id:'i'+goal,goal,text:tr`친구 ${goal}명 초대하기`,n:Math.min(q.iv,goal),coin:+p||0,skin:/_/.test(p)?p:'',gift:+p||/_/.test(p)?'':p,ok:q.iv>=goal,got:q.got.includes('i'+goal)})),
     welcome:{id:'iw',coin:WELCOME,ok:!!q.iw,got:q.got.includes('iw')}}}
 
-export function createQuests({get,now,sea,earn,done}){
+// rolled: 날이 바뀌어 저절로 새로 시작했다. 사용자가 한 일이 아니라고 알리며 저장한다
+export function createQuests({get,now,sea,earn,done,rolled=done}){
   const every=k=>k=='x'?(l=>[...l.list,...l.invite,l.welcome].filter(x=>x.coin||x.skin))(limitedOf(get())):[...listOf(k,get(),sea()),bonusOf(k,get(),sea())];
   // 날이 바뀌었으면 새로 시작한다. 다 하고 안 받은 것은 먼저 넣어 준다
   function roll(){const q=get(),day=dayOf(now()),to={d:day,w:weekOf(day),m:monthOf(day)};let turned=false;
     for(const k of['d','w','m'])if(q[k]!=to[k]){turned=true;for(const x of every(k))if(x.ok&&!x.got){if(x.id=='ms')q.due=q.m;else{earn(x.coin);q.st+=x.stamp||0}}
       q[BIG[k]]={};q.got=q.got.filter(x=>x[0]!=k);if(k=='m')q.st=0}
     Object.assign(q,to);return turned}
-  const fresh=()=>{if(roll())done();return get()},open=()=>['d','w','m','x'].flatMap(k=>every(k)).filter(x=>x.ok&&!x.got);
+  const fresh=()=>{if(roll())rolled();return get()},open=()=>['d','w','m','x'].flatMap(k=>every(k)).filter(x=>x.ok&&!x.got);
   return{
     // 센다. 저장은 부른 쪽이 한다. 이번에 새로 끝난 퀘스트를 돌려준다
     count(...keys){roll();const q=get(),was=new Set(open().map(x=>x.id));for(const k of keys)for(const b of'DWM')q[b][k]=Math.min(9999,(q[b][k]||0)+1);
@@ -57,7 +58,7 @@ export function createQuests({get,now,sea,earn,done}){
     list(k){const q=fresh();return{list:listOf(k,q,sea()),bonus:bonusOf(k,q,sea())}},
     get limited(){return limitedOf(fresh())},
     // 서버에서 센 초대(invites.js). 친구가 나중에 탈퇴해도 줄지 않는다
-    know({n=0,me=false}){const q=get(),iv=Math.max(q.iv,num(n,999)),iw=me?1:q.iw;if(iv==q.iv&&iw==q.iw)return;q.iv=iv;q.iw=iw;done()},
+    know({n=0,me=false}){const q=get(),iv=Math.max(q.iv,num(n,999)),iw=me?1:q.iw;if(iv==q.iv&&iw==q.iw)return;q.iv=iv;q.iw=iw;rolled()},
     get stamps(){return fresh().st},get month(){return fresh().m},get due(){return fresh().due},
     // 받을 수 있는 것의 수
     ready(k){fresh();return k?every(k).filter(x=>x.ok&&!x.got).length+(k=='m'&&get().due?1:0):open().length+(get().due?1:0)},

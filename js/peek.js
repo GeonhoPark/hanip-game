@@ -1,16 +1,16 @@
 // 게임 탭에서 카드를 누르면 뜨는 창: 실제로 하는 모습(art/v_), 이름과 하는 법, PLAY.
-// 영상은 창을 열 때만 받아서 이 기기에 저장해 두고 다음부터는 다시 받지 않는다. 영상을 다시 찍으면(tests/mock/film) CUT을 1 올린다
+// 영상은 창을 열 때만 받아서 이 기기에 저장해 두고 다음부터는 다시 받지 않는다. 영상을 다시 찍으면(tests/mock/film) CUT에 그 게임의 번호를 1 올려 적는다(없으면 1)
 import {tr} from './lang.js';
 import {calm} from './prefs.js';
 import {single} from './rules.js';
 import {warm} from './sound.js';
-const CUT=1,BOX='films';
+const CUT={bung:2},BOX='films';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},pic=(src,cls)=>{const i=h('img',cls);i.src=src;i.alt='';i.decoding='async';return i},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
 // 막 받은 영상을 저장하는 중이면 끝나기를 기다린다. 창을 바로 다시 열어도 두 번 받지 않는다
-let saving=null;async function film(id,signal){await saving;const url=`art/v_${id}.mp4?${CUT}`;let box=null,r=null;try{box=await caches.open(BOX);r=await box.match(url)}catch{}
+let saving=null;async function film(id,signal){await saving;const url=`art/v_${id}.mp4?${CUT[id]||1}`;let box=null,r=null;try{box=await caches.open(BOX);r=await box.match(url)}catch{}
   if(!r){r=await fetch(url,{signal});if(!r.ok)throw new Error('film '+r.status)}
   const old=r.headers.get('x-kept'),b=new Blob([await r.arrayBuffer()],{type:'video/mp4'});
-  if(box&&!old)saving=(async()=>{for(const k of await box.keys())if(!k.url.endsWith('?'+CUT))await box.delete(k);await box.put(url,new Response(b,{headers:{'content-type':'video/mp4','x-kept':'1'}}))})().catch(e=>console.info('film',e.message));
+  if(box&&!old)saving=(async()=>{for(const k of await box.keys()){const[,g,n]=k.url.match(/v_(\w+)\.mp4\?(\d+)$/)||[];if(+n!=(CUT[g]||1))await box.delete(k)};await box.put(url,new Response(b,{headers:{'content-type':'video/mp4','x-kept':'1'}}))})().catch(e=>console.info('film',e.message));
   return b}
 // go(id, how): how가 'play'면 준비 화면 없이 바로 시작하고 'learn'이면 조작 연습부터 한다. 난이도나 맵을 고르는 게임은 준비 화면으로 간다
 export function openPeek(g,{best='',go,rank}){

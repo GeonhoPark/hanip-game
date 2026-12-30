@@ -1,6 +1,6 @@
 // 게임 탭의 창에 나오는 영상(art/v_)과 첫 그림(art/p_)을 만든다. 게임을 자동으로 돌리며 1초에 30장씩 찍는다. 맥에서만 된다(mp4.swift)
 //  node film.js            모두
-//  node film.js tofu,kart  고른 게임만. 다시 찍었으면 js/peek.js의 CUT을 1 올린다
+//  node film.js tofu,kart  고른 게임만. 다시 찍었으면 js/peek.js의 CUT에서 그 게임의 번호를 1 올린다
 //  node film.js card tofu 59 .5 .5 1   찍어 둔 59번째 장면으로 카드 그림(art/s_)을 만든다: 가운데 가로, 세로, 넓이(0~1)
 // 찍은 장면은 tests/out/film/<게임>에 남는다. T는 게임이 몇 초쯤 흘렀을 때부터 찍을지, V는 화면 크기와 잘라 쓸 자리
 const{launch,open,srv}=require('../../helper.js'),fs=require('fs'),path=require('path'),cp=require('child_process');const W0=path.join(__dirname,'../../..'),S=path.join(W0,'tests/out/film'),ART=process.env.ART||path.join(W0,'art');fs.mkdirSync(S,{recursive:true});

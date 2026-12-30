@@ -72,13 +72,13 @@ export function createPlan(store,clock=Date.now,endless=false){
   // 긴 땅, 항구 물건처럼 예전 화면이 모르는 것을 한 번이라도 쓰면 sea 맨 앞에 w를 적는다. 그 뒤로 규칙은 w가 없는 글을 받지 않는다
   const fresh=()=>S.land>5||S.items.length>400||S.items.filter(o=>o.k=='field').length>12||S.items.some(o=>THINGS[o.k].c=='port')||Object.keys(S.bag).some(k=>THINGS[k].c=='port');
   // 건물을 한 번이라도 지으면 그 뒤에 t를 적는다. t가 있으면 w도 늘 있다
-  const save=()=>{S.t||=town.any;S.w||=S.t||fresh();store.set(KEY,JSON.stringify({v:2,sea:S.w?{w:1,...S.t?{t:1}:{},...S.sea}:S.sea,coins:S.coins,land:S.land,items:S.items.map(({id,...o})=>o),bag:S.bag,old:S.old,...S.cast?{cast:S.cast}:{},day:S.day,done:S.done,q:S.q,...S.t?{town:S.town}:{}}))};
+  const save=(auto=false)=>{S.t||=town.any;S.w||=S.t||fresh();store.set(KEY,JSON.stringify({v:2,sea:S.w?{w:1,...S.t?{t:1}:{},...S.sea}:S.sea,coins:S.coins,land:S.land,items:S.items.map(({id,...o})=>o),bag:S.bag,old:S.old,...S.cast?{cast:S.cast}:{},day:S.day,done:S.done,q:S.q,...S.t?{town:S.town}:{}}),auto)};
   read();
   const get=id=>S.items.find(o=>o.id==id),left=o=>o.c?Math.max(0,o.t+CROPS[o.c].min*MIN-now()):0;
   const done=(why='')=>{if(!why)save();return why};
   // 고치는 함수는 안 되는 까닭을 글로 돌려준다. 빈 글이면 된 것이다
   const poor=n=>!endless&&S.coins<n,spend=n=>{if(!endless)S.coins-=n};
-  const quest=createQuests({get:()=>S.q,now,sea:()=>!!S.sea.on,earn:n=>{S.coins+=n},done});
+  const quest=createQuests({get:()=>S.q,now,sea:()=>!!S.sea.on,earn:n=>{S.coins+=n},done,rolled:()=>save(true)});
   const sea=createSea({count:quest.count,get:()=>S.sea,now,poor,spend,earn:n=>{S.coins+=n},done,crops:CROPS,catches:(k,n)=>{if(town.any)town.store('fish',n)}});
   const town=createTown({get:()=>S.town,crops:()=>S.sea.crops,sea:()=>!!S.sea.on,items:()=>S.items,now,poor,spend,earn:n=>{S.coins+=n},done});
   const P={sea,town,quest,get coins(){return endless?Infinity:S.coins},get items(){return S.items},get bag(){return S.bag},get cast(){return S.cast},

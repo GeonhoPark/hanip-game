@@ -121,7 +121,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
   rank=[...K].sort(order);if(MP&&!G.out&&G.mode=='play'&&rest()<=0){G.score=score();G.bow('RETIRE')}for(const k of L){pose(k,dt);dust(k,dt)}}
  function world(dt){fx.step(dt,(G.R.domElement.height||800)*.9);if(film)film.rush+=((G.mode!='play'||calm?0:me.boost>0?1:cl((me.v-20)/18,0,1)*.34)-film.rush)*Math.min(1,dt*7);for(const b of boxes)b.g.rotation.y+=dt*1.6;stage.step(dt,me,K,time)}
  const near=()=>Math.floor(cl(me.p,0,N*laps()-1)/N)+1;
- function hud(force){const n=rank.filter(k=>!k.away).indexOf(me)+1,l=near();G.extra(G.tut?'':`<div class="kpos${n<4?' g'+n:''}">${n}<small>${tr('등')}</small></div>`);if(l!=shown){if(l==laps()&&shown&&l>1&&!G.tut)G.say(tr('마지막 바퀴!'));shown=l}
+ function hud(force){const all=rank.filter(k=>!k.away),n=all.indexOf(me)+1,l=near();G.extra(G.tut?'':`<div class="kpos${n<4?' g'+n:''}" role="img" aria-label="${tr`${all.length}명 중 ${n}등`}">${n}<small>${tr('등')}</small><em>/ ${tr`${all.length}명`}</em></div>`);if(l!=shown){if(l==laps()&&shown&&l>1&&!G.tut)G.say(tr('마지막 바퀴!'));shown=l}
   if(speed()){const f=me.tank>1?1:me.fuel;item.style.setProperty('--f',f.toFixed(2)*100+'%');const i='s'+me.tank;if(force||item.dataset.i!=i){item.dataset.i=i;item.className='fuel'+(me.tank?' has':'');item.innerHTML=FLAME+(me.tank?`<b>${me.tank}</b>`:'');item.setAttribute('aria-label',tr`부스터 ${me.tank}개`)}}else if(force||item.dataset.i!=me.item){item.dataset.i=me.item;item.className=me.item?'has':'';item.innerHTML=me.item?ICON[me.item].icon:'';item.setAttribute('aria-label',me.item?tr`${ICON[me.item].name} 쓰기`:tr('아이템 없음'))}
   const two=!speed()&&!G.tut?me.next||'-':'';if(force||spare.dataset.i!=two){spare.dataset.i=two;spare.hidden=flip.hidden=!two;spare.className=me.next?'has':'';spare.innerHTML=me.next?ICON[me.next].icon:'';flip.disabled=!me.next}
   const b=slide.querySelector('b');b.style.width=cl(me.charge/1.5,0,1)*100+'%';b.className=me.charge>1.5?'hot':'';slide.classList.toggle('on',!!me.drift);
@@ -153,7 +153,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
   // 그림자가 떨리지 않게 해가 비추는 자리를 그림자 한 점의 크기만큼씩 옮긴다
   focus(){const play=G.mode=='play',q=v.set(me.x+Math.sin(me.h)*(play?16:0),me.y,me.z+Math.cos(me.h)*(play?16:0)),u=64/1024,a=q.dot(LX),b=q.dot(LY);q.addScaledVector(LX,Math.round(a/u)*u-a).addScaledVector(LY,Math.round(b/u)*u-b);return[q.x,q.y,q.z]},
   tempo:()=>[near()==laps()&&laps()>1?1.12:1,me.boost>0],
-  status:()=>tr`${near()}/${laps()} 바퀴`,stat:()=>tr`${rank.indexOf(me)+1}등, ${(me.end||time).toFixed(1)}초, 드리프트 ${slides}번`,// 출발을 세는 동안에도 카트와 풍경을 그린다
+  status:()=>tr`${near()}/${laps()} 바퀴`,stat:()=>tr`${K.length}명 중 ${rank.indexOf(me)+1}등, ${(me.end||time).toFixed(1)}초, 드리프트 ${slides}번`,// 출발을 세는 동안에도 카트와 풍경을 그린다
   pose(){if(MP)MP.count=LEAD;count(1/60);for(const k of K)pose(k,0);world(1/60);hud()},clock:()=>(G.out?tr('친구들을 기다리는 중'):tr`${near()}/${laps()} 바퀴`)+(first||MP.left()<30?tr`, ${Math.ceil(rest())}초 남음`:''),
   net:()=>[me.p,me.d,wrap(me.h-dir(me.i,me.d).h),me.v,me.steer,packState(me),...news.list()],
   bot(){if(!G.tut){bot=.1;return{}}const i=mini.tutI;fake=i==0?{x:Math.floor(time)%2?1:-1,d:false}:i==1?{x:1,d:time%2.4<1.3}:null;if(i==2)useItem(me);return{}},

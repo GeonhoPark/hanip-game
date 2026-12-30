@@ -11,6 +11,7 @@ import {createFilm} from './film.js';
 import {createBadges} from './badge.js';
 import {createItems} from './items.js';
 import {calm as still,gameSharp} from './prefs.js';
+import {createPace} from './pace.js';
 import {itemUI,attachGuide} from './guide.js';
 import {music} from './music.js';
 import {open as openSound} from './sound.js';
@@ -146,7 +147,7 @@ function camera(dt){let c=g.camera(G.mode);if(intro>0&&G.mode=='play'){const[x,y
  // 아래쪽 안내 카드가 캐릭터를 가리는 게임(tipLift)은 카드가 떠 있는 동안 장면을 살짝 올린다
  if(def.tipLift)lift+=((G.mode=='play'&&G.tall&&$('tip')&&!$('tip').hidden?1:0)-lift)*(1-Math.exp(-dt*7));if(G.mode=='over')w>=800?cam.setViewOffset(w,h,w*.23,0,w,h):cam.setViewOffset(w,h,0,h*.28,w,h);else if(G.mode=='menu'&&g.menuShift){const[x,y]=g.menuShift(w,h);cam.setViewOffset(w,h,x,y,w,h)}else if(G.mode=='menu'&&w<800)cam.setViewOffset(w,h,0,h*.13,w,h);else if(lift>.002)cam.setViewOffset(w,h,0,h*def.tipLift*lift,w,h);else cam.clearViewOffset();
  const f0=g.focus?.()||0,[fx,fy,z]=Array.isArray(f0)?f0:[0,L?G.lift:0,f0];def.sunAt?sun.position.set(fx+def.sunAt[0],fy+def.sunAt[1],z+def.sunAt[2]):L?sun.position.set(fx-8*L.k,fy+13*L.k,z+5.5*L.k):sun.position.set(fx-6,fy+15,z+8);sun.target.position.set(fx,fy,z)}
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;G.wide=cl(1.15/cam.aspect,1,1.8);G.tall=cam.aspect<.8;cam.updateProjectionMatrix();G.snap=true}
+let draws=2;function size(){draws=2;const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(w,h,false);cam.aspect=w/h;G.wide=cl(1.15/cam.aspect,1,1.8);G.tall=cam.aspect<.8;cam.updateProjectionMatrix();G.snap=true}
 on('resize',size);size();
 const Q=L&&createQuality(store,q=>{sharp=[most(0),1.6,1.25][q];L.level(q);if(q){film?.dispose();film=null}g.level?.(q);const s=G.snap;size();G.snap=s});
 if(L&&def.film&&!Q.level)film=createFilm(R,def.film);
@@ -157,7 +158,8 @@ function together(dt){const T=MP.time();
    if(!G.out)MP.send(G.score,def.lives?G.lives:-1,g.net());else if(MP.over()){G.items.out(true);show('end');endT=0;g.endStart?.()}}hud()}
  else step(dt);
  G.rivals?.frame(dt,G.mode=='play')}
-function frame(n){if(dead)return;requestAnimationFrame(frame);let dt=Math.min(.05,(n-last)/1000||0);Q?.frame(n-last);last=n;if(MP||G.mode!='pause'){G.live?.(dt);G.crowd?.live(dt,g.watch?.())}dusk();if(hold>0&&G.mode=='play'){hold-=dt;dt*=.12}if(intro>0&&G.mode=='play'){intro-=dt;if(intro<=0)G.say(tr('시작!'))}else if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);g.render?g.render(R,S,cam):film?film.render(S,cam):R.render(S,cam)}
+// 일시정지 중에는 두 장만 그리고 쉰다. 화면 크기나 화질이 바뀌면(size) 다시 그린다
+const due=createPace();function frame(n){if(dead)return;requestAnimationFrame(frame);if(!due(n))return;if(MP||G.mode!='pause')draws=2;else if(draws--<=0){draws=0;last=n;return}let dt=Math.min(.05,(n-last)/1000||0);Q?.frame(n-last);last=n;if(MP||G.mode!='pause'){G.live?.(dt);G.crowd?.live(dt,g.watch?.())}dusk();if(hold>0&&G.mode=='play'){hold-=dt;dt*=.12}if(intro>0&&G.mode=='play'){intro-=dt;if(intro<=0)G.say(tr('시작!'))}else if(MP)together(dt);else if(G.mode!='pause'){const k=Math.ceil(dt/.017)||1;for(let i=0;i<k;i++)step(dt/k);if(G.mode=='play')hud()}camera(dt);g.render?g.render(R,S,cam):film?film.render(S,cam):R.render(S,cam)}
 if(MP){dk=MP.mode;G.D={k:dk,...MODES[dk]};clear();show('play');hud()}else{pick(dk);menu()}requestAnimationFrame(frame);
 window.mini={G,g,Q,step,pick,play,learn,def,MP,get endT(){return endT},get tutI(){return tut?.i}};
 return{snapshot:()=>null,board:bid,

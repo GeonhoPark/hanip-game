@@ -1,5 +1,6 @@
 // 홈 화면의 3D 거리. 게임마다 건물이 하나씩 서 있고, 그 앞의 무대에 큰 캐릭터가 선다. 옆으로 밀면 다음 게임으로 걸어간다.
 // 화면에 보이지 않으면 그리지 않고, 가만히 있을 때는 초당 30장만 그려서 배터리를 아낀다
+import {createPace} from './pace.js';
 import * as T from '../vendor/three.module.min.js';
 import {createLook,createQuality,wants} from './look.js';
 import {model,character} from './chars.js';
@@ -53,11 +54,11 @@ export function createLobby(cv,{store,still,foot,moved}){
   // 전에 낮춰 둔 화질은 카메라를 만들기 전에 알려 온다. 그때는 크기를 맞추지 않는다
   fit=size;new ResizeObserver(size).observe(cv);
   // ---- 그리기
-  let raf=0,last=0,drawn=0,on=false,once=2;const io=new IntersectionObserver(e=>{on=e.at(-1).isIntersecting;if(on)size()});io.observe(cv);
+  const due=createPace();let raf=0,last=0,drawn=0,on=false,once=2;const io=new IntersectionObserver(e=>{on=e.at(-1).isIntersecting;if(on)size()});io.observe(cv);
   const wake=(n=2)=>{once=Math.max(once,n);if(!raf&&on&&!document.hidden)raf=requestAnimationFrame(loop)};document.addEventListener('visibilitychange',()=>wake());
   function loop(now){raf=0;if(!on||document.hidden||!ids.length){last=0;return}const calm=still(),q0=made.get(ids[at]),busy=Math.abs(to-cx)>.01||drag||q0?.h>=0;
     // 빨리 움직일 때만 모든 장면을 그린다
-    if(!busy&&once<=0&&now-drawn<30){raf=requestAnimationFrame(loop);return}
+    if(!due(now)||!busy&&once<=0&&now-drawn<30){raf=requestAnimationFrame(loop);return}
     const gap=last?now-last:0,dt=Math.min(.05,gap/1000);last=drawn=now;once--;if(gap)Q?.frame(gap);
     cx=calm?to:cx+(to-cx)*(1-Math.exp(-dt*9));if(Math.abs(to-cx)<.004)cx=to;sun.position.set(cx-7,17,13);sun.target.position.set(cx,0,0);lamp.position.set(cx,2.6,-2.4);place();
     ids.forEach((id,i)=>{const q=made.get(id);if(!q)return;q.g.visible=Math.abs(i*GAP-cx)<GAP*1.6;if(!q.g.visible)return;q.joy-=dt;let up=0,sq=calm?0:Math.sin(now/260+i)*.018;if(i==at&&!calm&&!low&&(q.wait-=dt)<0){q.wait=3+(i*1.7)%3;if(q.h<0)q.h=0,q.big=.35}
