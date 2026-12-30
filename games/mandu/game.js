@@ -107,7 +107,9 @@ const haze=()=>{steam.forEach((m,i)=>{const q=m.userData,k=(q.k+G.clock*.09)%1,r
 const din=group(0,0,0);{K.dish(3.4,din,'#2f5fe0');for(let i=0;i<6;i++){const a=i*1.047,m=mandu([3,1,2,4,5,7][i],'#fff');m.r.visible=false;m.g.position.set(Math.cos(a)*1.75,.12,Math.sin(a)*1.75);m.g.rotation.y=1.57-a;m.f.mood(2);din.add(m.g)}const s=prop.sauce();s.position.set(3.9,0,1.9);s.scale.setScalar(1.15);din.add(s);K.rings([...Array(14)].map((_,i)=>[Math.cos(i*2.4)*(.5+i%5*.5),.95-(i%5)*.05,Math.sin(i*2.4)*(.5+i%5*.5),i,0,i,.9]),din)}
 G.ghosts(p=>{const m=mandu(p.slot,p.color,p.suit('mandu')),b={x:0,z:0,y:0,dir:0};return{g:m.g,m,solid:true,top:2,v0:spot(p.slot).concat(0,0,0),draw(v,dt){b.vx=(v[0]-b.x)/Math.max(dt,.005);b.vz=(v[1]-b.z)/Math.max(dt,.005);b.x=v[0];b.z=v[1];if(b.y>.5&&v[2]<=.05)b.land=1;b.y=v[2]||0;b.dir=v[3]||0;b.dash=v[4]>.5?1:0;b.fall=b.y<-.2?1:0;b.knock=0;const s=v[11]||1;m.g.scale.setScalar(m.g.scale.x+(s-m.g.scale.x)*Math.min(1,dt*10));m.c.visible=s>1.2;pose(m,b,dt)}}},.8);
 function spot(s){const i=MP?MP.roster.findIndex(p=>p.slot==s):0,n=MP?MP.roster.length:1,a=1.57+i/n*6.283,r=MP?3.6:0;return[Math.cos(a)*r,Math.sin(a)*r]}
-const clearAll=()=>{foes.forEach(b=>S.remove(b.v.g));foes=[];items.forEach(o=>S.remove(o.b));items=[]};
+// 사라진 만두는 모양 자료까지 치운다. 안 치우면 판을 거듭할수록 쌓여서 느려진다
+const away=b=>{S.remove(b.v.g);b.v.g.traverse(o=>o.geometry?.dispose())};
+const clearAll=()=>{foes.forEach(away);foes=[];items.forEach(o=>S.remove(o.b));items=[]};
 return{hero:()=>[P.x,.9,P.z,0,4],watch:()=>[P.x,P.z],P,C,R,get foes(){return foes},
  net:()=>[P.x,P.z,Math.max(P.y,-20),P.dir,P.dash>0?1:0,P.fn,P.by,P.hn,P.to,P.hx,P.hz,P.m>1.5?1.42:1],
  act(){if(dash(P,G.ax,G.az)){sfx.hop();G.spray(P.x,.2,P.z,5,'#fff1d2',2.5)}},
@@ -119,7 +121,7 @@ return{hero:()=>[P.x,.9,P.z,0,4],watch:()=>[P.x,P.z],P,C,R,get foes(){return foe
  step(dt){haze();chop(dt);
   if(!G.out){move(P,dt,P.held?0:G.ax,P.held?0:G.az);if(!G.tut&&!P.fall)G.score+=dt*(MP?10:6)*G.D.sp}
   if(MP){if(!G.out)rivals()}else{for(const b of foes){const[x,z]=G.tut?[0,0]:brain(b,dt);move(b,dt,x,z)}const A=[P,...foes];for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++)touch(A[i],A[j],i?j:0,j);
-   foes=foes.filter(b=>{if(b.fall>1.3){S.remove(b.v.g);return false}return true});if(!G.tut){wait-=dt;const F=G.D.foes,n=Math.min(F.most,F.from+Math.floor(G.t/F.every));if(foes.length<n&&wait<=0){foe();wait=rnd(1.4,2.4)/G.D.sp}}}
+   foes=foes.filter(b=>{if(b.fall>1.3){away(b);return false}return true});if(!G.tut){wait-=dt;const F=G.D.foes,n=Math.min(F.most,F.from+Math.floor(G.t/F.every));if(foes.length<n&&wait<=0){foe();wait=rnd(1.4,2.4)/G.D.sp}}}
   loot(dt);all(dt);
   if(P.fall>.95&&!G.out){const by=P.by;if(G.hurt(P.held?tr('집혔다!'):MP&&by>=0?tr`${nick(by)}에게 밀렸다!`:tr('떨어졌다!')))return;const a=rnd(0,6.283),r=MP?rnd(.5,2):.1;Object.assign(P,{x:Math.cos(a)*r,z:Math.sin(a)*r,y:8,vx:0,vz:0,vy:0,fall:0,held:false,knock:0,dash:0,cool:.3,inv:2.2,by:-1})}},
  endStart(){items.forEach(o=>S.remove(o.b));items=[];aim.visible=false;foes.forEach(b=>b.v.g.visible=false);G.rivals?.list.forEach(x=>x.g.visible=false);me.g.visible=true;me.c.visible=false;me.g.scale.setScalar(1);me.b.rotation.set(0,0,0);rings.forEach(g=>g.visible=false);G.say(tr('잘 먹겠습니다!'))},

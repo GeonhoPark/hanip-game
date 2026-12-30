@@ -4,8 +4,8 @@ const hash=b=>createHash('sha256').update(b).digest('hex').slice(0,16);
 const walk=d=>fs.readdirSync(path.join(W,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):path.join(d,e.name));
 // 처음 화면에 늘 쓰이는 코드. app.js가 부르는 것과, 홈의 캐릭터가 쓰는 것
 function first(f,s=new Set()){if(s.has(f))return s;s.add(f);for(const m of String(read(f)).matchAll(/(?:^|[;\n])\s*(?:import|export)\b[^'"();]*?from\s*['"](\.[^'"]+)['"]/g))first(path.join(path.dirname(f),m[1]),s);return s}
-function pack(){const pre=[...first('js/lobby.js',first('js/app.js'))].filter(f=>f!='js/app.js').map(f=>`<link rel="modulepreload" href="${f}">`).join('');
-  const html=String(read('index.html')).replace(/(<!--first-->)[^]*?(<!--\/first-->)/,`$1${pre}$2`);
+function pack(){const pre=[...first('js/lobby.js',first('js/app.js'))].filter(f=>f!='js/app.js').join(' ');
+  const html=String(read('index.html')).replace(/(<meta name="first" content=")[^"]*/,'$1'+pre);
   const files=[...fs.readdirSync(W).filter(f=>f.endsWith('.css')),...walk('js'),...walk('games'),...walk('art'),...walk('vendor')].filter(f=>/\.(css|js|webp)$/.test(f)&&!['js/moved.js','js/admin.js','js/watch.js'].includes(f)).sort();
   const list={'/':hash(html),...Object.fromEntries(files.map(f=>['/'+f,hash(read(f))]))},v=hash(JSON.stringify(list)).slice(0,8);return{html,v,list,json:JSON.stringify({v,files:list})+'\n'}}
 module.exports={pack,hash};

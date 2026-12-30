@@ -11,6 +11,7 @@
     "test:multi": "firebase emulators:exec --config ../firebase.json --project demo-game --only auth,database,firestore \"node run.js multi\"",
     "admin:password": "node admin-password.js",
     "names": "node names.js",
+    "safari": "node safari.js",
     "check:live": "node live.mjs && node live-rooms.mjs && node live-support.mjs",
     "deploy": "node pack.js && firebase deploy --config ../firebase.json --project mini-bddfc --only hosting"
   },

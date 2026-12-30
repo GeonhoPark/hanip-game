@@ -133,8 +133,8 @@ const K=.5;G.ghosts((p,i)=>{const s=[-2.4,2.4,0,-1.2,1.2,3.6,-3.6][i],b=[0,0,0,2
 const away=()=>cl(1.15*innerHeight/innerWidth,1,2.3);const seat=()=>{const l=G.out&&G.rivals.of(G.mp.leader());return l?[l.g.position.x,l.r.h,l.g.position.z]:null};
 fc.mine=true;return{far:()=>n/25,time:()=>n,hero:()=>[cx,H0()-.3,cz+.6,.25,5],
  items:Object.fromEntries([...['syrup','choco','berry','powder'].map(k=>[k,{spawn(){jobs.push(k)}}]),['wind',{start(){leaves.forEach((m,i)=>m.userData.x=-9-i*1.6)},end(){leaves.forEach(m=>m.position.y=-50)}}]]),
- reset(){jobs=[];st.forEach(free);st=[];bits.forEach(b=>S.remove(b.m));bits=[];if(cur)free(cur.g);if(lost)free(lost.g);cur=lost=null;r=R0;cx=cz=0;n=combo=perf=0;setMiss=0;sq=0;dropLock=.35;[butter,pool,...drips].forEach(m=>m.visible=false);for(let i=0;i<2;i++){const g=cake(R0,i);g.position.y=H0();st.push(g)}next();fc.g.visible=true;this.move(0)},
- move(dt){{const e=G.mode=='end'||G.mode=='over',y=H0();G.lift=y*(e?.5:1);L?.reach(e?Math.max(1.25,y*.075+.5):1)}if(cur){const v=(G.tut?2.2:Math.min(8.5,G.D.slide.from+n*G.D.slide.grow))*(G.items?.active('wind')?1+.6*Math.sin(G.clock*4.2):1)*(G.items?.active('powder')?1.7:1);if(cur.b)cur.b.position.y=1.75+Math.sin(G.clock*5)*.1;cur.s+=cur.d*v*dt;if(cur.s>3.7){cur.s=3.7;cur.d=-1}if(cur.s<-3.7){cur.s=-3.7;cur.d=1}cur.g.position.set(cx+(axis?0:cur.s),H0()+.12,cz+(axis?cur.s:0))}
+ reset(){jobs=[];st.forEach(free);st=[];bits.forEach(b=>S.remove(b.m));bits=[];if(cur)free(cur.g);if(lost)free(lost.g);cur=lost=null;r=R0;cx=cz=0;n=combo=perf=0;setMiss=0;sq=0;dropLock=.35;[butter,pool,...drips].forEach(m=>m.visible=false);for(let i=0;i<2;i++){const g=cake(R0,i);g.position.y=H0();st.push(g)}next();fc.g.visible=true;this.sway(0)},
+ sway(dt){{const e=G.mode=='end'||G.mode=='over',y=H0();G.lift=y*(e?.5:1);L?.reach(e?Math.max(1.25,y*.075+.5):1)}if(cur){const v=(G.tut?2.2:Math.min(8.5,G.D.slide.from+n*G.D.slide.grow))*(G.items?.active('wind')?1+.6*Math.sin(G.clock*4.2):1)*(G.items?.active('powder')?1.7:1);if(cur.b)cur.b.position.y=1.75+Math.sin(G.clock*5)*.1;cur.s+=cur.d*v*dt;if(cur.s>3.7){cur.s=3.7;cur.d=-1}if(cur.s<-3.7){cur.s=-3.7;cur.d=1}cur.g.position.set(cx+(axis?0:cur.s),H0()+.12,cz+(axis?cur.s:0))}
   if(G.items?.active('wind')){const y=H0();leaves.forEach((m,i)=>{m.userData.x+=dt*(9+Math.sin(G.clock*4.2)*6);if(m.userData.x>9)m.userData.x-=19;m.position.set(m.userData.x,y+.6+i%5*.7+Math.sin(G.clock*3+i)*.3,(i%4-1)*1.6);m.rotation.set(G.clock*4+i,G.clock*3,i)})}
   sq*=Math.exp(-dt*9);dropLock-=dt;st.slice(-4).forEach((g,i,a)=>g.scale.y=1-sq*.5*(i+1)/a.length*Math.cos(sq*20));
   const f=st.length-1,g=st[f];fc.g.position.set(cx,g.position.y+H*.5+.02,cz+r+.0);fc.g.scale.setScalar(cl(r*.55,.25,1));fc.mood(cur&&Math.abs(cur.s)<1.3?1:0);
@@ -142,11 +142,11 @@ fc.mine=true;return{far:()=>n/25,time:()=>n,hero:()=>[cx,H0()-.3,cz+.6,.25,5],
   if(candle){const a=cur?.g||g,k=cl(r/1.15,.3,1.3);candle.root.visible=a.visible!==false&&!cur?.sp;candle.root.position.set(a.position.x,a.position.y+H,a.position.z);candle.root.scale.setScalar(k)}
   for(const b of bits){b.v-=18*dt;b.m.position.y+=b.v*dt;b.m.position[b.a?'z':'x']+=b.s*1.8*dt;b.m.rotation[b.a?'x':'y']+=b.s*1.6*dt;b.l-=dt;if(b.l<=0){S.remove(b.m);b.m.geometry.dispose()}}bits=bits.filter(b=>b.l>0);
   if(lost){lost.vy-=18*dt;lost.g.position.y+=lost.vy*dt;lost.g.rotation[axis?'x':'z']+=2*dt*(axis?1:-1)*Math.sign(lost.s)}},
- idle(dt){this.move(dt*.6)},tap(){if(G.mode=='play')place()},
+ idle(dt){this.sway(dt*.6)},tap(){if(G.mode=='play')place()},
  net:()=>[n,r,cx,cz,cur?cur.s:0],
- step(dt){this.move(dt);if(setMiss>0&&(setMiss-=dt)<=0)G.end()},
+ step(dt){this.sway(dt);if(setMiss>0&&(setMiss-=dt)<=0)G.end()},
  endStart(){if(cur){free(cur.g);cur=null}topR=r;topY=H0();G.say(tr('버터 올리고...'))},
- ending(t,dt){this.move(dt);fc.mood(t>1.6?2:1);const u=seg(t,.7,1.15),b=ease(seg(t,1.3,2));butter.visible=t>.7;butter.scale.setScalar(cl(topR*.75,.3,1));butter.position.set(cx,topY+.24+(1-u*u)*5,cz);butter.rotation.y=.5;
+ ending(t,dt){this.sway(dt);fc.mood(t>1.6?2:1);const u=seg(t,.7,1.15),b=ease(seg(t,1.3,2));butter.visible=t>.7;butter.scale.setScalar(cl(topR*.75,.3,1));butter.position.set(cx,topY+.24+(1-u*u)*5,cz);butter.rotation.y=.5;
   pool.visible=b>0;pool.scale.set(topR*.92*b+.01,1,topR*.92*b+.01);pool.position.set(cx,topY+.05,cz);
   drips.forEach((g,i)=>{const a=i/9*6.283+.25,s=cl(topR/1.5,.3,1),l=ease(seg(t,1.8+i%3*.12,3.1))*Math.min(topY*.75+.3,(.7+(i*7%5)*.42)*(1+Math.min(topY,7)*.12)*(.35+s*.65));g.visible=l>.02&&(topR>.8||i%2==0);g.scale.set((L?.62:1)*s,1,s);g.position.set(cx+Math.cos(a)*(topR+.02),topY+.06,cz+Math.sin(a)*(topR+.02));g.children[0].scale.y=l;g.children[0].position.y=-l/2;g.userData.b.position.y=-l;g.userData.b.scale.y=(L?1.35:1)*s});
   if(t>1.15&&this.b!=G.t){this.b=G.t;sfx.plop();sq=.25}if(t>2.9&&this.w!=G.t){this.w=G.t;sfx.win();G.say(tr`팬케이크 ${n}층 완성!`)}},

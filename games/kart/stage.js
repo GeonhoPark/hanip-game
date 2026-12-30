@@ -30,7 +30,7 @@ export function createStage(G,way){const{T,calm}=G,{HALF,EDGE,N,P,at,dir,spot,PA
  // ---- 재료. 화질에 따라 윤기와 결이 붙는다
  const fine=paint(256,256,(u,v)=>.35+.5*NF(u,v,5),1,1,false),mats=[];
  const M=(o={},gloss)=>{const m=!rich?new T.MeshLambertMaterial({vertexColors:true,...o}):gloss?new T.MeshPhysicalMaterial({vertexColors:true,roughness:.34,clearcoat:.85,clearcoatRoughness:.14,...o}):new T.MeshStandardMaterial({vertexColors:true,roughness:.82,bumpMap:fine,bumpScale:1.2,...o});mats.push(m);return m},glossy=M({},true),matte=M(),crumb=M(rich?{bumpScale:3,roughness:.9}:{});
- const std=(c,o)=>rich?new T.MeshStandardMaterial({color:c,roughness:.8,...o}):new T.MeshLambertMaterial({color:c,map:o?.map});
+ const std=(c,o)=>rich?new T.MeshStandardMaterial({color:c,roughness:.8,...o}):new T.MeshLambertMaterial({color:c,map:o?.map||null});
  // ---- 땅: 길 옆은 길 높이를 따라가고, 멀어지면 언덕이 된다
  const KEY=[...P.map((p,i)=>gap(i)&&Z.flat==null&&!Z.float?{x:p.x,y:p.y-(Z.river||9),z:p.z}:p).filter((_,i)=>i%5==0),...CUTS.flatMap(c=>c.P.filter((_,i)=>i%5==0))],near=(x,z)=>{let d=1e9,w=0,y=0;for(const p of KEY){const q=(p.x-x)**2+(p.z-z)**2;if(q<d)d=q;const k=1/(q+30)**2;w+=k;y+=p.y*k}return[Math.sqrt(d),y/w]};
  const hill=Z.hill;
