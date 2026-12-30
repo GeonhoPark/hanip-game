@@ -1,9 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    // 카카오(custom)나 구글로 로그인한 본인. 익명 계정과 관리자 페이지의 비밀번호 계정은 순위에 올리거나 저장할 수 없다
+    // 카카오(custom)나 구글로 로그인한 본인. 스토어 심사용 계정(번호 review, 서버에서만 만들 수 있다)도 보통 회원과 같다. 익명 계정과 관리자 페이지의 비밀번호 계정은 순위에 올리거나 저장할 수 없다
     function me(uid) {
-      return request.auth != null && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider in ['custom', 'google.com'];
+      return request.auth != null && request.auth.uid == uid && (request.auth.token.firebase.sign_in_provider in ['custom', 'google.com'] || uid == 'review');
     }
     function my() { return request.auth.uid; }
     function signed() { return request.auth != null && me(request.auth.uid); }

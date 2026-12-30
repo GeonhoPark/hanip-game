@@ -69,7 +69,7 @@ Node 24 이상, 자바 21, Android SDK(`~/Library/Android/sdk`)가 필요하다.
 | 카테고리 | 아케이드 |
 | 개인정보처리방침 | https://mini-bddfc.web.app/privacy.html |
 | 계정 삭제 주소 | https://mini-bddfc.web.app/privacy.html#keep |
-| 로그인 세부정보(예전 이름: 앱 액세스) | 예. 검토용으로 새로 만든 구글 계정(2단계 인증 끔)을 직접 적고, 아래 영어 안내를 붙여 넣는다. 계정과 비밀번호는 저장소에 적지 않는다 |
+| 로그인 세부정보(예전 이름: 앱 액세스) | 예. 이름 `Test account`, 아이디 `review`, 비밀번호는 `npm run review:password`로 정한 것(저장소에 적지 않는다), 아래 영어 안내를 붙여 넣는다 |
 | 광고 | 없음 |
 | 타겟층 | 13~15세, 16~17세, 18세 이상 (로그인은 만 14세부터라서 어린이는 고르지 않는다) |
 | 콘텐츠 등급 | 게임. 만화 같은 가벼운 폭력(칼로 두부 썰기) 있음. 사용자끼리 채팅 있음, 신고와 가리기 있음. 피, 성적 내용, 욕설, 도박, 약물, 위치 공유, 결제 없음 |
@@ -79,10 +79,10 @@ Node 24 이상, 자바 21, Android SDK(`~/Library/Android/sdk`)가 필요하다.
 **로그인 세부정보의 영어 안내**
 
     No login is needed for the games and Hanip Town. Tap "건너뛰기" (Skip) on the first screen, then PLAY.
-    Login is only for online rankings, friends and chat. To log in:
-    1. Add the Google account above to the device.
-    2. Open the app and tap the profile picture at the top left.
-    3. Tap "Google로 로그인" and choose that account.
+    Login is only for online rankings, friends and chat. To log in with the ID above:
+    1. Tap the profile picture at the top left of the home screen.
+    2. Tap "심사용 로그인 (App review)" at the bottom.
+    3. Enter the ID and password above and tap "로그인 (Sign in)".
     4. If asked, type any nickname.
     There are no payments, ads or 2-step verification.
 
@@ -98,6 +98,7 @@ Node 24 이상, 자바 21, Android SDK(`~/Library/Android/sdk`)가 필요하다.
 | 앱 활동 (방문 수, 판 수) | 필수 | 분석 |
 | 앱 활동 (친구에게 보이는 접속 상태, 로그인할 때만) | 선택 | 앱 기능 |
 | 비정상 종료 기록, 진단 | 필수 | 분석 |
+| 기기 또는 기타 ID (함께 하기의 임시 번호) | 선택 | 앱 기능 |
 
 ## 올리는 순서
 1. Play Console에서 앱 만들기 → 위의 답과 그림으로 대시보드의 "앱 설정"을 모두 마친다

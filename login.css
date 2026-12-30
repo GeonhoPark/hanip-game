@@ -6,6 +6,7 @@
 .lbtns .ggl{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px #747775}.lbtns .lin{background:#06c755;color:#fff}.lbtns button:disabled{opacity:.55}
 #login p.llast,.finvite p.llast{justify-self:center;margin:2px 0 -4px;padding:3px 12px;border-radius:99px;background:#fff0c9;color:var(--brown);font-size:14px}
 #login p.lerr,.finvite p.lerr{margin:0;color:#b3240f;font-size:16px}.lerr:empty{display:none}#login p.lnote,.finvite p.lnote{margin:0;font-size:14px;color:#6b4d33}.lnote a,.lnote button{display:inline-block;padding:12px 6px;margin:-8px 0;background:none;color:#6b4d33;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.rform{display:grid;gap:10px;margin-top:12px;text-align:left}.rform label{display:grid;gap:4px;font-size:15px}.rform input{min-width:0;min-height:48px;padding:0 14px;border:2px solid #d9b98a;border-radius:12px;background:#fffdf6;color:var(--brown);font:18px/1.2 var(--text,inherit)}.rform input:focus{outline:3px solid #f3a53a;outline-offset:1px}
 .finvite{height:100%;box-sizing:border-box;overflow:auto;display:flex;padding:24px 16px calc(var(--tab) + 24px);color:var(--brown);text-align:center;word-break:keep-all;background:linear-gradient(#8ed8e8 45%,#a9d86a 45%)}.finvite .card{width:min(400px,100%);margin:auto;padding:22px 20px}.finvite img{width:92px}.finvite .go{width:100%;font-size:22px;min-height:56px}
 .rkin{display:block;margin:8px auto 0;min-height:44px;padding:0 18px;border-radius:99px;background:#fee9a6;color:var(--brown);font-size:16px}
 

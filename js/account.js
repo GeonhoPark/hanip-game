@@ -74,7 +74,8 @@ export function createAccount({store,cfg,ids}){
     await sync().catch(e=>{console.warn('first sync',e);clearTimeout(timer);timer=setTimeout(flush,30000)}).finally(()=>{entering=false});tell('in')}
   async function erase(){const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api);for(const f of leaving)await f(palsIn(pals,me.uid));const n=srv??((await pull())[0].found?.fields?.nick?.stringValue||''),mine=n&&(await owners([nameDoc(n)]).catch(()=>new Map())).get(nameDoc(n))==me.uid;await api(root+':commit',{writes:[path(),`${root}/skins/${me.uid}`,...mine?[nameDoc(n)]:[],...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
     // 카카오의 연결 끊기 소식을 받은 서버가 먼저 지웠을 수도 있다
-    await u.deleteUser(auth.currentUser).catch(e=>{if(!/user-not-found|user-token-expired/.test(e.code))throw e});wipe();set('login-by','');tell('out')}
+    // 스토어 심사용 계정은 다음 심사에도 써야 해서 로그인만 남긴다
+    if(me.by=='review')await u.signOut(auth);else await u.deleteUser(auth.currentUser).catch(e=>{if(!/user-not-found|user-token-expired/.test(e.code))throw e});wipe();set('login-by','');tell('out')}
   // 앱에서는 휴대폰의 계정 고르기 창이 준 표로 들어간다
   const viaApp=async u=>{const t=await googleToken(L.googleClient);return t&&u.GoogleAuthProvider.credential(t)};
   const once=f=>async(...a)=>{if(working)return;working=true;try{return await f(...a)}finally{working=false}};
@@ -115,6 +116,9 @@ export function createAccount({store,cfg,ids}){
     soon(){clearTimeout(timer);timer=setTimeout(flush,8000)},
     async start(){if(!me)return;const{auth}=await sdk();if(auth.currentUser?.uid!=me.uid)return lost();await sync()},
     withGoogle:once(async()=>{const{u,auth}=await sdk();let r;try{if(native){const c=await viaApp(u);if(!c)return false;r=await u.signInWithCredential(auth,c)}else r=await u.signInWithPopup(auth,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}await enter(r.user,'google');return true}),
+    // 스토어를 심사하는 사람이 쓰는 아이디(LOGIN.md). 회원 가입은 없고 정해 둔 계정 하나만 들어온다
+    withReview:once(async(id,pw)=>{const{u,auth}=await sdk();let r;try{r=await u.signInWithEmailAndPassword(auth,id.includes('@')?id:id+'@'+cfg.projectId+'.web.app',pw)}catch(e){throw/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password/.test(e.code)?say(tr('아이디나 비밀번호가 맞지 않아요.')):/too-many-requests/.test(e.code)?say(tr('여러 번 틀려서 잠깐 막혔어요. 조금 뒤에 다시 해주세요.')):popup(e)}
+      if(r.user.uid!='review'){await u.signOut(auth);throw say(tr('아이디나 비밀번호가 맞지 않아요.'))}await enter(r.user,'review');return true}),
     withKakao:()=>toSite('kakao'),
     withLine:()=>toSite('line'),
     // 카카오나 라인에서 돌아온 주소면 로그인을 마친다. 아니면 null
@@ -130,6 +134,6 @@ export function createAccount({store,cfg,ids}){
     // 저장하지 못한 것이 있으면 로그아웃하지 않고 알려준다. 로그아웃하면 이 기기에서 내 기록을 치운다
     out:once(async()=>{if(state().dirty)try{await sync();if(state().dirty)await sync()}catch(e){console.warn(e);throw say(LEFT)}try{for(const f of saving)await f()}catch(e){console.warn(e);throw say(LEFT)}await gone()}),
     // 탈퇴: 본인인지 한 번 더 확인한 다음 순위, 한입타운, 기록, 계정을 모두 지운다
-    leave:once(async()=>{if(SITES[me.by]){toSite(me.by,true);return false}const{u,auth}=await sdk();try{if(native){const c=await viaApp(u);if(!c)return false;await u.reauthenticateWithCredential(auth.currentUser,c)}else await u.reauthenticateWithPopup(auth.currentUser,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}
+    leave:once(async()=>{if(SITES[me.by]){toSite(me.by,true);return false}const{u,auth}=await sdk();if(me.by!='review')try{if(native){const c=await viaApp(u);if(!c)return false;await u.reauthenticateWithCredential(auth.currentUser,c)}else await u.reauthenticateWithPopup(auth.currentUser,new u.GoogleAuthProvider())}catch(e){const s=popup(e);if(s)throw s;return false}
       try{await erase()}catch(e){console.warn(e);throw say(tr('탈퇴를 마치지 못했어요. 인터넷 연결을 확인하고 다시 해주세요.'))}return true}),
     bests:()=>ids.flatMap(id=>modesOf(id).map(m=>[id,m,+store.get(bestKey(id,m))||0])).filter(x=>x[2]>0)}}
