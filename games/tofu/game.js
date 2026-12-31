@@ -351,7 +351,9 @@ function audio(){if(AC){AC.resume?.().catch(()=>{});return}try{AC=openSound();ma
 function tone(f,f2,d,v,type='sine',at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d)}
 function hiss(f,f2,d,v,type='bandpass'){if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;q.type=type;q.frequency.setValueAtTime(f,t);q.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(g).connect(master);s.start(t);s.stop(t+d)}
 const sfx={chop(){tone(170,45,.18,.9);hiss(2600,500,.09,.7)},cut(){hiss(900,200,.25,.9,'lowpass');tone(420,110,.25,.4,'triangle')},rage(){hiss(3000,5200,.5,.35);tone(90,190,.35,.35,'sawtooth')},jump(){tone(260,620,.16,.3)},land(){tone(130,70,.1,.35)},bean(){tone(660,660,.1,.3,'triangle');tone(990,990,.18,.3,'triangle',.08)},near(){tone(880,1320,.12,.22,'triangle')},whoosh(){hiss(400,2400,.45,.8)}};
-feel(sfx,{cut:'hurt',near:'light',bean:'item'},()=>mode!='menu'&&!out);
+// 아이템 소리. 다른 게임처럼 필살 아이템을 먹으면 울린다
+const cue={power(){[660,990,1320].forEach((n,i)=>tone(n,n,.16,.3,'triangle',i*.06))},warn(){sfx.rage()},hit(){sfx.rage()},prank(){tone(520,240,.22,.3,'square')}};
+for(const[l,m]of[[sfx,{cut:'hurt',near:'light',bean:'item'}],[cue,{power:'item'}]])feel(l,m,()=>mode!='menu'&&!out);
 const music=()=>bgm.drive(1+Math.min(.22,level*.045));
 
 // ---------- 게임 상태 ----------
@@ -375,7 +377,7 @@ const items=createItems({id:'tofu',mp:MP,hooks:{bean:{spawn:putBean},
   ice:{spawn:()=>putDrop('ice'),start(){milk.color.set('#a9e6ff');milk.emissive.set('#1f7fb8');milk.emissiveIntensity=.35;milk.roughness=.12;if(L)milk.clearcoat=1;spray(P.x,P.h,P.z,18,'#c9f1ff')},end(){milk.color.copy(MILK);milk.emissive.set('#000');milk.roughness=MR;if(L)milk.clearcoat=.3}},
   dark:{start(){ult=3},end(){ult=0}},
   chili:{spawn:()=>putDrop('chili'),start(){rage=1;sfx.rage()},aim(to,at){hunt={to,at,len:D.chili.last}}}},
-  ui:itemUI(root,store,'tofu',{say:s=>say(s),sound:k=>({power(){[660,990,1320].forEach((n,i)=>tone(n,n,.16,.3,'triangle',i*.06))},warn(){sfx.rage()},hit(){sfx.rage()},prank(){tone(520,240,.22,.3,'square')}})[k]?.()})});
+  ui:itemUI(root,store,'tofu',{say:s=>say(s),sound:k=>cue[k]?.()})});
 const home0=s=>[(s%4-1.5)*2.2,s<4?.8:-1.5];
 function reset(){items.reset(D);clearDrops();stun=ult=dizzy=0;hunt=null;Object.assign(P,{x:MP?home0(MP.slot)[0]:0,y:0,z:MP?home0(MP.slot)[1]:.8,vx:0,vy:0,vz:0,w:1.5,h:1.3,d:1.5,sq:0,sv:0,lx:0,lz:0,lvx:0,lvz:0,ground:true,buf:0});reshape();
  t=score=combo=nears=0;if(D.k=='one')D=climb('tofu',0);level=D.from;anger=rage=0;lives=5;P.inv=0;G.on=false;hideStew();slow=shake=0;bean.visible=halo.visible=false;Object.assign(K,{ph:'rest',tm:1.3,q:[],s:null,sweeps:0});hideMarks();
