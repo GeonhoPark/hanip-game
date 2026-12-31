@@ -23,6 +23,9 @@ export function createLobby(cv,{store,still,foot,moved}){
   const H=parts(false),{m,sp}=H,SK=createSkin(false),vm=SK.grain(new T.MeshStandardMaterial({vertexColors:true,roughness:.65})),G=some(['cherry','tree','maple','orange','tulip','rose','lavender','flower','bush','lamp','bulb','pine']),W=some(['pine'],true);
   const ST=createStreet(S,{H,m,GAP,still}),discs=[];const put=(g,x,z,s=1,r=0,mt=vm)=>{const o=new T.Mesh(g,mt);o.position.set(x,0,z);o.scale.setScalar(s);o.rotation.y=r;o.castShadow=o.receiveShadow=true;S.add(o);return o};
   const shine=g=>g.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;o.receiveShadow=true}});
+  // 큰 캐릭터에는 그림자를 그리지 않는다(발밑의 은은한 그늘만). 밤의 푸른빛에 회색으로 보이지 않게 제 색으로 조금 밝힌다
+  let dark=false;const WARM=new T.Color(.55,.42,.26),glowed=k=>{k.emissive.copy(k.userData.own);if(dark)k.emissive.add(WARM.clone().multiply(k.color))},each=(o,f)=>o.traverse(q=>{if(q.isMesh)f(q)}),
+    bright=o=>each(o,q=>{q.castShadow=q.receiveShadow=false;for(const k of[q.material].flat())if(k.isMeshStandardMaterial){k.userData.own??=k.emissive.clone();glowed(k)}});
   // ---- 거리
   const bulb=new T.MeshBasicMaterial({color:'#fff3c4'}),lamp=new T.PointLight('#ffb878',0,11,1.5);S.add(lamp);let built=0;
   function street(n){if(built==n)return;built=n;const mid=(n-1)*GAP/2,wide=n*GAP+60,flat=(w,h,x,z,y,mt)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),mt);o.position.set(x,y,z);o.receiveShadow=true;S.add(o)},no=L.noise(5,6),n2=L.noise(23,40);
@@ -40,7 +43,7 @@ export function createLobby(cv,{store,still,foot,moved}){
   const made=new Map();let ids=[],at=0,cx=0,to=0;
   // 캐릭터는 지금 입은 스킨으로 만든다
   const suitOf=id=>{if(id!='kart')return dressed(id);const k=myKart();return[dressed(k.who),k.ride,k.color,k.look].join()};
-  function person(id,g){const suit=suitOf(id),[c,look]=character(id=='kart'?id:suit,rich);look('idle',false);const x=new T.Box3().setFromObject(c),h=x.max.y-x.min.y,o=new T.Group();c.position.y-=x.min.y;o.add(c);const s=id=='kart'?1.08:2.15/Math.max(h,1.9);/* 카트는 모자가 커도 차 크기를 그대로 */o.scale.setScalar(s);o.position.set(0,.29,4);shine(o);g.add(o);return{o,look,s,suit,face:''}}
+  function person(id,g){const suit=suitOf(id),[c,look]=character(id=='kart'?id:suit,rich);look('idle',false);const x=new T.Box3().setFromObject(c),h=x.max.y-x.min.y,o=new T.Group();c.position.y-=x.min.y;o.add(c);const s=id=='kart'?1.08:2.15/Math.max(h,1.9);/* 카트는 모자가 커도 차 크기를 그대로 */o.scale.setScalar(s);o.position.set(0,.29,4);bright(o);g.add(o);return{o,look,s,suit,face:''}}
   function build(id){let q=made.get(id);if(q)return q;const g=new T.Group(),[b]=model(H.B[id]);b.position.z=-6.4;b.scale.setScalar(id=='fridge'?1.05:id=='chef'?1.06:id=='pang'?1.02:id=='tok'?1.04:id=='bento'||id=='sushi'||id=='fruit'||id=='bung'?.88:id=='kart'?1.02:1.2);shine(b);g.add(b);L.shade(0,.03,-6.4,3.9,.35,g);
     L.shade(0,.3,4,1.35,.5,g);S.add(g);made.set(id,q={g,...person(id,g),h:-1,joy:0,wait:2});return q}
   let later=0;function fill(){clearTimeout(later);const i=ids.map((_,i)=>i).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at)).find(i=>!made.has(ids[i]));if(i==null)return;
@@ -74,5 +77,5 @@ export function createLobby(cv,{store,still,foot,moved}){
     // 스킨이나 카트가 바뀐 캐릭터만 새로 만든다
     dress(){for(const[id,q]of made)if(q.suit!=suitOf(id)){q.o.removeFromParent();q.o.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});Object.assign(q,person(id,q.g))}wake()},
     go(i){at=i;to=i*GAP;fill();const q=made.get(ids[i]);if(q)q.wait=2.5;wake()},
-    sky(name){const[f,c,a,b,e]=SKY[name]||SKY.day,n=name=='night';S.fog.color.set(f);sun.color.set(c);sun.intensity=a;hemi.intensity=b;S.environmentIntensity=e;lamp.intensity=n?18:0;bulb.color.set(n||name=='eve'?'#ffe9a0':'#fff3c4');H.glow(n||name=='eve');ST.sky(name);wake()}};
+    sky(name){const[f,c,a,b,e]=SKY[name]||SKY.day,n=name=='night';S.fog.color.set(f);sun.color.set(c);sun.intensity=a;hemi.intensity=b;S.environmentIntensity=e;lamp.intensity=n?18:0;bulb.color.set(n||name=='eve'?'#ffe9a0':'#fff3c4');H.glow(n||name=='eve');ST.sky(name);dark=n;for(const q of made.values())bright(q.o);wake()}};
 }

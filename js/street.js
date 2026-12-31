@@ -8,7 +8,8 @@ const HUE={tofu:['#e8503a','#ffe3c4'],egg:['#ffb21f','#fff3c0'],kimbap:['#3f9b5a
 export const hue=id=>HUE[id]||HUE.tofu;
 export function createStreet(S,{H,m,GAP,still}){
   const {cy,sp,box,wood,woodD}=H,G={S,get calm(){return still()}},rnd=i=>Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1,mesh=(g,mt,x,y,z,p,cast=true)=>{const o=new T.Mesh(g,typeof mt=='string'?m(mt):mt);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=cast;p.add(o);return o};
-  const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,1,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.3,'#ffffff80');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+  // 투명한 곳도 색은 흰색 그대로 둔다. 캔버스에 그리면 아이폰에서 옅은 곳이 알록달록한 점으로 보인다
+  const halo=(()=>{const n=64,a=new Uint8Array(n*n*4).fill(255);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const d=Math.max(0,1-Math.hypot(i-31.5,j-31.5)/32);a[(j*n+i)*4+3]=255*(d<.7?d/.7*.5:.5+(d-.7)/.3*.5)}const t=new T.DataTexture(a,n,n);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t})();
   const glow=(c,s,o)=>{const k=new T.Sprite(new T.SpriteMaterial({map:halo,color:c,transparent:true,opacity:o,depthWrite:false,fog:false}));k.scale.setScalar(s);return k};
   // ---- 산책하는 친구들. 길을 따라 오가고, 누르면 폴짝 뛰며 하트를 띄운다
   const walk=createCrowd(G,WALK.map((id,i)=>[id,i*4-6,0,[1.75,2.35,1.3,2][i],0,.52])),W=walk.all.map((f,i)=>({f,dir:i%2?-1:1,v:.62+i*.13,rest:0,x:i*4.6-7}));
