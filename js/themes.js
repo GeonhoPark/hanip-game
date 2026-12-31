@@ -4,7 +4,7 @@
 import {tr} from './lang.js';
 export const THEMES=[
   {id:'glass',name:tr('어두운 유리')},
-  {id:'cream',name:tr('밝은 크림')},
+  {id:'cream',name:tr('꿀 카라멜')},
 ];
 export const themeOf=v=>(THEMES.find(t=>t.id==v)||THEMES[0]).id;
 export const applyTheme=v=>{document.documentElement.dataset.theme=themeOf(v)};

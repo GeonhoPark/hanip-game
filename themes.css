@@ -12,12 +12,12 @@
  --on:#9a740085;--onpan:linear-gradient(#9a740085,#9a740085),#2c2018d9;--onrim:inset 0 0 0 2.5px #ffd84a;--ontx:#fff;--main:linear-gradient(#ffdc62,#ffb01f);--mainrim:inset 0 2px 0 #fff9,0 4px 12px #0004;--maintx:#4a2410;
  --in:#00000059;--inrim:inset 0 0 0 1.5px #ffffff59;--hr:#ffffff2e;--full:#8fcb3a4d;--good:#c9f59b;--bad:#ffb8a3;--candy:#ffd9ef;--ring:#ffd84a;--bubtx:#4a2410;--cap:#fff;--caprim:0 1px 3px #000c,0 0 8px #0009}
 [data-theme=cream]{
- --bar:#fffdf6;--barim:inset 0 -3px 0 #f1dcb0,0 4px 10px #5b2a1033;--bartx:#54301d;
- --dock:#fffdf6f2;--dockrim:inset 0 -4px 0 #f1dcb0,0 8px 20px #5b2a1040;--docktx:#75543c;--dockon:#b8360f;--bub:linear-gradient(#ffe477,#ffb52b);--bubrim:0 0 0 5px #fffdf6,0 6px 10px #5b2a1038,inset 0 2px 0 #fff9;
- --veil:#3a1c0c8c;--page:linear-gradient(#aee0f7,#e3f5ee 46%,#cfeaa6) fixed #cfeaa6;--blur:none;--head:#b3e2f7;
- --pan:#fffdf6;--panrim:inset 0 -5px 0 #f3e0b8,0 10px 24px #5b2a1038;--tx:#4a2410;--ti:#b8360f;--sub:#6f4e37;
- --tile:#fff3d6;--tilerim:inset 0 -3px 0 #f0d9a6;--well:#f6e6c4;--wellrim:inset 0 2px 4px #5b2a1022;
+ --bar:#ffe8bb;--barim:inset 0 -3px 0 #e8c078,0 4px 10px #5b2a1033;--bartx:#4a2410;
+ --dock:#ffe5b3f2;--dockrim:inset 0 -4px 0 #e8c078,0 8px 20px #5b2a1040;--docktx:#66401f;--dockon:#a12e0a;--bub:linear-gradient(#ffe477,#ffb52b);--bubrim:0 0 0 5px #ffe8bb,0 6px 10px #5b2a1038,inset 0 2px 0 #fff9;
+ --veil:#3a1c0c8c;--page:linear-gradient(#ffd99a,#ffe9c2 50%,#f3cf8e) fixed #f3cf8e;--blur:none;--head:#ffd99a;
+ --pan:#f8dba6;--panrim:inset 0 0 0 1.5px #ffffff80,inset 0 -5px 0 #d9a352,0 10px 24px #5b2a1038;--tx:#4a2410;--ti:#a12e0a;--sub:#66401f;
+ --tile:#fff1d3;--tilerim:inset 0 -3px 0 #e8c078;--well:#e9c78a;--wellrim:inset 0 2px 4px #5b2a1022;
  --on:linear-gradient(#ffe06a,#ffc02e);--onpan:linear-gradient(#ffe06a,#ffc02e);--onrim:inset 0 2px 0 #fff9,inset 0 -3px 0 #dd9410;--ontx:#4a2410;--main:linear-gradient(#cf3b18,#bd3410);--mainrim:inset 0 2px 0 #fff6,inset 0 -5px 0 #a92a0c;--maintx:#fff;
- --in:#fff;--inrim:inset 0 0 0 2px #dcb978;--hr:#edd9b0;--full:#d9efb8;--good:#23702b;--bad:#b3240f;--candy:#a02c6e;--ring:#e9951b;--bubtx:#4a2410;--cap:#4a2410;--caprim:0 0 3px #fffdf6,0 0 8px #fffdf6}
+ --in:#fff9ea;--inrim:inset 0 0 0 2px #d9a352;--hr:#e0b973;--full:#d9efb8;--good:#1c5a22;--bad:#a01d0a;--candy:#a02c6e;--ring:#e9951b;--bubtx:#4a2410;--cap:#4a2410;--caprim:0 0 3px #fffdf6,0 0 8px #fffdf6}
 /* 투명한 화면이 불편해서 휴대폰에서 꺼 둔 사람 */
-@media(prefers-reduced-transparency:reduce){:root,[data-theme=glass]{--bar:#46382e;--dock:#46382e;--pan:#46382e;--page:#5a4a3e;--blur:none}[data-theme=cream]{--bar:#fffdf6;--dock:#fffdf6;--pan:#fffdf6;--page:linear-gradient(#aee0f7,#e3f5ee 46%,#cfeaa6) fixed #cfeaa6}}
+@media(prefers-reduced-transparency:reduce){:root,[data-theme=glass]{--bar:#46382e;--dock:#46382e;--pan:#46382e;--page:#5a4a3e;--blur:none}[data-theme=cream]{--dock:#ffe5b3}}
