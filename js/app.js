@@ -1,5 +1,6 @@
 import {tr} from './lang.js';
 import './press.js';
+import './paper.js';
 import {board,bestKey,modesOf,fold} from './rules.js';
 import {games,all,boards} from './games.js';
 import {createRank,nickOf,guestName} from './rank.js';

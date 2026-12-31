@@ -23,16 +23,16 @@ export function createLogin({account,nick,rename,settings,swapped}){
     for(const k of ja?['line','google','kakao']:['kakao','google','line'])put[k]();
     const p=h('p','lnote',tr('만 14세부터 로그인할 수 있어요. 로그인하면 ')),a=h('a','',tr('개인정보 안내'));a.href=PRIVACY;a.target='_blank';a.rel='noopener';p.append(a,tr('에 동의하는 것으로 볼게요.'));box.append(err,p);return box}
   let shut=null;
-  function sheet(label,fill){shut?.();const from=document.activeElement,off=new AbortController(),el=h('div'),c=h('div','card');el.id='login';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',label);
+  function sheet(label,fill,back){shut?.();const from=document.activeElement,off=new AbortController(),el=h('div'),c=h('div','card');el.id='login';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',label);
     const close=shut=()=>{off.abort();el.remove();shut=null;if(from?.isConnected)from.focus({preventScroll:true})};
-    fill(c,close);const x=btn('rclose',tr('닫기'),close);c.append(x);el.append(c);/* false를 돌려주면 안의 링크와 로그인 단추가 막힌다 */el.onclick=e=>{if(e.target==el)close()};
-    el.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')return close();if(e.key=='Tab'){const f=[...el.querySelectorAll('button:not(:disabled),a,input')],a=document.activeElement;if(e.shiftKey?a==f[0]:a==f.at(-1)){e.preventDefault();f.at(e.shiftKey?-1:0).focus()}}};
+    fill(c,close);const no=()=>{close();back?.()},x=btn('rclose',back?tr('취소'):tr('닫기'),no);c.append(x);el.append(c);/* false를 돌려주면 안의 링크와 로그인 단추가 막힌다 */el.onclick=e=>{if(e.target==el)no()};
+    el.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')return no();if(e.key=='Tab'){const f=[...el.querySelectorAll('button:not(:disabled),a,input')],a=document.activeElement;if(e.shiftKey?a==f[0]:a==f.at(-1)){e.preventDefault();f.at(e.shiftKey?-1:0).focus()}}};
     addEventListener('hashchange',close,{signal:off.signal});document.body.append(el);x.focus({preventScroll:true})}
   const open=why=>sheet(tr('로그인'),(c,close)=>c.append(h('h2','',tr('로그인')),h('p','',why||tr('닉네임, 최고 기록, 한입타운을 안전하게 보관해요.')),buttons(close)));
   const row=(...b)=>{const d=h('div','sub');d.append(...b);return d};
   function profile(){sheet(tr('내 정보'),(c,close)=>{const me=account.user,err=h('p','lerr');err.setAttribute('role','alert');c.append(h('h2','',tr`${nick()} 님`));
       if(!me){c.append(h('p','',tr('로그인하면 내 닉네임을 정하고 순위에 올라요. 친구 한입타운에도 놀러 갈 수 있고, 휴대폰을 바꿔도 기록과 한입타운이 남아요.')),buttons(close),row(btn('',tr('설정'),()=>settings())));const r=h('p','lnote');r.append(btn('',tr('심사용 로그인 (App review)'),review));c.append(r);return}
-      const out=btn('',tr('로그아웃'),async()=>{out.disabled=true;err.textContent='';try{await account.out();close()}catch(e){out.disabled=false;err.textContent=e.say||tr('로그아웃하지 못했어요. 다시 해주세요.')}});
+      const out=btn('',tr('로그아웃'),()=>leave());
       const a=h('a','',tr('개인정보 안내'));a.href=PRIVACY;a.target='_blank';a.rel='noopener';const more=h('p','lnote');more.append(a,...account.spare?[btn('',tr('밀려난 한입타운 보기'),swap)]:[],btn('',tr('탈퇴하기'),()=>bye(me)));
       c.append(h('p','',tr`${WITH[me.by]} 로그인했어요. 기록과 한입타운이 저절로 저장돼요.`),row(btn('',tr('닉네임 바꾸기'),()=>{close();rename()}),btn('',tr('설정'),()=>settings()),out),err,...(me.by=='kakao'?[h('p','lnote',tr('카카오 설정에서 한입게임 연결을 끊어도 탈퇴돼요. 기록, 한입타운, 친구가 모두 지워지고 복구할 수 없어요.'))]:[]),more)})}
   // 스토어를 심사하는 사람의 로그인. 영어로도 알아볼 수 있게 적는다
@@ -40,8 +40,11 @@ export function createLogin({account,nick,rename,settings,swapped}){
       const id=put(tr('아이디 (ID)'),'text','username'),pw=put(tr('비밀번호 (Password)'),'password','current-password');f.append(err,go);
       f.onsubmit=async e=>{e.preventDefault();go.disabled=true;err.textContent='';try{if(await account.withReview(id.value.trim(),pw.value))close()}catch(e){pw.value='';err.textContent=e.say||tr('로그인하지 못했어요. 잠시 뒤 다시 해주세요.')}finally{go.disabled=false}};
       c.append(h('h2','',tr('심사용 로그인')),h('p','',tr('앱 스토어에서 심사하는 분이 쓰는 곳이에요. 다른 분은 카카오, 구글, 라인으로 로그인해 주세요.')),f)})}
+  // 로그아웃은 한 번 더 묻는다. 취소하면 내 정보로 돌아간다
+  function leave(){sheet(tr('로그아웃'),(c,close)=>{const err=h('p','lerr'),go=btn('go',tr('로그아웃'),async()=>{go.disabled=true;err.textContent='';try{await account.out();close()}catch(e){go.disabled=false;err.textContent=e.say||tr('로그아웃하지 못했어요. 다시 해주세요.')}});err.setAttribute('role','alert');
+      c.append(h('h2','',tr('로그아웃 하시겠습니까?')),h('p','',tr('기록과 한입타운은 저장돼 있어요. 다시 로그인하면 이어서 할 수 있어요.')),err,go)},profile)}
   function bye(me){sheet(tr('탈퇴하기'),(c,close)=>{const err=h('p','lerr');err.setAttribute('role','alert');const go=btn('go',tr('모두 지우고 탈퇴'),async()=>{go.disabled=true;err.textContent='';try{if(await account.leave())close();else if(me.by=='google')go.disabled=false}catch(e){go.disabled=false;err.textContent=e.say||tr('탈퇴하지 못했어요. 다시 해주세요.')}});
-      c.append(h('h2','',tr('정말 탈퇴할까요?')),h('p','',me.by=='review'?tr('순위, 최고 기록, 한입타운, 친구가 모두 지워지고 복구할 수 없어요. 심사용 아이디는 다음 심사에 쓰려고 로그인만 남겨 둬요.'):tr`순위, 최고 기록, 한입타운, 친구가 모두 지워지고 복구할 수 없어요. 본인인지 확인하려고 ${NAME[me.by]} 로그인을 한 번 더 해요.`),err,go);if(me.by=='google'){go.disabled=true;account.prepare().then(()=>{go.disabled=false})}})}
+      c.append(h('h2','',tr('정말 탈퇴할까요?')),h('p','',me.by=='review'?tr('순위, 최고 기록, 한입타운, 친구가 모두 지워지고 복구할 수 없어요. 심사용 아이디는 다음 심사에 쓰려고 로그인만 남겨 둬요.'):tr`순위, 최고 기록, 한입타운, 친구가 모두 지워지고 복구할 수 없어요. 본인인지 확인하려고 ${NAME[me.by]} 로그인을 한 번 더 해요.`),err,go);if(me.by=='google'){go.disabled=true;account.prepare().then(()=>{go.disabled=false})}},profile)}
   const note=t=>sheet(tr('알림'),c=>c.append(h('h2','',tr('알려드려요')),h('p','',t)));
   // 한 번 더 묻는 창
   const ask=(title,text,label,f)=>sheet(title,(c,close)=>{const err=h('p','lerr'),go=btn('go',label,async()=>{go.disabled=true;err.textContent='';try{await f();close()}catch(e){console.warn(e);go.disabled=false;err.textContent=e.say||tr('연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.')}});err.setAttribute('role','alert');c.append(h('h2','',title),h('p','',text),err,go)});
