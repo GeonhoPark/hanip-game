@@ -7,7 +7,7 @@ const modeOf=(store,id)=>{const m=store.get(id=='tofu'?'tofu-mode':'mode-'+id);r
 export function createRanking({store,rank,games,who:profile=null}){
   return function open(id,mode=modeOf(store,id)){
     document.getElementById('ranking')?.remove();const from=document.activeElement,off=new AbortController();
-    const el=h('div'),c=h('div','card'),h2=h('h2'),gs=h('div','rkgames'),ms=h('div','rkmodes'),ws=h('div','rkmodes'),ps=h('div','rkmodes rkland'),own=g=>boardsOf(g).includes(id),/* 방식과 맵이 있는 게임: 지금 보는 순위표의 [방식, 맵] */at=g=>{for(const w of g.ways)for(const m of g.maps)if(w[0]+m[0]==id)return[w,m]},me=h('p','rk'),box=h('div','rklist'),ol=h('ol'),face=h('img','rkface'),foot=h('p','rkfoot'),x=h('button','go',tr('닫기'));
+    const el=h('div'),c=h('div','card'),h2=h('h2'),gs=h('div','rkgames'),ms=h('div','rkmodes'),ws=h('div','rkmodes'),ps=h('div','rkmodes rkland'),own=g=>boardsOf(g).includes(id),/* 방식과 맵이 있는 게임: 지금 보는 순위표의 [방식, 맵] */at=g=>{for(const w of g.ways)for(const m of g.maps)if(w[0]+m[0]==id)return[w,m]},me=h('p','rk'),box=h('div','rklist'),ol=h('ol'),face=h('img','rkface'),foot=h('p','rkfoot'),x=h('button','rclose x');
     el.id='ranking';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',tr('전체 순위'));gs.setAttribute('role','group');gs.setAttribute('aria-label',tr('게임'));ms.setAttribute('role','group');ms.setAttribute('aria-label',tr('난이도'));box.tabIndex=0;box.setAttribute('role','region');box.setAttribute('aria-label',tr('순위 목록'));foot.setAttribute('role','status');x.type='button';
     let run=0,view=null,busy=false,place=0,prev=null,count=0;
     const close=()=>{run++;off.abort();el.remove();if(from?.isConnected)from.focus({preventScroll:true})};
@@ -27,7 +27,7 @@ export function createRanking({store,rank,games,who:profile=null}){
       try{const v=await rank.browse(id,mode);if(my!=run)return;view=v;
         me.textContent=v.mine?tr`내 순위 ${v.mine.rank.toLocaleString()}위`:v.guest?tr('로그인하면 내 순위도 나와요'):tr('내 기록은 아직 없어요');me.append(h('small','',tr`${v.total.toLocaleString()}명${v.mine?tr(' 중'):tr(' 참여')}${v.live?'':tr(', 이 휴대폰 기준')}`));await more()}
       catch(e){console.warn(e);if(my==run){me.textContent=tr('순위를 불러오지 못했어요');retry('')}}}
-    face.alt='';box.append(ol,face,foot);ws.setAttribute('role','group');ws.setAttribute('aria-label',tr('경주 방식'));ps.setAttribute('role','group');ps.setAttribute('aria-label',tr('맵'));ps.style.marginTop=ms.style.marginTop='6px';const tabs=h('div','rktabs');tabs.append(ws,ps,ms);c.append(h2,gs,tabs,me,box,x);el.append(c);x.onclick=close;el.onclick=e=>e.target==el&&close();box.addEventListener('scroll',near,{passive:true});
+    face.alt='';box.append(ol,face,foot);ws.setAttribute('role','group');ws.setAttribute('aria-label',tr('경주 방식'));ps.setAttribute('role','group');ps.setAttribute('aria-label',tr('맵'));ps.style.marginTop=ms.style.marginTop='6px';const tabs=h('div','rktabs');tabs.append(ws,ps,ms);x.append(h('span','sr',tr('닫기')));c.append(x,h2,gs,tabs,me,box);el.append(c);x.onclick=close;el.onclick=e=>e.target==el&&close();box.addEventListener('scroll',near,{passive:true});
     // 뒤에 있는 게임이 키를 받지 않게 막는다
     el.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')return close();if(e.key=='Tab'){const f=[...el.querySelectorAll('button,[tabindex="0"]')],a=document.activeElement;if(e.shiftKey?a==f[0]:a==f.at(-1)){e.preventDefault();f.at(e.shiftKey?-1:0).focus()}}};
     addEventListener('hashchange',close,{signal:off.signal});document.body.append(el);x.focus({preventScroll:true});load();return close}}

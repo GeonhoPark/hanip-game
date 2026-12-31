@@ -2,8 +2,8 @@
 import {tr} from './lang.js';
 const DOC=/(?:^|\/)(privacy|terms)(_ja)?\.html(#[\w-]+)?$/;
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-async function open(url){const from=document.activeElement,el=h('div'),box=h('div','card'),top=h('header'),title=h('h2'),x=h('button','pclose',tr('닫기')),page=h('div','ptext');
-  el.id='paper';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');x.type='button';page.tabIndex=0;top.append(title,x);box.append(top,page);el.append(box);
+export async function openPaper(url){const from=document.activeElement,el=h('div'),box=h('div','card'),top=h('header'),title=h('h2'),x=h('button','rclose x pclose'),page=h('div','ptext');
+  el.id='paper';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');x.type='button';x.append(h('span','sr',tr('닫기')));page.tabIndex=0;top.append(title,x);box.append(top,page);el.append(box);
   const close=()=>{removeEventListener('hashchange',close);el.remove();if(from?.isConnected)from.focus({preventScroll:true})};x.onclick=close;el.onclick=e=>{if(e.target==el)close()};
   el.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')return close();if(e.key=='Tab'){const f=[x,page,...page.querySelectorAll('a')],a=document.activeElement;if(e.shiftKey?a==f[0]:a==f.at(-1)){e.preventDefault();f.at(e.shiftKey?-1:0).focus()}}};
   addEventListener('hashchange',close);
@@ -13,4 +13,4 @@ async function open(url){const from=document.activeElement,el=h('div'),box=h('di
     catch(e){console.warn('paper',e.message);page.replaceChildren(h('p','',tr('불러오지 못했어요. 인터넷을 확인하고 다시 해주세요.')))}};
   el.load=load;document.body.append(el);x.focus({preventScroll:true});load(url)}
 // 어느 화면에 있는 링크든 여기서 받는다
-document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]'),u=a?.getAttribute('href');if(!u||!DOC.test(u)||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const on=document.getElementById('paper');if(on)on.load(u);else open(u)});
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]'),u=a?.getAttribute('href');if(!u||!DOC.test(u)||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const on=document.getElementById('paper');if(on)on.load(u);else openPaper(u)});

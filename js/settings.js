@@ -2,13 +2,14 @@
 import {PRIVACY,TERMS} from './login.js';
 import {tr,korean} from './lang.js';
 import {applyCalm,calm} from './prefs.js';
+import {THEMES,applyTheme} from './themes.js';
 import {canBuzz,buzz} from './buzz.js';
 import {app} from './update.js';
 import {CROP,STAMP,CALL,PAL,HELP,BLOCKED} from './notify.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const SEEN=['set-seen',tr('접속 상태'),[['',tr('친구에게 보이기')],['1',tr('숨기기')]],{'':tr('친구에게 초록 동그라미와 마지막 접속 시간이 보여요. 친구가 아니면 볼 수 없어요.'),1:tr('친구에게 보이지 않아요. 나도 친구의 접속 상태를 볼 수 없어요.')}];
 const LANG=['set-lang',tr('언어')+' / Language',[['',tr('자동')],['ko',korean('한국어')],['ja','日本語']],{'':tr('휴대폰의 언어를 따라가요.')}];
-const ROWS=()=>[LANG,['look',tr('화질'),[['',tr('자동')],['rich',tr('선명하게')],['basic',tr('배터리 아끼기')]],{'':tr('휴대폰에 맞춰 저절로 조절해요.'),rich:tr('늘 가장 선명해요. 배터리를 더 쓰고, 느려질 수 있어요.'),basic:tr('화질을 낮추고 가볍게 그려요.')}],
+const ROWS=()=>[['set-theme',tr('테마'),THEMES.map((t,i)=>[i?t.id:'',t.name]),{'':tr('메뉴와 창의 색이 바뀌어요.')}],LANG,['look',tr('화질'),[['',tr('자동')],['rich',tr('선명하게')],['basic',tr('배터리 아끼기')]],{'':tr('휴대폰에 맞춰 저절로 조절해요.'),rich:tr('늘 가장 선명해요. 배터리를 더 쓰고, 느려질 수 있어요.'),basic:tr('화질을 낮추고 가볍게 그려요.')}],
   ['tofu-mute',tr('소리'),[['',tr('켜기')],['1',tr('끄기')]],{'':'',1:tr('효과음과 배경 음악이 모두 꺼져요.')}],
   ['set-music',tr('배경 음악'),[['',tr('켜기')],['1',tr('끄기')]]],
   ...canBuzz()?[['set-buzz',tr('진동'),[['',tr('켜기')],['1',tr('끄기')]],{'':tr('다치거나 잘했을 때 짧게 울려요.')}]]:[],
@@ -24,7 +25,7 @@ export function openSettings({sheet,store,changed,help,seen,tour,bell,far}){
     for(const[key,name,opts,notes]of[...seen?[SEEN]:[],...ROWS(),...bell?BELL():[],...bell&&far?FAR():[]]){const box=h('div','setrow'),seg=h('div','seg'),note=h('small'),now=()=>{const v=store.get(key)||'';return opts.some(o=>o[0]==v)?v:''};
       box.setAttribute('role','group');box.setAttribute('aria-label',name);note.setAttribute('role','status');
       const draw=()=>{for(const b of seg.children)b.setAttribute('aria-pressed',b.dataset.v==now());note.textContent=notes?.[now()]||''};
-      for(const[v,t]of opts){const b=h('button','',t);b.type='button';b.dataset.v=v;b.onclick=async()=>{if(v==now())return;if(bell&&v&&NOTE(key)){if(await bell.enable(key)){draw();changed?.(key)}else note.textContent=BLOCKED();return}store.set(key,v);if(key=='set-lang'){/* 글은 처음 열 때 정해지므로 화면을 새로 연다 */location.reload();return}applyCalm();if(key=='set-buzz')buzz('item');draw();changed?.(key)};seg.append(b)}
+      for(const[v,t]of opts){const b=h('button','',t);b.type='button';b.dataset.v=v;/* 테마는 제 색으로 칠한 작은 견본을 함께 보여준다 */if(key=='set-theme'){const s=h('i','swatch');s.dataset.theme=v||THEMES[0].id;s.append(h('i'),h('i'));b.prepend(s)}b.onclick=async()=>{if(v==now())return;if(bell&&v&&NOTE(key)){if(await bell.enable(key)){draw();changed?.(key)}else note.textContent=BLOCKED();return}store.set(key,v);if(key=='set-lang'){/* 글은 처음 열 때 정해지므로 화면을 새로 연다 */location.reload();return}applyCalm();if(key=='set-theme')applyTheme(v);if(key=='set-buzz')buzz('item');draw();changed?.(key)};seg.append(b)}
       box.append(h('b','',name),seg,note);c.append(box);draw();if(bell&&NOTE(key)&&now())bell.allowed().then(ok=>{if(!ok)note.textContent=BLOCKED()})}
     if(tour){const box=h('div','setrow'),b=h('button','setadd',tr('처음 안내 다시 보기'));b.type='button';b.id='retour';b.onclick=()=>{close();tour()};box.append(h('b','',tr('게임 방법')),b,h('small','',tr('두부가 메뉴를 하나씩 알려줘요.')));c.append(box)}
     if(!app.on){const box=h('div','setrow'),note=h('small'),ios=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,inside=/KAKAOTALK|NAVER|Instagram/i.test(navigator.userAgent);box.append(h('b','',tr('앱처럼 쓰기')));

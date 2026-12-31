@@ -8,8 +8,8 @@ export function createWho({account,faces,friends,login,changed}){let leave=null;
   // face는 고른 대표 캐릭터가 없을 때 보일 모습, back은 닫은 뒤 손이 돌아갈 곳
   return function open({id,nick,spot='',face='',back}){leave?.();const from=document.activeElement,off=new AbortController(),w=h('div','rkwho'),k=h('div','rkcard'),stage=h('div','rkstage'),pic=h('img'),cv=h('canvas'),name=h('p','rkskin',tr('불러오는 중')),acts=h('div','rkacts'),net=friends(),pal=net&&id!=account.user?.uid;
     w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',tr`${nick} 님의 프로필`);name.setAttribute('role','status');pic.alt='';pic.hidden=true;stage.append(pic);k.append(stage,h('h3','',nick),name);if(spot)k.append(h('p','rkspot',spot));
-    const close=leave=()=>{leave=null;off.abort();w.remove();(from?.isConnected&&from!=document.body?from:back?.())?.focus({preventScroll:true})},q=btn(pal?'go sec':'go',pal?tr('닫기'):tr('좋아요'),close);
-    if(pal)add();acts.append(q);k.append(acts);w.append(k);w.onclick=e=>e.target==w&&close();
+    const close=leave=()=>{leave=null;off.abort();w.remove();(from?.isConnected&&from!=document.body?from:back?.())?.focus({preventScroll:true})},q=btn(pal?'rclose x':'go',pal?null:tr('좋아요'),close);
+    /* 친구로 더할 수 있는 사람이면 닫기는 오른쪽 위의 ✕ */if(pal){q.append(h('span','sr',tr('닫기')));k.prepend(q);add()}else acts.append(q);k.append(acts);w.append(k);w.onclick=e=>e.target==w&&close();
     // 뒤에 있는 순위 창이나 게임이 키를 받지 않게 막는다
     w.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')return close();if(e.key=='Tab'){const f=[...w.querySelectorAll('button:not(:disabled)')],a=document.activeElement;if(e.shiftKey?a==f[0]:a==f.at(-1)){e.preventDefault();f.at(e.shiftKey?-1:0).focus()}}};
     addEventListener('hashchange',close,{signal:off.signal});document.body.append(w);q.focus({preventScroll:true});look();return close;

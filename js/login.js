@@ -1,6 +1,7 @@
 // 로그인 창, 내 정보 창. 하는 일은 account.js에 있고 여기는 화면만 있다.
 import {tr,ja} from './lang.js';
 import {native} from './native.js';
+import {openPaper} from './paper.js';
 export const PRIVACY=ja?'privacy_ja.html':'privacy.html',TERMS=ja?'terms_ja.html':'terms.html';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b};
 const TALK='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3.500C6.800 3.500 2.600 6.800 2.600 10.900c0 2.600 1.700 4.900 4.300 6.200l-1 3.700c-.1.300.3.600.6.400l4.300-2.900 1.200.1c5.200 0 9.400-3.300 9.400-7.500S17.200 3.500 12 3.500z"/></svg>';
@@ -8,7 +9,7 @@ const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24
 // 구글은 앱 안의 브라우저(카카오톡, 네이버, 인스타그램 등)에서 로그인을 막는다
 export const inApp=(ua=navigator.userAgent)=>/KAKAOTALK/i.test(ua)?'kakaotalk':/NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|; ?wv\)/i.test(ua)?'app':'';
 
-export function createLogin({account,nick,rename,settings,swapped}){
+export function createLogin({account,nick,face=()=>'art/f_tofu.webp',rename,settings,swapped}){
   const NAME={kakao:tr('카카오'),google:tr('구글'),line:tr('라인'),review:tr('심사용 아이디')},WITH={kakao:tr('카카오로'),google:tr('구글로'),line:tr('라인으로'),review:tr('심사용 아이디로')};
   // 로그인 단추 묶음. 창에도, 한입타운 화면에도 쓴다
   function buttons(done){const box=h('div','lbtns'),err=h('p','lerr'),app=native?'':inApp(),last=account.lastBy;err.setAttribute('role','alert');
@@ -25,16 +26,20 @@ export function createLogin({account,nick,rename,settings,swapped}){
   let shut=null;
   function sheet(label,fill,back){shut?.();const from=document.activeElement,off=new AbortController(),el=h('div'),c=h('div','card');el.id='login';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',label);
     const close=shut=()=>{off.abort();el.remove();shut=null;if(from?.isConnected)from.focus({preventScroll:true})};
-    fill(c,close);const no=()=>{close();back?.()},x=btn('rclose',back?tr('취소'):tr('닫기'),no);c.append(x);el.append(c);/* false를 돌려주면 안의 링크와 로그인 단추가 막힌다 */el.onclick=e=>{if(e.target==el)no()};
+    fill(c,close);const no=()=>{close();back?.()},go=c.querySelector(':scope>.go:not(.sec)'),x=btn('rclose',null,no);
+    // 할지 말지 묻는 창은 아래에 취소와 하기를 나란히, 나머지는 오른쪽 위에 ✕. 글이 길어 넘겨도 ✕는 보인다
+    if(go){const r=h('div','lrow');x.textContent=tr('취소');go.replaceWith(r);r.append(x,go)}else{x.classList.add('x');x.append(h('span','sr',tr('닫기')));c.prepend(x)}el.append(c);/* false를 돌려주면 안의 링크와 로그인 단추가 막힌다 */el.onclick=e=>{if(e.target==el)no()};
     el.onkeydown=e=>{e.stopPropagation();if(e.key=='Escape')return no();if(e.key=='Tab'){const f=[...el.querySelectorAll('button:not(:disabled),a,input')],a=document.activeElement;if(e.shiftKey?a==f[0]:a==f.at(-1)){e.preventDefault();f.at(e.shiftKey?-1:0).focus()}}};
     addEventListener('hashchange',close,{signal:off.signal});document.body.append(el);x.focus({preventScroll:true})}
   const open=why=>sheet(tr('로그인'),(c,close)=>c.append(h('h2','',tr('로그인')),h('p','',why||tr('닉네임, 최고 기록, 한입타운을 안전하게 보관해요.')),buttons(close)));
   const row=(...b)=>{const d=h('div','sub');d.append(...b);return d};
   function profile(){sheet(tr('내 정보'),(c,close)=>{const me=account.user,err=h('p','lerr');err.setAttribute('role','alert');c.append(h('h2','',tr`${nick()} 님`));
       if(!me){c.append(h('p','',tr('로그인하면 내 닉네임을 정하고 순위에 올라요. 친구 한입타운에도 놀러 갈 수 있고, 휴대폰을 바꿔도 기록과 한입타운이 남아요.')),buttons(close),row(btn('',tr('설정'),()=>settings())));const r=h('p','lnote');r.append(btn('',tr('심사용 로그인 (App review)'),review));c.append(r);return}
-      const out=btn('',tr('로그아웃'),()=>leave());
-      const a=h('a','',tr('개인정보 안내'));a.href=PRIVACY;a.target='_blank';a.rel='noopener';const more=h('p','lnote');more.append(a,...account.spare?[btn('',tr('밀려난 한입타운 보기'),swap)]:[],btn('',tr('탈퇴하기'),()=>bye(me)));
-      c.append(h('p','',tr`${WITH[me.by]} 로그인했어요. 기록과 한입타운이 저절로 저장돼요.`),row(btn('',tr('닉네임 바꾸기'),()=>{close();rename()}),btn('',tr('설정'),()=>settings()),out),err,...(me.by=='kakao'?[h('p','lnote',tr('카카오 설정에서 한입게임 연결을 끊어도 탈퇴돼요. 기록, 한입타운, 친구가 모두 지워지고 복구할 수 없어요.'))]:[]),more)})}
+      // 한 줄에 하나씩: 그림, 이름, 설명. 이름이 길어도(일본어) 줄이 꺾이지 않는다
+      const line=(pic,name,text,f)=>{const b=btn('',null,f),i=h('img'),t=h('span');i.src=`art/${pic}.webp`;i.alt='';t.append(h('b','',name),h('small','',text));b.append(i,t);return b},menu=h('div','pmenu'),head=h('div','phead'),who=h('i'),pic=h('img'),names=h('div'),title=c.querySelector('h2'),more=h('p','lnote');
+      title.textContent=nick();pic.src=face();pic.alt='';who.append(pic);names.append(title,h('small','',tr`${WITH[me.by]} 로그인했어요`));head.append(who,names);
+      menu.append(line('i_star',tr('닉네임 바꾸기'),tr('순위와 친구에게 보이는 이름이에요'),()=>{close();rename()}),line('i_gear',tr('설정'),tr('테마, 화질, 소리, 고객센터'),()=>settings()),...account.spare?[line('i_farm',tr('밀려난 한입타운 보기'),tr('다른 휴대폰에서 가꾸던 것이에요'),swap)]:[],line('i_shield',tr('개인정보 안내'),tr('무엇을 저장하는지 볼 수 있어요'),()=>openPaper(PRIVACY)),line('i_key',tr('로그아웃'),tr('기록은 그대로 저장돼 있어요'),()=>leave()));
+      more.append(btn('',tr('탈퇴하기'),()=>bye(me)));c.append(head,menu,err,...(me.by=='kakao'?[h('p','lnote',tr('카카오 설정에서 한입게임 연결을 끊어도 탈퇴돼요. 기록, 한입타운, 친구가 모두 지워지고 복구할 수 없어요.'))]:[]),more)})}
   // 스토어를 심사하는 사람의 로그인. 영어로도 알아볼 수 있게 적는다
   function review(){sheet(tr('심사용 로그인 (App review)'),(c,close)=>{const f=h('form','rform'),err=h('p','lerr'),go=h('button','go',tr('로그인 (Sign in)')),put=(label,type,auto)=>{const l=h('label','',label),i=h('input');i.type=type;i.autocomplete=auto;i.autocapitalize='off';i.spellcheck=false;i.required=true;l.append(i);f.append(l);return i};err.setAttribute('role','alert');
       const id=put(tr('아이디 (ID)'),'text','username'),pw=put(tr('비밀번호 (Password)'),'password','current-password');f.append(err,go);
