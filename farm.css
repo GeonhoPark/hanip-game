@@ -76,3 +76,13 @@ body:has(#farm:not([hidden]):not(.deco)) #tabs{display:flex}
 .fxp{height:18px;border-radius:9px;background:#ead9b4;overflow:hidden}.fxp i{display:block;height:100%;border-radius:9px;background:linear-gradient(#ffb84d,#f4752f)}.fdim{font-size:14px!important;color:#6b4d33}.fvillage .ftile{background:#e8a24a26}.fvillage .ftile.full{background:#8fcb3a4d}.fvillage .lock img,.ftray .lock img{filter:grayscale(.8);opacity:.5}.ftray button.lock{background:#e9e1d0!important;color:#5a4632}.ftile.gold{background:linear-gradient(#fff3b0,#ffd65c)!important;box-shadow:inset 0 0 0 2px #e0a21a}
 .ftile{grid-template-columns:minmax(0,1fr)}.ftile span,.ftile small{max-width:100%;overflow-wrap:anywhere}
 :lang(ja) .ftown .ftray span{font-size:14px;letter-spacing:-.04em}.ftown .ftray button{grid-template-columns:minmax(0,1fr)}.ftown .ftray span{max-width:100%;overflow-wrap:anywhere;text-align:center}
+/* 심기와 꾸미기 창: 마을이 비쳐 보이게 작고 어두운 유리로 만든다. 느려지지 않게 흐림은 쓰지 않는다 */
+#farm :is(.fseeds,.fdeco){left:max(10px,calc(50% - 230px));right:max(10px,calc(50% - 230px));border:0;border-radius:24px;padding:8px 12px 10px;gap:6px;background:#2c2018a8;box-shadow:inset 0 0 0 1.5px #ffffff59,0 6px 16px #0004;margin-bottom:8px;color:#fff}
+#farm .fdeco{bottom:var(--foot)}#farm :is(.fseeds,.fdeco) .frow strong{color:#fff;font-size:17px}
+#farm :is(.fseeds,.fdeco) :is(.ftray,.fcats){margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+#farm :is(.fseeds,.fdeco) .ftray button:not(.fwiden){width:76px;padding:3px 2px 6px;background:#ffffff26;color:#fff;font-size:14px;box-shadow:inset 0 0 0 1.5px #ffffff40}#farm .fseeds .ftray button{flex:1 0 74px}
+#farm :is(.fseeds,.fdeco) .ftray img{width:46px;height:46px}#farm :is(.fseeds,.fdeco) .ftray small{font-size:12px;color:#fff6df}
+#farm :is(.fseeds,.fdeco) :is(.mini2,.fcats button:not([aria-pressed=true])){background:#ffffff33;color:#fff}#farm :is(.fseeds,.fdeco) .fcats [aria-pressed=true],#farm section.fdeco .fdone.go{background:#ffcf40}#farm :is(.fseeds,.fdeco) .ftray button.vip.vip small{color:#ffd9ef}#farm :is(.fseeds,.fdeco) .ftray button.lock.lock{background:#0000004d!important;color:#e9dccb}
+#farm .fseeds .fsow{min-height:46px;margin:0}#farm .fseeds .fsow:disabled{background:#ffffff26;color:#fff6df}#farm .fseeds.fseeds .ftray button[aria-pressed=true]:not(.fwiden){background:#ffd84a4d;box-shadow:inset 0 0 0 3px #ffd84a}#farm :is(.fseeds,.fdeco) .fnote p{color:#fff}
+#farm .fdeco .ftray .fwiden.poor{opacity:1;background:#ffffff33;color:#fff}
+#farm .fdeco .ftray .long{font-size:12.5px;line-height:16.8px}

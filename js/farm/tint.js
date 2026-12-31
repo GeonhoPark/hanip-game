@@ -1,6 +1,7 @@
-import * as T from '../vendor/three.module.min.js';
-export const now=()=>{try{return localStorage.season||'summer'}catch{return'summer'}};
+// 계절마다의 빛깔. 나무, 지붕, 땅을 물들이고 겨울에는 위를 보는 면에 눈을 얹는다. 어느 계절인지는 js/season.js가 정한다
+import * as T from '../../vendor/three.module.min.js';
 export const FALL={spring:['#ffc3d6','#ffe3ec','#ff9dba'],summer:['#fff6b0'],autumn:['#e8612a','#f2a53a','#c9402a'],winter:['#ffffff']};
+// ground가 겨울이면 그 위에 눈이 군데군데 쌓인다(skin.js의 uSnow)
 export const LOOK={ // sky: 하늘과 안개, 얼마나. ground: 땅 빛깔 [색, 섞는 정도, 바탕 밝기, 결]
   spring:{sky:['#c4ecd0',.6],ground:['#b2e268',.35,.5,1.2]},
   summer:{sky:['#8fdcc8',.45],ground:['#6cc23c',.3,.4,1.3]},

@@ -26,7 +26,7 @@ const HEAD='uniform float uTime,uCloud;uniform sampler2D uTile;varying vec3 vW;\
 const WORLD='\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvW=(modelMatrix*q).xyz;}';
 export function createSkin(calm){
   const t=new T.DataTexture(weave(),N,N,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;
-  const U={uTime:{value:0},uCloud:{value:0},uTile:{value:t}},lawn=new T.CanvasTexture(blades());lawn.wrapS=lawn.wrapT=T.RepeatWrapping;lawn.anisotropy=8;lawn.colorSpace=T.SRGBColorSpace;
+  const U={uSnow:{value:0},uSea:{value:new T.Color('#fff')},uSm:{value:new T.Vector3()},uTime:{value:0},uCloud:{value:0},uTile:{value:t}},lawn=new T.CanvasTexture(blades());lawn.wrapS=lawn.wrapT=T.RepeatWrapping;lawn.anisotropy=8;lawn.colorSpace=T.SRGBColorSpace;
   const patch=(m,key,f)=>{m.onBeforeCompile=q=>{Object.assign(q.uniforms,U);f(q)};m.customProgramCacheKey=()=>'skin-'+key;const own=m.clone;m.clone=function(){return patch(own.call(this),key,f)};return m};
   // 점 색으로 칠한 물건들
   const grain=m=>patch(m,'grain',q=>{
@@ -48,11 +48,19 @@ vT=position;vK=kd;
      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+ts.z,.06,1.);')
      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.23,.05)*ts.y,ts.w*.55*smoothstep(.45,.95,dot(normal,up)));}'+BUMP('ts.x','.0036'))});
   // 땅. lawn: 잔디, wide: 숲 바닥, dirt: 흙길
-  const ground=(m,kind)=>{if(kind!='dirt')m.map=lawn;m.color.set({lawn:'#ffffff',wide:'#9fb98c',dirt:'#dcbc80'}[kind]);return patch(m,'ground'+kind,q=>{
+  const ground=(m,kind)=>{const SM=`
+{float sl=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,uSea*(uSm.y+sl*uSm.z),uSm.x*${kind=='dirt'?'.55':'1.'});}
+if(uSnow>0.){float n1=texture2D(uTile,vW.xz*.082+.31).a,n2=texture2D(uTile,vW.xz*.21+.4).a,n3=texture2D(uTile,vW.xz*.71).a,n4=texture2D(uTile,vW.xz*2.3).a;
+ float sn=n1*.6+n2*.34+n3*.05+n4*.02-(uSnow-1.),lv=${kind=='dirt'?'.56':kind=='wide'?'.44':'.505'};
+ float frost=smoothstep(lv-.1,lv,sn),deep=smoothstep(lv,lv+.022,sn),lip=smoothstep(lv+.05,lv+.005,sn)*deep,shade=smoothstep(lv-.035,lv,sn)*(1.-deep);
+ float puff=n3*.5+n4*.3+n2*.35;vec3 snow=mix(vec3(.47,.58,.74),vec3(.80,.85,.91),smoothstep(.36,.74,puff));snow*=1.-.16*lip;
+ diffuseColor.rgb*=1.-.4*shade;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.76,.82),frost*(1.-shade)*.5*smoothstep(.45,.62,n4*.65+n3*.35));diffuseColor.rgb=mix(diffuseColor.rgb,snow,deep);
+ diffuseColor.rgb+=deep*.3*smoothstep(.74,.82,texture2D(uTile,vW.xz*4.3).a);gh=mix(gh,n2*5.+n3*3.2+n4*1.7,deep)+smoothstep(lv-.01,lv+.05,sn)*3.;}
+`;if(kind!='dirt')m.map=lawn;m.color.set({lawn:'#ffffff',wide:'#9fb98c',dirt:'#dcbc80'}[kind]);return patch(m,'ground'+kind,q=>{
     q.vertexShader='varying vec3 vW;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>'+WORLD);
-    q.fragmentShader=HEAD+q.fragmentShader.replace('#include <map_fragment>',kind=='dirt'?`vec4 a=texture2D(uTile,vW.xz*.16),b=texture2D(uTile,vW.xz*.9);float gh=a.a*.6+b.a*.7;diffuseColor.rgb*=.66+.4*a.a+.3*b.a;diffuseColor.rgb*=1.-.35*smoothstep(.82,.95,b.b)*step(.5,a.a);`
+    q.fragmentShader='uniform vec3 uSea,uSm;uniform float uSnow;\n'+HEAD+q.fragmentShader.replace('#include <map_fragment>',kind=='dirt'?`vec4 a=texture2D(uTile,vW.xz*.16),b=texture2D(uTile,vW.xz*.9);float gh=a.a*.6+b.a*.7;diffuseColor.rgb*=.66+.4*a.a+.3*b.a;diffuseColor.rgb*=1.-.35*smoothstep(.82,.95,b.b)*step(.5,a.a);`
      :`vec4 a=texture2D(uTile,vW.xz*.037),b=texture2D(uTile,vW.xz*.13+.4);vec3 g1=texture2D(map,vW.xz*.235).rgb,g2=texture2D(map,vW.zx*vec2(.17,-.17)+.3).rgb;vec3 g=mix(g1,g2,smoothstep(.42,.58,b.a));float gh=dot(g,vec3(1.));diffuseColor.rgb*=g*mix(vec3(.82,.9,.8),vec3(1.16,1.1,.98),smoothstep(.3,.7,a.a))*(.88+.24*b.a);`)
-     .replace('#include <color_fragment>','#include <color_fragment>\n'+CLOUD).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+BUMP('gh',kind=='dirt'?'.05':'.02'))})};
+     .replace('#include <color_fragment>','#include <color_fragment>\n'+SM+CLOUD).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+BUMP('gh',kind=='dirt'?'.05':'.02'))})};
   // ---- 바다. 물가에서 떨어진 거리(d)로 깊이, 부서지는 파도, 물거품을 모두 정한다
   const SHORE='float shore(float x){return -15.1+.32*sin(x*.45+1.)+.2*sin(x*1.1);}\n';
   const sand=m=>patch(m,'sand',q=>{q.vertexShader='varying vec3 vW;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>'+WORLD);

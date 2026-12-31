@@ -1,7 +1,7 @@
 /* 친구 탭: 소풍 그림, 방 만들기, 친구 목록 */
-#room.entry{display:block;padding:0 0 calc(100px + var(--foot));background:linear-gradient(#9fd454 300px,#a8d767 480px,#bfe28a 760px,#d6edb0) #d6edb0;color:var(--dark);scrollbar-width:none;word-break:keep-all}#room.entry::-webkit-scrollbar{display:none}
-#bar::before{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--up)) -100vw -6px;background:#4fb4ee;opacity:0;transition:opacity .15s}#room.entry.down~#bar::before{opacity:1}
-.party{position:relative;height:300px;--ph:300px;overflow:hidden;background:linear-gradient(#4fb4ee,#a5e0f8 60%,#9fd454 80%)}.party::after{content:'';position:absolute;inset:82% 0 0;background:linear-gradient(#9fd45400,#9fd454);pointer-events:none}
+#room.entry{display:block;padding:0 0 calc(100px + var(--foot));background:linear-gradient(var(--f1) 300px,var(--f2) 480px,var(--f3) 760px,var(--f4)) var(--f4);color:var(--dark);scrollbar-width:none;word-break:keep-all}#room.entry::-webkit-scrollbar{display:none}
+#bar::before{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--up)) -100vw -6px;background:var(--h1);opacity:0;transition:opacity .15s}#room.entry.down~#bar::before{opacity:1}
+.party{position:relative;height:300px;--ph:300px;overflow:hidden;background:linear-gradient(var(--h1),var(--h2) 60%,var(--f1) 80%)}.party::after{content:'';position:absolute;inset:82% 0 0;background:linear-gradient(#fff0,var(--f1));pointer-events:none}
 /* 뒤가 늘 움직이므로 비치는 흐림은 끈다. 매번 다시 계산하면 느린 휴대폰이 버벅인다 */
 #room.entry .go{-webkit-backdrop-filter:none;backdrop-filter:none}
 .pstage{position:absolute;left:50%;top:58%;width:max(100%,var(--ph)*1.5);aspect-ratio:3/2;transform:translate(-50%,-58%)}.pbg{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none}
@@ -27,7 +27,7 @@ html.calm :is(.pc,.pbird,.pbird svg,.pshade,.pfly b){animation:none!important}ht
 @media(max-width:345px){.pcode b{font-size:20px}.pgo img{display:none}#room .two .go{font-size:21px}}
 @media(max-height:640px){.party{height:240px;--ph:240px}}@media(max-height:480px){.party{height:190px;--ph:190px}#room.entry{padding-bottom:74px}}
 /* 가로 화면: 그림은 왼쪽, 방과 친구는 오른쪽 */
-@media(max-height:480px) and (orientation:landscape){.party{position:sticky;top:0;width:46%;height:calc(100vh - 52px);--ph:calc(100vh - 52px);margin-bottom:calc(52px - 100vh);-webkit-mask:linear-gradient(90deg,#000 84%,#0000);mask:linear-gradient(90deg,#000 84%,#0000)}.party::after{display:none}.rsheet{margin:0 0 0 46%;padding:72px max(16px,env(safe-area-inset-right)) 0 10px}#room.entry{background:linear-gradient(#4fb4ee,#a5e0f8 45%,#9fd454 60%,#b4dc78)}#room.entry.down~#bar::before{opacity:0}}
+@media(max-height:480px) and (orientation:landscape){.party{position:sticky;top:0;width:46%;height:calc(100vh - 52px);--ph:calc(100vh - 52px);margin-bottom:calc(52px - 100vh);-webkit-mask:linear-gradient(90deg,#000 84%,#0000);mask:linear-gradient(90deg,#000 84%,#0000)}.party::after{display:none}.rsheet{margin:0 0 0 46%;padding:72px max(16px,env(safe-area-inset-right)) 0 10px}#room.entry{background:linear-gradient(var(--h1),var(--h2) 45%,var(--f1) 60%,var(--f2))}#room.entry.down~#bar::before{opacity:0}}
 @media(min-width:700px) and (min-height:481px){.party{height:440px;--ph:440px}.rsheet{margin-top:-70px}}
 /* 접속 상태와 친구 모두 보기 */
 .pface{position:relative}.pface.on::after{content:"";position:absolute;right:-4px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:#2fb344;border:3px solid #fffef8}.pface.off{filter:saturate(.45)}.pface.off img{opacity:.6}
@@ -50,3 +50,11 @@ button.rcodebox{background:none;min-height:44px;padding:0 8px;font-family:inheri
 @keyframes callin{from{transform:translate(-50%,-140%)}}html.calm #call{animation:none}@media(max-width:350px){#call .pface{display:none}}
 .rcall [aria-disabled=true]{opacity:.5}
 /* 맨 아래 잔디밭: 돗자리에서 노는 친구들 */
+
+/* 계절마다의 하늘(--h)과 들판(--f). 계절은 js/season.js가 정하고 js/meadow.js가 html에 적는다 */
+html{--f1:#86cc48;--f2:#92d256;--f3:#acdd7c;--f4:#c8e9a6;--h1:#2fa4ee;--h2:#8fdaf9}
+[data-season=spring]{--f1:#b4e06a;--f2:#bfe67c;--f3:#d6efa4;--f4:#eaf6cc;--h1:#7cc8f4;--h2:#d3effb}
+[data-season=autumn]{--f1:#dcb75a;--f2:#e4c26c;--f3:#efd596;--f4:#f8e8c0;--h1:#7fb8e4;--h2:#fbe3bd}
+[data-season=winter]{--f1:#d3dccb;--f2:#d9e2dc;--f3:#dfe8ee;--f4:#e4ecf6;--h1:#8fbfe8;--h2:#dcecf9}
+[data-season=summer] .ppet{display:none}[data-season=autumn] .ppet{background:linear-gradient(120deg,#f7a83c,#d9481f)}[data-season=winter] .ppet{background:#fff;border-radius:50%;width:calc(8px*var(--s))}[data-season=winter] .pfly{display:none}[data-season=winter] .pshade{opacity:.35}
+@media not all and (max-height:480px) and (orientation:landscape){[data-season=winter] #room.entry{background:linear-gradient(#eef5ff40,#eaf2fd59 60%,#e4eefb80),url(art/meadow_tile.webp) 0 0/640px 430px}[data-season=winter] .party{background:none}[data-season=winter] .party::after{display:none}[data-season=winter] .pbg{-webkit-mask:linear-gradient(#000 78%,#0000 97%);mask:linear-gradient(#000 78%,#0000 97%)}}
