@@ -1,5 +1,6 @@
 // 한입 레이스의 카트: 매끈한 몸통, 크롬 장식, 김밥 바퀴, 그리고 운전하는 캐릭터. 한 대를 몇 덩어리로 합쳐서 가볍게 그린다
 import {character} from '../../js/chars.js';
+import {bake} from '../../js/bake.js';
 import {put,sp,cy,tor,cap,turn,brick,loft,fuse} from './clay.js';
 const TAU=6.28319,CREAM='#fff4dc';
 export function createCars(G){const{T,mat}=G,L=G.look,rich=!!L||!!G.fine,phys=o=>rich?new T.MeshPhysicalMaterial({vertexColors:true,...o}):new T.MeshLambertMaterial({vertexColors:true});
@@ -22,7 +23,7 @@ export function createCars(G){const{T,mat}=G,L=G.look,rich=!!L||!!G.fine,phys=o=
   for(const s of[-1,1])M.push([put(sp(.15,14,10),s*.3,1.34,.72,{s:[1,1.1,1]}),'#ffffff'],[put(cy(.11,.12,.1,14),s*.36,1.26,.62,{x:.9}),color]);mesh(fuse(M),plain);
   const Q=[];for(const s of[-1,1])Q.push([put(sp(.17,16,12),s*.5,.84,1.76,{s:[1,1,.6],x:-.35}),'#fff6d0'],[put(brick(.34,.13,.06,.03,2),s*.62,.92,-1.84),'#ff3527']);const lights=mesh(fuse(Q),lamp);lights.castShadow=false;
   const wheels=[[-1.08,1.02],[1.08,1.02],[-1.08,-.98],[1.08,-.98]].map(([x,z])=>{const w=G.group(x,.5,z,g);mesh(wheel,rubber,w);if(z<0)w.scale.set(1.12,1.04,1.04);return w});
-  const[c,look]=character(skin,rich);c.scale.setScalar(.72);c.position.set(0,1.85,-.15);c.rotation.y=0;c.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});body.add(c);
+  const[c,look]=character(skin,rich),faces=[];c.traverse(o=>{if(o.name=='face')faces.push(o)});bake(c,faces);c.scale.setScalar(.72);c.position.set(0,1.85,-.15);c.rotation.y=0;c.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});body.add(c);
   const lid=new T.Mesh(sp(2.4,36,24),bubble);lid.position.y=1.4;lid.visible=false;g.add(lid);const flames=[-1,1].map(s=>{const f=G.group(s*.55,1.08,-2.5,body);f.rotation.x=.2;f.add(new T.Mesh(cone,F1),new T.Mesh(cone,F2));f.children[1].scale.setScalar(.55);f.visible=false;return f});
   if(L)L.shade(0,.13,0,1.75,.62,g).scale.set(1,1.4,1);look?.('idle');return{g,body,c,look,wheels,lid,flames}},
  pose(k,dt,time){const on=k.boost>0;k.fire=(k.fire||0)+((on?1:0)-(k.fire||0))*Math.min(1,dt*12);bubble.uniforms.t.value=G.clock;k.flames.forEach((f,i)=>{f.visible=k.fire>.05;const n=G.calm?1:.85+.25*Math.sin(G.clock*47+i*2)+.12*Math.sin(G.clock*83);f.scale.set(1.3*k.fire,1.3*k.fire,1.55*k.fire*n)})}}}

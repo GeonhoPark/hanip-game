@@ -41,7 +41,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'bento',title:tr('한입 
  function auto(dt,wait){if(phase!='play'||!B||(think+=dt)<wait)return;think=0;const s=B.solve();if(s===null){B.assist();return}if(!s.length)return;const q=s[0],p=B.pieces[q.i];if(p.k!=q.k){spin(p);return}drop(p,q.r,q.c)}
  function advance(dt,run){ph+=dt;swing+=dt;
   if(phase=='in'&&ph>.45)phase='play';
-  if(phase=='play'){if(run){clock+=dt;left-=dt;if(left<=0){left=0;if(G.mode=='play'&&!G.tut){phase='end';held=null;sfx.warn();G.say(tr('점심시간 끝!'));G.end()}}else if(left<8&&Math.floor(left)!=Math.floor(left+dt))tone(880,820,.06,.2,'square')}}
+  if(phase=='play'){if(run){clock+=dt;left-=dt;if(left<=0){left=0;if(G.mode=='play'&&!G.tut){phase='end';held=null;sfx.warn();G.say(tr('점심시간 끝!'));G.end()}}else if(left<8&&Math.floor(left)!=Math.floor(left+dt)){tone(880,820,.06,.2,'square');G.crowd.gasp()}}}
   else if(phase=='out'&&ph>OUT+(calm?.1:.75)){if(!lesson){made++;next()}else{phase='done'}}}
  function draw(dt){if(!B)return;const e=1-Math.exp(-dt*16),[bx,bz]=lay.box,out=phase=='out'||phase=='done',u=out?cl((ph-OUT)/.7,0,1):0,go=out&&!calm&&!lesson?ease(u)*16:0,enter=phase=='in'&&!calm?(1-ease(cl(ph/.45,0,1)))*-14:0;
   box.g.position.set(bx+go+enter,0,bz);box.lid.visible=out;if(out){const f=calm?1:cl(ph/.42,0,1);box.lid.position.y=.72+(1-f*f)*5;if(f>=1&&!box.shut){box.shut=true;tone(180,120,.1,.5,'triangle');G.spray(bx,1,bz,14,'#fff3cf',5,.2);if(!calm)G.shake=Math.max(G.shake,.12)}}

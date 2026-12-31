@@ -1,7 +1,8 @@
 // 카트에 타는 친구들, 탈것의 목록과 내가 고른 것. 3D를 쓰지 않아서 홈, 내 캐릭터 화면, 카트 로비가 함께 쓴다.
 // 새 탈것은 RIDES에 한 줄, rides.js에 모습, r_<이름>.webp 그림을 더하면 로비와 내 캐릭터 화면에 저절로 나온다
 import {tr} from '../../js/lang.js';
-export const CAST=[['tofu',tr('두부'),'#ff4b3a'],['mandu',tr('만두'),'#ff9d2e'],['shrimp',tr('새우튀김'),'#2f8cf0'],['pancake',tr('팬케이크'),'#8a5be0'],['kimbap',tr('김밥'),'#f0579a'],['tok',tr('주먹밥'),'#22a06b']];
+export const CAST=[['tofu',tr('두부'),'#ff4b3a'],['mandu',tr('만두'),'#ff9d2e'],['shrimp',tr('새우튀김'),'#2f8cf0'],['pancake',tr('팬케이크'),'#8a5be0'],['kimbap',tr('김밥'),'#f0579a'],['tok',tr('주먹밥'),'#22a06b'],
+ ['bung',tr('붕어빵'),'#d8431f'],['chef',tr('셰프 두부'),'#3f6fe8'],['fridge',tr('푸딩'),'#ffb02e'],['bento',tr('문어 소시지'),'#17a6a0'],['sushi',tr('초밥'),'#5a54d6'],['pang',tr('도시락'),'#c2343f'],['fruit',tr('완두콩'),'#7a4fd0']];
 // stat: 속도, 가속, 회전, 드리프트(1~5). 공평하게 합은 모두 12
 export const RIDES=[
  {id:'box',name:tr('도시락 카트'),tip:tr('모난 데 없이 골고루 좋아요'),stat:[3,3,3,3],col:'#ff4b3a'},

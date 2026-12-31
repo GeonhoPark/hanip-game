@@ -4,10 +4,19 @@
 import {tr} from './lang.js';
 export const PACKS=[{id:'candy1',n:10,more:0,won:1000,name:tr('별사탕 한 줌')},{id:'candy2',n:30,more:3,won:3000,name:tr('별사탕 한 봉지')},{id:'candy3',n:50,more:7,won:5000,name:tr('별사탕 한 병')},{id:'candy4',n:100,more:20,won:10000,name:tr('별사탕 한 상자')}];
 // 문을 열 때 팔 스킨과 값(별사탕 수). 그때 skins.js의 PAID로 옮긴다
-export const PRICES={tofu_king:20,pancake_day:20,shrimp_sun:20,tofu_space:30};
+// 세트마다 하나씩 있는 특별 스킨은 30개, 나머지는 20개. 세트로 사면 더 싸다(won은 세트 값)
+export const SETS=[
+  {id:'set_sea',name:tr('바다 세트'),text:tr('바닷바람을 맞으며 떠나는 네 친구'),ids:['sushi_mermaid','bento_pirate','kimbap_cap','shrimp_sun'],won:70},
+  {id:'set_royal',name:tr('왕궁 세트'),text:tr('반짝이는 성에 사는 세 친구'),ids:['fridge_princess','tofu_king','chef_knight'],won:55},
+  {id:'set_space',name:tr('우주 세트'),text:tr('별 사이를 여행하는 세 친구'),ids:['tofu_space','fruit_alien','pang_robot'],won:55},
+  {id:'set_party',name:tr('생일 파티 세트'),text:tr('축하하러 달려온 세 친구'),ids:['mandu_magic','pancake_day','tok_party'],won:55}];
+export const PRICES=Object.fromEntries(SETS.flatMap(s=>s.ids.map((id,i)=>[id,i?20:30])));
+const sum=l=>l.reduce((a,id)=>a+PRICES[id],0);
+// 세트에서 아직 없는 것만 산다. 이미 산 것이 있으면 남은 만큼만 같은 비율로 깎아 준다. was: 하나씩 살 때의 값
+export function deal(s,has){const ids=s.ids.filter(id=>!has(id)),was=sum(ids);return{ids,was,n:Math.ceil(was*s.won/sum(s.ids))}}
 const KEY='candy-trial',own=(o,k)=>Object.hasOwn(o,k),int=v=>Number.isInteger(v)&&v>0?Math.min(v,1e6):0;
 // 망가진 저장은 버린다
-export function clean(d){d=d&&typeof d=='object'&&!Array.isArray(d)?d:{};return{paid:int(d.paid),free:int(d.free),own:[...new Set(Array.isArray(d.own)?d.own:[])].filter(k=>typeof k=='string'&&own(PRICES,k)),log:(Array.isArray(d.log)?d.log:[]).filter(x=>x&&typeof x=='object'&&(PACKS.some(p=>p.id==x.id)||own(PRICES,x.id))&&Number.isInteger(x.n)).map(x=>({id:x.id,n:x.n,at:Number.isFinite(x.at)?x.at:0})).slice(0,50)}}
+export function clean(d){d=d&&typeof d=='object'&&!Array.isArray(d)?d:{};return{paid:int(d.paid),free:int(d.free),own:[...new Set(Array.isArray(d.own)?d.own:[])].filter(k=>typeof k=='string'&&own(PRICES,k)),log:(Array.isArray(d.log)?d.log:[]).filter(x=>x&&typeof x=='object'&&(PACKS.some(p=>p.id==x.id)||SETS.some(s=>s.id==x.id)||own(PRICES,x.id))&&Number.isInteger(x.n)).map(x=>({id:x.id,n:x.n,at:Number.isFinite(x.at)?x.at:0})).slice(0,50)}}
 // 덤으로 받은 것부터 쓴다. 산 것이 끝까지 남아야 환불받기 좋다. 모자라면 null
 export function spend(d,n){if(!int(n)||d.paid+d.free<n)return null;const f=Math.min(d.free,n);return{...d,free:d.free-f,paid:d.paid-(n-f)}}
 export function createTrial(store,clock=Date.now){
@@ -16,4 +25,5 @@ export function createTrial(store,clock=Date.now){
     charge(id){const p=PACKS.find(x=>x.id==id),d=get();if(!p)return false;d.paid+=p.n;d.free+=p.more;d.log.unshift({id,n:p.n+p.more,at:clock()});put(d);return true},
     // 안 되면 까닭을 돌려준다
     buy(id){const d=get(),n=own(PRICES,id)?PRICES[id]:0;if(!n)return tr('팔지 않는 스킨이에요.');if(d.own.includes(id))return tr('이미 갖고 있어요.');const r=spend(d,n);if(!r)return tr`별사탕이 ${n-d.paid-d.free}개 모자라요.`;r.own=[...d.own,id];r.log=[{id,n:-n,at:clock()},...d.log];put(r);return''},
+    buySet(id){const s=SETS.find(x=>x.id==id),d=get();if(!s)return tr('팔지 않는 스킨이에요.');const{ids,n}=deal(s,k=>d.own.includes(k));if(!ids.length)return tr('이미 갖고 있어요.');const r=spend(d,n);if(!r)return tr`별사탕이 ${n-d.paid-d.free}개 모자라요.`;r.own=[...d.own,...ids];r.log=[{id,n:-n,at:clock()},...d.log];put(r);return''},
     reset(){store.set(KEY,'')}}}

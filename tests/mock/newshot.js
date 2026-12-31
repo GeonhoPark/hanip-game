@@ -1,8 +1,0 @@
-// 새 스킨 시안을 세트마다 한 줄로 그린다: node mock/newshot.js → tests/out/newskins.png
-const{launch,srv,U,OUT}=require('../helper.js');
-(async()=>{const b=await launch(),p=await(await b.newContext({viewport:{width:1240,height:1000},deviceScaleFactor:1.5})).newPage();p.on('pageerror',e=>{console.log('ERR',e.stack);process.exit(1)});p.on('console',m=>/error/i.test(m.type())&&console.log(m.text().slice(0,500)));
-await p.goto(U+'tests/mock/art.html?only=n_');await p.waitForFunction(()=>window.out&&window.sheet,null,{timeout:60000});
-await p.evaluate(()=>{const{sets,names}=window.sheet,o=window.out,B=['#d3f0fb','#fde3e6','#dfdcfa','#fff0c4'],d=document;d.body.replaceChildren();d.body.style.cssText='margin:0;padding:22px;background:#fffaf0;font-family:"Apple SD Gothic Neo",sans-serif;color:#4a2a1a';
- sets.forEach(([t,old,add],i)=>{const r=d.createElement('section');r.style.cssText=`display:flex;align-items:center;gap:14px;background:${B[i]};border-radius:26px;padding:14px 20px;margin-bottom:16px`;const h=d.createElement('h2');h.textContent=t;h.style.cssText='width:120px;font-size:27px;margin:0;flex:none';r.append(h);
-  for(const[id,n]of[...add.map(x=>[x,1]),...old.map(x=>[x,0])]){const c=d.createElement('figure');c.style.cssText=`margin:0;text-align:center;width:${n?270:170}px`;const m=new Image();m.src=n?o['n_'+id]:'/art/s_'+id+'.webp';m.style.cssText=`width:${n?250:140}px;height:${n?250:140}px;object-fit:contain`;const f=d.createElement('figcaption');f.textContent=names[id]+(n?'':' (지금 있음)');f.style.cssText=`font-weight:800;font-size:${n?20:14}px`;c.append(m,f);r.append(c)}d.body.append(r)})});
-await p.waitForTimeout(600);await p.screenshot({path:OUT+'newskins.png',fullPage:true});await b.close();srv.close()})().catch(e=>{console.log(e.message);process.exit(1)});

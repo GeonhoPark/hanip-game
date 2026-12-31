@@ -1,9 +1,12 @@
 // 별사탕의 셈: 묶음과 값, 덤부터 쓰기, 모자람, 두 번 못 삼, 망가진 저장
-import {readFileSync,existsSync} from 'node:fs';import {PACKS,PRICES,clean,spend,createTrial} from '../js/candy.js';import {skin,PAID,howOf} from '../js/skins.js';
+import {readFileSync,existsSync} from 'node:fs';import {PACKS,PRICES,SETS,deal,clean,spend,createTrial} from '../js/candy.js';import {skin,PAID,howOf,PLAYS,CHARS} from '../js/skins.js';
 let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)},box=(m={})=>({m,get:k=>m[k]??null,set:(k,v)=>{m[k]=String(v)}});
 o('1개에 100원, 많이 살수록 덤',PACKS.every((p,i)=>p.won==p.n*100&&(!i||p.more/p.n>PACKS[i-1].more/PACKS[i-1].n))&&PACKS.every(p=>existsSync(new URL(`../art/i_${p.id}.webp`,import.meta.url))));
 o('파는 스킨이 있음',Object.entries(PRICES).every(([k,n])=>skin(k)&&n>0&&n<=100));o('아직 문을 열지 않음',!Object.keys(PAID).length);o('값 적기',howOf(skin('tofu_king'),{tofu_king:20})=='상점에서 별사탕 20개');
 const st=box(),w=createTrial(st,()=>5);o('처음에는 0개',w.total==0&&/20개 모자라요/.test(w.buy('tofu_king')));w.charge('candy2');o('충전',w.data.paid==30&&w.data.free==3&&w.total==33);o('덤부터 씀',w.buy('tofu_king')==''&&w.data.free==0&&w.data.paid==13&&w.has('tofu_king'));
 o('두 번 못 삼',w.buy('tofu_king')!=''&&w.total==13);o('모자라면 그대로',/17개 모자라요/.test(w.buy('tofu_space'))&&w.total==13&&!w.has('tofu_space'));o('없는 것',!w.charge('x')&&!w.charge('__proto__')&&w.buy('__proto__')!=''&&w.buy('tofu_bee')!=''&&w.total==13);o('내역',w.data.log.map(x=>x.n).join()=='-20,33'&&w.data.log.every(x=>x.at==5));o('진짜 스킨은 그대로',!st.m.skins&&!st.m.farm);w.reset();o('처음부터',w.total==0&&!w.data.log.length);
 o('이상한 값은 못 씀',[0,-5,1.5,NaN,'3'].every(n=>spend({paid:9,free:9},n)===null));for(const v of['{{{','null','[]','{"paid":-3,"free":"9","own":["<b>","tofu_king","tofu_king"],"log":[null,{"id":"<img>","n":1},{"id":"candy1","n":"x"}]}'])o('망가진 저장 '+v.slice(0,12),(d=>d.paid==0&&d.free==0&&!d.log.length&&d.own.length<2)(createTrial(box({'candy-trial':v})).data));
+o('세트는 하나씩보다 20~25% 쌈',SETS.length==4&&SETS.every(s=>{const d=deal(s,()=>false),k=1-d.n/d.was;return d.n==s.won&&k>=.2&&k<=.25&&s.ids.every(skin)}));o('한 스킨은 한 세트에만',new Set(SETS.flatMap(s=>s.ids)).size==13&&Object.keys(PRICES).length==13);
+{const w=createTrial(box(),()=>5);w.charge('candy4');w.buy('sushi_mermaid');const d=deal(SETS[0],w.has);o('이미 산 것은 빼고',d.ids.length==3&&d.was==60&&d.n==47);o('세트 사기',w.buySet('set_sea')==''&&w.total==43&&SETS[0].ids.every(w.has)&&w.data.log[0].id=='set_sea');o('세트는 두 번 못 삼',w.buySet('set_sea')!=''&&w.total==43);o('세트도 모자라면 그대로',/12개 모자라요/.test(w.buySet('set_royal'))&&w.total==43&&!w.has('tofu_king'));o('없는 세트',w.buySet('__proto__')!='')}
+o('모든 캐릭터가 게임에 나옴',Object.keys(CHARS).every(c=>PLAYS[c]?.length));
 process.exit(bad?1:0);

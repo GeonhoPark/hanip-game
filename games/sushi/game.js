@@ -23,7 +23,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'sushi',title:tr('한입 
  function advance(dt){for(const e of shop.step(dt)){
    if(e.type=='serve'){served++;combo++;best=Math.max(best,combo);const pts=Math.round((G.D.pts||60)*(1+Math.min(combo-1,10)*.1)*(1+e.rest*.4)*(full?2:1));if(!G.tut&&G.mode=='play')G.score+=pts;boards[e.tray].b=1;for(let i=0;i<SET;i++)flies.push({k:e.k,from:slot(e.tray,i),to:[SEAT[e.seat]+(i-1)*.5,1.2,-4.6],t:-i*.05-.12,serve:i==1&&{...e,pts}})}
    else{combo=0;if(G.hurt(tr('손님이 돌아갔어요!')))return}}}
- function draw(dt){const t=G.clock,tilt=(90-PITCHES[+G.tall])*Math.PI/180*.62;stage.begin();const want=new Set(shop.wants());for(const f of stage.crowd.all)f.g.visible=false;
+ function draw(dt){const t=G.clock,tilt=(90-PITCHES[+G.tall])*Math.PI/180*.62;stage.begin();const want=new Set(shop.wants());for(const f of stage.guests)f.g.visible=false;
   if(G.mode!='over')shop.seats.forEach((g,i)=>stage.seat(i,g,t,tilt));
   stage.belts.forEach((b,l)=>{off[l]+=(G.D.belt||1.4)*dt*(l?.86:-1)*-.3;b.offset.x=off[l]});
   shop.lanes.forEach((L,l)=>{for(const p of L){const z=LANE[l],hot=!p.off&&want.has(p.k);stage.dish(p.x,.47,z,p.k=='tea'?'#ffe27a':hot?'#ffc42e':'#7fb8e8',1.12);if(!p.off)stage.put(p.k,p.x,TOP-.03+(calm||p.k!='tea'?0:Math.abs(Math.sin(t*5))*.16),z,1.16,p.k=='tea'?0:-.12+(calm?0:Math.sin(t*1.7+p.id)*.05))}});
