@@ -1,9 +1,9 @@
 // 건물 창: 목장, 음식공장, 한입식당, 창고. 규칙은 town.js에 있고 여기서는 보여주고 누르는 것만 한다
 import {tr} from '../lang.js';
 import {BUILD,GOODS,PENS,FOODS,LINES,SEATS,MAXLV} from './town.js';
-import {CROPS,span,josa} from './plan.js';
+import {CROPS,span,josa,lasts} from './plan.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b},n0=n=>n.toLocaleString();
-const TABS=[['ranch',tr('목장')],['mill',tr('공장')],['diner',tr('식당')],['store',tr('창고')]],LONG={30:tr('30분'),60:tr('1시간'),90:tr('1시간 반'),120:tr('2시간'),240:tr('4시간')};
+const TABS=[['ranch',tr('목장')],['mill',tr('공장')],['diner',tr('식당')],['store',tr('창고')]];
 const ABOUT={ranch:tr('닭과 소를 키워요. 밀과 당근을 먹이면 달걀과 우유를 줘요.'),mill:tr('작물, 달걀, 우유, 생선으로 음식을 만들어요. 재료보다 훨씬 비싸게 팔려요.'),diner:tr('친구들이 손님으로 와서 음식을 시켜요. 그냥 팔 때보다 세 배 넘게 줘요.')};
 const nameOf=k=>(GOODS[k]||CROPS[k]).name;
 // 3D 사진의 이름. 창고의 생선은 고등어 그림을 쓴다
@@ -22,11 +22,11 @@ export function createShops({el,plan,pic,say,changed,hop,view,shut,build}){
   function grow(k,t){const n=A.next(k),r=h('div','fgrow');r.append(h('small','',n==null?tr`${MAXLV}단계 · 끝까지 키웠어요`:tr`${A.lv(k)}단계 · 키우면 ${t}`));if(n!=null)r.append(poor(btn('mini2 fup',tr`키우기 ${n0(n)}`,()=>{const why=A.grow(k);if(why)return say(why);say(tr`${josa(BUILD[k].name,tr('이'),tr('가'))} ${A.lv(k)}단계가 됐어요!`,6000);after(k)}),n));body.append(r)}
   const DRAW={
     ranch(){const lv=A.lv('ranch');for(const k in PENS){const p=PENS[k],q=A.pen(k),s=h('small'),r=row(img(k),tr`${p.name} ${q.n}마리`,s);r.dataset.pen=k;
-        if(q.st=='home'){s.textContent=tr`${nameOf(p.eat)} ${q.n}개를 주면 ${LONG[p.min]} 뒤 ${nameOf(p.give)} ${q.n}개`;const b=btn('mini2 ffeed',tr`먹이 주기 ${A.amount(p.eat)}/${q.n}`,()=>{const why=A.feed(k);if(why)return say(why);after('ranch');say(tr`${josa(p.name,tr('이'),tr('가'))} 맛있게 먹어요!`)});b.classList.toggle('poor',!A.amount(p.eat));r.append(b)}
+        if(q.st=='home'){s.textContent=tr`${nameOf(p.eat)} ${q.n}개를 주면 ${lasts(p.min)} 뒤 ${nameOf(p.give)} ${q.n}개`;const b=btn('mini2 ffeed',tr`먹이 주기 ${A.amount(p.eat)}/${q.n}`,()=>{const why=A.feed(k);if(why)return say(why);after('ranch');say(tr`${josa(p.name,tr('이'),tr('가'))} 맛있게 먹어요!`)});b.classList.toggle('poor',!A.amount(p.eat));r.append(b)}
         else if(q.st=='back'){s.textContent=tr`${nameOf(p.give)} ${q.n}개가 나왔어요!`;r.append(btn('mini2 fland',tr('받기'),()=>{const n=A.collect(k);if(!n)return full(p.give);got(p.give,n);after('ranch')}))}
         else wait(s,()=>A.pen(k).left,t=>tr`${t} 뒤에 ${josa(nameOf(p.give),tr('이'),tr('가'))} 나와요`)}
       grow('ranch',tr`닭 ${PENS.hen.n[lv]}마리, 소 ${PENS.cow.n[lv]}마리`)},
-    mill(){const tray=h('div','ftray ffoods');for(const k in FOODS){const b=btn('',null,()=>{food=k;draw()});b.dataset.food=k;b.setAttribute('aria-pressed',food==k);b.append(img(k),h('span','',nameOf(k)),h('small','',LONG[FOODS[k].min]));b.classList.toggle('poor',!A.enough(FOODS[k].need));tray.append(b)}body.append(tray);
+    mill(){const tray=h('div','ftray ffoods');for(const k in FOODS){const b=btn('',null,()=>{food=k;draw()});b.dataset.food=k;b.setAttribute('aria-pressed',food==k);b.append(img(k),h('span','',nameOf(k)),h('small','',(FOODS[k].lv||1)>plan.level.l?tr`${FOODS[k].lv}레벨`:lasts(FOODS[k].min)));b.classList.toggle('poor',!A.enough(FOODS[k].need));tray.append(b)}body.append(tray);
       const w=h('div','fgrow fmake');w.append(needs(FOODS[food].need),h('small','',tr`팔면 동전 ${GOODS[food].pay}`));body.append(w);if(FOODS[food].sea&&!plan.sea.on)body.append(h('p','fsay',tr('생선은 항구를 열고 배를 보내면 창고에 쌓여요.')));
       A.lines.forEach((l,i)=>{const s=h('small'),r=row(img(l.k||food,l.st=='home'?'dim':''),tr`${i+1}번 기계`,s);if(l.st=='home'){s.textContent=tr('비어 있어요');const b=btn('mini2 fcook',tr('만들기'),()=>{const why=A.cook(i,food);if(why)return say(why);after('mill');say(tr`${josa(nameOf(food),tr('을'),tr('를'))} 만들기 시작했어요`)});b.classList.toggle('poor',!A.enough(FOODS[food].need));r.append(b)}
         else if(l.st=='back'){s.textContent=tr`${josa(nameOf(l.k),tr('이'),tr('가'))} 다 됐어요!`;r.append(btn('mini2 fland',tr('받기'),()=>{const k=A.take(i);if(!k)return full(l.k);got(k,1);after('mill')}))}

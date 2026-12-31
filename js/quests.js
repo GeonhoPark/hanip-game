@@ -23,7 +23,7 @@ export function readQuests(raw,now){const d=raw&&typeof raw=='object'?raw:{},day
 export function listOf(k,q,sea){const c=q[BIG[k]],n=x=>c[x]||0,many=(ids,min=1,pre='')=>ids.filter(g=>n(pre+g)>=min).length,sum=ids=>ids.reduce((s,g)=>s+n(g),0),mk=(id,text,done,goal,coin,go)=>({id:k+id,text,n:Math.min(done,goal),goal,coin,go,ok:done>=goal,got:q.got.includes(k+id)});
   if(k=='d'){const[a,b,e]=POOL.map(l=>l[q.d%l.length]);return[
     mk(1,tr`${title(a)} 1판 하기`,n(a),1,30,a),mk(2,tr`${title(b)} 1판 하기`,n(b),1,30,b),mk(3,tr('퍼즐이나 맞추기 게임 1판 하기'),sum(POOL[2]),1,30,e),
-    mk(4,tr('작물 5번 거두기'),n('reap'),5,40,'farm'),sea?mk(5,tr('낚시 3번 하거나 친구에게 손 흔들기'),n('wave')?3:n('fish'),3,40,'farm'):mk(5,tr('작물 5번 심기'),n('plant'),5,40,'farm')]}
+    mk(4,tr('작물 5번 거두기'),n('reap'),5,40,'farm'),sea?mk(5,tr('낚시 3번 하거나 친구 밭에 물 주기'),n('wave')?3:n('fish'),3,40,'farm'):mk(5,tr('작물 5번 심기'),n('plant'),5,40,'farm')]}
   if(k=='w')return[
     mk(1,tr('서로 다른 게임 6가지 해보기'),many(OPEN),6,200,'games'),mk(2,tr('게임 20판 하기'),sum(IDS),20,200,'games'),mk(3,tr('내 최고 기록 1번 깨기'),n('best'),1,200,'games'),
     mk(4,tr('함께 하기 3판'),n('multi'),3,250,'multi'),mk(5,tr('작물 40번 거두기'),n('reap'),40,200,'farm'),sea?mk(6,tr('무역선 3번 보내기'),n('trade'),3,250,'farm'):mk(6,tr('한입타운 물건 5개 사서 놓기'),n('deco'),5,250,'farm')];

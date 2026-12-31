@@ -1,19 +1,19 @@
 // 항구 창: 고깃배, 무역선, 낚시, 도감, 키우기. 규칙은 sea.js에 있고 여기서는 보여주고 누르는 것만 한다
 import {tr} from '../lang.js';
-import {OPEN,TRIPS,FISH,CASTS} from './sea.js';
-import {CROPS,span,josa} from './plan.js';
+import {OPEN,TRIPS,ORDER,FISH,CASTS} from './sea.js';
+import {CROPS,span,josa,lasts} from './plan.js';
 const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e},btn=(cls,text,f)=>{const b=h('button',cls,text);b.type='button';b.onclick=f;return b},n0=n=>n.toLocaleString();
-const TABS=[['boats',tr('고깃배')],['ship',tr('무역선')],['fish',tr('낚시')],['book',tr('도감')],['grow',tr('키우기')]],LONG={30:tr('30분'),120:tr('2시간'),480:tr('8시간')};
+const TABS=[['boats',tr('고깃배')],['ship',tr('무역선')],['fish',tr('낚시')],['book',tr('도감')],['grow',tr('키우기')]];
 // pic: 이름으로 3D 사진을 얻는다, changed: 동전과 한입타운을 다시 그린다, shut: 창이 닫혔을 때, view: 어디를 볼지
 export function createDock({el,plan,coast,pic,say,changed,view,shut}){
-  const S=plan.sea,box=el.querySelector('.fsea'),title=box.querySelector('strong'),tabs=box.querySelector('.fstabs'),body=box.querySelector('.fsbody');let tab='boats',way=0,ticks=[],got=null,rod='',timer=0;
+  const S=plan.sea,box=el.querySelector('.fsea'),title=box.querySelector('strong'),tabs=box.querySelector('.fstabs'),body=box.querySelector('.fsbody');let tab='boats',way=0,tx=0,ticks=[],got=null,rod='',timer=0;
   for(const[k,n]of TABS){const b=btn('',n,()=>show(k));b.dataset.sea=k;tabs.append(b)}
   const img=(k,cls)=>{const i=new Image();i.src=pic(k);i.alt='';i.draggable=false;if(cls)i.className=cls;return i},tile=(k,name,more,cls='')=>{const d=h('div','ftile '+cls);d.append(img(k),h('span','',name),h('small','',more));return d},afford=(b,n)=>{const f=()=>b.classList.toggle('poor',plan.coins<n);f();ticks.push(f);return b};
   // 잡은 물고기를 그림으로 보여주는 한 줄
   const haul=l=>{const d=h('div','fhaul');for(const[k,n]of Object.entries(l))d.append(tile(k,FISH[k].name,tr`${n}마리`));return d};
   const freshly=l=>l.length?tr` 도감에 ${l.map(k=>FISH[k].name).join(', ')} 추가!`:'';
   const DRAW={
-    boats(){const tray=h('div','ftray ftrips');TRIPS.forEach((t,i)=>{const b=btn('',null,()=>{way=i;draw()});b.dataset.way=i;b.setAttribute('aria-pressed',way==i);b.append(h('span','',t.name),h('small','',tr`${LONG[t.min]} · ${t.n}마리`),h('small','',tr`미끼 ${t.bait}`));tray.append(afford(b,t.bait))});body.append(tray);
+    boats(){const tray=h('div','ftray ftrips');ORDER.forEach(i=>{const t=TRIPS[i];const b=btn('',null,()=>{way=i;draw()});b.dataset.way=i;b.setAttribute('aria-pressed',way==i);b.append(h('span','',t.name),h('small','',tr`${lasts(t.min)} · ${t.n}마리`),h('small','',tr`미끼 ${t.bait}`));tray.append(afford(b,t.bait))});body.append(tray);tray.scrollLeft=tx;tray.onscroll=()=>{tx=tray.scrollLeft};
       S.boats.forEach((b,i)=>{const r=h('div','fboat'),t=h('span');r.append(img('boat'+i),t);t.append(h('b','',tr`${i+1}호 배`));const st=h('small');t.append(st);
         if(b.st=='home'){st.textContent=tr('부두에서 쉬는 중');const g=btn('mini2 fsend',tr('보내기'),()=>{const why=S.send(i,way);if(why)return say(why);got=null;after();view('boats');say(tr`${i+1}호 배가 ${josa(TRIPS[way].name,tr('으로'),tr('로'))} 떠났어요`)});r.append(g)}
         else if(b.st=='back'){st.textContent=tr('물고기를 싣고 돌아왔어요!');r.append(btn('mini2 fland',tr('받기'),()=>unload(i)))}

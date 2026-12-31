@@ -10,5 +10,5 @@ const s=(n,can)=>when(timetable({now:T(n),can,stamp:true})[0].at);
 o('출석 전이면 오늘 저녁 7시',s('30T09:00',true)=='30T19:00');o('출석했으면 내일',s('30T09:00',false)=='31T19:00');o('저녁 6시가 지났으면 내일',s('30T18:30',true)=='31T19:00'&&s('30T23:30',true)=='31T19:00');o('자정이 지나면 그날',s('31T00:30',true)=='31T19:00');
 o('둘 다 켜면 하나씩',ids(timetable({now:T('30T12:00'),left:[60*M],can:true,crop:true,stamp:true}))=='1,2');
 const box=m=>({get:k=>m[k]??null,set(k,v){m[k]=v}}),now=T('30T12:00');o('한입타운이 없으면 빈 목록이고 만들지 않음',(()=>{const m={};return!growing(box(m),()=>now).length&&!('farm'in m)})());
-const f={v:2,coins:0,land:0,items:[{k:'house',x:6,y:5,r:0},{k:'field',x:9,y:10,r:0,c:'carrot',t:now-60*M},{k:'field',x:12,y:10,r:0,c:'bean',t:now-60*M},{k:'field',x:9,y:12,r:0}],bag:{},day:'',done:[]};o('자라는 밭만 남은 시간',growing(box({farm:JSON.stringify(f)}),()=>now).join()==String(180*M));
+const f={v:2,coins:0,land:0,items:[{k:'house',x:6,y:5,r:0},{k:'field',x:9,y:10,r:0,c:'tomato',t:now-60*M},{k:'field',x:12,y:10,r:0,c:'bean',t:now-60*M},{k:'field',x:9,y:12,r:0}],bag:{},day:'',done:[]};o('자라는 밭만 남은 시간',growing(box({farm:JSON.stringify(f)}),()=>now).join()==String(120*M));
 process.exit(bad);

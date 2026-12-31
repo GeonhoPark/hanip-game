@@ -1,0 +1,162 @@
+--- js/farm/skin.js	2026-12-29 15:56:31
++++ /private/tmp/claude-501/s/660029107503/scratchpad/draft/js/farm/skin.js	2026-12-31 14:13:57
+@@ -26,7 +26,7 @@
+ const WORLD='\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvW=(modelMatrix*q).xyz;}';
+ export function createSkin(calm){
+   const t=new T.DataTexture(weave(),N,N,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;
+-  const U={uTime:{value:0},uCloud:{value:0},uTile:{value:t}},lawn=new T.CanvasTexture(blades());lawn.wrapS=lawn.wrapT=T.RepeatWrapping;lawn.anisotropy=8;lawn.colorSpace=T.SRGBColorSpace;
++  const U={uSnow:{value:0},uSea:{value:new T.Color('#fff')},uSm:{value:new T.Vector3()},uTime:{value:0},uCloud:{value:0},uTile:{value:t}},lawn=new T.CanvasTexture(blades());lawn.wrapS=lawn.wrapT=T.RepeatWrapping;lawn.anisotropy=8;lawn.colorSpace=T.SRGBColorSpace;
+   const patch=(m,key,f)=>{m.onBeforeCompile=q=>{Object.assign(q.uniforms,U);f(q)};m.customProgramCacheKey=()=>'skin-'+key;const own=m.clone;m.clone=function(){return patch(own.call(this),key,f)};return m};
+   // 점 색으로 칠한 물건들
+   const grain=m=>patch(m,'grain',q=>{
+@@ -48,11 +48,19 @@
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+ts.z,.06,1.);')
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.23,.05)*ts.y,ts.w*.55*smoothstep(.45,.95,dot(normal,up)));}'+BUMP('ts.x','.0036'))});
+   // 땅. lawn: 잔디, wide: 숲 바닥, dirt: 흙길
+-  const ground=(m,kind)=>{if(kind!='dirt')m.map=lawn;m.color.set({lawn:'#ffffff',wide:'#9fb98c',dirt:'#dcbc80'}[kind]);return patch(m,'ground'+kind,q=>{
++  const ground=(m,kind)=>{const SM=`
++{float sl=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,uSea*(uSm.y+sl*uSm.z),uSm.x*${kind=='dirt'?'.55':'1.'});}
++if(uSnow>0.){float n1=texture2D(uTile,vW.xz*.082+.31).a,n2=texture2D(uTile,vW.xz*.21+.4).a,n3=texture2D(uTile,vW.xz*.71).a,n4=texture2D(uTile,vW.xz*2.3).a;
++ float sn=n1*.6+n2*.34+n3*.05+n4*.02-(uSnow-1.),lv=${kind=='dirt'?'.56':kind=='wide'?'.44':'.505'};
++ float frost=smoothstep(lv-.1,lv,sn),deep=smoothstep(lv,lv+.022,sn),lip=smoothstep(lv+.05,lv+.005,sn)*deep,shade=smoothstep(lv-.035,lv,sn)*(1.-deep);
++ float puff=n3*.5+n4*.3+n2*.35;vec3 snow=mix(vec3(.47,.58,.74),vec3(.80,.85,.91),smoothstep(.36,.74,puff));snow*=1.-.16*lip;
++ diffuseColor.rgb*=1.-.4*shade;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.76,.82),frost*(1.-shade)*.5*smoothstep(.45,.62,n4*.65+n3*.35));diffuseColor.rgb=mix(diffuseColor.rgb,snow,deep);
++ diffuseColor.rgb+=deep*.3*smoothstep(.74,.82,texture2D(uTile,vW.xz*4.3).a);gh=mix(gh,n2*5.+n3*3.2+n4*1.7,deep)+smoothstep(lv-.01,lv+.05,sn)*3.;}
++`;if(kind!='dirt')m.map=lawn;m.color.set({lawn:'#ffffff',wide:'#9fb98c',dirt:'#dcbc80'}[kind]);return patch(m,'ground'+kind,q=>{
+     q.vertexShader='varying vec3 vW;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>'+WORLD);
+-    q.fragmentShader=HEAD+q.fragmentShader.replace('#include <map_fragment>',kind=='dirt'?`vec4 a=texture2D(uTile,vW.xz*.16),b=texture2D(uTile,vW.xz*.9);float gh=a.a*.6+b.a*.7;diffuseColor.rgb*=.66+.4*a.a+.3*b.a;diffuseColor.rgb*=1.-.35*smoothstep(.82,.95,b.b)*step(.5,a.a);`
++    q.fragmentShader='uniform vec3 uSea,uSm;uniform float uSnow;\n'+HEAD+q.fragmentShader.replace('#include <map_fragment>',kind=='dirt'?`vec4 a=texture2D(uTile,vW.xz*.16),b=texture2D(uTile,vW.xz*.9);float gh=a.a*.6+b.a*.7;diffuseColor.rgb*=.66+.4*a.a+.3*b.a;diffuseColor.rgb*=1.-.35*smoothstep(.82,.95,b.b)*step(.5,a.a);`
+      :`vec4 a=texture2D(uTile,vW.xz*.037),b=texture2D(uTile,vW.xz*.13+.4);vec3 g1=texture2D(map,vW.xz*.235).rgb,g2=texture2D(map,vW.zx*vec2(.17,-.17)+.3).rgb;vec3 g=mix(g1,g2,smoothstep(.42,.58,b.a));float gh=dot(g,vec3(1.));diffuseColor.rgb*=g*mix(vec3(.82,.9,.8),vec3(1.16,1.1,.98),smoothstep(.3,.7,a.a))*(.88+.24*b.a);`)
+-     .replace('#include <color_fragment>','#include <color_fragment>\n'+CLOUD).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+BUMP('gh',kind=='dirt'?'.05':'.02'))})};
++     .replace('#include <color_fragment>','#include <color_fragment>\n'+SM+CLOUD).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+BUMP('gh',kind=='dirt'?'.05':'.02'))})};
+   // ---- 바다. 물가에서 떨어진 거리(d)로 깊이, 부서지는 파도, 물거품을 모두 정한다
+   const SHORE='float shore(float x){return -15.1+.32*sin(x*.45+1.)+.2*sin(x*1.1);}\n';
+   const sand=m=>patch(m,'sand',q=>{q.vertexShader='varying vec3 vW;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>'+WORLD);
+--- js/farm/farm.js	2026-12-31 13:50:59
++++ /private/tmp/claude-501/s/660029107503/scratchpad/draft/js/farm/farm.js	2026-12-31 14:13:57
+@@ -10,6 +10,7 @@
+ import {createPlan,CROPS,THINGS,CATS,SIZE,WIDE,DEEP,LEFT,MAX,FIELDS,fieldsAt,span,lasts,josa,seoulHour} from './plan.js';
+ import {createCoast,noWood,woodTall} from './coast.js';
+ import {createDock} from './dock.js';
++import {now as seasonNow,LOOK as SEAS,LEAF,FALL,tone} from '../season.js';
+ import {createShops} from './shops.js';
+ import {createVillage,HTML as VILLAGE,OPENS} from './village.js';
+ import {createTownView} from './townview.js';
+@@ -63,14 +64,14 @@
+   const rim=flat(1,skin.ground(new T.MeshStandardMaterial({roughness:.95}),'dirt'));rim.position.y=-.03;rim.receiveShadow=true;
+   const lawn=flat(1,skin.ground(new T.MeshStandardMaterial({roughness:.95}),'lawn'));lawn.receiveShadow=true;let grid=null;
+   // 한입타운 밖은 숲이다. 한입타운 가까이는 낮은 덤불, 멀수록 큰 나무를 심어서 어느 쪽에서 봐도 한입타운을 가리지 않는다
+-  const wood=woods(),woodMat=skin.grain(new T.MeshStandardMaterial({vertexColors:true,roughness:.8})),wildM=[],Z=new T.Object3D();let leafShade=true;
++  const sea0=seasonNow(),LK=SEAS[sea0],LF=LEAF[sea0];skin.U.uSnow.value=sea0=='winter'?+(localStorage.snow||1.045):0;skin.U.uSea.value.set(LK.ground[0]);skin.U.uSm.value.set(...LK.ground.slice(1));const wood=Object.fromEntries(Object.entries(woods()).map(([k,g])=>[k,tone(g,sea0,!!LF?.[k])])),woodMat=skin.grain(new T.MeshStandardMaterial({vertexColors:true,roughness:.8})),wildM=[],Z=new T.Object3D();let leafShade=true;
+   function plantWoods(){let seed=77;const R=()=>(seed=seed*16807%2147483647)/2147483647,c=new Map(),CELL=24;for(const m of wildM.splice(0)){S.remove(m);m.dispose()}const half=plan.land/2+.35,
+       put=(k,x,z,s)=>{const id=k+Math.floor(x/CELL)+','+Math.floor(z/CELL);if(!c.has(id))c.set(id,{k,l:[]});Z.position.set(x,-.05,z);Z.rotation.set(0,R()*6.28,0);Z.scale.set(s*(.9+R()*.25),s*(.9+R()*.3),s*(.9+R()*.25));Z.updateMatrix();c.get(id).l.push(Z.matrix.clone())};
+     // ed: 한입타운 끝에서 떨어진 거리. [안쪽 끝, 바깥 끝, 간격, 덩어리인지]
+     const w2=plan.land/2+.35,h2=plan.deep/2+.35,o1=Math.max(6,17-w2),ed=(x,z)=>Math.max(Math.abs(x)-w2,Math.abs(z-plan.cz)-h2);for(const[a,b,g,far]of[[-99,o1,1.25],[o1,o1+17,2.3],[o1+17,o1+79,5.2,true]]){const E=w2+b+Math.abs(plan.cz);for(let z=-E+g/2;z<E;z+=g)for(let x=-E+g/2;x<E;x+=g){const r1=R(),r2=R(),r3=R(),X=x+(r1-.5)*g*.7,Y=z+(r2-.5)*g*.7,q=ed(x,z);if(q<a||q>=b)continue;const e=ed(X,Y);if(e<.45||noWood(X,Y,far))continue;
+       if(far){put('grove',X,Y,6.4+r3*2);continue}const tall=Math.min(a>0?3.5:2.7,.3+e*.62,woodTall(X,Y));if(tall<1.05)put(r3<.3?'bloom':'bush',X,Y,Math.max(.75,tall));else put(r3<.45?'pine':'leafy',X,Y,tall*(.8+r3*.45))}}
+     // 구역으로 나눠 두면 화면과 그림자 범위에 없는 숲은 그리지 않는다
+-    for(const{k,l}of c.values()){const m=new T.InstancedMesh(wood[k],woodMat,l.length);l.forEach((x,i)=>m.setMatrixAt(i,x));m.computeBoundingSphere();m.castShadow=leafShade&&k!='grove';m.receiveShadow=k!='grove';S.add(m);wildM.push(m)}}
++    for(const{k,l}of c.values()){const m=new T.InstancedMesh(wood[k],woodMat,l.length);l.forEach((x,i)=>{m.setMatrixAt(i,x);if(LF?.[k]){const f=Math.abs(Math.sin((x.elements[12]*12.9+x.elements[14]*78.2))*43758.5)%1;m.setColorAt(i,new T.Color(LF[k][Math.floor(f*LF[k].length)]))}});m.computeBoundingSphere();m.castShadow=leafShade&&k!='grove';m.receiveShadow=k!='grove';S.add(m);wildM.push(m)}}
+   // 가진 땅의 크기에 맞춰 잔디, 테두리, 숲을 다시 놓는다
+   function lay(){const n=plan.land,D=plan.deep,cz=plan.cz;lawn.position.z=rim.position.z=cz;lawn.scale.set(n,D,1);rim.scale.set(n+.7,D+.7,1);const on=grid?.visible;if(grid){S.remove(grid);grid.geometry.dispose()}const l=[];for(let i=0;i<=n;i++)l.push(i-n/2,0,-D/2,i-n/2,0,D/2);for(let i=0;i<=D;i++)l.push(-n/2,0,i-D/2,n/2,0,i-D/2);grid=new T.LineSegments(new T.BufferGeometry(),lineM);grid.geometry.setAttribute('position',new T.Float32BufferAttribute(l,3));grid.position.set(0,.02,cz);grid.visible=!!on;S.add(grid);plantWoods();coast?.lay()}
+   let coast=null;const lineM=new T.LineBasicMaterial({color:'#fffef8',transparent:true,opacity:.55});lay();
+@@ -81,6 +82,9 @@
+   const ringOf=(a,b)=>{const m=new T.Mesh(new T.RingGeometry(a,b,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffc93d',transparent:true,opacity:.95,depthWrite:false}));m.renderOrder=2;m.visible=false;S.add(m);return m},ring=ringOf(.42,.56),flag=ringOf(.24,.36);
+   // ---- 물건
+   const X=townShapes(),G={...shapes(),...X.solid,...X.lit},M={},lits=['lit',...Object.keys(X.lit)],mat=skin.grain(new T.MeshStandardMaterial({vertexColors:true,roughness:.62})),bulb=new T.MeshBasicMaterial({color:'#fff3c4'}),litMat=new T.MeshBasicMaterial({color:'#ffd98a',transparent:true}),coinMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.35,emissive:'#7a4a00',emissiveIntensity:.5}),Q=new T.Object3D();
++  for(const k in G)if(!['soil','sprout','young','bean','wheat','carrot','tomato','strawberry','corn','pumpkin','coin','bulb','hen','cow',...lits].includes(k))G[k]=tone(G[k],sea0,false,k=='path'?.5:k=='tuft'||k=='daisy'?.35:1);
++  const fl=new T.InstancedMesh(sea0=='winter'?new T.SphereGeometry(.032,8,6):new T.CircleGeometry(.09,5),new T.MeshBasicMaterial({color:'#fff',side:T.DoubleSide}),sea0=='winter'?420:sea0=='summer'?60:190);fl.frustumCulled=false;S.add(fl);{const c=new T.Color();for(let i=0;i<fl.count;i++)fl.setColorAt(i,c.set(FALL[sea0][i%FALL[sea0].length]))}
++  const drift=t=>{const w=16,o=new T.Object3D();for(let i=0;i<fl.count;i++){const r=n=>Math.abs(Math.sin(i*n)*43758.5)%1,v=.5+r(7.7)*.5,y=9-((t*v+r(3.3)*9)%9);o.position.set(V.x+(r(12.9)-.5)*w+Math.sin(t*.7+i)*.7,y,V.z+(r(78.2)-.5)*w+Math.cos(t*.5+i)*.5);o.rotation.set(t*v+i,i,t+i);o.scale.setScalar(.6+r(5.1)*.8);o.updateMatrix();fl.setMatrixAt(i,o.matrix)}fl.instanceMatrix.needsUpdate=true};
+   for(const k in G){const m=M[k]=new T.InstancedMesh(G[k],k=='bulb'?bulb:lits.includes(k)?litMat:k=='coin'?coinMat:mat,MAX);m.count=0;m.list=[];m.castShadow=!['bulb',...lits,'path','coin','tuft','daisy'].includes(k);m.receiveShadow=!['bulb',...lits,'coin'].includes(k);S.add(m)}
+   // 창에 그림으로만 쓰는 것과, 새로 지을 때 미리 보여 줄 모양
+   Object.assign(G,X.icon,{ranch:G.ranch1,mill:G.mill1,diner:G.diner1});
+@@ -198,7 +202,7 @@
+   function harbor(k){const i=+k.slice(4);if(visit)return say(!plan.sea.on?tr('친구는 아직 항구를 열지 않았어요'):/^boat/.test(k)?tr`${nick}네 ${i+1}호 배예요`:tr('친구의 항구예요'));if(!plan.sea.on)return dock.show();if(/^boat/.test(k)&&plan.sea.boat(i).st=='back'){dock.show('boats');return dock.unload(i)}dock.show(/^boat|hut/.test(k)?'boats':k=='ship'?'ship':k=='tower'?'grow':'fish')}
+   // 밤낮. 서울 시각을 따라 저절로 바뀌고, 달 단추를 누르면 반대쪽 풍경을 잠깐 볼 수 있다
+   let flip=false,sunZ=0;const col=new T.Color();function light(at){const real=at??skyHour(seoulHour(clock())),lit=h=>{const i=SKY.findIndex((s,i)=>h>=s[0]&&h<=SKY[i+1][0]),a=SKY[i],b=SKY[i+1],k=(h-a[0])/(b[0]-a[0]);return[a,b,k]},dark=([a,b,k])=>a[6]+(b[6]-a[6])*k;let q=lit(real);if(flip)q=lit(dark(q)>.5?12:22);
+-    const[a,b,k]=q,m=i=>a[i]+(b[i]-a[i])*k,n=dark(q),mix=(c,i)=>c.set(a[i]).lerp(col.set(b[i]),k);night=n;mix(S.background,1);S.fog.color.copy(S.background);mix(sun.color,2);sun.intensity=m(3);hemi.intensity=m(4);S.environmentIntensity=m(5);sun.position.set(...a[7].map((v,i)=>v+(b[7][i]-v)*k));glow.visible=n>.05;for(const k of lits)M[k].visible=n>.05;litMat.opacity=n;glow.material.opacity=n;bulb.color.set('#fff3c4').lerp(col.set('#ffe9a0'),n);
++    const[a,b,k]=q,m=i=>a[i]+(b[i]-a[i])*k,n=dark(q),mix=(c,i)=>c.set(a[i]).lerp(col.set(b[i]),k);night=n;mix(S.background,1);S.background.lerp(col.set(LK.sky[0]),LK.sky[1]*(1-n));S.fog.color.copy(S.background);mix(sun.color,2);sun.intensity=m(3);hemi.intensity=m(4);S.environmentIntensity=m(5);sun.position.set(...a[7].map((v,i)=>v+(b[7][i]-v)*k));glow.visible=n>.05;for(const k of lits)M[k].visible=n>.05;litMat.opacity=n;glow.material.opacity=n;bulb.color.set('#fff3c4').lerp(col.set('#ffe9a0'),n);
+     sun.target.position.set(0,0,sunZ);sun.position.z+=sunZ;sun.target.updateMatrixWorld();$('.fnight').classList.toggle('on',flip);{/* 누르면 바뀔 풍경의 이름과 그림 */const to=n>.5?'day':'moon';$('.fnight span').textContent=to=='day'?tr('낮'):tr('밤');$('.fnight').dataset.to=to}$('.fnight').setAttribute('aria-label',flip?tr('지금 시각의 풍경으로 돌아가기'):n>.5?tr('낮 풍경 보기'):tr('밤 풍경 보기'))}
+   // 가방과 씨앗 그림은 실제 3D 모양을 찍어서 쓴다. 한 번 찍은 것은 다시 열 때도 쓴다
+   function shoot(keys){keys=keys.filter(k=>!pics[k]);if(!keys.length)return;const w=144;R.setPixelRatio(1);R.setSize(w,w,false);R.setClearColor('#dff0b8');const s=new T.Scene(),c=new T.PerspectiveCamera(26,1,.1,50),l=new T.DirectionalLight('#fff0da',3),m2=new T.MeshStandardMaterial({vertexColors:true,roughness:.62});l.position.set(-2,5,4);s.add(l,new T.HemisphereLight('#fff','#dfe8c8',1.4));
+@@ -321,7 +325,7 @@
+   const SHARP=[3,2.5,2,1.6],own=k=>k=='look-q'?'farm-hd':k,qs={get:k=>store.get(own(k)),set:(k,v)=>store.set(own(k),v)};
+   const setQ=q=>{sharp=SHARP[q];film?.dispose();film=q?null:createFilm(R,{soft:.55,dark:'#f3ecff',light:'#fffaf0',glow:.4,edge:.34,sat:1.05});L.level(q>2?1:0);for(const k in THINGS)if(THINGS[k].c=='flower')M[k].castShadow=q<2;leafShade=q<2;for(const m of wildM)m.castShadow=leafShade&&m.geometry!=wood.grove;size()},Qy=createQuality(qs,setQ,SHARP.length,40);
+   const due=createPace();function frame(now){raf=requestAnimationFrame(frame);if(!due(now))return;const idle=!editing&&now-touched>3000;if(idle&&(skip=!skip))return;const ms=last?now-last:0;last=now;const dt=Math.min(.05,ms/1000);if(!idle&&shown)Qy.frame(ms);
+-    if((tick-=ms)<=0){tick=1000;grow();light(myHour)}else if((beat-=ms)<=0){beat=200;times()}camera(dt);skin.tick(now);life.step(dt,now,night);town.step(dt,now,night);if(!calm)spin+=dt*1.1;if(dirty)place(now);spinAll(now);pour(dt);burst(dt);coast.step(dt,now,night);{const z=Math.min(0,Math.round((V.z+5)/2)*2);if(z!=sunZ){sunZ=z;light(myHour)}}slide(dt);{const p=pals.find(p=>!p.f);if(p)shape(p)}for(const p of pals)step(p,dt,now);rings(now);float();follow2();
++    if((tick-=ms)<=0){tick=1000;grow();light(myHour)}else if((beat-=ms)<=0){beat=200;times()}camera(dt);skin.tick(now);life.step(dt,now,night);town.step(dt,now,night);if(!calm)spin+=dt*1.1;if(dirty)place(now);spinAll(now);drift(now/1000);pour(dt);burst(dt);coast.step(dt,now,night);{const z=Math.min(0,Math.round((V.z+5)/2)*2);if(z!=sunZ){sunZ=z;light(myHour)}}slide(dt);{const p=pals.find(p=>!p.f);if(p)shape(p)}for(const p of pals)step(p,dt,now);rings(now);float();follow2();
+     ghost.visible=!!trial;if(trial){const[x,z]=mid(trial.k,trial.x,trial.y);ghost.position.set(x,.12+(calm?0:Math.sin(now/260)*.05),z);ghost.rotation.y=trial.r*Math.PI/2}
+     const o=trial||plan.get(drag?.id||quick||sel);mark.visible=!!o&&(editing||!!quick||!o.c);if(mark.visible){const n=THINGS[o.k].n,[x,z]=mid(o.k,drag?.x??o.x,drag?.y??o.y);mark.position.set(x,.03,z);mark.scale.set(n,n,1);mark.material.color.set(drag&&!drag.ok||trial&&!plan.free(trial.k,trial.x,trial.y)?'#ff3d2a':'#ffc93d')}
+     if(film){film.focus(V.d*1.25,V.d*2.6);film.render(S,cam)}else R.render(S,cam);shown=true}
+--- js/meadow.js	2026-12-29 15:29:47
++++ /private/tmp/claude-501/s/660029107503/scratchpad/draft/js/meadow.js	2026-12-31 14:01:36
+@@ -7,7 +7,7 @@
+ const img=(cls,src,style='')=>{const i=el(cls,style,'','img');i.src=`art/${src}.webp`;i.alt='';i.decoding='async';i.draggable=false;return i};
+ const FLY=['#ff8fb0','#ffcf3a','#8fb8ff'],WING='<svg viewBox="0 0 20 24"><path d="M1 12C2 2 14-1 18 4s-3 10-17 9c9 1 14 4 11 8S2 21 1 13z" fill="currentColor"/><circle cx="12" cy="7" r="2.200" fill="#ffffffb0"/></svg>';
+ export function createMeadow(){
+-  const party=el('party'),stage=el('pstage'),pals=[];party.setAttribute('aria-hidden','true');stage.append(img('pbg','meadow'));
++  document.documentElement.dataset.season=localStorage.season||'summer';const party=el('party'),stage=el('pstage'),pals=[];party.setAttribute('aria-hidden','true');stage.append(img('pbg','meadow_'+(localStorage.season||'summer')));
+   for(const[i,[id,x,y,h]]of SEAT.entries()){const H=h*1.5,W=H/1.5,p=el('ppal',`left:${x-W/2}%;top:${y-H*.83}%;width:${W}%;height:${H}%;--i:${i}`),c=el('','','','canvas');p.append(img('','f_'+id),c);stage.append(p);pals.push([p,c,id])}
+   const sky=el('psky');for(let i=1;i<4;i++)sky.append(img('pc pc'+i,'cloud'+i));for(let i=0;i<3;i++)sky.append(el('pbird','--i:'+i,'<svg viewBox="0 0 26 12"><path d="M2 9Q8-1 13 8 18-1 24 9" fill="none" stroke="#35698f" stroke-width="2.600" stroke-linecap="round"/></svg>'));
+   party.append(stage,sky);
+--- friends.css	2026-12-29 22:33:53
++++ /private/tmp/claude-501/s/660029107503/scratchpad/draft/friends.css	2026-12-31 14:15:16
+@@ -50,3 +50,15 @@
+ @keyframes callin{from{transform:translate(-50%,-140%)}}html.calm #call{animation:none}@media(max-width:350px){#call .pface{display:none}}
+ .rcall [aria-disabled=true]{opacity:.5}
+ /* 맨 아래 잔디밭: 돗자리에서 노는 친구들 */
++
++html{--g1:#9fd454;--g2:#a8d767;--g3:#bfe28a;--g4:#d6edb0;--k1:#4fb4ee;--k2:#a5e0f8}
++[data-season=spring]{--g1:#b4e06a;--g2:#bfe67c;--g3:#d6efa4;--g4:#eaf6cc;--k1:#7cc8f4;--k2:#d3effb}
++[data-season=summer]{--g1:#86cc48;--g2:#92d256;--g3:#acdd7c;--g4:#c8e9a6;--k1:#2fa4ee;--k2:#8fdaf9}
++[data-season=autumn]{--g1:#dcb75a;--g2:#e4c26c;--g3:#efd596;--g4:#f8e8c0;--k1:#7fb8e4;--k2:#fbe3bd}
++[data-season=winter]{--g1:#e4eefb;--g2:#dfeaf9;--g3:#d3e2f5;--g4:#c4d7f0;--k1:#8fbfe8;--k2:#dcecf9}
++#room.entry{background:linear-gradient(var(--g1) 300px,var(--g2) 480px,var(--g3) 760px,var(--g4)) var(--g4)!important}
++.party{background:linear-gradient(var(--k1),var(--k2) 60%,var(--g1) 80%)!important}.party::after{background:linear-gradient(#fff0,var(--g1))!important}
++[data-season=summer] .ppet{display:none}[data-season=autumn] .ppet{background:linear-gradient(120deg,#f7a83c,#d9481f)}[data-season=winter] .ppet{background:#fff;border-radius:50%;width:calc(8px*var(--s))}[data-season=winter] .pfly{display:none}
++
++[data-season=winter] #room.entry{background:linear-gradient(#eef5ff40,#eaf2fd59 60%,#e4eefb80),url(art/meadow_tile.webp) 0 0/640px 430px!important}
++[data-season=winter] .party{background:none!important}[data-season=winter] .party::after{display:none}[data-season=winter] .pbg{-webkit-mask:linear-gradient(#000 78%,#0000 97%);mask:linear-gradient(#000 78%,#0000 97%)}[data-season=winter] .pshade{opacity:.35}
+--- farm.css	2026-12-31 14:06:27
++++ /private/tmp/claude-501/s/660029107503/scratchpad/draft/farm.css	2026-12-31 14:02:43
+@@ -72,7 +72,23 @@
+ #farm.deco :is(.fshops,.fbag),#farm.visit :is(.fshops,.fbag){display:none}#farm nav :is(.fbag,.fshops).dot::after{content:"";position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;background:#f5321a;box-shadow:0 0 0 2px #fff}
+ 
+ /* 마을 레벨 단추와 수첩 */
+-.flv{position:relative;flex:none;width:44px;height:44px;margin-left:auto;padding:0;border-radius:50%;background:radial-gradient(#fffaf0 0 56%,#0000 58%),conic-gradient(#ff8a2a var(--p,0%),#e9cf9a 0);box-shadow:0 3px 0 #7c4626,0 5px 10px #2b151240;pointer-events:auto;color:#4a2412}.flv b{font:400 19px/44px var(--pop)}.flv i{position:absolute;right:0;bottom:-3px;width:20px;height:20px;background:url(art/i_star.webp) center/contain no-repeat;filter:drop-shadow(0 1px 1px #2b151266)}.flv[hidden]{display:none}.flv:not([hidden])+.fcoin{margin-left:0}.flv.up{animation:flv .8s 2}@keyframes flv{40%{transform:scale(1.35) rotate(-10deg)}70%{transform:scale(.92)}}html.calm .flv.up{animation:none}#farm.deco .flv{display:none}#farm.deco .fcoin{margin-left:auto}
++.flv{position:relative;flex:none;width:44px;height:44px;margin-left:auto;padding:0;border-radius:50%;background:radial-gradient(#fffaf0 0 56%,#0000 58%),conic-gradient(#ff8a2a var(--p,0%),#e9cf9a 0);box-shadow:0 3px 0 #7c4626,0 5px 10px #2b151240;pointer-events:auto;color:#4a2412}.flv b{font:400 19px/44px var(--pop)}.flv i{position:absolute;right:-3px;bottom:-4px;width:20px;height:20px;background:url(art/i_star.webp) center/contain no-repeat;filter:drop-shadow(0 1px 1px #2b151266)}.flv[hidden]{display:none}.flv:not([hidden])+.fcoin{margin-left:0}.flv.up{animation:flv .8s 2}@keyframes flv{40%{transform:scale(1.35) rotate(-10deg)}70%{transform:scale(.92)}}html.calm .flv.up{animation:none}#farm.deco .flv{display:none}#farm.deco .fcoin{margin-left:auto}
+ .fxp{height:18px;border-radius:9px;background:#ead9b4;overflow:hidden}.fxp i{display:block;height:100%;border-radius:9px;background:linear-gradient(#ffb84d,#f4752f)}.fdim{font-size:14px!important;color:#6b4d33}.fvillage .ftile{background:#e8a24a26}.fvillage .ftile.full{background:#8fcb3a4d}.fvillage .lock img,.ftray .lock img{filter:grayscale(.8);opacity:.5}.ftray button.lock{background:#e9e1d0!important;color:#5a4632}.ftile.gold{background:linear-gradient(#fff3b0,#ffd65c)!important;box-shadow:inset 0 0 0 2px #e0a21a}
+-.ftile{grid-template-columns:minmax(0,1fr)}.ftile span,.ftile small{max-width:100%;overflow-wrap:anywhere}
+-:lang(ja) .ftown .ftray span{font-size:14px;letter-spacing:-.04em}.ftown .ftray button{grid-template-columns:minmax(0,1fr)}.ftown .ftray span{max-width:100%;overflow-wrap:anywhere;text-align:center}
++
++[data-menu] #farm :is(.fseeds,.fdeco){--wide:0px}
++[data-menu=a] #farm :is(.fseeds,.fdeco){border:0;background:#fff3d9a6;box-shadow:inset 0 0 0 2px #fff8,0 -4px 16px #2b151226}
++[data-menu=a] #farm .ftray button{background:#fffdf2b8}
++[data-menu=a] #farm .mini2,[data-menu=a] #farm .fcats button:not([aria-pressed=true]){background:#fffaf0c7}
++[data-menu=b] #farm :is(.fseeds,.fdeco){border:0;background:linear-gradient(#0000,#1b2a1a4d 40%,#1b2a1a73);box-shadow:none;border-radius:0;padding-top:26px}
++[data-menu=b] #farm :is(.fseeds,.fdeco) strong{color:#fff;-webkit-text-stroke:4px #2b1a14;paint-order:stroke fill}
++[data-menu=b] #farm .ftray button{background:#fffdf2d9;box-shadow:0 3px 8px #0003,inset 0 0 0 1.5px #fff}
++[data-menu=b] #farm .mini2,[data-menu=b] #farm .fcats button:not([aria-pressed=true]){background:#fffaf0d9}
++[data-menu=b] #farm .fseeds .fsow:disabled{background:#fffaf0c4;color:#4a3626}
++[data-menu=c] #farm :is(.fseeds,.fdeco){border:0;left:10px;right:10px;border-radius:24px;padding:8px 12px 10px;gap:6px;background:#2c2018a8;box-shadow:inset 0 0 0 1.5px #ffffff59,0 6px 16px #0004;margin-bottom:8px}
++[data-menu=c] #farm :is(.fseeds,.fdeco) strong{color:#fff;font-size:17px}
++[data-menu=c] #farm .ftray,[data-menu=c] #farm .fcats{margin:0 -12px;padding:0 12px}
++[data-menu=c] #farm .ftray button{background:#ffffff26;color:#fff;width:76px;padding:3px 2px 6px;font-size:14px;box-shadow:inset 0 0 0 1.5px #ffffff40}
++[data-menu=c] #farm .fseeds .ftray button{flex:1 0 74px}[data-menu=c] #farm .ftray img{width:46px;height:46px;background:none}[data-menu=c] #farm .ftray small{font-size:12px;color:#fff6df}
++[data-menu=c] #farm .mini2,[data-menu=c] #farm .fcats button:not([aria-pressed=true]){background:#ffffff33;color:#fff;min-height:40px}
++[data-menu=c] #farm .fseeds .fsow:disabled{background:#ffffff26;color:#fff6df;min-height:44px}[data-menu=c] #farm .fsow{min-height:46px;margin:0}
++[data-menu=b] #farm .fseeds [aria-pressed=true]{box-shadow:inset 0 0 0 3px #4c9124!important}[data-menu=c] #farm .fseeds [aria-pressed=true]{box-shadow:inset 0 0 0 3px #ffd84a!important;background:#ffd84a40}[data-menu] #farm .fcats [aria-pressed=true],[data-menu] #farm .fdone{background:#ffcf40}
+--- tests/mock/art.html	2026-12-31 13:43:33
++++ /private/tmp/claude-501/s/660029107503/scratchpad/draft/tests/mock/art.html	2026-12-31 14:15:16
+@@ -158,6 +158,12 @@
+   PARTY.forEach(([id,x,z,s,r])=>{if(full)S.add(face(id,x,.18,z,s,r));L.shade(x,.2,z,s*.6,.42)})},[[0,4.2,15],[0,1.35,0]]);
+ if(want('party'))out.party=party(true);
+ // 친구 탭에서는 캐릭터가 직접 움직이므로 사람 없는 소풍 자리만 그린다. 자리: [가로 %, 발 높이 %, 키 %]
++if(want('meadow_')){const{tone}=await import('/js/season.js');const SE={spring:[['#7cc8f4','#d3effb','#fbf6ff'],'#86c04a','#9ccc5c',[['cherry',-6.4,-3.5,2.3],['cherry',6.4,-3.6,2.2],['tree',-3.6,-7,2.1],['cherry',3.7,-7,2.2]],[['tulip',-5,1.8],['tulip',5,1.7],['flower',-6.2,.4],['daisy',6.3,.3]],'#ff8fb0'],
++ summer:[['#2fa4ee','#8fdaf9','#eefaf6'],'#5fae34','#4c9a34',[['tree',-6.4,-3.5,2.3],['orange',6.4,-3.6,2.2],['tree',-3.6,-7,2.2],['tree',3.7,-7,2.1]],[['sunflower',-5,1.6],['sunflower',5.1,1.5],['sunflower',-6.2,.2],['lavender',6.3,.1]],'#3fa9e8'],
++ autumn:[['#7fb8e4','#fbe3bd','#fff3dc'],'#c99a3c','#d8823a',[['maple',-6.4,-3.5,2.3],['maple',6.4,-3.6,2.2],['gold',-3.6,-7,2.1],['maple',3.7,-7,2.1]],[['pumpkinp',-5,1.8],['scare',5.6,.6],['flower',-6.3,.3],['bush',6.6,1.8]],'#e8842f'],
++ winter:[['#8fbfe8','#dcecf9','#f6fbff'],'#ffffff','#ffffff',[['pine',-6.4,-3.5,2.1],['pine',6.4,-3.6,2.2],['pine',-3.6,-7,2],['tree',3.7,-7,2.1]],[['bush',-5,1.8],['bush',5,1.7],['pine',-7.2,.2],['bush',6.6,.2]],'#e8503f']};
++ G.pumpkinp=G.pumpkin;G.gold=G.orange;for(const n in SE){const[sky,a,b,tr,fl,mc]=SE[n];out['meadow_'+n]=scene(1080,720,sky,(S,L,put)=>{yard(S,L,a,b);if(n=='winter'){const A=L.noise(5,6),B=L.noise(9,24),st=L.st,px=lv=>(u,v)=>{const x=A(u,v,4),y=B(u,v,3),q=x*.72+y*.28,d=st(lv,lv+.03,q),e=st(lv-.05,lv,q)*(1-d),p=st(.3,.7,y);const g=L.blend([112,124,72],[150,156,98],p).map(c=>c*(1-.38*e));return L.blend(g,L.blend([182,202,230],[246,250,255],p),d)};const G1=L.paint(1024,1024,px(.5),6,6);S.children.filter(o=>o.isMesh).forEach((o,i)=>{o.material.map=i?L.paint(512,512,px(.45),6,3):G1;o.material.needsUpdate=true});const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),im=x.createImageData(512,512),f=px(.5);for(let j=0;j<512;j++)for(let i=0;i<512;i++){const w=f(i/512,j/512),k=(j*512+i)*4;im.data[k]=w[0];im.data[k+1]=w[1];im.data[k+2]=w[2];im.data[k+3]=255}x.putImageData(im,0,0);out.meadow_tile=c.toDataURL('image/webp',.85)}for(const[k,x,z,s]of tr)put(tone(G[k],n=='spring'&&k=='cherry'||k=='maple'?'summer':n),x,z,s,x);for(const[k,x,z]of fl)put(tone(G[k],n=='autumn'?'summer':n),x,z,k=='pumpkinp'?1.0:1.3);
++  const mat=new T.Mesh(box(8.6,.1,3.8,.4),m('#fff6e4'));mat.position.set(0,.05,.6);S.add(mat);for(let i=-3;i<=3;i++){const s=new T.Mesh(box(.5,.02,3.7,.01),m(mc));s.position.set(i*1.2,.17,.6);S.add(s)}PARTY.forEach(([id,x,z,s,r])=>L.shade(x,.2,z,s*.6,.42))},[[0,4.2,15],[0,1.35,0]])}}
+ if(want('meadow')){out.meadow=party(false);const C=new T.PerspectiveCamera(30,1.5,.5,120);C.position.set(0,4.2,15);C.lookAt(0,1.35,0);C.updateMatrixWorld();const v=new T.Vector3(),P=(x,y,z)=>v.set(x,y,z).project(C).toArray();window.feet=PARTY.map(([id,x,z,s])=>{const a=P(x,.18,z),b=P(x,.18+s,z);return[id,+((a[0]+1)*50).toFixed(1),+((1-a[1])*50).toFixed(1),+((b[1]-a[1])*50).toFixed(1)]})}
+ const canvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+ // ---- 불러오는 화면(l_<게임>, l_farm)과 앱을 켤 때의 첫 그림(splash, splash_w)

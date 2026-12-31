@@ -1,10 +1,11 @@
-// 항구의 규칙: 고깃배, 무역선, 낚시, 도감, 부두 키우기, 친구에게 손 흔들기. 화면과 상관없이 돌아간다(tests/sea.mjs).
+// 항구의 규칙: 고깃배, 무역선, 낚시, 도감, 부두 키우기, 친구 밭에 물 주기(코드 이름은 예전의 손 흔들기 wave 그대로). 화면과 상관없이 돌아간다(tests/sea.mjs).
 // 값과 시간, 물고기는 모두 여기 있다. 저장은 한입타운 글 안의 sea 칸에 함께 들어간다(plan.js).
 import {tr} from '../lang.js';
 const MIN=60e3,SEOUL=9*36e5,int=(v,a,b,d=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
 // OPEN: 항구 여는 값, DOCKS: 배를 1, 2, 3척으로 늘리는 값, CASTS: 하루 낚시 횟수, WAVE: 손 흔들면 둘 다 받는 동전, HOLD: 창고에 쌓이는 작물 수
 export const OPEN=1500,DOCKS=[0,3000,7000],CASTS=5,WAVE=10,HOLD=99;
-export const TRIPS=[{name:tr('가까운 바다'),min:30,bait:10,n:4},{name:tr('먼바다'),min:120,bait:20,n:5},{name:tr('깊은 바다'),min:480,bait:35,n:6}];
+// 저장에는 차례 번호가 남으므로 순서를 바꾸지 않고 뒤에만 더한다. 화면에는 ORDER 차례(짧은 것부터)로 나온다. w: 어느 바다의 물고기가 나오는지(FISH의 w)
+export const TRIPS=[{name:tr('가까운 바다'),min:30,bait:10,n:4,w:1},{name:tr('먼바다'),min:180,bait:25,n:7,w:2},{name:tr('깊은 바다'),min:480,bait:45,n:9,w:3},{name:tr('갯바위 앞'),min:10,bait:8,n:2,w:1},{name:tr('섬 둘레'),min:60,bait:15,n:7,w:1},{name:tr('산호 바다'),min:300,bait:35,n:9,w:2},{name:tr('별빛 바다'),min:720,bait:60,n:12,w:3}],ORDER=[3,0,4,1,5,2,6];
 // pay: 한 마리 값, night: 밤에만 잡힘, w: 나올 정도 [낚시, 가까운 바다, 먼바다, 깊은 바다]
 export const FISH={
   anchovy:{name:tr('멸치'),pay:4,w:[6,8,3,0]},flounder:{name:tr('가자미'),pay:8,w:[6,6,5,1]},mackerel:{name:tr('고등어'),pay:10,w:[5,5,6,3]},crab:{name:tr('꽃게'),pay:12,w:[5,3,5,4]},
@@ -42,7 +43,7 @@ export function createSea({count=()=>{},catches=()=>{},get,now,poor,spend,earn,d
     send(i,way){const s=get(),t=TRIPS[way];if(!s.on||s.boats[i]!==0||!t)return tr('지금은 보낼 수 없어요');if(poor(t.bait))return need(t.bait);spend(t.bait);s.boats[i]=[way,now()];return done()},
     // 돌아온 배에서 물고기를 내린다. {fish:{이름:몇 마리}, coins, fresh:[처음 잡은 것]}. 아직이면 null
     unload(i){const s=get(),b=s.boats[i];if(!b||A.boat(i).left)return null;const t=TRIPS[b[0]],night=[0,.5,1].some(k=>dark(b[1]+t.min*MIN*k)),out={fish:{},coins:0,fresh:[]};
-      for(let n=0;n<t.n;n++){const k=fishAt(Math.floor(b[1]/1000)*31+i*7+n*1013,b[0]+1,night);out.fish[k]=(out.fish[k]||0)+1;out.coins+=FISH[k].pay;if(tally(k))out.fresh.push(k)}s.boats[i]=0;for(const k in out.fish)catches(k,out.fish[k]);earn(out.coins);done();return out},
+      for(let n=0;n<t.n;n++){const k=fishAt(Math.floor(b[1]/1000)*31+i*7+n*1013,t.w,night);out.fish[k]=(out.fish[k]||0)+1;out.coins+=FISH[k].pay;if(tally(k))out.fresh.push(k)}s.boats[i]=0;for(const k in out.fish)catches(k,out.fish[k]);earn(out.coins);done();return out},
     // 무역선. 밭에서 거둔 작물은 항구를 열거나 목장을 지은 뒤부터 창고에도 하나씩 쌓인다
     store(c){const s=get();s.crops[c]=Math.min(HOLD,(s.crops[c]||0)+1)},
     get order(){const s=today(),o=orderOf(s.day,crops);return{...o,done:!!s.ok,ready:Object.keys(o.need).every(k=>(s.crops[k]||0)>=o.need[k])}},

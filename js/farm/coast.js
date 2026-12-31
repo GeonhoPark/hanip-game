@@ -33,7 +33,7 @@ export function createCoast({S,L,mat,skin,coin,calm,plan,palm}){
   // ---- 배. p: 0이면 부두, 1이면 고깃배는 고기 잡는 자리, 무역선은 먼바다(안 보임)
   const fleet=BERTH.map(([x,z],i)=>({m:put('boat'+i,x,0,z,1,'boat'+i),x,z,p:0,yaw:0,go:0})),trader={m:put('ship',...[SHIP[0],0,SHIP[1]],1,'ship'),x:SHIP[0],z:SHIP[1],p:1,yaw:0,go:0},marks=BERTH.map(([x,z])=>{const m=new T.Mesh(coin[0],coin[1]);m.position.set(x,2.9,z);m.visible=false;A.add(m);return m});
   // 떠난 배가 고기를 잡는 자리. 멀리 간 배일수록 멀리 있고, 배마다 왼쪽, 오른쪽, 가운데로 나뉘어 겹치지 않는다. LANE: 다른 배를 비켜 나가는 길
-  const SPOT=[-25.4,-28,-30.6],SIDE=[-3.1,2.6,-.2],LANE=[[[-.35,-18.6],[-.3,-22.2]],[[4.8,-19.5],[4.6,-22.6]],[[1.2,-22.2]]],REST=[.9,-.7,.45],spot=(i,w)=>[(SPOT[w]+22)*.42+.9+SIDE[i],SPOT[w]-(i==1?.7:0)];
+  const /* sea.js의 TRIPS와 같은 차례 */SPOT=[-25.4,-27.8,-30,-24.6,-26.4,-29,-30.9],SIDE=[-3.1,2.6,-.2],LANE=[[[-.35,-18.6],[-.3,-22.2]],[[4.8,-19.5],[4.6,-22.6]],[[1.2,-22.2]]],REST=[.9,-.7,.45],spot=(i,w)=>[(SPOT[w]+22)*.42+.9+SIDE[i],SPOT[w]-(i==1?.7:0)];
   const nets=BERTH.map(()=>{const m=put('net',0,0,0);m.castShadow=false;m.visible=false;return m}),TP=new T.Vector3(),TT=new T.Vector3(),spin=a=>Math.atan2(Math.sin(a),Math.cos(a));
   function cruise(b,dt,now,i){if(b.st=='out'&&b.way!=b.want){if(b.p>0)b.go=0;else{b.way=b.want;b.line=new T.CatmullRomCurve3([[b.x,b.z],...LANE[i],spot(i,b.way)].map(([x,z])=>new T.Vector3(x,0,z)))}}
     const s=calm?0:1,back=b.go<b.p,go=b.p!=b.go;if(go)b.p=back?Math.max(b.go,b.p-dt/7):Math.min(b.go,b.p+dt/8);if(b.line&&b.p>0){const u=ease(b.p);b.line.getPointAt(u,TP);b.line.getTangentAt(u,TT);if(back)TT.negate()}else{TP.set(b.x,0,b.z);TT.set(0,0,-1)}
