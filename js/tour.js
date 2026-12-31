@@ -19,13 +19,15 @@ const STEPS=()=>[
   {on:'farm',at:()=>$('#farm .fseeds .ftray button'),tap:true,wait:2,may:true,text:tr('콩은 씨앗 값이 없어. 콩을 골라 봐.')},
   {on:'farm',at:()=>{const box=$('#farm .fseeds');if(!box||box.hidden)return null;const e=field(empty);return e&&e.bottom<box.getBoundingClientRect().top?e:$('#farm .fall')},alt:tr('이제 심을 밭을 고르자. 이 단추로 빈 밭을 모두 고를 수 있어.'),did:()=>window.myFarm?.picked.length,tap:true,wait:3,may:true,text:tr('이제 심을 밭을 눌러 봐. 여러 곳을 눌러 한 번에 심을 수도 있어.')},
   {on:'farm',at:()=>$('#farm .fsow'),tap:true,wait:1,may:true,text:tr('이제 심으면 끝! 조금 기다리면 자라니까 나중에 거두러 와.')},
-  {on:'farm',at:()=>$('#farm .fedit'),wait:3,may:true,text:tr('모은 동전으로 여기서 집과 나무를 사서 마을을 꾸밀 수 있어.')},
+  {on:'farm',at:()=>$('#farm .flv'),wait:3,may:true,text:tr('왼쪽 위 숫자는 마을 레벨이야. 작물을 거두면 오르고, 새 작물과 장식이 열려!')},
+  {on:'farm',at:()=>$('#farm .fedit'),wait:3,may:true,text:tr('모은 동전으로 여기서 집과 나무를 사서 마을을 꾸밀 수 있어. 메뉴에서는 건물과 항구도 열 수 있어.')},
   {on:'farm',at:()=>$('#tabs [data-tab=home]'),tap:true,text:tr('잘했어! 다시 홈으로 가자.')},
   {on:'',at:()=>$('#home .attend'),tap:true,text:tr('날마다 들러서 출석체크를 하면 동전을 줘. 눌러 볼까?')},
   {on:'',at:()=>$('.kattend .cgo'),tap:true,wait:5,may:true,text:tr('오늘 치를 받자!')},
   {on:'',at:()=>$('.kattend .cback'),tap:true,wait:2,may:true,text:tr('내일 또 받을 수 있어. 이제 화살표를 눌러 돌아가자.')},
   {on:'',at:()=>$('#home .todo'),text:tr('퀘스트를 하나씩 끝내면 동전과 스킨을 받을 수 있어.')},
   {on:'',at:()=>$('#home .kbtn'),text:tr('여기서 나한테 옷을 입히거나 카트를 고를 수 있어. 예쁘게 부탁해!')},
+  {on:'',at:()=>$('#home .mall'),text:tr('여기는 상점! 모은 동전으로 새 스킨을 살 수 있어.')},
   {on:'',at:()=>$('#friends'),may:true,wait:.3,text:tr('친구와 한 방에서 놀고 싶으면 "친구"를 눌러. 번호 네 자리만 알려주면 돼.')},
   {on:'',at:()=>$('#home .play'),tap:true,text:tr('준비 끝! 이제 PLAY를 눌러 첫 판을 해 보자. 하는 방법은 게임이 또 알려줄 거야.')}];
 // open: 탭으로 보낸다. ended: 끝났거나 건너뛰었다

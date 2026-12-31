@@ -12,7 +12,7 @@ const only=process.argv.slice(2);
    return{at:document.querySelector('.tour-bub small').textContent,text:P.textContent.slice(0,14),hole,next,bad:[hit(hole,bub)&&'말풍선이 단추를 가림',hit(bub,skip)&&'말풍선과 건너뛰기가 겹침',(bub[0]<0||bub[1]<0||bub[2]>innerWidth||bub[3]>innerHeight)&&'말풍선이 화면 밖',P.scrollWidth>P.clientWidth+1&&'글이 넘침',!out&&'밖이 눌림',hole&&!next&&mid?.closest('#tour')&&'단추를 누를 수 없음',hit(hole,skip)&&'건너뛰기가 단추를 가림'].filter(Boolean)}});
   if(r.bad.length)bad.push([r.at,r.text,...r.bad,r.hole]);seen=r.at;steps++;await p.screenshot({path:OUT+`tour_${n}_${String(steps).padStart(2,'0')}.png`});
   if(r.next)await p.tap('.tour-next');else await p.touchscreen.tap((r.hole[0]+r.hole[2])/2,(r.hole[1]+r.hole[3])/2)}
- o(N+'끝까지 따라감',steps>=17,steps);o(N+'가리거나 넘치는 것 없음',!bad.length,bad);
+ o(N+'끝까지 따라감',steps==21,steps);o(N+'가리거나 넘치는 것 없음',!bad.length,bad);
  const e=await p.evaluate(()=>({tour:localStorage.tour,farm:JSON.parse(localStorage.farm),skins:JSON.parse(localStorage.skins)}));o(N+'콩을 심고 출석도 함',e.farm.items.some(x=>x.k=='field'&&x.c)&&e.skins.stamp[0]==1&&e.tour=='1',e);
  await p.waitForFunction(()=>window.mini||window.tofuGame,null,{timeout:20000}).then(()=>o(N+'마지막에 게임이 열림',true),()=>o(N+'마지막에 게임이 열림',false));
  // 다시 보기와 건너뛰기

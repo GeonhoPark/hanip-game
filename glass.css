@@ -54,7 +54,7 @@ html.calm button,html.calm button.press{transition:none}html.calm button.press{t
 /* 풍경 위의 단추는 모두 테마(themes.css)의 --bar를 쓴다. 고른 것은 --on */
 #purse,.chips button,.chips button[aria-pressed=true],.look,.look[aria-expanded=true],.arr,.acts .play,.acts .duo,#room .two .go,#room .two #rnum,#farm :is(.fcoin,.fmenu,.fpal,.fsafe),#farm .fbar :is(.go,.fedit,.fplant,.freap,.fback){background:var(--bar);color:var(--bartx);box-shadow:var(--barim);-webkit-text-stroke:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 :is(#who,#coins,#candy,.fcoin b){-webkit-text-stroke:0}
-.chips button[aria-pressed=true],.look[aria-expanded=true]{background:linear-gradient(var(--on),var(--on)),var(--bar);box-shadow:var(--onrim)}
+.chips button[aria-pressed=true],.look[aria-expanded=true]{background:var(--onpan);box-shadow:var(--onrim)}
 #farm .fbar .go:disabled{color:var(--bartx);opacity:.75}
 
 /* 단추 둘레를 시계 방향으로 도는 빛(js/lit.js). 가운데를 뚫은 테두리 안에서 원뿔 모양 빛 두 줄기가 돈다. 돌리기만 해서 휴대폰이 가볍게 그린다

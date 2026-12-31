@@ -1,23 +1,23 @@
 /* 테마: 메뉴와 창의 색만 모아 둔다. 모양과 크기는 ui.css에 하나만 있다.
    테마를 더하는 방법: ①아래 묶음 하나를 베껴 이름과 값을 바꾼다 ②js/themes.js의 목록에 한 줄을 더한다 ③npm test(tests/themes.js가 글자가 잘 읽히는지 잰다)
-   --bar: 풍경 위의 단추(위쪽 줄, PLAY, 한입타운)  --dock: 아래 메뉴  --bub: 고른 메뉴의 동그라미  --veil: 창 뒤  --page: 화면을 다 덮는 창의 바탕(--blur: 뒤를 흐리게)
-   --pan: 창  --tx/--ti/--sub: 글, 제목, 설명  --tile: 창 안의 칸과 보통 단추  --well: 움푹한 곳  --on/--ontx: 고른 것, 지금 누를 것  --main/--maintx: 가장 중요한 단추
+   --bar: 풍경 위의 단추(위쪽 줄, PLAY, 한입타운)  --dock: 아래 메뉴  --bub: 고른 메뉴의 동그라미  --veil: 창 뒤  --page: 화면을 다 덮는 창의 바탕(--blur: 뒤를 흐리게, --head: 그 위쪽 줄)
+   --pan: 창  --tx/--ti/--sub: 글, 제목, 설명  --tile: 창 안의 칸과 보통 단추  --well: 움푹한 곳  --on/--ontx: 고른 것, 지금 누를 것(창 없이 풍경 위에 바로 놓이면 --onpan)  --main/--maintx: 가장 중요한 단추
    --in: 글 적는 칸  --hr: 가는 줄  --good/--bad: 넉넉함, 모자람  --ring: 받은 신청의 테두리  --cap: 풍경 위의 설명 글. 이름 뒤에 rim이 붙은 것은 테두리와 그림자 */
 :root,[data-theme=glass]{
  --bar:#2c2018c2;--barim:inset 0 0 0 1.5px #ffffff59,0 4px 12px #0003;--bartx:#fff;
  --dock:#2c2018c7;--dockrim:inset 0 0 0 1.5px #ffffff4d,0 8px 22px #0005;--docktx:#ffeccb;--dockon:#ffdf57;--bub:linear-gradient(#ffe477,#ffb52b);--bubrim:0 0 0 4px #3a2b20,0 5px 12px #0006,inset 0 2px 0 #fff9;
- --veil:#1a0f0880;--page:#2c2018b0;--blur:blur(9px) saturate(1.2);
+ --veil:#1a0f0880;--page:#2c2018b0;--blur:blur(9px) saturate(1.2);--head:#3b2d23;
  --pan:#2c2018d9;--panrim:inset 0 0 0 1.5px #ffffff59,0 10px 26px #0004;--tx:#fff;--ti:#ffe08a;--sub:#f5e4cb;
  --tile:#ffffff24;--tilerim:inset 0 0 0 1.5px #ffffff38;--well:#0000004d;--wellrim:inset 0 0 0 1.5px #ffffff24;
- --on:#9a740085;--onrim:inset 0 0 0 2.5px #ffd84a;--ontx:#fff;--main:linear-gradient(#ffdc62,#ffb01f);--mainrim:inset 0 2px 0 #fff9,0 4px 12px #0004;--maintx:#4a2410;
+ --on:#9a740085;--onpan:linear-gradient(#9a740085,#9a740085),#2c2018d9;--onrim:inset 0 0 0 2.5px #ffd84a;--ontx:#fff;--main:linear-gradient(#ffdc62,#ffb01f);--mainrim:inset 0 2px 0 #fff9,0 4px 12px #0004;--maintx:#4a2410;
  --in:#00000059;--inrim:inset 0 0 0 1.5px #ffffff59;--hr:#ffffff2e;--full:#8fcb3a4d;--good:#c9f59b;--bad:#ffb8a3;--candy:#ffd9ef;--ring:#ffd84a;--bubtx:#4a2410;--cap:#fff;--caprim:0 1px 3px #000c,0 0 8px #0009}
 [data-theme=cream]{
  --bar:#fffdf6;--barim:inset 0 -3px 0 #f1dcb0,0 4px 10px #5b2a1033;--bartx:#54301d;
  --dock:#fffdf6f2;--dockrim:inset 0 -4px 0 #f1dcb0,0 8px 20px #5b2a1040;--docktx:#75543c;--dockon:#b8360f;--bub:linear-gradient(#ffe477,#ffb52b);--bubrim:0 0 0 5px #fffdf6,0 6px 10px #5b2a1038,inset 0 2px 0 #fff9;
- --veil:#3a1c0c8c;--page:linear-gradient(#aee0f7,#e3f5ee 46%,#cfeaa6) fixed #cfeaa6;--blur:none;
+ --veil:#3a1c0c8c;--page:linear-gradient(#aee0f7,#e3f5ee 46%,#cfeaa6) fixed #cfeaa6;--blur:none;--head:#b3e2f7;
  --pan:#fffdf6;--panrim:inset 0 -5px 0 #f3e0b8,0 10px 24px #5b2a1038;--tx:#4a2410;--ti:#b8360f;--sub:#6f4e37;
  --tile:#fff3d6;--tilerim:inset 0 -3px 0 #f0d9a6;--well:#f6e6c4;--wellrim:inset 0 2px 4px #5b2a1022;
- --on:linear-gradient(#ffe06a,#ffc02e);--onrim:inset 0 2px 0 #fff9,inset 0 -3px 0 #dd9410;--ontx:#4a2410;--main:linear-gradient(#cf3b18,#bd3410);--mainrim:inset 0 2px 0 #fff6,inset 0 -5px 0 #a92a0c;--maintx:#fff;
- --in:#fff;--inrim:inset 0 0 0 2px #dcb978;--hr:#edd9b0;--full:#d9efb8;--good:#23702b;--bad:#b3240f;--candy:#a02c6e;--ring:#e9951b;--bubtx:#4a2410;--cap:#4a2410;--caprim:none}
+ --on:linear-gradient(#ffe06a,#ffc02e);--onpan:linear-gradient(#ffe06a,#ffc02e);--onrim:inset 0 2px 0 #fff9,inset 0 -3px 0 #dd9410;--ontx:#4a2410;--main:linear-gradient(#cf3b18,#bd3410);--mainrim:inset 0 2px 0 #fff6,inset 0 -5px 0 #a92a0c;--maintx:#fff;
+ --in:#fff;--inrim:inset 0 0 0 2px #dcb978;--hr:#edd9b0;--full:#d9efb8;--good:#23702b;--bad:#b3240f;--candy:#a02c6e;--ring:#e9951b;--bubtx:#4a2410;--cap:#4a2410;--caprim:0 0 3px #fffdf6,0 0 8px #fffdf6}
 /* 투명한 화면이 불편해서 휴대폰에서 꺼 둔 사람 */
 @media(prefers-reduced-transparency:reduce){:root,[data-theme=glass]{--bar:#46382e;--dock:#46382e;--pan:#46382e;--page:#5a4a3e;--blur:none}[data-theme=cream]{--bar:#fffdf6;--dock:#fffdf6;--pan:#fffdf6;--page:linear-gradient(#aee0f7,#e3f5ee 46%,#cfeaa6) fixed #cfeaa6}}

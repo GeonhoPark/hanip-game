@@ -8,10 +8,10 @@ const ac=require('internal/deps/acorn/acorn/dist/acorn'),H={test:s=>/[가-힣ㄱ
 // 관리자 화면, 비속어 사전, 이사 안내는 번역하지 않는다
 const SKIP=/^js\/(admin|watch|badwords|moved|sky|tongue|cover|lang)\.js$|^js\/lang\//;
 const walk=d=>fs.readdirSync(path.join(W,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):d+'/'+e.name);
-const found=new Map(),raw=[],add=(k,f)=>{if(H.test(k)&&!found.has(k))found.set(k,f)};
+const found=new Map(),raw=[],/* josa(이름)을 넣는 자리: [글, 몇 번째] */josa=[],add=(k,f)=>{if(H.test(k)&&!found.has(k))found.set(k,f)};
 for(const f of [...walk('js'),...walk('games')].filter(f=>f.endsWith('.js')&&!SKIP.test(f)).sort()){const s=fs.readFileSync(path.join(W,f),'utf8'),a=ac.parse(s,{ecmaVersion:'latest',sourceType:'module',locations:true});
   const go=(x,p)=>{if(!x||typeof x!='object')return;if(Array.isArray(x))return x.forEach(y=>go(y,p));if(!x.type)return;
-    if(x.type=='TaggedTemplateExpression'&&x.tag.name=='tr'){add(x.quasi.quasis.map(q=>q.value.cooked).reduce((r,q,i)=>r+'{'+(i-1)+'}'+q),f);go(x.quasi.expressions,x);return}
+    if(x.type=='TaggedTemplateExpression'&&x.tag.name=='tr'){x.quasi.expressions.forEach((e,i)=>{if(e.type=='CallExpression'&&e.callee.name=='josa')josa.push([x.quasi.quasis.map(q=>q.value.cooked).reduce((r,q,i)=>r+'{'+(i-1)+'}'+q),i])});add(x.quasi.quasis.map(q=>q.value.cooked).reduce((r,q,i)=>r+'{'+(i-1)+'}'+q),f);go(x.quasi.expressions,x);return}
     if(x.type=='TaggedTemplateExpression'&&x.tag.name=='korean')return;
     if(x.type=='CallExpression'&&['tr','later'].includes(x.callee.name)){const l=x.arguments[0];if(l.type=='Literal')add(l.value,f);else go(l,x);return}
     if(x.type=='CallExpression'&&(x.callee.object?.name=='console'||x.callee.name=='korean'))return;
@@ -24,6 +24,8 @@ const body=fs.readFileSync(path.join(W,'index.html'),'utf8').split('<body>')[1].
   let bad=0;const o=(n,l)=>{if(l.length)bad++;console.log(l.length?'FAIL':'ok  ',n,...l.length?[l.length+'개',l.slice(0,8)]:[])},holes=s=>[...s.matchAll(/\{\d+\}/g)].map(m=>m[0]).sort().join();
   console.log('ok   글',found.size+'개');o('tr로 감싸지 않은 한국어 없음',raw);o('모두 일본어로 번역함',todo.map(x=>x[0]));o('쓰지 않는 번역 없음',Object.keys(ja).filter(k=>!found.has(k)));
   // 값이 들어갈 자리. 한국어 조사 때문에 둔 자리처럼 일본어에 필요 없으면 {-1}로 적어 뺐다고 알린다
+  // josa는 일본어에서도 を, が를 붙여 준다. 번역에 또 적으면 두 번 나온다
+  o('조사가 두 번 나오지 않음',josa.filter(([k,i])=>new RegExp(`\\{${i}\\}[をがはと]`).test(ja[k]||'')).map(x=>ja[x[0]]));
   o('값이 들어갈 자리가 같음',Object.entries(ja).filter(([k,v])=>holes(k)!=holes(v)).map(x=>x[1]));o('번역에 한글이 남지 않음',Object.entries(ja).filter(([k,v])=>H.test(v)).map(x=>x[1]));
   // 약관과 개인정보 안내도 항목 수가 같아야 한다. 한국어를 고치면 일본어도 고친다
   const count=f=>{const t=fs.readFileSync(path.join(W,f),'utf8');return['h2','p','li','tr'].map(x=>t.split('<'+x).length).join()};for(const f of['privacy','terms'])o(f+' 일본어 문서의 항목이 같음',count(f+'.html')==count(f+'_ja.html')?[]:[count(f+'.html'),count(f+'_ja.html')]);
