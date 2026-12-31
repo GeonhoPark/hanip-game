@@ -97,24 +97,29 @@ export function turntable(el,my){boot();const scene=S=new T.Scene();S.environmen
     const W=Math.min(MAX,Math.round(el.clientWidth*Math.min(devicePixelRatio||1,2)));if(!W)return;if(el.width!=W||el.height!=W)el.width=el.height=W;R.setViewport(0,0,W,W);R.render(scene,cam);ctx.clearRect(0,0,W,W);ctx.drawImage(R.domElement,0,MAX-W,W,W,0,0,W,W)},get angle(){return disc.rotation.y}};
   el.onpointerdown=e=>{a.x=e.clientX;a.v=0;try{el.setPointerCapture(e.pointerId)}catch{}};el.onpointermove=e=>{if(a.x==null)return;const k=(e.clientX-a.x)*.013;a.x=e.clientX;disc.rotation.y+=k;a.v=Math.max(-6,Math.min(6,k*40));a.t=Math.min(a.t,.2);wake()};el.onpointerup=el.onpointercancel=()=>{a.x=null;wake()};
   all.add(a);seen.set(el,a);io.observe(el);wake();return a}
-export function actor(el,id,mood='idle'){boot();
+// 한 바퀴 돌 때 가운데에서 가장 멀리 나가는 곳까지의 거리
+function around(g){const v=new T.Vector3();let r=1;g.updateWorldMatrix(true,true);g.traverse(o=>{const p=o.isMesh&&o.geometry.attributes.position;if(p)for(let i=0;i<p.count;i+=2){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);r=Math.max(r,Math.hypot(v.x,v.z))}});return r}
+// spin: 옆으로 밀면 그만큼 돌아서 옆과 뒤를 볼 수 있다. 놓고 가만히 있으면 다시 앞을 본다
+export function actor(el,id,mood='idle',spin=false){boot();
   const scene=S=new T.Scene();S.environment=env;S.environmentIntensity=.5;S.add(new T.HemisphereLight('#fff6e8','#f4e4da',1));const d=new T.DirectionalLight('#fff1d6',2.7);d.position.set(-4,7,6);S.add(d);const q=S.children.length,look=make(id),body=new T.Group();body.add(...S.children.slice(q));S.add(body);
   // 모자나 날개로 커진 스킨은 발은 그대로 두고 조금 줄여서 화면에 다 들어오게 한다
-  if(id.includes('_')||id=='kart'){const b=new T.Box3().setFromObject(body),k=Math.min(1,2.2/(b.max.y-b.min.y),1.55/Math.max(b.max.x,-b.min.x)),o=new T.Group();o.scale.setScalar(k);o.position.y=b.min.y*(1-k);o.add(body);S.add(o)}
+  if(id.includes('_')||id=='kart'||spin){const b=new T.Box3().setFromObject(body),k=Math.min(1,2.2/(b.max.y-b.min.y),1.55/(spin?around(body):Math.max(b.max.x,-b.min.x))),o=new T.Group();o.scale.setScalar(k);/* 진열장에서는 모두 같은 높이의 발판을 딛고 선다 */o.position.y=spin?-1.24-b.min.y*k:b.min.y*(1-k);o.add(body);S.add(o)}
   const w=WAY[id.split('_')[0]],ctx=el.getContext('2d');
-  const a={el,scene,mood,on:false,t:0,h:-1,j:0,big:1,joy:0,wait:1+Math.random()*2,ph:Math.random()*6,
+  const a={el,scene,mood,on:false,t:0,h:-1,j:0,big:1,joy:0,wait:1+Math.random()*2,ph:Math.random()*6,yaw:spin&&!calm.matches?-3.1:0,v:0,x:null,free:9,sway:1,
     hop(big=1){if(calm.matches){a.t=0;wake();return}if(a.h<0){a.h=0;a.big=big;a.joy=Math.max(a.joy,1.1)}},
     poke(){a.joy=1.5;a.j=.5;a.jv=0;if(calm.matches){a.t=0;wake()}else setTimeout(()=>a.hop(.8),190)},
     set(m){if(a.mood!=m){a.mood=m;a.t=0;wake()}},
-    tick(dt){a.t+=dt;a.joy-=dt;const t=a.t+a.ph;let up=0,pre=0,u=0;
+    tick(dt){a.t+=dt;a.joy-=dt;const t=a.t+a.ph;if(spin){if(a.x!=null)a.wait=Math.max(a.wait,1.2);else{a.yaw+=a.v*dt;a.v*=Math.exp(-dt*3);a.free+=dt;if(a.free>2.5)a.yaw+=(Math.round(a.yaw/6.283)*6.283-a.yaw)*(1-Math.exp(-dt*(a.t<2?4:2.6)))}a.sway+=((a.free>2.5?1:0)-a.sway)*(1-Math.exp(-dt*8))}let up=0,pre=0,u=0;
       if(a.h>=0){a.h+=dt/.62;const p=a.h;if(p<.2)pre=Math.sin(p/.2*Math.PI);else{u=(p-.2)/.8;up=Math.sin(cl(u,0,1)*Math.PI)*a.big*w.hop}if(p>=1){a.h=-1;a.jv=(a.jv||0)+4.6*a.big}}
       // 착지와 콕 찌르기의 말랑한 떨림
       a.jv=(a.jv||0)+(-230*a.j-9*(a.jv||0))*dt;a.j=cl(a.j+a.jv*dt,-.6,.6);
       if(a.mood=='happy'&&(a.wait-=dt)<0){a.wait=.5+Math.random()*.5;a.hop(.6)}else if(a.mood=='idle'&&(a.wait-=dt)<0){a.wait=2.6+Math.random()*3;a.hop(.45)}
       const m=calm.matches?0:1,sad=a.mood=='sad',br=Math.sin(t*(sad?2.2:5.2))*.02*m,sy=1+br+up*.07-pre*.15-a.j*.22*w.sq*m-(sad?.06:0);
-      body.rotation.y=(Math.sin(t*1.7)*.2+(w.spin&&u?u*u*(3-2*u)*6.283:0))*m;body.rotation.z=(Math.sin(t*2.6)*.07*w.wob+Math.sin(t*9)*w.wob*.12*cl(a.joy,0,1)+(w.flap?Math.sin(t*20)*.07*(up>0?1:cl(a.joy,0,.4)):0))*m;body.rotation.x=sad?.16:0;
+      body.rotation.y=a.yaw+(Math.sin(t*1.7)*.2*a.sway+(w.spin&&u&&a.free>2.5?u*u*(3-2*u)*6.283:0))*m;body.rotation.z=(Math.sin(t*2.6)*.07*w.wob+Math.sin(t*9)*w.wob*.12*cl(a.joy,0,1)+(w.flap?Math.sin(t*20)*.07*(up>0?1:cl(a.joy,0,.4)):0))*m;body.rotation.x=sad?.16:0;
       look(sad?'sad':a.mood=='happy'||a.joy>0?'happy':'idle',(t%3.4)<.12&&m);
       const W=Math.min(MAX,Math.round(el.clientWidth*Math.min(devicePixelRatio||1,2)));if(!W)return;if(a.draw||el.height!=W){if(el.width!=W||el.height!=W)el.width=el.height=W;
       R.setViewport(0,0,W,W);R.render(scene,cam);ctx.clearRect(0,0,W,W);ctx.drawImage(R.domElement,0,MAX-W,W,W,0,0,W,W);el.classList.add('live')}
       el.style.transform=`translateY(${-up*15}%) scale(${1/Math.sqrt(sy)},${sy})`}};
+  if(spin){let far=0;const end=e=>{if(a.x==null)return;a.x=null;a.free=0;wake();if(e.type=='pointerup'&&far<8){a.free=9;a.poke()}};el.onpointerdown=e=>{a.x=e.clientX;a.v=0;a.free=0;far=0;try{el.setPointerCapture(e.pointerId)}catch{}};
+    el.onpointermove=e=>{if(a.x==null)return;const d=e.clientX-a.x,k=d*.013;a.x=e.clientX;far+=Math.abs(d);a.yaw+=k;a.v=Math.max(-6,Math.min(6,k*40));a.t=Math.min(a.t,.2);wake()};el.onpointerup=el.onpointercancel=end}
   all.add(a);seen.set(el,a);io.observe(el);wake();return a}

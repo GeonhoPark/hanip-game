@@ -94,7 +94,7 @@ const login=createLogin({account,nick:()=>entered,rename:()=>ask(),settings:()=>
 $('who').onclick=()=>account.enabled?login.profile():ask();
 
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다
-const guest=()=>account.enabled&&!account.user;let tab='home';view=createHome({sky:()=>$('hub').dataset.sky,home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store,account.now),go:(h,how)=>{quick=how?[h,how]:null;location.hash=h},closet:()=>wardrobe(),quests:questing,attend:attending,today:()=>skins.stampable,todo:()=>quests().ready()>0||skins.prize});dress();
+const guest=()=>account.enabled&&!account.user;let tab='home';view=createHome({sky:()=>$('hub').dataset.sky,home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store,account.now),go:(h,how)=>{quick=how?[h,how]:null;location.hash=h},closet:()=>wardrobe(),shop:()=>wardrobe('','shop'),quests:questing,attend:attending,today:()=>skins.stampable,todo:()=>quests().ready()>0||skins.prize});dress();
 const light=t=>{for(const b of $('tabs').children)b.dataset.tab==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
 const open=h=>{if(location.hash.slice(1)==h)route();else location.hash=h};
 const home=()=>open(tab=='games'?'games':'');

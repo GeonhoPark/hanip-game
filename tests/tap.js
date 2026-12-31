@@ -28,13 +28,14 @@ const SETS={
   await push(p,'.cback');await wait(p,200);await p.tap('[data-tab=games]');await wait(p,400);await see('게임 탭','#games,#bar,#tabs');await push(p,'.look');await wait(p,150);await see('게임 찾기','#games')},
  async mine(p,see){
   await p.evaluate(()=>localStorage.setItem('skins',JSON.stringify({own:{tofu_king:20000},wear:{tofu:'tofu_king'},n:{reap:12}})));await p.reload();await p.waitForSelector('#home .play');await p.tap('.kbtn');await p.waitForSelector('.ktabs');
-  for(const k of['mine','earn','shop']){await push(p,`.ktabs [data-k=${k}]`);await wait(p,1000);await see('내 캐릭터 '+k,'#center')}
+  for(const k of['mine','earn']){await push(p,`.ktabs [data-k=${k}]`);await wait(p,1000);await see('내 캐릭터 '+k,'#center')}
+  await push(p,'.cback');await wait(p,300);await push(p,'.side .mall');await p.waitForSelector('.kgoods');await wait(p,600);await see('상점','#center');
   await push(p,'[data-k=b-kimbap_cap]');await wait(p,400);await see('사는 창','.ksheet');await p.keyboard.press('Escape');
-  await push(p,'.ktabs [data-k=mine]');await wait(p,300);await push(p,'.kdex');await wait(p,400);await see('도감','#center');await push(p,'[data-k=tofu_bean]');await wait(p,400);await see('스킨 설명','.ksheet');await p.keyboard.press('Escape');await push(p,'.cback');await wait(p,200);
+  await push(p,'.cback');await wait(p,300);await push(p,'.kbtn');await p.waitForSelector('.ktabs');await wait(p,300);await push(p,'.kdex');await wait(p,400);await see('도감','#center');await push(p,'[data-k=tofu_bean]');await wait(p,400);await see('스킨 설명','.ksheet');await p.keyboard.press('Escape');await push(p,'.cback');await wait(p,200);
   if(!await p.$('.ktabs'))await push(p,'.kbtn');await p.waitForSelector('.ktabs');
   // 카트마다 그림이 달라도 위쪽 단추를 덮지 않고, 손가락으로 정말 눌린다
   for(const r of['box','pot','banana','donut']){await push(p,'.ktabs [data-k=kart]');await push(p,`[data-k=r-${r}]`);await W(p,()=>document.querySelector('.kstage .off'));await wait(p,400);await see('카트 창 '+r,'#kpop');await push(p,'#kpop .kpx');await see('카트 칸 '+r,'#center')}
-  for(const k of['mine','earn','shop']){await push(p,'.ktabs [data-k=kart]');await wait(p,900);const c=await p.locator(`.ktabs [data-k=${k}]`).boundingBox();await p.touchscreen.tap(c.x+c.width/2,c.y+c.height/2);await wait(p,300);see.ok('카트 칸에서 넘어감 '+k,await p.isVisible(`.ktabs [data-k=${k}][aria-current]`))}},
+  for(const k of['mine','earn']){await push(p,'.ktabs [data-k=kart]');await wait(p,900);const c=await p.locator(`.ktabs [data-k=${k}]`).boundingBox();await p.touchscreen.tap(c.x+c.width/2,c.y+c.height/2);await wait(p,300);see.ok('카트 칸에서 넘어감 '+k,await p.isVisible(`.ktabs [data-k=${k}][aria-current]`))}},
  async farm(p,see){
   await p.tap('#myfarm');await W(p,()=>window.myFarm&&!document.querySelector('#farm .wait'));await wait(p,700);await see('한입타운','#farm,#bar,#tabs');
   await push(p,'.fedit');await wait(p,400);for(const c of await p.$$eval('[data-cat]',l=>l.map(e=>e.dataset.cat))){await push(p,`[data-cat=${c}]`);await wait(p,200);await see('꾸미기 '+c,'#farm')}await push(p,'.fdone');await wait(p,400);
