@@ -1,6 +1,6 @@
 /* 친구 탭: 소풍 그림, 방 만들기, 친구 목록 */
 #room.entry{display:block;padding:0 0 calc(100px + var(--foot));background:linear-gradient(var(--f1) 300px,var(--f2) 480px,var(--f3) 760px,var(--f4)) var(--f4);color:var(--dark);scrollbar-width:none;word-break:keep-all}#room.entry::-webkit-scrollbar{display:none}
-#bar::before{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--up)) -100vw -6px;background:var(--h1);opacity:0;transition:opacity .15s}#room.entry.down~#bar::before{opacity:1}
+#bar::before{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--up)) -100vw -6px;background:var(--h1);opacity:0;transition:opacity .15s}#room.entry.down:not([hidden])~#bar::before{opacity:1}
 .party{position:relative;height:300px;--ph:300px;overflow:hidden;background:linear-gradient(var(--h1),var(--h2) 60%,var(--f1) 80%)}.party::after{content:'';position:absolute;inset:82% 0 0;background:linear-gradient(#fff0,var(--f1));pointer-events:none}
 /* 뒤가 늘 움직이므로 비치는 흐림은 끈다. 매번 다시 계산하면 느린 휴대폰이 버벅인다 */
 #room.entry .go{-webkit-backdrop-filter:none;backdrop-filter:none}
