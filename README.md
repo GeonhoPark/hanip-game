@@ -10,13 +10,15 @@
 - 한입타운: `js/farm/plan.js`(규칙과 저장. 값, 자라는 시간, 개수 한도는 여기 한 곳), `js/farm/models.js`(3D 모양), `js/farm/farm.js`(화면과 손가락), `farm.css`. 새 작물은 `CROPS`에 한 줄과 같은 이름의 모양을, 새 장식은 `THINGS`에 한 줄과 모양을 더하고 `farm.js`의 가방 목록에 이름을 적습니다. 내놓은 캐릭터 스킨과 자리는 `cast` 칸에 있고, 나머지 가진 스킨은 가방에 보입니다. `farm` 칸에 저장하고, 로그인했으면 서버에도 올립니다. `tests/farm.mjs`와 `tests/farm.js`가 확인합니다
 - 심기는 밭마다 작물을 고르고 심기 단추를 눌러야 됩니다. 앞에서 고른 작물을 다음 밭에 이어 쓰지 않습니다
 - 마을 레벨, 작물 도감, 황금 작물: `js/farm/level.js`(규칙과 숫자), `js/farm/village.js`(마을 수첩 화면). 작물의 시간, 값, 열리는 레벨은 `js/farm/plan.js`의 `CROPS`, 땅마다 살 수 있는 밭의 수는 `fieldsAt`. 친구 밭에 물 주기는 예전 손 흔들기와 같은 자료(`waves`)를 쓴다. 고깃배(`TRIPS`)는 저장에 차례 번호가 남으므로 뒤에만 더한다.
+- 황금 전시관: 선물은 `js/farm/plan.js`의 `gift`(필요한 황금 종류의 수), 칭호는 `js/farm/level.js`의 `TITLES`, 모양은 `js/farm/models.js`의 `galleryOf`. 받은 선물은 팔 수 없고, 가방이나 땅에 있으면 받은 것으로 본다.
 - 사계절: `js/season.js`(달마다의 계절, 서울 달력), `js/farm/tint.js`(한입타운 둘레의 빛깔과 눈), `js/farm/skin.js`(땅 빛깔과 쌓인 눈), 친구 탭은 `art/meadow_<계절>.webp`와 `friends.css` 끝. 그림은 `node mock/art.js meadow_`로 다시 만든다. 다른 계절은 `localStorage.season='spring'`처럼 적고 새로 열어서 본다.
 - 항구: `js/farm/sea.js`(규칙. 여는 값, 배, 물고기, 무역선, 낚시, 손 흔들기 값은 모두 여기), `js/farm/coast.js`(바다, 부두, 배, 안개 그리기), `js/farm/dock.js`(항구 창), `js/farm/seashapes.js`(배, 등대, 물고기 모양). 바다 칸은 y가 음수라서 한입타운 땅과 겹치지 않습니다. 새 물고기는 `FISH`에 한 줄과 같은 이름의 모양을 더하면 됩니다. 시험은 `tests/sea.mjs`와 `tests/sea.js`
 - 저장 글은 늘 `{"v":2,"sea":`로 시작해야 합니다. 보안 규칙이 이 앞머리를 보고 예전 화면이 항구를 지우지 못하게 합니다. 긴 땅, 항구 물건, 늘어난 개수를 한 번이라도 쓴 한입타운은 `{"v":2,"sea":{"w":1,`로 시작하고, 그 뒤로는 이 표시가 없는 글을 규칙이 받지 않습니다. 예전 앱이 모르는 것을 또 더하면 `plan.js`의 `fresh`와 규칙을 함께 고칩니다
 - 한입타운 땅은 `LANDS`(22칸까지는 정사각형, 그 뒤로는 바닷가를 따라 44×28칸까지. 왼쪽 칸 번호는 음수), 물건 종류는 `CATS`, 숲 모양은 `models.js`의 `WOOD`, 시각별 빛은 `farm.js`의 `SKY`(서울 시각)에 있습니다. 로그인하지 않은 사람의 한입타운은 그 기기에만 저장됩니다
 - 홈의 3D 거리: `js/lobby.js`(카메라, 넘기기, 화질), `js/houses.js`(게임마다 하나씩 있는 건물. 새 게임을 만들면 `B`에 건물을 더합니다). 3D가 안 되면 `art/f_*.webp` 그림으로 바뀝니다
 - 그림: `art/`(`i_` 단추 아이콘, `f_` 얼굴, `c_` 카드, `w_` 넓은 카드). 손으로 그리지 않고 `tests/mock/art.html`의 3D 모양을 `node tests/mock/art.js`로 찍습니다
-- 단추는 모두 투명하게 둡니다. 풍경 위는 색 없이, 흰 카드 안은 비치는 색으로(카카오, 구글, 라인만 예외). 단추의 비치는 정도, 글자 가운데 맞춤, 눌리는 움직임: `glass.css`와 `js/press.js`에 모여 있고 `tests/mid.js`가 확인합니다. 새 단추를 만들면 여기에 색을 더합니다
+- 맨 위 줄, 게임 종류, PLAY와 MULTI, 방 만들기, 한입타운의 단추와 모든 창은 같은 어두운 유리입니다(`glass.css`의 `--smoke`). 큰 단추 둘레를 도는 빛은 `js/lit.js`와 `glass.css`의 `.lit`, 빠른 시작의 경기장은 `art/quick.webp`입니다.
+- 다른 단추는 투명하게 둡니다. 풍경 위는 색 없이, 흰 카드 안은 비치는 색으로(카카오, 구글, 라인만 예외). 단추의 비치는 정도, 글자 가운데 맞춤, 눌리는 움직임: `glass.css`와 `js/press.js`에 모여 있고 `tests/mid.js`가 확인합니다. 새 단추를 만들면 여기에 색을 더합니다
 - 글꼴: 큰 글자는 Black Han Sans(흰 글자에 짙은 테두리, `.out`), 읽는 글은 Noto Sans KR
 - 게임 탭 배경: `js/scene.js`(언덕 그림, 시각에 맞는 하늘), `scene.css`(낮·새벽·노을·밤 색)
 - 멈춤과 진동: 계속하기의 3, 2, 1과 지금 점수는 `js/break.js`, 진동은 `js/buzz.js`(소리 `good`, `bad`에 맞춰 저절로 울립니다). 결과 화면 전에 그만둬도 최고 기록은 `kit.js`의 `bank`가 남깁니다

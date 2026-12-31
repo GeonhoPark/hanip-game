@@ -5,7 +5,7 @@ import {createSea,readSea,zone,NORTH} from './sea.js';
 import {createTown,readTown,BUILD} from './town.js';
 import {createQuests,readQuests} from '../quests.js';
 import {good} from '../candy.js';
-import {readLevel,readBook,gain,isGold,needOf,prizeOf,GOLDPAY,XP} from './level.js';
+import {titleOf,readLevel,readBook,gain,isGold,needOf,prizeOf,GOLDPAY,XP} from './level.js';
 // SIZE: 정사각형으로 커지는 땅의 끝. 그 뒤로는 바닷가를 따라 WIDE×DEEP칸까지 길어진다. LEFT: 칸 번호가 왼쪽으로 -LEFT까지 간다
 export const SIZE=22,WIDE=44,DEEP=28,LEFT=(WIDE-SIZE)/2,MAX=600,FIELDS=20,GIFT=20,CAST=60;
 // cost: 씨앗 값, pay: 거두면 받는 동전, min: 자라는 시간(분), lv: 열리는 마을 레벨, xp: 거두면 받는 경험치, gold: 황금 작물이 나올 정도
@@ -13,6 +13,8 @@ export const SIZE=22,WIDE=44,DEEP=28,LEFT=(WIDE-SIZE)/2,MAX=600,FIELDS=20,GIFT=2
 export const CROPS={bean:{name:tr('콩'),cost:0,pay:6,min:10,lv:1,xp:1,gold:.008},wheat:{name:tr('밀'),cost:5,pay:20,min:30,lv:1,xp:2,gold:.015},carrot:{name:tr('당근'),cost:10,pay:38,min:60,lv:1,xp:3,gold:.02},tomato:{name:tr('토마토'),cost:20,pay:85,min:180,lv:2,xp:6,gold:.04},strawberry:{name:tr('딸기'),cost:30,pay:120,min:300,lv:4,xp:9,gold:.05},corn:{name:tr('옥수수'),cost:40,pay:170,min:480,lv:6,xp:13,gold:.07},pumpkin:{name:tr('호박'),cost:60,pay:245,min:720,lv:8,xp:18,gold:.09}};
 // 걸리는 시간을 짧게 적는다: 10분, 1시간 반, 3시간
 export const lasts=m=>m<60?tr`${m}분`:m%60?tr`${Math.floor(m/60)}시간 반`:tr`${m/60}시간`;
+// 황금으로 모을 수 있는 것: 작물 일곱 가지와 황금 붕어빵
+export const GOLDS=[...Object.keys(CROPS),'gold'];
 // 꾸미기 탭의 종류. 새 물건은 THINGS에 한 줄, models.js에 모양 하나를 더하면 된다
 export const CATS=[['tree',tr('나무')],['flower',tr('꽃')],['fence',tr('울타리')],['path',tr('길')],['deco',tr('장식')],['big',tr('큰 물건')],['build',tr('건물')],['sea',tr('바다')],['port',tr('항구')]];
 // c: 종류, n: 차지하는 칸(가로세로), cost: 가게 값(없으면 살 수도 가방에 넣을 수도 없다), walk: 캐릭터가 지나갈 수 있다, wet: 물 위에만 놓는다, build: 한 채만 짓는 건물(town.js). 집처럼 옮기기만 되고 팔거나 가방에 넣을 수 없다
@@ -22,7 +24,7 @@ export const THINGS={house:{name:tr('우리 집'),n:3},...Object.fromEntries(Obj
   flower:t('flower',tr('꽃밭'),8),tulip:t('flower',tr('튤립'),12),sunflower:t('flower',tr('해바라기'),20),lavender:t('flower',tr('라벤더'),20),rose:t('flower',tr('장미'),30),
   fence:t('fence',tr('하얀 울타리'),5),wood:t('fence',tr('나무 울타리'),4),hedge:t('fence',tr('풀 울타리'),10),stone:t('fence',tr('돌담'),15),gate:t('fence',tr('꽃문'),120,1,W),
   path:t('path',tr('돌길'),2,1,W),sand:t('path',tr('모랫길'),2,1,W),plank:t('path',tr('나무길'),3,1,W),brick:t('path',tr('벽돌길'),6,1,W),
-  lamp:t('deco',tr('등불'),60),post:t('deco',tr('정원등'),50),bench:t('deco',tr('벤치'),80),scare:t('deco',tr('허수아비'),120),cart:t('deco',tr('꽃수레'),400,1,{lv:3}),arch:t('deco',tr('풍선 아치'),900,2,{lv:5}),topiary:t('deco',tr('토끼 나무'),1500,1,{lv:7}),statue:t('deco',tr('황금 콩 동상'),5500,2,{lv:10}),mail:t('deco',tr('우체통'),70),barrel:t('deco',tr('나무통'),20),hay:t('deco',tr('건초'),10),sign:t('deco',tr('표지판'),20),
+  lamp:t('deco',tr('등불'),60),post:t('deco',tr('정원등'),50),bench:t('deco',tr('벤치'),80),scare:t('deco',tr('허수아비'),120),cart:t('deco',tr('꽃수레'),400,1,{lv:3}),arch:t('deco',tr('풍선 아치'),900,2,{lv:5}),topiary:t('deco',tr('토끼 나무'),1500,1,{lv:7}),statue:t('deco',tr('황금 콩 동상'),5500,2,{lv:10}),/* 황금 선물: 황금을 gift종 모으면 하나씩 받는다. 사고팔 수 없다 */gallery:t('deco',tr('황금 전시관'),1,3,{gift:1}),goldtree:t('deco',tr('황금 나무'),1,1,{gift:3}),goldfount:t('deco',tr('황금 분수'),1,2,{gift:5}),goldking:t('deco',tr('황금 두부 동상'),1,2,{gift:8}),mail:t('deco',tr('우체통'),70),barrel:t('deco',tr('나무통'),20),hay:t('deco',tr('건초'),10),sign:t('deco',tr('표지판'),20),
   field:t('big',tr('밭'),50,2),pond:t('big',tr('연못'),400,2),picnic:t('big',tr('돗자리'),150,2),well:t('big',tr('우물'),600,2),tent:t('big',tr('텐트'),900,2),windmill:t('big',tr('풍차'),2500,2),fountain:t('big',tr('분수'),3500,2),barn:t('big',tr('창고'),1800,2),
   parasol:t('sea',tr('파라솔'),200),lounger:t('sea',tr('비치 의자'),180),castle:t('sea',tr('모래성'),250),shell:t('sea',tr('조개'),40),starfish:t('sea',tr('불가사리'),40),beacon:t('sea',tr('꼬마 등대'),1500),
   tube:t('sea',tr('튜브'),120,1,{wet:true}),buoy:t('sea',tr('부표'),80,1,{wet:true}),duckboat:t('sea',tr('오리 배'),900,2,{wet:true}),sail:t('sea',tr('돛단배'),1600,2,{wet:true}),
@@ -90,9 +92,15 @@ export function createPlan(store,clock=Date.now,endless=false){
   const quest=createQuests({get:()=>S.q,now,sea:()=>!!S.sea.on,earn:n=>{S.coins+=n},done,rolled:()=>save(true)});
   const sea=createSea({count:(...k)=>{quest.count(...k);for(const x of k)grew(x.startsWith('f-')?XP.fish:x=='trade'?XP.trade:x=='wave'?XP.water:0)},get:()=>S.sea,now,poor,spend,earn:n=>{S.coins+=n},done,crops:CROPS,catches:(k,n)=>{if(town.any)town.store('fish',n)}});
   const town=createTown({gain:k=>grew(XP[k]),level:()=>S.vil.l,get:()=>S.town,crops:()=>S.sea.crops,sea:()=>!!S.sea.on,items:()=>S.items,now,poor,spend,earn:n=>{S.coins+=n},done});
+  // 꾸미기 전 모습. 저장하지 않고 닫으면 여기로 되돌린다. 그 사이에 자란 작물과 친구에게 받은 동전은 지킨다
+  const DECO=['coins','land','items','bag','old','cast','q','town','vil'],copy=()=>structuredClone(Object.fromEntries(DECO.map(k=>[k,S[k]])));let base=null;
   const P={sea,town,quest,ups,get level(){return{l:S.vil.l,x:S.vil.x,need:needOf(S.vil.l)}},get book(){return S.book},get room(){return fieldsAt(S.land)},
+    // 지금까지 찾은 황금의 종류, 칭호, 받을 수 있는 선물
+    get golds(){return GOLDS.filter(k=>k=='gold'?S.sea.dex.gold:S.book[k]?.[1])},get title(){return titleOf(P.golds.length)},
+    get prizes(){const n=P.golds.length;return Object.keys(THINGS).filter(k=>THINGS[k].gift).map(k=>({k,need:THINGS[k].gift,ok:n>=THINGS[k].gift,got:count(k)>0}))},
+    claim(k){const g=P.prizes.find(p=>p.k==k);if(!g?.ok)return tr`황금 ${THINGS[k]?.gift||0}종을 모으면 받을 수 있어요`;if(g.got)return tr('이미 받았어요');S.bag[k]=1;return done()},
     // 친구들이 준 물. 자라고 있는 작물이 한 번에 1/10씩, 하루에 세 번까지 빨리 자란다. {got: 새로 받은 친구 번호, n: 빨라진 밭의 수}
-    watered(l){const got=sea.thanks(l);let n=0;if(got.length){for(const o of S.items)if(o.c&&left(o)>0){o.t-=Math.min(3,got.length)*CROPS[o.c].min*MIN/10;n++}done()}return{got,n}},get coins(){return endless?Infinity:S.coins},get items(){return S.items},get bag(){return S.bag},get cast(){return S.cast},
+    watered(l){const c0=S.coins,got=sea.thanks(l);if(base)base.coins+=S.coins-c0;let n=0;if(got.length){for(const o of S.items)if(o.c&&left(o)>0){o.t-=Math.min(3,got.length)*CROPS[o.c].min*MIN/10;n++}done()}return{got,n}},get coins(){return endless?Infinity:S.coins},get items(){return S.items},get bag(){return S.bag},get cast(){return S.cast},
     // 캐릭터를 내놓거나 자리를 옮기고, 가방에 넣는다. all: 지금 나와 있는 모두를 처음으로 적는다
     set cast(l){S.cast=readCast(l);done()},stand(s,x,y){const c=S.cast?.find(c=>c[0]==s);if(c){c[1]=x;c[2]=y}else(S.cast??=[]).push([s,x,y]);return done()},hide(s){S.cast=(S.cast||[]).filter(c=>c[0]!=s);return done()},get,free,left,save,inside,
     // 땅: 가로 칸(land), 세로 칸(deep), 시작 칸(lo, ly), 화면에서 가운데(cz), 다음에 넓힐 땅 [가로, 값, 세로]
@@ -107,7 +115,7 @@ export function createPlan(store,clock=Date.now,endless=false){
     harvest(id){const o=get(id);if(!o?.c||left(o)>0)return 0;const c=CROPS[o.c],b=S.book[o.c]??=[0,0];P.gold=isGold(o.t,o.x,o.y,c.gold);const n=c.pay*(P.gold?GOLDPAY:1);S.coins+=n;b[0]++;if(P.gold)b[1]++;grew(c.xp);if(S.sea.on||town.any)sea.store(o.c);quest.count('reap');delete o.c;delete o.t;done();return n},
     // 가방에 있으면 꺼내고, 없으면 산다
     // can은 자리와 상관없이 놓을 수 있는지만 본다
-    can(k){const t=THINGS[k];if(t?.build)return S.items.length>=MAX?tr`한입타운에는 ${MAX}개까지 놓을 수 있어요`:town.can(k);if(!t?.cost)return tr('놓을 수 없어요');if(t.wet&&!sea.on)return tr('항구를 열면 바다에 놓을 수 있어요');if(S.items.length>=MAX)return tr`한입타운에는 ${MAX}개까지 놓을 수 있어요`;if(k=='field'){const n=S.items.filter(o=>o.k==k).length,lim=S.bag.field?FIELDS:fieldsAt(S.land);if(n>=lim)return lim<FIELDS?tr`지금 땅에서는 밭을 ${lim}개까지 만들 수 있어요. 땅을 넓히면 더 만들 수 있어요`:tr`밭은 ${FIELDS}개까지 만들 수 있어요`}if(!S.bag[k]&&hall(k)>S.vil.l)return tr`마을 레벨 ${hall(k)}부터 살 수 있어요`;
+    can(k){const t=THINGS[k];if(t?.build)return S.items.length>=MAX?tr`한입타운에는 ${MAX}개까지 놓을 수 있어요`:town.can(k);if(!t?.cost)return tr('놓을 수 없어요');if(t.gift&&!S.bag[k]){const g=P.prizes.find(p=>p.k==k);return g.got?tr('이미 한입타운에 놓여 있어요'):g.ok?tr('마을 수첩의 황금 전시관에서 먼저 받아 주세요'):tr`황금 ${t.gift}종을 모으면 받을 수 있어요`}if(t.wet&&!sea.on)return tr('항구를 열면 바다에 놓을 수 있어요');if(S.items.length>=MAX)return tr`한입타운에는 ${MAX}개까지 놓을 수 있어요`;if(k=='field'){const n=S.items.filter(o=>o.k==k).length,lim=S.bag.field?FIELDS:fieldsAt(S.land);if(n>=lim)return lim<FIELDS?tr`지금 땅에서는 밭을 ${lim}개까지 만들 수 있어요. 땅을 넓히면 더 만들 수 있어요`:tr`밭은 ${FIELDS}개까지 만들 수 있어요`}if(!S.bag[k]&&hall(k)>S.vil.l)return tr`마을 레벨 ${hall(k)}부터 살 수 있어요`;
       if(!S.bag[k]&&poor(t.cost))return tr`동전이 ${t.cost.toLocaleString()}개 필요해요. 작물을 거두거나 게임을 하면 모여요`;return''},
     add(k,x,y,r=0){const why=P.can(k),t=THINGS[k];if(why)return why;if(!free(k,x,y))return tr('그 자리에는 이미 다른 것이 있어요');
       if(t.build)town.raise(k);else if(S.bag[k]){if(!--S.bag[k])delete S.bag[k]}else{spend(t.cost);quest.count('deco')}const o={id:id++,k,x,y,r};S.items.push(o);paint();return done()},
@@ -116,10 +124,12 @@ export function createPlan(store,clock=Date.now,endless=false){
     keep(id){const o=get(id);if(!o||!THINGS[o.k].cost)return tr`${josa(THINGS[o?.k]?.name||tr('집'),tr('은'),tr('는'))} 가방에 넣을 수 없어요. 옮기기만 돼요`;if(o.c)return tr('작물이 있어요. 거둔 다음에 넣어 주세요');S.items=S.items.filter(q=>q!=o);S.bag[o.k]=(S.bag[o.k]||0)+1;paint();return done()},
     // 우리 집의 겉모습. 빈 글이면 처음 모습
     get look(){return S.items.find(o=>o.k=='house').s||''},style(k){const o=S.items.find(o=>o.k=='house');if(k&&!good('house_'+k))return tr('없는 모습이에요');if(k)o.s=k;else delete o.s;return done()},
+    begin(){base=copy()},commit(){base=null},get touched(){return!!base&&JSON.stringify(copy())!=JSON.stringify(base)},
+    undo(){if(!base)return;for(const o of base.items){const q=get(o.id);if(q?.c){o.c=q.c;o.t=q.t}}Object.assign(S,base);base=null;edge();paint();return done()},
     worth,
     // 팔면 산 값을 그대로 돌려받는다. 놓인 것은 sell, 가방에 있는 것은 vend
-    sell(id){const o=get(id);if(!o||!THINGS[o.k].cost)return tr`${josa(THINGS[o?.k]?.name||tr('집'),tr('은'),tr('는'))} 팔 수 없어요`;if(o.c)return tr('작물이 있어요. 거둔 다음에 팔아 주세요');sold(o.k);S.items=S.items.filter(q=>q!=o);paint();return done()},
-    vend(k){if(!S.bag[k])return tr('가방에 없어요');sold(k);if(!--S.bag[k])delete S.bag[k];return done()},
+    sell(id){const o=get(id);if(THINGS[o?.k]?.gift)return tr('선물로 받은 것은 팔 수 없어요');if(!o||!THINGS[o.k].cost)return tr`${josa(THINGS[o?.k]?.name||tr('집'),tr('은'),tr('는'))} 팔 수 없어요`;if(o.c)return tr('작물이 있어요. 거둔 다음에 팔아 주세요');sold(o.k);S.items=S.items.filter(q=>q!=o);paint();return done()},
+    vend(k){if(THINGS[k]?.gift)return tr('선물로 받은 것은 팔 수 없어요');if(!S.bag[k])return tr('가방에 없어요');sold(k);if(!--S.bag[k])delete S.bag[k];return done()},
     // 누른 칸(cx,cy)을 덮으면서 놓을 수 있는 자리 가운데, 누른 곳(fx,fy)이 물건 가운데에 가장 가까운 자리
     seat(id,cx,cy,fx=cx+.5,fy=cy+.5){const o=get(id);if(!o)return null;const n=THINGS[o.k].n;let b=null;for(let y=cy-n+1;y<=cy;y++)for(let x=cx-n+1;x<=cx;x++)if(free(o.k,x,y,id)){const d=Math.hypot(x+n/2-fx,y+n/2-fy);if(!b||d<b[0])b=[d,x,y]}return b&&[b[1],b[2]]},
     // 한입타운 밖(스킨)에서 동전을 쓰고 받는다

@@ -50,3 +50,19 @@ button.press{transform:translateY(3px) scale(.94);transition:transform .07s ease
 html.calm button,html.calm button.press{transition:none}html.calm button.press{transform:none}
 /* 그림 위에 놓이는 큰 단추. 뒤의 소품에 글자가 묻히지 않게 어두운 유리로 받친다 */
 #jump{background:#2b15126b;font-size:27px;-webkit-text-stroke-width:5px}
+
+/* 어두운 유리: 한입타운의 심기 창에서 시작한 모양. 위쪽 줄(프로필, 동전), 게임 종류, PLAY와 MULTI, 방 만들기, 한입타운의 단추가 모두 같은 값을 쓴다
+   비치는 정도를 바꾸려면 --smoke 하나만 고친다. --spick: 고른 것 */
+:root{--smoke:#2c2018a8;--srim:inset 0 0 0 1.5px #ffffff59,0 4px 12px #0003;--spick:#ffd84a4d;--spickrim:inset 0 0 0 3px #ffd84a}
+#purse,.chips button,.chips button[aria-pressed=true],.look,.look[aria-expanded=true],.arr,.acts .play,.acts .duo,#room .two .go,#room .two #rnum,#farm :is(.fcoin,.fmenu,.fpal,.fsafe),#farm .fbar :is(.go,.fedit,.fplant,.freap,.fback){background:var(--smoke);color:#fff;box-shadow:var(--srim);-webkit-text-stroke:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+:is(#who,#coins,#candy,.fcoin b){-webkit-text-stroke:0}
+.chips button[aria-pressed=true],.look[aria-expanded=true]{background:linear-gradient(var(--spick),var(--spick)),var(--smoke);box-shadow:var(--spickrim)}
+#farm .fbar .go:disabled{color:#fffc}
+
+/* 단추 둘레를 시계 방향으로 도는 빛(js/lit.js). 가운데를 뚫은 테두리 안에서 원뿔 모양 빛 두 줄기가 돈다. 돌리기만 해서 휴대폰이 가볍게 그린다
+   --c: 빛깔, --d: 앞머리의 밝은 빛깔, --k: 단추의 세로/가로(빛이 고르게 돌게) */
+.acts .go,#room .two .go{position:relative}.lit{position:absolute;inset:0;z-index:0;border-radius:inherit;padding:3px;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.lit.glow{padding:5px;filter:blur(6px)}
+.lit i{position:absolute;left:0;top:50%;width:100%;aspect-ratio:1;transform:translateY(-50%) scaleY(var(--k,.3))}.lit i::before{content:"";position:absolute;inset:-25%;background:conic-gradient(#0000 0 12%,var(--c) 38%,var(--d) 48%,#0000 50% 62%,var(--c) 88%,var(--d) 98%,#0000);animation:lit 6s linear infinite}@keyframes lit{to{transform:rotate(1turn)}}
+.play{--c:#ff8a2a;--d:#ffe0a0}.acts .duo{--k:.38;--c:#2fb4ff;--d:#d5f3ff}#rmake{--k:.6;--c:#ff5f9a;--d:#ffd9e8}#rnum{--k:.6;--c:#8dff3a;--d:#fff}
+html.calm .lit i::before{animation:none}

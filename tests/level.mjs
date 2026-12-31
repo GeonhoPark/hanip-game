@@ -9,6 +9,19 @@ o('황금은 오래 키울수록 잘 나옴',C.every((c,i)=>!i||c.gold>C[i-1].go
 {const p=createPlan(box(),T);o('처음은 1레벨',p.level.l==1&&p.level.x==0&&!Object.keys(p.book).length);const q=createPlan(at({land:5}),T);o('전부터 하던 사람은 땅만큼 미리',q.level.l==6&&q.coins==9e4&&!q.ups.length)}
 {const s=at(),p=createPlan(s,T);p.add('field',9,9);const f=p.items.at(-1);o('레벨이 모자라면 못 심음',/마을 레벨 2/.test(p.plant(f.id,'tomato'))&&!f.c&&/마을 레벨 3/.test(p.can('cart')));
  const c=p.coins;let got=0,n=0;while(p.level.l<2&&n<60){p.plant(f.id,'bean');now+=6e5;got+=p.harvest(f.id);n++}o('거두면 레벨이 오르고 동전을 받음',p.level.l==2&&p.coins==c+got+prizeOf(2)&&p.ups.join()=='2'&&n==needOf(1),n);o('열린 작물을 심음',p.plant(f.id,'tomato')=='');const q=createPlan(s,T);o('다시 열어도 그대로',q.level.l==2&&q.book.bean[0]==n&&q.items.at(-1).c=='tomato'&&!q.ups.length)}
+// 꾸미기 닫기: 놓은 것, 산 것, 넓힌 땅이 모두 되돌아가고, 작물과 친구가 준 동전은 남는다
+{const s=at({land:1,cast:[['tofu',9,9]],items:[{k:'house',x:6,y:5},{k:'field',x:9,y:9,c:'pumpkin',t:now-36e5},{k:'flower',x:12,y:9}]}),p=createPlan(s,T),was=s.m.farm;p.save();const was2=s.m.farm;p.begin();o('안 바꾸면 물을 것이 없음',!p.touched);const [h,f,w]=p.items.map(x=>x.id);
+ p.move(f,10,11);p.sell(w);p.add('lamp',7,12);p.turn(h);p.widen();p.stand('mandu',8,8);o('바꾼 것을 앎',p.touched);p.undo();o('꾸미기 전 글과 똑같음',s.m.farm==was2&&!p.touched&&p.at(9,9)?.k=='field'&&!p.at(7,12)&&p.at(12,9)?.k=='flower',s.m.farm,was2);
+ p.begin();const c=p.coins,l=p.left(p.get(f));p.move(f,10,11);p.watered([['a',dayOf(now)]]);const got=p.coins-c;p.undo();o('친구가 준 물과 동전은 지킴',got>0&&p.coins==c+got&&p.left(p.get(f))<l&&p.at(9,9)?.k=='field',got);
+ p.begin();p.sell(w);p.commit();p.undo();o('다 꾸몄어요를 누르면 되돌리지 않음',!p.get(w))}
+// 황금 전시관: 찾은 종류의 수마다 선물과 칭호. 한 번만 받고, 팔 수 없다
+{const B=n=>Object.fromEntries(Object.keys(CROPS).map((k,i)=>[k,[9,i<n?1:0]])),mk=(n,fish)=>{const s=at({land:4,book:B(n),sea:{on:1,dock:1,dex:fish?{gold:1}:{}}});return[createPlan(s,T),s]};
+ const[p0]=mk(0);o('황금이 없으면 못 받음',!p0.title&&p0.golds.length==0&&/1종/.test(p0.claim('gallery'))&&p0.prizes.every(g=>!g.ok)&&/황금 3종/.test(p0.can('goldtree')));
+ const[p,s]=mk(4),c=p.coins;o('황금 4종',p.title=='황금 농부'&&p.prizes.map(g=>+g.ok).join()=='1,1,0,0'&&/먼저 받아/.test(p.can('gallery')));
+ o('선물은 한 번만',p.claim('gallery')==''&&p.bag.gallery==1&&/이미/.test(p.claim('gallery'))&&/5종/.test(p.claim('goldfount'))&&p.coins==c);
+ o('팔 수 없음',/팔 수 없/.test(p.vend('gallery'))&&p.add('gallery',9,8)==''&&!p.bag.gallery&&p.coins==c&&/팔 수 없/.test(p.sell(p.items.at(-1).id))&&/이미/.test(p.claim('gallery'))&&/놓여/.test(p.can('gallery')));
+ const q=createPlan(box({farm:s.m.farm}),T);o('다시 열어도 그대로',q.items.some(x=>x.k=='gallery')&&q.prizes[0].got&&!q.prizes[1].got&&q.keep(q.items.find(x=>x.k=='gallery').id)==''&&/이미/.test(q.claim('gallery')));
+ const[r]=mk(7,1);o('모두 모으면 대장',r.golds.length==8&&r.title=='황금 대장'&&r.prizes.every(g=>g.ok&&r.claim(g.k)==''))}
 {o('땅마다 밭 개수',LANDS.map((_,i)=>fieldsAt(i)).join()=='4,6,8,10,12,14,16,18,20');const p=createPlan(at(),T);let n=0,why='';for(let y=8;y<16&&!why;y+=2)for(let x=5;x<16&&!why;x+=2)if(p.free('field',x,y)){why=p.add('field',x,y);n+=!why}o('첫 땅은 4개까지',n==4&&/4개까지.*땅을 넓히면/.test(why),n,why);p.widen();o('넓히면 두 개 더',p.can('field')==''&&p.room==6);
  const items=[{k:'house',x:6,y:5}];for(let i=0;i<10;i++)items.push({k:'field',x:5+i%5*2,y:9+(i/5|0)*2});const q=createPlan(at({items}),T);o('이미 많은 밭은 그대로',q.items.length==11&&q.can('field')!='');q.keep(q.items.at(-1).id);o('가방에 넣었다가 다시 놓기',q.bag.field==1&&q.can('field')=='')}
 {let hits=0;for(let i=0;i<40000;i++)hits+=isGold(1.8e12+i*61e3,i%20,i%13,.05);o('황금 작물의 정도',hits>1700&&hits<2300,hits);const p=createPlan(at({land:8,items:[{k:'house',x:6,y:5},{k:'field',x:9,y:9}]}),T),f=p.items.at(-1);let g=0,sum=0,n=0,ok=true;for(;n<600;n++){p.plant(f.id,'pumpkin');const w=isGold(f.t,f.x,f.y,CROPS.pumpkin.gold);now+=72e6+n*1000;const r=p.harvest(f.id);ok&&=p.gold==w&&r==CROPS.pumpkin.pay*(w?GOLDPAY:1);g+=w}o('황금이면 다섯 배, 도감에 적힘',ok&&g>20&&p.book.pumpkin.join()==n+','+g,g)}
