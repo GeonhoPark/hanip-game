@@ -7,6 +7,7 @@ import {dressed} from '../../js/skins.js';
 import {track,roll,wrap,points,CUT} from './track.js';
 import {createStage,LANDS} from './stage.js';
 import {CAST,RIDES,rideOf} from './garage.js';
+import {TRAIL} from './looks.js';
 import {createRides,powers} from './rides.js';
 import {createLobby} from './lobby.js';
 import {createFilm} from '../../js/film.js';
@@ -41,16 +42,16 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
  const cut=k=>k.d>CUT/2?CUTS[Math.round(k.d/CUT)-1]:null,beside=k=>k.d-(cut(k)?.base||0),level=(a,b)=>Math.abs(a.y+(a.air||0)-b.y-(b.air||0))<3.5;
  const oilM=G.look?G.look.gloss('#c07a12',{roughness:.06}):G.mat('#c07a12',{roughness:.1}),peaM=G.look?G.look.gloss('#7fd048'):G.mat('#7fd048');
  const made=new Map();visit(set.map);
- function kart(id,color,ride){const k=dressed(id,store),key=k+color+ride;if(!made.has(key))made.set(key,cars.build(ride,id,color,k));return made.get(key)}
+ function kart(id,color,ride,look=''){const k=dressed(id,store),key=k+color+ride+look;if(!made.has(key))made.set(key,{...cars.build(ride,id,color,k,look),skin:look});return made.get(key)}
  // 함께 달리는 사람의 카트. 같은 차림이 둘이어도 저마다 하나씩이다
- function mate(p){const k=p.kart,key='p'+p.slot;if(!made.has(key))made.set(key,{...cars.build(k.ride,k.who,k.color,p.suit(k.who)||k.who),tag:p.slot==MP.slot?null:tag(p)});const c=made.get(key);if(c.tag&&!c.tag.parent){c.tag.material.fog=false;S.add(c.tag)}return c}
+ function mate(p){const k=p.kart,key='p'+p.slot;if(!made.has(key))made.set(key,{...cars.build(k.ride,k.who,k.color,p.suit(k.who)||k.who,k.look),skin:k.look,tag:p.slot==MP.slot?null:tag(p)});const c=made.get(key);if(c.tag&&!c.tag.parent){c.tag.material.fog=false;S.add(c.tag)}return c}
  const luck=MP?MP.fork(901+MP.slot*7):()=>G.rand();
  // 차고에서 이것저것 바꿔 보면 쌓이므로, 지금 쓰지 않는 카트는 몇 대만 남기고 치운다
  function sweep(){for(const[k,c]of made){if(made.size<=14)break;if(K.some(x=>x.g==c.g))continue;S.remove(c.g);c.g.traverse(o=>{if(o.isMesh&&o.geometry!=c.wheels[0].children[0].geometry)o.geometry.dispose()});made.delete(k)}}
  // 함께 달릴 상대 다섯. 게임을 열 때마다 새로 뽑고, 다시 달려도 그대로다(카트를 새로 만드느라 멈칫하지 않게)
  const pals=[...CAST];for(let i=pals.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pals[i],pals[j]]=[pals[j],pals[i]]}
  function grid(){for(const c of made.values())c.g.visible=false;for(const t of traps)S.remove(t.o);for(const s of shots)S.remove(s.o);traps=[];shots=[];first=0;if(MP)return crew();const l=pals.filter(c=>c[0]!=set.who).slice(0,5);l.push(CAST.find(c=>c[0]==set.who));
-  K=l.map(([id,name,col],n)=>{const i=-Math.round(5+n*4.2),d=n%2?4.2:-4.2,q=spot(i,d),ride=n==5?set.ride:RIDES[n%4].id,c=kart(id,n==5?lobby.color():col,ride);c.g.visible=true;c.g.scale.setScalar(1);c.look?.('idle');return{...c,id,name,me:n==5,i,p:i,d,x:q.x,y:q.y,z:q.z,h:dir(i).h,m:dir(i).h,up:0,v:0,steer:0,drift:0,charge:0,boost:0,spin:0,safe:0,guard:0,item:'',next:'',hold:0,lane:(n-2)*1.9,skill:n*.01-.02,end:0,yaw:0,hop:0,pow:powers(rideOf(ride)),fuel:0,tank:0}});me=K[5];sweep();rank=[...K];for(const b of boxes){b.wait=0;b.g.visible=!speed()}for(const k of K)pose(k,0)}
+  K=l.map(([id,name,col],n)=>{const i=-Math.round(5+n*4.2),d=n%2?4.2:-4.2,q=spot(i,d),ride=n==5?set.ride:RIDES[n%4].id,c=kart(id,n==5?lobby.color():col,ride,n==5?set.look:'');c.g.visible=true;c.g.scale.setScalar(1);c.look?.('idle');return{...c,id,name,me:n==5,i,p:i,d,x:q.x,y:q.y,z:q.z,h:dir(i).h,m:dir(i).h,up:0,v:0,steer:0,drift:0,charge:0,boost:0,spin:0,safe:0,guard:0,item:'',next:'',hold:0,lane:(n-2)*1.9,skill:n*.01-.02,end:0,yaw:0,hop:0,pow:powers(rideOf(ride)),fuel:0,tank:0}});me=K[5];sweep();rank=[...K];for(const b of boxes){b.wait=0;b.g.visible=!speed()}for(const k of K)pose(k,0)}
  // 출발선: 자리는 모두 같은 난수로 섞는다
  function crew(){const l=[...MP.roster].sort((a,b)=>a.slot-b.slot),r=MP.fork(5);for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
   K=l.map((p,n)=>{const i=-Math.round(5+n*4.2),d=n%2?4.2:-4.2,q=spot(i,d),c=mate(p),mine=p.slot==MP.slot;c.g.visible=true;c.look?.('idle');return{...c,id:p.kart.who,i0:i,name:p.nick,slot:p.slot,paint:p.color,me:mine,far:!mine,fresh:true,turn:0,i,p:i,d,x:q.x,y:q.y,z:q.z,h:dir(i).h,m:dir(i).h,up:0,v:0,steer:0,drift:0,charge:0,boost:0,spin:0,safe:0,guard:0,item:'',next:'',hold:0,lane:(n%4-1.5)*2,skill:0,end:0,yaw:0,hop:0,pow:powers(rideOf(p.kart.ride)),fuel:0,tank:0}});me=K.find(k=>k.me);rank=[...K];for(const b of boxes){b.wait=0;b.g.visible=!speed()}for(const k of K)pose(k,0)}
@@ -111,6 +112,7 @@ export const mount=(root,env)=>createGame(root,env,{id:'kart',title:tr('한입 �
  function dust(k,dt){if(k.air>.4)return;const s=Math.sin(k.h+k.yaw),c=Math.cos(k.h+k.yaw),back=(b,a,y)=>[k.x-s*b+c*a,k.y+y,k.z-c*b-s*a],out=!cut(k)&&Math.abs(k.d)>HALF+.8;
   if(k.drift&&k.spin<=0){const col=k.charge>1.5?'#ff7a1a':k.charge>.65?'#2fa2ff':'';for(const a of[-1.08,1.08]){const[x,y,z]=back(1,a,.18);if(!out)fx.skid(x,k.y+.16,z,k.h,Math.max(.3,k.v*dt),k.up);if(R()<dt*26)fx.puff(x,y,z,{vx:j(2),vy:1+R(),vz:j(2),s:.5,e:2.3,life:.7,a:.34,c:LAND.smoke});if(col&&R()<dt*55)fx.puff(x,y,z,{vx:-s*4+j(5),vy:2+R()*3.5,vz:-c*4+j(5),g:12,s:.2,e:.05,life:.42,a:1,add:1,c:col,hot:1.7})}}
   if(k.boost>0&&R()<dt*50){const[x,y,z]=back(2.7,R()<.5?-.55:.55,1.1);fx.puff(x,y,z,{vx:j(1.5),vy:.6+R(),vz:j(1.5),s:.5,e:.85,life:.26,a:.85,add:.25,c:R()<.5?'#ff5a1c':'#ffc23a',hot:1.2})}
+  const tr0=k.boost>0&&TRAIL[k.skin];if(tr0&&R()<dt*(calm?20:70)){const[x,y,z]=back(2.6,j(1.6),.7),{c,up,...o}=tr0;fx.puff(x,y,z,{...o,vx:j(5),vy:up*(.5+R()),vz:j(5),c:c[Math.floor(R()*c.length)]})}
   // 달리면 맵마다 다른 가루가 뒤로 흩날린다
   if(!calm&&k.v>14&&R()<dt*bits.every*(k.me?1:.4)){const[x,y,z]=back(1.4+R(),j(2.6),.3+R()*.5);fx.puff(x,y,z,{...bits,vx:-s*2+j(2.4),vy:bits.up*(.6+R()*.8),vz:-c*2+j(2.4),c:bits.c[Math.floor(R()*bits.c.length)]})}
   if(out&&k.v>8&&R()<dt*34){const[x,y,z]=back(1,R()<.5?-1:1,.2);fx.puff(x,y,z,{vx:j(3),vy:3+R()*2.5,vz:j(3),g:11,s:.3,e:.16,life:.55,a:1,c:LAND.dust[R()<.6?0:1]})}}

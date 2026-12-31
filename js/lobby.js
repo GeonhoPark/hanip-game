@@ -39,7 +39,7 @@ export function createLobby(cv,{store,still,foot,moved}){
   // ---- 게임 하나: 건물과 캐릭터. 한 번 만들면 자리만 옮겨 쓴다
   const made=new Map();let ids=[],at=0,cx=0,to=0;
   // 캐릭터는 지금 입은 스킨으로 만든다
-  const suitOf=id=>{if(id!='kart')return dressed(id);const k=myKart();return[dressed(k.who),k.ride,k.color].join()};
+  const suitOf=id=>{if(id!='kart')return dressed(id);const k=myKart();return[dressed(k.who),k.ride,k.color,k.look].join()};
   function person(id,g){const suit=suitOf(id),[c,look]=character(id=='kart'?id:suit,rich);look('idle',false);const x=new T.Box3().setFromObject(c),h=x.max.y-x.min.y,o=new T.Group();c.position.y-=x.min.y;o.add(c);const s=id=='kart'?1.08:2.15/Math.max(h,1.9);/* 카트는 모자가 커도 차 크기를 그대로 */o.scale.setScalar(s);o.position.set(0,.29,4);shine(o);g.add(o);return{o,look,s,suit,face:''}}
   function build(id){let q=made.get(id);if(q)return q;const g=new T.Group(),[b]=model(H.B[id]);b.position.z=-6.4;b.scale.setScalar(id=='fridge'?1.05:id=='chef'?1.06:id=='pang'?1.02:id=='tok'?1.04:id=='bento'||id=='sushi'||id=='fruit'||id=='bung'?.88:id=='kart'?1.02:1.2);shine(b);g.add(b);L.shade(0,.03,-6.4,3.9,.35,g);
     L.shade(0,.3,4,1.35,.5,g);S.add(g);made.set(id,q={g,...person(id,g),h:-1,joy:0,wait:2});return q}

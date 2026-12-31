@@ -1,8 +1,7 @@
-// 카트 스킨 시안(테마 세트). 아직 게임에는 나오지 않는다. 바퀴, 의자, 핸들, 캐릭터는 원래 카트의 것을 쓰고 몸통만 바꾼다
-// 그림: node mock/draft.js → tests/out/draft_*.png
+// 별사탕으로 사는 카트의 겉모습(테마 세트). 바퀴, 의자, 핸들, 캐릭터는 원래 카트의 것을 쓰고 몸통만 바꾼다. 빠르기 같은 성능은 고른 카트 그대로다
+// 이름과 차례는 garage.js의 LOOKS, 값은 js/candy.js의 GOODS. 그림(art/g_kart_*.webp)은 node mock/goods.js
 import * as T from '../../vendor/three.module.min.js';
-import {put,sp,cy,tor,cap,turn,brick,loft,fuse} from '../../games/kart/clay.js';
-import {createCars} from '../../games/kart/cars.js';
+import {put,sp,cy,tor,cap,turn,brick,loft,fuse} from './clay.js';
 const TAU=6.28319,V=a=>a.map(p=>new T.Vector3(...p)),tube=(l,r,n=40,k=10)=>new T.TubeGeometry(new T.CatmullRomCurve3(V(l)),n,r,k),mix=(a,b,t)=>'#'+new T.Color(a).lerp(new T.Color(b),Math.max(0,Math.min(1,t))).getHexString();
 const flat=(pts,d,b=.02)=>{const s=new T.Shape(pts.map(p=>new T.Vector2(...p)));return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:3})},starP=(r,k=.48,n=5)=>Array.from({length:n*2},(_,i)=>{const a=i*Math.PI/n+Math.PI/2,q=i%2?r*k:r;return[Math.cos(a)*q,Math.sin(a)*q]});
 // 몸통 옆면을 따라가는 줄. a: 단면에서의 각도
@@ -71,12 +70,11 @@ const RIDES={
   M.push([put(brick(.95,.42,.1,.08),0,.86,1.83,{x:-.08}),'#6b341c'],[put(flat([[0,-.13],[.16,.03],[.13,.13],[.05,.14],[0,.08],[-.05,.14],[-.13,.13],[-.16,.03]],.03,.015),0,.85,1.9,{x:-.08}),'#ffd9e6']);
   for(const s of[-1,1]){E.push([put(sp(.18,18,14),s*.72,1.0,1.62,{s:[1,1,.7],y:s*.35}),'#fff3c4']);P.push([put(tor(.19,.055,TAU,24,8),s*.72,1.0,1.64,{y:s*.35}),'#ff4d62']);C.push([put(turn([[.1,-.4],[.15,-.36],[.15,.1],[.2,.32],[.15,.32],[0,.1]],20),s*.45,.72,-1.98,{x:-1.4}),'#fff'])}
   for(let i=0;i<44;i++){const a=i*2.4,r=1.25+(i%3)*.03;M.push([put(cap(.022,.09,5),Math.sin(a)*(r-.02+.09),1.1+(i*.37%1)*.1,Math.cos(a)*(r+.07)*K,{z:i,x:a}),['#59c8ff','#ffe04a','#8de36c','#ffffff'][i%4]])}}};
-// 부스터 효과: 뒤로 흩어지는 것들
-const TRAIL={ship:(i,r)=>[sp(.04+r*.1,12,9),['#bfeaff','#ffffff','#6cc8f5'][i%3]],pumpkin:(i,r)=>[i%3?sp(.04+r*.05,8,6):flat(starP(.12+r*.06,.3,4),.03,.01),['#ffd23e','#fff1a8','#ffb52e'][i%3]],saucer:(i,r)=>[flat(starP(.07+r*.1),.04,.015),['#fff3a0','#b9a5ff','#8ff4ff'][i%3]],cake:(i,r)=>[brick(.2,.02,.13,.01,1),['#ff6fa5','#ffe04a','#59c8ff','#8de36c','#b98cff'][i%5]]};
-export const KARTS={ship:['해적선','bento_pirate','물보라'],pumpkin:['호박 마차','fridge_princess','금가루'],saucer:['비행접시','fruit_alien','별빛 꼬리'],cake:['케이크 카트','tok_party','색종이']};
-export function draftKart(G,id,boost){const cars=createCars(G),k=cars.build('tofu','#5a3a2a',KARTS[id][1]),b=k.body,P=[],C=[],M=[],E=[],X=[],phys=o=>new T.MeshPhysicalMaterial({vertexColors:true,...o});for(const i of[0,1,3])b.children[i].visible=false;
+// b: 카트의 몸통. phys: 화질에 맞는 재질을 만드는 함수(rides.js). 모르는 이름이면 false
+export function dressKart(b,id,phys){if(!Object.hasOwn(RIDES,id))return false;const P=[],C=[],M=[],E=[],X=[];for(const i of[0,1,3])b.children[i].visible=false;
  RIDES[id](P,C,M,E,X);const mesh=(l,m)=>{if(!l.length)return;const o=new T.Mesh(fuse(l),m);o.castShadow=o.receiveShadow=true;b.add(o);return o};M.push([put(brick(1.5,.2,2.9,.1),0,.42,0),'#2a2320']);
  mesh(P,phys({roughness:.24,clearcoat:1,clearcoatRoughness:.05}));mesh(C,phys({roughness:.2,metalness:.35,clearcoat:.6}));mesh(M,phys({roughness:.6}));const e=mesh(E,new T.MeshBasicMaterial({vertexColors:true}));if(e)e.castShadow=false;
- for(const g of X){const o=new T.Mesh(g,new T.MeshPhysicalMaterial({color:'#a8ecff',transparent:true,opacity:.34,roughness:.04,clearcoat:1,side:2,depthWrite:false}));b.add(o)}
- if(boost){const l=[];for(let i=0;i<95;i++){const r=(i*.618)%1,t=((i*.7549)%1)**.8,q=TRAIL[id](i,r),w=.35+t*1.15;l.push([put(q[0],Math.sin(i*2.4)*w,.45+t*.5+Math.abs(Math.cos(i*1.7))*w*.95,-2.6-t*3.1,{x:i*1.3,y:i*2.1,z:i}),q[1]])}const o=new T.Mesh(fuse(l),id=='cake'?new T.MeshStandardMaterial({vertexColors:true,roughness:.6}):new T.MeshBasicMaterial({vertexColors:true}));o.castShadow=false;b.add(o);cars.pose({...k,boost:1,fire:1},0,0)}
- k.look?.('happy');return k.g}
+ // 비행접시의 유리 덮개
+ for(const g of X)b.add(new T.Mesh(g,new T.MeshPhysicalMaterial({color:'#a8ecff',transparent:true,opacity:.34,roughness:.04,clearcoat:1,side:2,depthWrite:false})));return true}
+// 부스터를 쓸 때 불꽃과 함께 흩날리는 것. fx.js의 puff에 그대로 넘긴다: 물보라, 금가루, 별빛, 색종이
+export const TRAIL={ship:{c:['#bfeaff','#ffffff','#6cc8f5'],up:4,g:11,s:.3,e:.12,life:.6,a:.9},pumpkin:{c:['#ffd23e','#fff1a8','#ffb52e'],up:2.2,g:2,s:.2,e:.04,life:.9,a:1,add:1,hot:1.7},saucer:{c:['#fff3a0','#b9a5ff','#8ff4ff'],up:1.2,g:-1,s:.26,e:.03,life:.9,a:1,add:1,hot:1.7},cake:{c:['#ff6fa5','#ffe04a','#59c8ff','#8de36c','#b98cff'],up:4,g:7,s:.22,e:.18,life:.9,a:1}};

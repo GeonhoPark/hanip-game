@@ -1,10 +1,10 @@
-// 한입타운 우리 집의 테마 모습 시안. 아직 게임에는 나오지 않는다. 지금 집과 같은 자리(3칸)에 들어가는 크기다. 앞은 +z
+// 별사탕으로 사는 우리 집의 겉모습(테마 세트). 값과 이름은 js/candy.js의 GOODS, 그림(art/g_house_*.webp)은 node mock/goods.js. 원래 집과 같은 자리(3칸)에 들어가는 크기다. 앞은 +z
 import * as T from '../../vendor/three.module.min.js';
-import {add,grp,model} from '../../js/chars.js';
-import {merge,ball,rod,cone,bx,rb,hash,pick,turn,big,foliage,stones,pane,door,WHITE,PLANK,GREEN,STONE} from '../../js/farm/models.js';
+import {add,grp,model} from '../chars.js';
+import {merge,ball,rod,cone,bx,rb,hash,pick,turn,big,foliage,stones,pane,door,WHITE,PLANK,GREEN,STONE} from './models.js';
 const V2=a=>a.map(p=>new T.Vector2(...p)),lathe=(p,n=32)=>new T.LatheGeometry(V2(p),n),tor=(r,t,a=6.2832,n=30)=>new T.TorusGeometry(r,t,8,n,a),tube=(l,r,n=30)=>new T.TubeGeometry(new T.CatmullRomCurve3(l.map(p=>new T.Vector3(...p))),n,r,8),cap=(r,l)=>new T.CapsuleGeometry(r,l,5,12);
 const flat=(pts,d)=>new T.ExtrudeGeometry(new T.Shape(V2(pts)),{depth:d,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2}),star=(r,k=.48,n=5)=>Array.from({length:n*2},(_,i)=>{const a=i*Math.PI/n+Math.PI/2,q=i%2?r*k:r;return[Math.cos(a)*q,Math.sin(a)*q]}),heart=s=>[[0,-.9],[.8,0],[.75,.6],[.35,.75],[0,.4],[-.35,.75],[-.75,.6],[-.8,0]].map(p=>p.map(v=>v*s));
-const GOLD='#ffc62e',LIT='#ffe9a0';
+const GOLD='#ffc62e',LIT='#ffe9a0',GLASS='#8fd4f3';
 // 둥근 창. 테 색을 고른다
 const port=(x,y,z,r,ry,c=GOLD,p)=>{const g=grp(x,y,z,p);g.rotation.y=ry;add(tor(r,r*.24),c,0,0,.02,g);turn(add(rod(r,r,.04,22),'#8fd4f3',0,0,.01,g),Math.PI/2);add(bx(r*.55,r*.12,.01),'#ffffff',-r*.25,r*.35,.036,g).rotation.z=.6;for(let i=0;i<6;i++)add(ball(r*.1,6,5),'#fff6d8',Math.cos(i*1.047)*r,Math.sin(i*1.047)*r,.02+r*.22,g);return g};
 const bushes=l=>{for(const[x,z,r]of l){foliage(x,r*.8,z,r,16,GREEN,GREEN[0],.075)}};
@@ -75,5 +75,8 @@ const HOUSE={
   // 풍선
   for(const[x,z,h,c]of[[-1.12,.62,1.75,'#ff6fa5'],[-1.2,.45,1.35,'#59c8ff'],[-.98,.78,1.42,'#ffcf33']]){add(tube([[-1.1,.12,.62],[x-.03,h*.6,z],[x,h-.2,z]],.008,16),'#ffffff');big(add(ball(.2,18,14),c,x,h,z),1,1.18,1);add(cone(.035,.05,8),c,x,h-.25,z)}
   add(rb(.24,.2,.24,.03),'#8d63d8',1.0,.2,.82);add(rb(.05,.21,.25,.01),GOLD,1.0,.2,.82);for(const s of[-1,1])turn(add(tor(.05,.018),GOLD,1.0+s*.05,.33,.82),0,.4*s,.5*s)}};
-export const HOUSES={sea:['뒤집힌 배 집'],royal:['작은 성'],space:['로켓 집'],party:['케이크 집']};
-export function draftHouse(id){const[g]=model(HOUSE[id],true),m=new T.Mesh(merge(g,true),new T.MeshPhysicalMaterial({vertexColors:true,roughness:.55,clearcoat:.25,side:2}));m.castShadow=m.receiveShadow=true;return m}
+export const HOMES=Object.keys(HOUSE);const kept={};
+// solid: 집, lit: 밤에 불이 켜지는 창. 한 번 만든 모양은 또 쓴다
+export function homeShape(id){return kept[id]??=(()=>{const[g]=model(HOUSE[id],true),solid=merge(g,true);g.traverse(o=>{if(o.isMesh)o.visible=[GLASS,LIT].includes('#'+o.material.color.getHexString())&&!o.geometry.userData.dye});
+  const lit=merge(g,false,false),p=lit.attributes.position,n=lit.attributes.normal;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*.012,p.getY(i)+n.getY(i)*.012,p.getZ(i)+n.getZ(i)*.012);return{solid,lit}})()}
+export function homeMesh(id){const m=new T.Mesh(homeShape(id).solid.clone(),new T.MeshPhysicalMaterial({vertexColors:true,roughness:.55,clearcoat:.25,side:2}));m.castShadow=m.receiveShadow=true;return m}

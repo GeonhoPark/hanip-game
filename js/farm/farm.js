@@ -18,6 +18,9 @@ import {createLife} from './life.js';
 import {createFilm} from '../film.js';
 import {BUILD} from './town.js';
 import {skin as suit,artOf,CHARS} from '../skins.js';
+import {homeShape} from './houselooks.js';
+import {GOODS,createTrial} from '../candy.js';
+import {goodArt,showGood} from '../goods.js';
 import {NORTH,SAND,WATER,WAVE,TRIPS} from './sea.js';
 const H=SIZE/2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),PITCH=.68,FOV=30,TAN=Math.tan(FOV*Math.PI/360);
 const PAL={tofu:tr('두부'),egg:tr('계란'),kimbap:tr('김밥'),pancake:tr('팬케이크'),tteok:tr('떡'),shrimp:tr('새우'),mandu:tr('만두'),fridge:tr('푸딩'),chef:tr('셰프 두부'),pang:tr('도시락'),tok:tr('주먹밥'),bento:tr('문어 소시지'),sushi:tr('연어 초밥'),fruit:tr('완두콩'),bung:tr('붕어빵')};
@@ -26,7 +29,7 @@ const PAL={tofu:tr('두부'),egg:tr('계란'),kimbap:tr('김밥'),pancake:tr('�
 const DARK=['#1d3a52','#9db8ff',.95,.33,.15,1,[-15,20,8]],SKY=[[0,...DARK],[5,...DARK],[6.2,'#e8bfa8','#ffc2a0',1.9,.32,.26,.35,[-18,14,8]],[8,'#b0dcbc','#ffeccc',3.2,.28,.33,0,[-17,17,8]],[11,'#a8dab4','#fff0da',3.5,.28,.34,0,[-14,22,7]],[14.5,'#a8dab4','#fff0da',3.5,.28,.34,0,[14,22,-3]],[16,'#b4d9a8','#ffe9c4',3.4,.28,.33,0,[17,19,-3]],[18.3,'#f5c396','#ffb272',3.1,.34,.32,.2,[19,15,-3]],[19.3,'#5a5a86','#b79be0',1.3,.33,.19,.8,[16,17,2]],[20.3,...DARK],[24,...DARK]];
 // 불이 켜지는 물건과 전구 높이
 const BULB={lamp:0,post:-.58,float:-.8},pics={};
-const STAGE=(o,plan)=>THINGS[o.k].build?o.k+plan.town.lv(o.k):o.k!='field'?o.k:['soil','sprout','young',o.c][o.st||0];
+const STAGE=(o,plan)=>o.k=='house'&&o.s?'house_'+o.s:THINGS[o.k].build?o.k+plan.town.lv(o.k):o.k!='field'?o.k:['soil','sprout','young',o.c][o.st||0];
 const nameOf=id=>PAL[id]||suit(id)?.name||'';
 const ART=n=>`<img src="art/i_${n}.webp" alt="">`;
 const HTML=`<canvas id="fview" aria-label="${tr('내 한입타운. 끌어서 둘러보고 두 손가락으로 확대하거나 돌려요')}"></canvas>
@@ -41,8 +44,9 @@ const HTML=`<canvas id="fview" aria-label="${tr('내 한입타운. 끌어서 둘
 
 // wave: 친구 항구에서 손을 흔들 때 할 일 {done: 오늘 이미 흔들었는지, go()}
 // owned: 가진 캐릭터 스킨의 이름들. 가방에서 꺼내 한입타운에 내놓을 수 있다
+// fancy: 별사탕 물건을 볼 수 있으면 그 지갑이 있는 저장소를, 아니면 null을 돌려준다. candy: 별사탕을 채우러 간다
 // guest: 로그인하지 않은 사람이 '보관하기'를 눌렀을 때 할 일. visit: 친구 한입타운이면 돌아갈 때 할 일. 친구 한입타운은 보기만 하고 아무것도 저장하지 않는다
-export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visit=null,wave=null,endless=false,owned=()=>[]}){
+export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visit=null,wave=null,endless=false,owned=()=>[],fancy=()=>null,candy=()=>{}}){
   el.innerHTML=HTML;const $=q=>el.querySelector(q),off=new AbortController(),on=(t,e,f,o)=>t.addEventListener(e,f,{signal:off.signal,...o}),plan=createPlan(store,clock,endless),calm=still.matches,C=$('#fview');
   // 이름판: 윗줄은 누구네인지 작게, 아랫줄은 한입타운을 크게
   const title=t=>{const b=tr('한입타운'),two=t.endsWith(b)&&t.length>b.length,e=document.createElement(two?'small':'b'),n=document.createElement('b');e.textContent=two?t.slice(0,-b.length):t;n.textContent=b;$('h1').replaceChildren(e,...two?[n]:[])};
@@ -86,10 +90,13 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   // trial: 새로 놓기 전에 미리 보는 물건(id -1). 놓기를 눌러야 사서 놓는다. quick: 꾸미기 밖에서 꾹 눌러 든 물건의 번호
   let trial=null,quick=0,last1=null;const ghost=new T.Group(),see=m=>{const c=m.clone();c.transparent=true;c.opacity=.72;return c},gMat=see(mat),gBulb=see(bulb);S.add(ghost);
   function shade(){ghost.clear();if(!trial)return;const k=trial.k,part=(g,m,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(0,y,z);o.renderOrder=4;ghost.add(o)};part(G[k=='field'?'soil':k],gMat);if(k in BULB)part(G.bulb,gBulb,BULB[k]);if(k=='windmill')part(G.blades,gMat,1.7,.64)}
+  // 우리 집의 겉모습은 쓸 때 한 번만 만든다. 지붕 안쪽도 보여서 양면으로 칠한다
+  const homeMat=skin.grain(new T.MeshStandardMaterial({vertexColors:true,roughness:.62,side:T.DoubleSide}));
+  function home(){const s=plan.look,k='house_'+s;if(!s||M[k])return;const g=homeShape(s);for(const[n,q,m]of[[k,g.solid,homeMat],['lit_'+k,g.lit,litMat]]){const o=M[n]=new T.InstancedMesh(q,m,1);G[n]=q;o.count=0;o.list=[];o.castShadow=o.receiveShadow=n==k;S.add(o)}SOLID.push(k)}
   const mid=(k,x,y)=>[x+THINGS[k].n/2-H,y+THINGS[k].n/2-H],spot=o=>drag&&drag.id==o.id?[...mid(o.k,drag.x,drag.y),.3]:[...mid(o.k,o.x,o.y),0];
-  function place(now){let again=false;const c={};for(const k in M)c[k]=0;
+  function place(now){home();let again=false;const c={};for(const k in M)c[k]=0;
     for(const o of plan.items){const[x,z,y]=spot(o),t0=pop.get(o.id);let s=1;if(t0){const t=(now-t0)/380;if(t>=1)pop.delete(o.id);else{s=1+Math.sin(t*9.4)*.22*(1-t);again=true}}
-      Q.position.set(x,y,z);Q.rotation.set(0,o.r*Math.PI/2,0);Q.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));Q.updateMatrix();const k=STAGE(o,plan),m=M[k];m.list[c[k]]=o.id;m.setMatrixAt(c[k]++,Q.matrix);const lamp=k=='house'?'lit':THINGS[o.k].build?'lit_'+o.k:'';if(lamp)M[lamp].setMatrixAt(c[lamp]++,Q.matrix);
+      Q.position.set(x,y,z);Q.rotation.set(0,o.r*Math.PI/2,0);Q.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s));Q.updateMatrix();const k=STAGE(o,plan),m=M[k];m.list[c[k]]=o.id;m.setMatrixAt(c[k]++,Q.matrix);const lamp=k=='house'?'lit':o.s?'lit_'+k:THINGS[o.k].build?'lit_'+o.k:'';if(lamp)M[lamp].setMatrixAt(c[lamp]++,Q.matrix);
       if(o.k in BULB){Q.position.y=y+BULB[o.k];Q.updateMatrix();M.bulb.setMatrixAt(c.bulb,Q.matrix);Q.position.y=.06;Q.scale.setScalar(1);Q.updateMatrix();glow.setMatrixAt(c.bulb++,Q.matrix)}}
     // 빈 잔디에는 풀과 들꽃이 듬성듬성 난다
     Q.rotation.set(0,0,0);for(let y=plan.ly;y<plan.ly+plan.deep;y++)for(let x=plan.lo;x<plan.lo+plan.land;x++){const h=Math.sin(x*12.9898+y*78.233)*43758.5453,f=h-Math.floor(h);if(f>.42||!plan.free('path',x,y))continue;const k=f<.07?'daisy':'tuft';Q.position.set(x+.5-H+(f*9%1-.5)*.6,0,y+.5-H+(f*23%1-.5)*.6);Q.rotation.y=f*40;Q.scale.setScalar(.8+f);Q.updateMatrix();M[k].setMatrixAt(c[k]++,Q.matrix)}
@@ -190,7 +197,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
 동전 +${c.pay}`;b.title=tr`씨앗 ${c.cost}`;b.setAttribute('aria-pressed',hand==k);b.classList.toggle('poor',plan.coins<c.cost)});
       const f=document.createElement('em');f.textContent=c.cost;b.append(f);trays.push(b)}
     trays.push({draw(){const b=$('.fsow'),c=CROPS[hand],n=picked.size,sum=c?c.cost*n:0,poor=plan.coins<sum;b.disabled=!c||!n||poor;b.textContent=!c?tr('작물을 골라 주세요'):!n?tr('심을 밭을 눌러 주세요'):poor?tr`동전이 ${sum}개 필요해요`:tr`${c.name} ${n}곳에 심기${sum?tr` · 동전 ${sum}`:''}`}});
-    for(const[k,n]of[...CATS,['bag',tr('가방')],['land',tr('땅 넓히기')]]){const b=document.createElement('button');b.type='button';b.dataset.cat=k;b.textContent=n;b.onclick=()=>shelf(k);$('.fcats').append(b)}}
+    for(const[k,n]of[...CATS,['bag',tr('가방')],['land',tr('땅 넓히기')]]){const b=document.createElement('button');b.type='button';b.dataset.cat=k;b.textContent=n;if(!visit&&fancy()&&GOODS.some(g=>g.cat==k))b.classList.add('vip');b.onclick=()=>shelf(k);$('.fcats').append(b)}}
   // 꾸미기에서 고른 종류의 물건을 보여준다
   let cat=CATS[0][0];function shelf(k){const same=k==cat,box=$('.fdeco .ftray'),y=box.scrollLeft;cat=k;for(const b of $('.fcats').children){const on=b.dataset.cat==k;b.setAttribute('aria-pressed',on);if(on)$('.fcats').scrollLeft=b.offsetLeft-$('.fcats').clientWidth/2+b.offsetWidth/2}
     box.replaceChildren();deck=[];const crew=k=='bag'?resting():[];box.classList.toggle('fnote',k=='land'||k=='bag'&&!Object.keys(plan.bag).length&&!crew.length);
@@ -199,7 +206,12 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
     const L=Object.keys(THINGS).filter(t=>k=='bag'?plan.bag[t]:THINGS[t].c==k);if(!L.length&&!crew.length)return note(tr('가방이 비어 있어요. 한입타운의 물건이나 캐릭터를 고르고 "가방에"를 눌러 보세요.'));shoot(L);
     // 가방의 앞쪽에는 아직 내놓지 않은 캐릭터가 있다. 새로 얻은 캐릭터가 맨 앞이다
     for(const id of crew){const s=suit(id),b=tile(box,'@'+id,s.char==id?nameOf(id):s.short,()=>bring(id),(b,q)=>{const n=newly.has(id);q.textContent=n?tr('새 캐릭터'):tr('가방에');q.className=n?'new':'own'});b.querySelector('img').src=artOf(id);b.setAttribute('aria-label',nameOf(id));b.classList.add('fwho');b.draw()}if(k=='bag')meet();
-    deck=L.map(k=>tile(box,k,THINGS[k].name,()=>add(k),(b,q)=>{const n=plan.bag[k]||0;const up=plan.town.lv(k),cost=THINGS[k].cost||THINGS[k].build;q.textContent=up?tr`${up}단계`:n?tr`가방에 ${n}개`:tr`동전 ${cost.toLocaleString()}`;q.classList.toggle('own',!!n||!!up);b.classList.toggle('poor',!n&&!up&&plan.coins<cost)}));for(const b of deck)b.draw();box.scrollLeft=same?y:0}
+    // 별사탕 물건은 맨 앞에 금빛 테두리로 나온다. 처음 모습으로도 돌아갈 수 있다
+    const purse=visit?null:fancy(),vip=GOODS.filter(g=>g.cat==k&&(purse||plan.look==g.look)).map(g=>{const b=tile(box,g.id,g.name,()=>showGood(g.id,{store:purse||store,on:()=>plan.look==g.look,use:()=>wear(g.look,g.name),charge:candy,changed:()=>{for(const b of deck)b.draw()}}),(b,q)=>{const on=plan.look==g.look,got=on||createTrial(purse||store).has(g.id);q.textContent=on?tr('쓰는 중'):got?tr('바꾸기'):tr`별사탕 ${g.n}`;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});b.classList.add('vip');b.querySelector('img').src=goodArt(g.id);return b});
+    if(vip.length&&plan.look){shoot(['house']);vip.unshift(tile(box,'house',tr('처음 집'),()=>wear('',tr('처음 집')),(b,q)=>{q.textContent=tr('되돌리기')}))}
+    deck=[...vip,...L.map(k=>tile(box,k,THINGS[k].name,()=>add(k),(b,q)=>{const n=plan.bag[k]||0;const up=plan.town.lv(k),cost=THINGS[k].cost||THINGS[k].build;q.textContent=up?tr`${up}단계`:n?tr`가방에 ${n}개`:tr`동전 ${cost.toLocaleString()}`;q.classList.toggle('own',!!n||!!up);b.classList.toggle('poor',!n&&!up&&plan.coins<cost)}))];for(const b of deck)b.draw();box.scrollLeft=same?y:0}
+  // 우리 집의 겉모습을 바꾸고 집을 화면 가운데에 보여준다
+  function wear(k,name){const why=plan.style(k);if(why)return say(why);const o=plan.items.find(o=>o.k=='house');stop();wide=port=false;Object.assign(W,near(),{x:o.x+1.5-H,z:o.y+2.5-H});choose(0);hop(o.id);changed();if(editing)shelf(cat);say(tr`우리 집이 ${josa(name,tr('으로'),tr('로'))} 바뀌었어요!`)}
   function widen(){const why=plan.widen();if(why)return say(why);lay();changed();shelf('land');wide=true;Object.assign(W,far());say(tr`땅이 ${plan.land}×${plan.deep}칸으로 넓어졌어요!`)}
 
   // ---- 자라는 밭 위에 남은 시간을 반투명하게 띄운다
@@ -306,4 +318,6 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   return{gift:()=>changed(),
     // 친구들이 흔들어 준 손. l: [{id, nick, wave}]
     greeted(l){const got=plan.sea.thanks(l.map(x=>[x.id,x.wave]));if(!got.length)return;changed();const who=l.find(x=>x.id==got[0]).nick;say(tr`${who} 님${got.length>1?tr` 외 ${got.length-1}명`:''}이 손을 흔들어 줬어요! 동전 +${WAVE*got.length}`,8000)},
+    // 상점에서 산 집을 입힐 때 쓴다(app.js)
+    plan,
     destroy(){dock.stop();cancelAnimationFrame(raf);clearTimeout(hold);gMat.dispose();gBulb.dispose();clearTimeout(hush);off.abort();S.traverse(o=>{o.dispose?.();o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});for(const p of pals)for(const f of p.f||[])f.dispose();skin.dispose();film?.dispose();L.dispose();R.dispose();R.forceContextLoss();delete window.myFarm;el.classList.remove('deco','visit');el.replaceChildren()}}}

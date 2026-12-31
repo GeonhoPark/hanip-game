@@ -30,7 +30,7 @@ const SETS={
   await p.evaluate(()=>localStorage.setItem('skins',JSON.stringify({own:{tofu_king:20000},wear:{tofu:'tofu_king'},n:{reap:12}})));await p.reload();await p.waitForSelector('#home .play');await p.tap('.kbtn');await p.waitForSelector('.ktabs');
   for(const k of['mine','earn']){await push(p,`.ktabs [data-k=${k}]`);await wait(p,1000);await see('내 캐릭터 '+k,'#center')}
   await push(p,'.cback');await wait(p,300);await push(p,'.side .mall');await p.waitForSelector('.kgoods');await wait(p,600);await see('상점','#center');
-  await push(p,'[data-k=b-kimbap_cap]');await wait(p,400);await see('사는 창','.ksheet');await p.keyboard.press('Escape');
+  await push(p,'[data-k=b-kimbap_cap]');await p.waitForSelector('.ksheet .one');await W(p,()=>!document.querySelector('.ksheet .kcard').getAnimations().length);await see('사는 창','.ksheet');await p.keyboard.press('Escape');
   await push(p,'.cback');await wait(p,300);await push(p,'.kbtn');await p.waitForSelector('.ktabs');await wait(p,300);await push(p,'.kdex');await wait(p,400);await see('도감','#center');await push(p,'[data-k=tofu_bean]');await wait(p,400);await see('스킨 설명','.ksheet');await p.keyboard.press('Escape');await push(p,'.cback');await wait(p,200);
   if(!await p.$('.ktabs'))await push(p,'.kbtn');await p.waitForSelector('.ktabs');
   // 카트마다 그림이 달라도 위쪽 단추를 덮지 않고, 손가락으로 정말 눌린다

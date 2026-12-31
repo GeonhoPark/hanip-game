@@ -1,5 +1,6 @@
 // 별사탕의 셈: 묶음과 값, 덤부터 쓰기, 모자람, 두 번 못 삼, 망가진 저장
-import {readFileSync,existsSync} from 'node:fs';import {PACKS,PRICES,SETS,deal,clean,spend,createTrial} from '../js/candy.js';import {skin,PAID,howOf,PLAYS,CHARS} from '../js/skins.js';
+import {readFileSync,existsSync} from 'node:fs';import {PACKS,PRICES,SETS,GOODS,good,deal,clean,spend,createTrial} from '../js/candy.js';import {skin,PAID,howOf,PLAYS,CHARS} from '../js/skins.js';
+import {LOOKS,looksOf,myKart,kartCode,readKart} from '../games/kart/garage.js';
 let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)},box=(m={})=>({m,get:k=>m[k]??null,set:(k,v)=>{m[k]=String(v)}});
 o('1개에 100원, 많이 살수록 덤',PACKS.every((p,i)=>p.won==p.n*100&&(!i||p.more/p.n>PACKS[i-1].more/PACKS[i-1].n))&&PACKS.every(p=>existsSync(new URL(`../art/i_${p.id}.webp`,import.meta.url))));
 o('파는 스킨이 있음',Object.entries(PRICES).every(([k,n])=>skin(k)&&n>0&&n<=100));o('아직 문을 열지 않음',!Object.keys(PAID).length);o('값 적기',howOf(skin('tofu_king'),{tofu_king:20})=='상점에서 별사탕 20개');
@@ -8,5 +9,7 @@ o('두 번 못 삼',w.buy('tofu_king')!=''&&w.total==13);o('모자라면 그대�
 o('이상한 값은 못 씀',[0,-5,1.5,NaN,'3'].every(n=>spend({paid:9,free:9},n)===null));for(const v of['{{{','null','[]','{"paid":-3,"free":"9","own":["<b>","tofu_king","tofu_king"],"log":[null,{"id":"<img>","n":1},{"id":"candy1","n":"x"}]}'])o('망가진 저장 '+v.slice(0,12),(d=>d.paid==0&&d.free==0&&!d.log.length&&d.own.length<2)(createTrial(box({'candy-trial':v})).data));
 o('세트는 하나씩보다 20~25% 쌈',SETS.length==4&&SETS.every(s=>{const d=deal(s,()=>false),k=1-d.n/d.was;return d.n==s.won&&k>=.2&&k<=.25&&s.ids.every(skin)}));o('한 스킨은 한 세트에만',new Set(SETS.flatMap(s=>s.ids)).size==13&&Object.keys(PRICES).length==13);
 {const w=createTrial(box(),()=>5);w.charge('candy4');w.buy('sushi_mermaid');const d=deal(SETS[0],w.has);o('이미 산 것은 빼고',d.ids.length==3&&d.was==60&&d.n==47);o('세트 사기',w.buySet('set_sea')==''&&w.total==43&&SETS[0].ids.every(w.has)&&w.data.log[0].id=='set_sea');o('세트는 두 번 못 삼',w.buySet('set_sea')!=''&&w.total==43);o('세트도 모자라면 그대로',/12개 모자라요/.test(w.buySet('set_royal'))&&w.total==43&&!w.has('tofu_king'));o('없는 세트',w.buySet('__proto__')!='')}
+{const st=box(),w=createTrial(st,()=>5);w.charge('candy3');o('카트와 집도 삼',GOODS.length==8&&w.buy('kart_ship')==''&&w.total==17&&w.has('kart_ship')&&/13개 모자라요/.test(w.buy('house_sea'))&&w.buy('kart_ship')!='');const v=createTrial(st);o('다시 켜도 그대로',v.has('kart_ship')&&v.data.log[0].id=='kart_ship');o('물건마다 그림이 있음',GOODS.every(g=>existsSync(new URL(`../art/g_${g.id}.webp`,import.meta.url))&&good(g.id)==g));o('스킨과 이름이 겹치지 않음',GOODS.every(g=>!skin(g.id)&&!Object.hasOwn(PRICES,g.id)));
+ o('카트 겉모습은 산 것만',!looksOf(box()).length&&looksOf(st).join()=='ship'&&LOOKS.every(k=>good('kart_'+k)));st.set('kart-look','cake');o('안 산 겉모습은 기본으로',myKart(st).look=='');st.set('kart-look','ship');o('산 겉모습',myKart(st).look=='ship'&&kartCode(myKart(st))=='tofu,box,1'&&readKart('tofu,box,1').look=='ship');v.reset();o('처음부터 하면 기본 모습',myKart(st).look=='')}
 o('모든 캐릭터가 게임에 나옴',Object.keys(CHARS).every(c=>PLAYS[c]?.length));
 process.exit(bad?1:0);

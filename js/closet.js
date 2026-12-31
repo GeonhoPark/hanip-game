@@ -1,7 +1,8 @@
 // 내 캐릭터 화면: 캐릭터와 스킨, 카트, 스킨 얻기, 스킨 도감. 홈의 상점 단추로 여는 상점도 여기에 있다. 스킨 설명, 새 스킨을 얻었을 때. 규칙은 skins.js, 큰 틀의 모양은 고객센터(support.css)와 같다
 import {tr,locale} from './lang.js';
 import {all as GAMES} from './games.js';
-import {PACKS,PRICES,SETS,deal,createTrial} from './candy.js';
+import {PACKS,PRICES,SETS,GOODS,deal,createTrial} from './candy.js';
+import {goodArt,showGood,pictured,grouped} from './goods.js';
 import {reveal} from './reveal.js';
 import {CAST,rideOf,myKart,setKart} from '../games/kart/garage.js';
 import {kartParts} from './kartparts.js';
@@ -15,7 +16,8 @@ const TABS=[['mine',tr('캐릭터')],['kart',tr('카트')],['earn',tr('스킨 �
 const night=(t=new Date().getHours())=>t<6||t>=19;
 // trial: 시험 계정이면 저장소, 아니면 null. 별사탕 상점 미리보기가 나온다
 // go: 게임, 한입타운, 친구 탭으로 보낸다. guest: 로그인하지 않았으면 로그인 창을 여는 함수, 아니면 null
-export function createCloset({quests=()=>{},attend=()=>{},skins,store,karted=()=>{},trial=()=>null,go,guest,closed=()=>{}}){
+// home: 우리 집의 겉모습 {look(): 지금 것, wear(이름)}
+export function createCloset({home=null,quests=()=>{},attend=()=>{},skins,store,karted=()=>{},trial=()=>null,go,guest,closed=()=>{}}){
   let el=null,from=null,off=null,page='mine',char='',only='',star=null,shut=null;
   const close=()=>{if(!el)return;shut=null;star=null;off.abort();el.remove();el=null;if(from?.isConnected)from.focus({preventScroll:true});closed()};
   const back=()=>{if(shut)return shut();if(page=='candy'){page='shop';draw();return el.querySelector('.kpre')?.focus({preventScroll:true})}if(page=='dex'){page='mine';draw();return el.querySelector('.kdex').focus({preventScroll:true})}close()};
@@ -30,6 +32,8 @@ export function createCloset({quests=()=>{},attend=()=>{},skins,store,karted=()=
   const bar=([a,b])=>{const i=h('i','kbar');i.style.setProperty('--w',Math.min(100,a/b*100)+'%');return i},card=(title,more,...kids)=>h('section','ccard',h('h3','khead',title,more&&h('small','',more)),...kids);
   // 작은 칸 하나
   function tile(x,f,state,cls=''){const got=skins.has(x.id),hid=secret(x,got),b=btn('ktile '+(got?'':'no ')+(hid?'hid ':'')+cls,()=>f(x),pic(x.id),h('b','',hid?'???':x.short),state&&h('small','',state));if(!got)b.append(svg('klock',LOCK));b.dataset.k=x.id;b.setAttribute('aria-label',`${hid?tr('히든 스킨'):x.name}, ${got?tr('갖고 있어요'):tr('아직 없어요')}`);return b}
+  // 별사탕을 채우는 곳으로 바로 간다
+  const toCandy=()=>{page='candy';draw();const b=el.querySelector('.kpack');b.scrollIntoView({block:'center'});b.focus({preventScroll:true})};
   const PAGE={
     mine(c){const id=skins.worn(char),x=skin(id),rep=skins.rep==char,l=ALL.filter(q=>q.char==char),cv=h('canvas'),still=pic(id),stage=h('div','kstage',still,cv),dex=btn('kdex',()=>{page='dex';draw();el.querySelector('.cback').focus({preventScroll:true})},svg('',BOOK),h('span','',h('b','',tr('스킨 도감')),`${skins.count} / ${ALL.length}`)),lead=btn('klead'+(rep?' on':''),()=>{skins.lead(char);star?.hop();draw(true)},rep?tr('★ 대표 캐릭터'):tr('★ 대표로 하기'));
       dex.dataset.k='dex';lead.dataset.k='lead';lead.disabled=rep;cv.setAttribute('aria-hidden','true');stage.append(dex);
@@ -41,10 +45,10 @@ export function createCloset({quests=()=>{},attend=()=>{},skins,store,karted=()=
       // 살아 움직이는 3D. 못 쓰는 기기에서는 그림이 남는다
       import('./chars.js').then(m=>{if(cv.isConnected){star=m.actor(cv,id);star.hop(.8);still.classList.add('off')}}).catch(e=>{console.warn('closet',e);cv.remove();still.classList.remove('off')});cv.onclick=()=>star?.poke()},
     // 한입 레이스에서 탈 캐릭터와 카트. 카트 로비의 차고와 같은 것을 고친다
-    kart(c){const my=myKart(store),r=rideOf(my.ride),who=CAST.find(x=>x[0]==my.who),cv=h('canvas'),still=img(`games/kart/r_${r.id}.webp`),stage=h('div','kstage kpark',still,cv),pick=(k,v)=>{setKart(store,k,v);karted();draw(true)};cv.setAttribute('aria-hidden','true');
-      const{row,grid,center}=kartParts(store,pick);
+    kart(c){const my=myKart(store),r=rideOf(my.ride),who=CAST.find(x=>x[0]==my.who),cv=h('canvas'),still=img(my.look?goodArt('kart_'+my.look):`games/kart/r_${r.id}.webp`),stage=h('div','kstage kpark',still,cv),pick=(k,v)=>{setKart(store,k,v);karted();draw(true)};cv.setAttribute('aria-hidden','true');
+      const{row,grid,looks,center}=kartParts(store,pick,trial()?{charge:toCandy,changed:()=>draw(true)}:null);
       const suit=btn('cmini',()=>{char=my.who;page='mine';draw();el.querySelector('[data-k=mine]').focus({preventScroll:true})},tr`${who[1]} 스킨 갈아입기`);suit.dataset.k='suit';
-      c.append(stage,h('div','kname',h('b','',r.name),h('p','',`${skin(dressed(my.who,store)).name}, ${r.tip}`),suit),row,card(tr('카트'),tr('한입 레이스에서 타요'),grid));center();
+      c.append(stage,h('div','kname',h('b','',r.name),h('p','',`${skin(dressed(my.who,store)).name}, ${r.tip}`),suit),row,card(tr('카트'),tr('한입 레이스에서 타요'),grid));if(looks)c.append(card(tr('카트 스킨'),tr('빠르기는 그대로예요'),looks));center();
       import('./chars.js').then(m=>{if(cv.isConnected){star=m.actor(cv,'kart');star.hop(.6);still.classList.add('off')}}).catch(e=>{console.warn('closet',e);cv.remove();still.classList.remove('off')});cv.onclick=()=>star?.poke()},
     earn(c){const today=skins.stampable&&btn('cmini',()=>{close();attend()},tr('출석하기'));if(today)today.dataset.k='attend';
       const l=SKINS.filter(x=>['clear','best','count','stamp'].includes(wayOf(x))).sort((a,b)=>skins.has(a.id)-skins.has(b.id)||skins.ready(b)-skins.ready(a)),list=card(tr('도전하고 스킨 받기'),''),of=x=>h('em','',`${num(skins.progress(x)[0])} / ${num(skins.progress(x)[1])}`);
@@ -57,13 +61,14 @@ export function createCloset({quests=()=>{},attend=()=>{},skins,store,karted=()=
       if(paid.length)c.append(card(tr('파는 스킨'),null,grid(paid.map(x=>sell(x,[sugar(),num(PAID[x.id])],()=>about(x))))));
       c.append(h('p','cnote',tr('스킨은 모습만 바뀌고 게임 실력에는 영향이 없어요.')))},
     // 별사탕 상점. 문을 열기 전이라 시험 계정의 미리보기다. 진짜 돈과 스킨은 그대로 두고, 이 휴대폰에만 따로 적는다
-    candy(c){const s=trial();if(!s){page='shop';return PAGE.shop(c)}const w=createTrial(s),d=w.data,all=btn('kall',()=>story(w),tr('내역'));all.dataset.k='story';
+    candy(c){const s0=trial();if(!s0){page='shop';return PAGE.shop(c)}const w=createTrial(s0),d=w.data,all=btn('kall',()=>story(w),tr('내역'));all.dataset.k='story';
       c.append(h('p','ktry',tr('미리보기예요. 돈이 나가지 않고, 여기서 산 스킨은 진짜 스킨함에 들어가지 않아요.')),h('section','ccard kpurse2',sugar(),h('span','',h('small','',tr('내 별사탕')),h('b','',num(w.total))),all),
         card(tr('별사탕 충전'),'',h('div','kpacks',...PACKS.map(p=>{const b=btn('kpack',()=>charge(w,p),p.more?h('i','',tr`+${p.more}개 덤`):null,img(`art/i_${p.id}.webp`),h('b','',tr`${p.n+p.more}개`),h('span','',tr`${num(p.won)}원`));b.dataset.k=p.id;b.setAttribute('aria-label',tr`${p.name}, ${p.n}개${p.more?tr`에 덤 ${p.more}개`:''}, ${num(p.won)}원`);return b}))),
         ...SETS.map(t=>{const{ids,was,n}=deal(t,w.has),all=ids.length==t.ids.length,face=id=>{const x=skin(id),got=w.has(id),b=btn('ksetone'+(got?' got':''),()=>swap(w,x),pic(id),h('b','',x.short),h('span','',...got?[tr('샀어요')]:[sugar(),num(PRICES[id])]));b.dataset.k='g-'+id;b.setAttribute('aria-label',got?tr`${x.name}, 샀어요`:tr`${x.name}, 별사탕 ${PRICES[id]}개`);return b},b=btn('ksetbuy',()=>swapSet(w,t),...ids.length?[all?tr('세트로 사기'):tr`남은 ${ids.length}개 사기`,sugar(),num(n),h('s','',num(was))]:[tr('세트를 모두 샀어요')]);b.disabled=!ids.length;b.dataset.k=t.id;if(ids.length)b.setAttribute('aria-label',tr`${t.name}, 별사탕 ${was}개에서 ${n}개로 할인`);
           const e=h('section','ccard kset '+t.id,h('h3','khead',t.name,h('small','',ids.length?tr`${Math.floor((1-n/was)*100)}% 할인`:'')),h('p','',t.text),h('div','ksetrow',...t.ids.map(face)),b);return e}),
-        h('section','ccard krule',h('h3','',tr('꼭 알아두세요')),...[tr('별사탕은 스킨을 사는 데만 써요. 스킨은 모습만 바뀌고 점수에는 영향이 없어요.'),tr('덤으로 받은 별사탕부터 먼저 써요.'),tr('산 뒤 7일 안에 쓰지 않은 별사탕은 환불받을 수 있어요. 덤은 돈으로 돌려주지 않아요.'),tr('미성년자는 보호자의 허락을 받고 사야 해요. 허락 없이 샀다면 취소할 수 있어요.')].map(t=>h('p','',t))),
-        btn('cmini kreset',()=>{w.reset();draw()},tr('미리보기 처음부터 다시')))},
+        ...[['kart',tr('카트 스킨'),tr('한입 레이스에서 타는 카트의 모습을 바꿔요')],['house',tr('우리 집 스킨'),tr('한입타운에 있는 우리 집의 모습을 바꿔요')]].map(([kind,t,s])=>h('section','ccard kset set_'+kind,h('h3','khead',t),h('p','',s),h('div','ksetrow kpair2',...GOODS.filter(g=>g.kind==kind).map(g=>{const got=w.has(g.id),b=btn('ksetone'+(got?' got':''),()=>showGood(g.id,{store:s0,charge:toCandy,changed:()=>draw(true),...wearGood(g)}),img(goodArt(g.id)),h('b','',g.name),h('span','',...got?[tr('샀어요')]:[sugar(),num(g.n)]));b.dataset.k='g-'+g.id;b.setAttribute('aria-label',got?tr`${g.name}, 샀어요`:tr`${g.name}, 별사탕 ${g.n}개`);return b})))),
+        h('section','ccard krule',h('h3','',tr('꼭 알아두세요')),...[tr('별사탕은 스킨과 카트, 우리 집의 모습을 사는 데만 써요. 모습만 바뀌고 점수에는 영향이 없어요.'),tr('덤으로 받은 별사탕부터 먼저 써요.'),tr('산 뒤 7일 안에 쓰지 않은 별사탕은 환불받을 수 있어요. 덤은 돈으로 돌려주지 않아요.'),tr('미성년자는 보호자의 허락을 받고 사야 해요. 허락 없이 샀다면 취소할 수 있어요.')].map(t=>h('p','',t))),
+        btn('cmini kreset',()=>{w.reset();/* 산 집이 없어졌으니 처음 집으로 */if(home?.look())home.wear('');draw()},tr('미리보기 처음부터 다시')))},
     dex(c){const n=skins.count,all=ALL.length,chips=h('div','cchips');for(const[k,t]of[['',tr`전체 ${all}`],['y',tr`있어요 ${n}`],['n',tr`없어요 ${all-n}`]]){const b=btn('cchip',()=>{only=k;draw(true)},t);b.dataset.k='f'+k;b.setAttribute('aria-pressed',only==k);chips.append(b)}
       c.append(h('section','ccard kcount',svg('',BOOK),h('span','',h('b','',n==all?tr('모두 모았어요!'):tr`${all}개 중 ${n}개 모았어요`),bar([n,all]))),chips);let shown=0;
       for(const k in CHARS){const l=ALL.filter(x=>x.char==k),v=l.filter(x=>!only||skins.has(x.id)==(only=='y'));if(!v.length)continue;shown++;c.append(card(CHARS[k],`${l.filter(x=>skins.has(x.id)).length} / ${l.length}`,h('div','kgrid small',...v.map(x=>tile(x,about)))))}
@@ -94,15 +99,17 @@ export function createCloset({quests=()=>{},attend=()=>{},skins,store,karted=()=
       else if(w=='paid'||w=='soon'){const b=one(tr('곧 살 수 있어요'),()=>{});b.disabled=true;c.append(b)}
       else{const to=w=='clear'?'bung':w=='best'?v.best[0]:v.count[0],[t,at]=to=='reap'?[tr('한입타운으로 가기'),'farm']:to=='multi'?[tr('친구와 함께 하기'),'multi']:[tr('게임하러 가기'),to];c.append(one(t,()=>leave(at)))}})}
   // ---- 별사탕 상점의 창
-  function charge(w,p){sheet(p.name,'',c=>{c.append(img(`art/i_${p.id}.webp`,'kbig'),h('h2','',p.name),h('div','kbill',h('span','',tr('별사탕')),h('b','',tr`${p.n}개`),...p.more?[h('span','',tr('덤')),h('b','',tr`${p.more}개`)]:[],h('span','',tr('값')),h('b','',tr`${num(p.won)}원`)),h('p','ktext',tr('산 뒤 7일 안에 쓰지 않았으면 환불받을 수 있어요.')),btn('kb1 one',()=>{w.charge(p.id);draw(true);sheet(tr('충전했어요'),'mid',c=>c.append(h('h2','',tr('별사탕을 채웠어요!')),img(`art/i_${p.id}.webp`,'kbig'),h('h3','',tr`+${p.n+p.more}개`),h('p','ktext',tr`이제 별사탕이 ${num(w.total)}개 있어요.`),btn('kb1 one',()=>shut(),tr('좋아요'))))},tr`${num(p.won)}원 충전해 보기`),h('p','cnote',tr('미리보기라 돈이 나가지 않아요.')))})}
+  // 산 카트와 집은 바로 쓸 수 있다. 진짜 카트와 한입타운의 모습이 바뀐다
+  const wearGood=g=>g.kind=='kart'?{on:()=>myKart(store).look==g.look,use:()=>{setKart(store,'look',g.look);karted();page='kart';draw()}}:{on:()=>home?.look()==g.look,use:()=>{home?.wear(g.look);leave('farm')}};
+  function charge(w,p){sheet(p.name,'',c=>{c.append(pictured(p.id,`art/i_${p.id}.webp`),h('h2','',p.name),h('div','kbill',h('span','',tr('별사탕')),h('b','',tr`${p.n}개`),...p.more?[h('span','',tr('덤')),h('b','',tr`${p.more}개`)]:[],h('span','',tr('값')),h('b','',tr`${num(p.won)}원`)),h('p','ktext',tr('산 뒤 7일 안에 쓰지 않았으면 환불받을 수 있어요.')),btn('kb1 one',()=>{w.charge(p.id);draw(true);sheet(tr('충전했어요'),'mid',c=>c.append(h('h2','',tr('별사탕을 채웠어요!')),img(`art/i_${p.id}.webp`,'kbig'),h('h3','',tr`+${p.n+p.more}개`),h('p','ktext',tr`이제 별사탕이 ${num(w.total)}개 있어요.`),btn('kb1 one',()=>shut(),tr('좋아요'))))},tr`${num(p.won)}원 충전해 보기`),h('p','cnote',tr('미리보기라 돈이 나가지 않아요.')))})}
   function swap(w,x){const n=PRICES[x.id],left=w.total-n,got=w.has(x.id);sheet(x.name,'',c=>{const err=h('p','cerr');err.setAttribute('role','alert');c.append(alive(x.id),h('h2','',x.name),h('p','ktext',x.text),plays(x));if(got){c.append(h('span','ktag y',tr('샀어요')),...tryOn(x));return}
     c.append(h('div','kbill',h('span','',tr('내 별사탕')),h('b','',tr`${num(w.total)}개`),h('span','',tr('스킨 값')),h('b','',tr`${n}개`),h('span','',left<0?tr('모자란 별사탕'):tr('사고 나면')),h('b',left<0?'bad':'',tr`${num(Math.abs(left))}개`)),err,left<0?refill():btn('kb1 one',()=>{const why=w.buy(x.id);if(why){err.textContent=why;return}draw(true);unwrap(tr('새 스킨을 샀어요'),x.id,c=>c.append(h('h2','',tr('새 스킨을 얻었어요!')),h('h3','',x.name),...tryOn(x)))},tr`별사탕 ${n}개로 사기`))})}
   // 시험 계정이 게임에서 직접 입어 볼 때만 진짜 스킨함에 넣는다
   const tryOn=x=>[h('p','ktext',tr('게임에서 입어 보면 이 시험 계정의 진짜 스킨함에도 들어가요.')),h('div','ktwo',btn('kb1',()=>{skins.give(x.id);skins.wear(x.id);char=x.char;shut();page='mine';draw()},tr('입어 보기')),btn('kb2',()=>shut(),tr('좋아요')))];
   function swapSet(w,t){const{ids,was,n}=deal(t,w.has),left=w.total-n;sheet(t.name,'',c=>{const err=h('p','cerr');err.setAttribute('role','alert');
-    c.append(h('div','ksetpic',...ids.map(pic)),h('h2','',t.name),h('p','ktext',ids.map(id=>skin(id).name).join(', ')),h('div','kbill',h('span','',tr('하나씩 살 때')),h('b','',tr`${num(was)}개`),h('span','',tr('세트 할인')),h('b','',tr`-${num(was-n)}개`),h('span','',tr('세트 값')),h('b','',tr`${num(n)}개`),h('span','',left<0?tr('모자란 별사탕'):tr('사고 나면')),h('b',left<0?'bad':'',tr`${num(Math.abs(left))}개`)),err,left<0?refill():btn('kb1 one',()=>{const why=w.buySet(t.id);if(why){err.textContent=why;return}draw(true);unwrap(tr('새 스킨을 샀어요'),ids[0],c=>c.append(h('h2','',tr('새 스킨을 얻었어요!')),h('h3','',t.name),h('div','ksetpic',...ids.map(pic)),btn('kb1 one',()=>shut(),tr('좋아요'))))},tr`별사탕 ${n}개로 사기`))})}
+    c.append(grouped(t.id,ids.map(pic)),h('h2','',t.name),h('p','ktext',ids.map(id=>skin(id).name).join(', ')),h('div','kbill',h('span','',tr('하나씩 살 때')),h('b','',tr`${num(was)}개`),h('span','',tr('세트 할인')),h('b','',tr`-${num(was-n)}개`),h('span','',tr('세트 값')),h('b','',tr`${num(n)}개`),h('span','',left<0?tr('모자란 별사탕'):tr('사고 나면')),h('b',left<0?'bad':'',tr`${num(Math.abs(left))}개`)),err,left<0?refill():btn('kb1 one',()=>{const why=w.buySet(t.id);if(why){err.textContent=why;return}draw(true);unwrap(tr('새 스킨을 샀어요'),ids[0],c=>c.append(h('h2','',tr('새 스킨을 얻었어요!')),h('h3','',t.name),h('div','ksetpic',...ids.map(pic)),btn('kb1 one',()=>shut(),tr('좋아요'))))},tr`별사탕 ${n}개로 사기`))})}
   const refill=()=>btn('kb1 one',()=>{shut();el.querySelector('.kpacks').scrollIntoView({block:'center'});el.querySelector('.kpack').focus({preventScroll:true})},tr('별사탕 충전하러 가기'));
-  function story(w){const d=w.data;sheet(tr('별사탕 내역'),'',c=>{c.append(h('h2','',tr('별사탕 내역')),h('div','kbill',h('span','',tr('산 별사탕')),h('b','',tr`${num(d.paid)}개`),h('span','',tr('덤으로 받은 별사탕')),h('b','',tr`${num(d.free)}개`)));if(!d.log.length)c.append(h('p','cempty',tr('아직 내역이 없어요.')));for(const x of d.log)c.append(h('div','kline',h('span','',h('b','',[...PACKS,...SETS].find(p=>p.id==x.id)?.name||skin(x.id).name),h('small','',new Date(x.at).toLocaleString(locale,{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}))),h('em',x.n>0?'up':'',(x.n>0?'+':'')+x.n)))})}
+  function story(w){const d=w.data;sheet(tr('별사탕 내역'),'',c=>{c.append(h('h2','',tr('별사탕 내역')),h('div','kbill',h('span','',tr('산 별사탕')),h('b','',tr`${num(d.paid)}개`),h('span','',tr('덤으로 받은 별사탕')),h('b','',tr`${num(d.free)}개`)));if(!d.log.length)c.append(h('p','cempty',tr('아직 내역이 없어요.')));for(const x of d.log)c.append(h('div','kline',h('span','',h('b','',[...PACKS,...SETS,...GOODS].find(p=>p.id==x.id)?.name||skin(x.id).name),h('small','',new Date(x.at).toLocaleString(locale,{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}))),h('em',x.n>0?'up':'',(x.n>0?'+':'')+x.n)))})}
   function take(x,err){const why=skins.take(x.id);if(why){if(err)err.textContent=why;return}won(x)}
   function won(x){draw(true);unwrap(tr('새 스킨을 얻었어요'),x.id,c=>{c.append(h('h2','',tr('새 스킨을 얻었어요!')),h('h3','',x.name),h('p','ktext',x.text),wearing(x,()=>{shut();char=x.char;page='mine';draw()}))})}
   return{open,close,show(id){open();won(skin(id))},draw:()=>{if(el&&!shut)draw(true)}}}

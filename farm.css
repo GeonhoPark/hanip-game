@@ -64,6 +64,7 @@ body:has(#farm:not([hidden]):not(.deco)) #tabs{display:flex}
 /* 이름이 길어도 칸의 크기는 모두 같다 */
 .fdeco .ftray button{align-content:start}.fdeco .ftray span{max-width:100%;white-space:nowrap;letter-spacing:-.03em}.fdeco .ftray .long{font-size:13.5px;line-height:19.2px}
 .fdeco .ftray .fwho{background:#ffe9b8}.fdeco .ftray .fwho img{object-fit:contain}.ftray .new{color:#fff;background:#f0301d;border-radius:99px;padding:0 8px}
+#farm .ftray button.vip small{color:#8a1f5c;font-weight:900}#farm .fcats .vip{position:relative;padding-left:36px}#farm .fcats .vip::before{left:10px;top:50%;width:22px;height:22px;translate:0 -50%}#farm .ftray:has(.vip){padding-top:10px;margin-top:-6px}
 /* 고른 것 위에 뜨는 작은 단추 */
 .fkit{position:absolute;left:0;top:0;display:flex;gap:6px;transition:opacity .12s}.fkit[hidden]{display:none}.fkit.away{opacity:0;pointer-events:none}.fkit button{min-width:48px;height:48px;padding:3px 5px 0;border-radius:15px;display:grid;justify-items:center;align-content:center;background:#fffef8f2;color:var(--brown);box-shadow:0 0 0 2px #8a5a3a,0 3px 6px #2b151259}.fkit button[hidden]{display:none}.fkit img{width:25px;height:25px}.fkit span{font:900 11.5px/1.25 var(--body);white-space:nowrap}
 /* 끌어서 옮기는 동안에는 아래 창을 감춰 땅을 넓게 보여준다 */

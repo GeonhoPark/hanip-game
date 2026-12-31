@@ -73,9 +73,10 @@ const MAKE={
     const red=mat('#e2392c',{roughness:.7,t:'cloth'}),n=add(new T.TorusGeometry(.93,.1,10,low?28:56),red,0,.02,0,g);n.rotation.x=Math.PI/2;n.scale.set(1,F*1.02,1.1);for(const[x,z,l]of[[.62,.55,.5],[.8,.42,.38]]){const q=add(rbox(.2,l,.08,.03),red,x,-.12-l/2,z,g);q.rotation.set(.1,.4,.16)}
     g.rotation.set(.04,-.16,0);return face(g,0,.36,.585,1.02,-.05)},
   // 한입 레이스: 내가 고른 캐릭터(입은 스킨 그대로), 탈것, 색. 비치는 배경이 없는 화면이라 쇠붙이는 밝은 칠로 바꾼다(fine)
-  kart(my=myKart()){const g=grp(.1,-.98,0),{g:c,look,lid,flames}=createRides({T,mat,fine:!low,clock:0,group:(x=0,y=0,z=0,p)=>{const q=new T.Group();q.position.set(x,y,z);p?.add(q);return q}}).build(my.ride,my.who,my.color,dressed(my.who));for(const o of[lid,...flames])o.removeFromParent();g.add(c);c.scale.setScalar(.7);g.rotation.set(.14,-.5,0);return look}};
+  kart(my=myKart()){const g=grp(.1,-.98,0),{g:c,look,lid,flames}=createRides({T,mat,fine:!low,clock:0,group:(x=0,y=0,z=0,p)=>{const q=new T.Group();q.position.set(x,y,z);p?.add(q);return q}}).build(my.ride,my.who,my.color,dressed(my.who),my.look);for(const o of[lid,...flames])o.removeFromParent();g.add(c);c.scale.setScalar(.7);g.rotation.set(.14,-.5,0);return look}};
 // 스킨 이름(tofu_bee)이면 그 캐릭터를 만든 다음 입힌다. 모르는 스킨이면 기본 모습
-function make(id){const look=MAKE[id.split('_')[0]]();if(Object.hasOwn(DRESS,id))DRESS[id](S.children.at(-1),{add,grp,rbox,sph,cyl,mat});return look}
+// 카트의 겉모습은 kart_ship처럼 부르면 내 캐릭터가 타고 나온다. 집처럼 캐릭터가 아닌 것은 {id,mesh}로 넘긴다
+function make(id){if(id.mesh){S.add(id.mesh);return()=>{}}if(/^kart_/.test(id)){const n=S.children.length,look=MAKE.kart({...myKart(),look:id.slice(5)});S.children[n].rotation.set(0,0,0);S.children[n].position.x=0;return look}const look=MAKE[id.split('_')[0]]();if(Object.hasOwn(DRESS,id))DRESS[id](S.children.at(-1),{add,grp,rbox,sph,cyl,mat});return look}
 // 스킨의 옷만 g에 얹는다(suit.js). 스킨이 아니면 false
 export function dressInto(id,g,fine){if(!Object.hasOwn(DRESS,id))return false;low=!fine;try{DRESS[id](g,{add,grp,rbox,sph,cyl,mat});g.scale.setScalar(1);return true}finally{low=false}}
 // 한입타운에서도 같은 재료와 캐릭터를 쓴다. f 안에서 add한 것을 한 묶음으로 돌려준다. 멀리서 작게 보여서 덜 촘촘하게 만든다
@@ -103,8 +104,8 @@ function around(g){const v=new T.Vector3();let r=1;g.updateWorldMatrix(true,true
 export function actor(el,id,mood='idle',spin=false){boot();
   const scene=S=new T.Scene();S.environment=env;S.environmentIntensity=.5;S.add(new T.HemisphereLight('#fff6e8','#f4e4da',1));const d=new T.DirectionalLight('#fff1d6',2.7);d.position.set(-4,7,6);S.add(d);const q=S.children.length,look=make(id),body=new T.Group();body.add(...S.children.slice(q));S.add(body);
   // 모자나 날개로 커진 스킨은 발은 그대로 두고 조금 줄여서 화면에 다 들어오게 한다
-  if(id.includes('_')||id=='kart'||spin){const b=new T.Box3().setFromObject(body),k=Math.min(1,2.2/(b.max.y-b.min.y),1.55/(spin?around(body):Math.max(b.max.x,-b.min.x))),o=new T.Group();o.scale.setScalar(k);/* 진열장에서는 모두 같은 높이의 발판을 딛고 선다 */o.position.y=spin?-1.24-b.min.y*k:b.min.y*(1-k);o.add(body);S.add(o)}
-  const w=WAY[id.split('_')[0]],ctx=el.getContext('2d');
+  if(spin||id.includes('_')||id=='kart'){const b=new T.Box3().setFromObject(body),k=Math.min(1,2.2/(b.max.y-b.min.y),1.55/(spin?around(body):Math.max(b.max.x,-b.min.x))),o=new T.Group();o.scale.setScalar(k);/* 진열장에서는 모두 같은 높이의 발판을 딛고 선다 */o.position.y=spin?-1.24-b.min.y*k:b.min.y*(1-k);o.add(body);S.add(o)}
+  const w=id.mesh?{sq:.9,wob:.12,spin:0,hop:.55}:WAY[id.split('_')[0]],ctx=el.getContext('2d');
   const a={el,scene,mood,on:false,t:0,h:-1,j:0,big:1,joy:0,wait:1+Math.random()*2,ph:Math.random()*6,yaw:spin&&!calm.matches?-3.1:0,v:0,x:null,free:9,sway:1,
     hop(big=1){if(calm.matches){a.t=0;wake();return}if(a.h<0){a.h=0;a.big=big;a.joy=Math.max(a.joy,1.1)}},
     poke(){a.joy=1.5;a.j=.5;a.jv=0;if(calm.matches){a.t=0;wake()}else setTimeout(()=>a.hop(.8),190)},

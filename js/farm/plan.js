@@ -4,6 +4,7 @@ import {tr} from '../lang.js';
 import {createSea,readSea,zone,NORTH} from './sea.js';
 import {createTown,readTown,BUILD} from './town.js';
 import {createQuests,readQuests} from '../quests.js';
+import {good} from '../candy.js';
 // SIZE: 정사각형으로 커지는 땅의 끝. 그 뒤로는 바닷가를 따라 WIDE×DEEP칸까지 길어진다. LEFT: 칸 번호가 왼쪽으로 -LEFT까지 간다
 export const SIZE=22,WIDE=44,DEEP=28,LEFT=(WIDE-SIZE)/2,MAX=600,FIELDS=20,GIFT=20,CAST=60;
 // cost: 씨앗 값, pay: 거두면 받는 동전, min: 자라는 시간(분)
@@ -57,7 +58,7 @@ export function createPlan(store,clock=Date.now,endless=false){
   function read(){let d=null;try{d=JSON.parse(store.get(KEY))}catch{}
     const raw=d&&typeof d=='object'&&Array.isArray(d.items)?d:first(now()),bag={};lo=-LEFT;hi=WIDE-LEFT;ly=0;hy=DEEP;S={coins:int(raw.coins,0,1e9),land:int(raw.land,0,LANDS.length-1),items:[],bag,sea:readSea(raw.sea,now(),CROPS),town:readTown(raw.town,now()),q:readQuests(raw.q,now()),cast:readCast(raw.cast),day:String(raw.day||''),done:Array.isArray(raw.done)?raw.done.filter(x=>typeof x=='string').slice(0,99):[]};map.fill(0);let homes=0,fields=0;const built=new Set();
     for(const o of raw.items){if(!o||!has(THINGS,o.k)||!Number.isInteger(o.x)||!Number.isInteger(o.y)||S.items.length>=MAX||!free(o.k,o.x,o.y)||o.k=='house'&&homes++||THINGS[o.k].build&&(!S.town[o.k]||built.has(o.k))||o.k=='field'&&fields++>=FIELDS)continue;
-      built.add(o.k);const q={id:id++,k:o.k,x:o.x,y:o.y,r:int(o.r,0,3)};if(o.k=='field'&&has(CROPS,o.c)&&Number.isFinite(o.t)){q.c=o.c;q.t=Math.min(o.t,now())}S.items.push(q);cells(q.k,q.x,q.y,c=>{map[c]=q.id})}
+      built.add(o.k);const q={id:id++,k:o.k,x:o.x,y:o.y,r:int(o.r,0,3)};/* s: 별사탕으로 산 우리 집의 겉모습 */if(o.k=='house'&&typeof o.s=='string'&&good('house_'+o.s))q.s=o.s;if(o.k=='field'&&has(CROPS,o.c)&&Number.isFinite(o.t)){q.c=o.c;q.t=Math.min(o.t,now())}S.items.push(q);cells(q.k,q.x,q.y,c=>{map[c]=q.id})}
     if(!homes){S.items=S.items.filter(o=>!(o.x<9&&o.x+THINGS[o.k].n>6&&o.y<8&&o.y+THINGS[o.k].n>5));S.items.unshift({id:id++,k:'house',x:6,y:5,r:0});paint()}
     // 땅 넓히기가 생기기 전의 한입타운은 이미 놓은 물건이 다 들어가는 땅을 가진 것으로 본다
     while(edge(),S.items.some(o=>{const n=THINGS[o.k].n,[a,b]=shore();return o.y<0?o.x<a||o.x+n>b:o.x<lo||o.y<ly||o.x+n>hi||o.y+n>hy}))S.land++;
@@ -102,6 +103,8 @@ export function createPlan(store,clock=Date.now,endless=false){
     move(id,x,y){const o=get(id);if(!o||!free(o.k,x,y,id))return tr('그 자리에는 이미 다른 것이 있어요');o.x=x;o.y=y;paint();return done()},
     turn(id){const o=get(id);if(o)o.r=(o.r+1)%4;return done()},
     keep(id){const o=get(id);if(!o||!THINGS[o.k].cost)return tr`${josa(THINGS[o?.k]?.name||tr('집'),tr('은'),tr('는'))} 가방에 넣을 수 없어요. 옮기기만 돼요`;if(o.c)return tr('작물이 있어요. 거둔 다음에 넣어 주세요');S.items=S.items.filter(q=>q!=o);S.bag[o.k]=(S.bag[o.k]||0)+1;paint();return done()},
+    // 우리 집의 겉모습. 빈 글이면 처음 모습
+    get look(){return S.items.find(o=>o.k=='house').s||''},style(k){const o=S.items.find(o=>o.k=='house');if(k&&!good('house_'+k))return tr('없는 모습이에요');if(k)o.s=k;else delete o.s;return done()},
     worth,
     // 팔면 산 값을 그대로 돌려받는다. 놓인 것은 sell, 가방에 있는 것은 vend
     sell(id){const o=get(id);if(!o||!THINGS[o.k].cost)return tr`${josa(THINGS[o?.k]?.name||tr('집'),tr('은'),tr('는'))} 팔 수 없어요`;if(o.c)return tr('작물이 있어요. 거둔 다음에 팔아 주세요');sold(o.k);S.items=S.items.filter(q=>q!=o);paint();return done()},

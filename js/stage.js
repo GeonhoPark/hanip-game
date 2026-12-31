@@ -4,7 +4,7 @@ import {calm,gameSharp} from './prefs.js';
 import {createPace} from './pace.js';
 const P=Math.PI,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),rnd=i=>{const x=Math.sin(i*127.1+11.7)*43758.5453;return x-Math.floor(x)};
 // 스킨: 배경. 적지 않은 것은 꽃밭
-const PLACE={tofu_bee:'honey',tofu_bean:'bean',tofu_sleep:'dream',tofu_straw:'berry',tofu_king:'throne',tofu_space:'moon',tofu_gold:'gold',tofu_snow:'snow',mandu_kim:'kimchi',mandu_magic:'magic',chef_knight:'keep',pang_robot:'lab',tok_run:'track',tok_party:'fiesta',tok_bloom:'blossom',kimbap_cap:'harbor',pancake_day:'party',pancake_choco:'choco',shrimp_sun:'beach',fridge_princess:'castle',bento_pirate:'island',sushi_mermaid:'reef',fruit_alien:'alien',bung_galaxy:'galaxy','?':'magic',shrimp:'beach',sushi:'harbor',bento:'harbor',fruit:'bean',bung:'blossom',mandu:'blossom'};
+const PLACE={tofu_bee:'honey',tofu_bean:'bean',tofu_sleep:'dream',tofu_straw:'berry',tofu_king:'throne',tofu_space:'moon',tofu_gold:'gold',tofu_snow:'snow',mandu_kim:'kimchi',mandu_magic:'magic',chef_knight:'keep',pang_robot:'lab',tok_run:'track',tok_party:'fiesta',tok_bloom:'blossom',kimbap_cap:'harbor',pancake_day:'party',pancake_choco:'choco',shrimp_sun:'beach',fridge_princess:'castle',bento_pirate:'island',sushi_mermaid:'reef',fruit_alien:'alien',bung_galaxy:'galaxy','?':'magic',candy1:'candy',candy2:'candy',candy3:'candy',candy4:'candy',set_sea:'reef',set_royal:'castle',set_space:'galaxy',set_party:'fiesta',kart_ship:'island',kart_pumpkin:'castle',kart_saucer:'alien',kart_cake:'party',house_sea:'beach',house_royal:'blossom',house_space:'moon',house_party:'fiesta',shrimp:'beach',sushi:'harbor',bento:'harbor',fruit:'bean',bung:'blossom',mandu:'blossom'};
 const CONF=['#ff5f93','#ffd23e','#5ec2ff','#8fdc6a','#ffffff','#ff9447'],GOLD=['#fff6c4','#ffd23e','#ffffff'];
 // ray: 캐릭터 뒤에서 도는 빛살의 색과 세기, 그다음은 [무엇, 몇 개, 색들]
 const SHOW={
@@ -32,6 +32,7 @@ const SHOW={
   choco:{ray:['#ffd9e6',.6],do:[['heart',16,['#ff4d7a','#ffb0c8','#ffffff']],['glint',8,['#ffffff']]]},
   blossom:{ray:['#ffffff',.55],do:[['petal',32,['#ffb3d1','#ffd6e6','#ff9cc2']],['glint',6,['#ffffff']]]},
   lab:{ray:['#b8fff4',.55],do:[['orb',18,['#8fffe0','#ffe07a','#9fd8ff']],['glint',10,['#ffffff']]]},
+  candy:{ray:['#fff3b8',.85],do:[['gum',16,['#ff8fb8','#ffd451','#8fd0ff','#b7e58a','#d3a8ff']],['glint',18,GOLD],['orb',8,['#ffd6f2','#fff0a0']]]},
   magic:{ray:['#ffd6ff',.7],do:[['twinkle',16,['#ffe9a0','#ffb3ec']],['glint',18,['#ffffff','#ffe07a','#ff9ae0']],['orb',12,['#ffc0f4','#ffe9a0']]]}};
 const memo={},make=(key,n,f)=>memo[key]??=(()=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n);return c})();
 // 번지는 빛과 빛살은 한 번만 작게 그려 두고 늘려서 쓴다
@@ -45,6 +46,8 @@ const fall=(i,T,W,H,u,v,sway)=>{const p=(rnd(i)+T*v*(.7+rnd(i+3)*.6))%1;return[(
 const KIND={
   petal(x,i,T,W,H,u,c,near){const[X,Y]=fall(i,T,W,H,u,.1,22),r=(4+rnd(i+1)*3.4+near*3.5)*u;x.translate(X,Y);x.rotate(T*(rnd(i)-.5)*2.4+i);x.scale(1,.35+.65*Math.abs(Math.sin(T*1.5+i)));x.fillStyle=c;x.beginPath();x.moveTo(0,r);x.bezierCurveTo(-r*1.1,r*.2,-r*.7,-r,0,-r*.62);x.bezierCurveTo(r*.7,-r,r*1.1,r*.2,0,r);x.fill()},
   conf(x,i,T,W,H,u,c,near){const[X,Y]=fall(i,T,W,H,u,.14,14),r=(3.4+rnd(i+1)*2.4+near*2.6)*u;x.translate(X,Y);x.rotate(T*(rnd(i)-.5)*4+i);x.scale(1,Math.cos(T*(3+rnd(i)*2)+i));x.fillStyle=c;if(i%3)x.fillRect(-r,-r*.62,r*2,r*1.24);else{x.beginPath();x.arc(0,0,r*.85,0,7);x.fill()}},
+  // 별사탕: 올록볼록한 작은 사탕
+  gum(x,i,T,W,H,u,c,near){const[X,Y]=fall(i,T,W,H,u,.085,12),r=(4+rnd(i+1)*3+near*3)*u;x.translate(X,Y);x.rotate(T*(rnd(i)-.5)*2+i);x.fillStyle=c;x.beginPath();for(let k=0;k<8;k++){const a=k*P/4;x.moveTo(Math.cos(a)*r*.75+r*.36,Math.sin(a)*r*.75);x.arc(Math.cos(a)*r*.75,Math.sin(a)*r*.75,r*.36,0,7)}x.moveTo(r*.8,0);x.arc(0,0,r*.8,0,7);x.fill();x.fillStyle='#ffffffa8';x.beginPath();x.arc(-r*.28,-r*.3,r*.26,0,7);x.fill()},
   snow(x,i,T,W,H,u,c,near){const[X,Y]=fall(i,T,W,H,u,.09,16),r=(1.7+rnd(i+1)*2.4+near*2.6)*u;x.globalAlpha*=.92;x.fillStyle=c;x.beginPath();x.arc(X,Y,r,0,7);x.fill()},
   heart(x,i,T,W,H,u,c,near){const[X,Y,a]=rise(i,T,W,H,u,.09,14),r=(5+rnd(i+1)*4.5+near*3)*u*(1+.1*Math.sin(T*4+i));x.globalAlpha*=a;x.translate(X,Y);x.rotate(Math.sin(T+i)*.3);x.fillStyle=c;x.beginPath();x.moveTo(0,r);x.bezierCurveTo(-r*1.9,-r*.2,-r*.9,-r*1.35,0,-r*.42);x.bezierCurveTo(r*.9,-r*1.35,r*1.9,-r*.2,0,r);x.fill()},
   bubble(x,i,T,W,H,u,c,near){const[X,Y,a]=rise(i,T,W,H,u,.1,10),r=(3+rnd(i+1)*6+near*4)*u;x.globalAlpha*=a*.9;x.fillStyle='#ffffff2e';x.strokeStyle='#ffffffd9';x.lineWidth=1.3*u;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.stroke();x.strokeStyle='#fff';x.lineWidth=1.8*u;x.beginPath();x.arc(X,Y,r*.62,3.5,4.6);x.stroke()},

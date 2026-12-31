@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>카트와 집 그림</title><script type="module">
+import * as T from '../../vendor/three.module.min.js';
+import {createLook} from '../../js/look.js';
+import {createRides} from '../../games/kart/rides.js';
+import {homeMesh} from '../../js/farm/houselooks.js';
+import {GOODS} from '../../js/candy.js';
+const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setClearColor(0,0);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;const out={},W=960,H=780;R.setSize(W,H,false);
+for(const x of GOODS){const S=new T.Scene(),sun=new T.DirectionalLight('#fff',2.2),hemi=new T.HemisphereLight('#fff6e8','#f3dcc4',1);sun.castShadow=true;S.add(sun,sun.target,hemi);const L=createLook(R,S,sun,hemi,'icon');sun.position.set(-5,11,9);sun.intensity*=1.3;hemi.intensity*=1.3;S.environmentIntensity*=1.3;
+ let g;if(x.kind=='house')g=homeMesh(x.look);else{const G={T,fine:true,calm:true,clock:.3,mat:(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.6,...o}),group:(x=0,y=0,z=0,p=S)=>{const g=new T.Group();g.position.set(x,y,z);p?.add(g);return g}},k=createRides(G).build('box','tofu','#ff4b3a','tofu',x.look);k.c.visible=k.lid.visible=false;g=k.g}S.add(g);
+ // 화면에 꽉 차게 맞춘다
+ const[a,e]=x.kind=='house'?[.5,.3]:[.72,.27],c=new T.PerspectiveCamera(20,W/H,.1,100),b=new T.Box3(),v=new T.Vector3(),m=b.setFromObject(g).getCenter(new T.Vector3());let lo=0,hi=60;for(let i=0;i<18;i++){const d=(lo+hi)/2;c.position.set(m.x+Math.sin(a)*Math.cos(e)*d,m.y+Math.sin(e)*d,m.z+Math.cos(a)*Math.cos(e)*d);c.lookAt(m);c.updateMatrixWorld();let far=0;g.traverseVisible(o=>{const p=o.isMesh&&o.geometry.attributes.position;if(p)for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).project(c);far=Math.max(far,Math.abs(v.x),Math.abs(v.y),v.z>1?9:0)}});far>.96?lo=d:hi=d}
+ R.render(S,c);const q=document.createElement('canvas');q.width=320;q.height=260;const t=q.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(R.domElement,0,0,320,260);out['g_'+x.id]=q.toDataURL('image/webp',.86)}
+window.out=out;</script>
