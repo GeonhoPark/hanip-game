@@ -18,6 +18,6 @@
     "@capacitor/share": "^9.0.3",
     "@capawesome/capacitor-google-sign-in": "^9.1.0"
   },
-  "version": "1.0.7",
-  "build": 8
+  "version": "1.0.8",
+  "build": 9
 }

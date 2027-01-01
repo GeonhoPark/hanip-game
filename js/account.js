@@ -8,6 +8,8 @@ import {nameKey} from './names.js';
 import {native,googleToken} from './native.js';
 const json=s=>{try{return JSON.parse(s)||{}}catch{return{}}},say=m=>Object.assign(new Error(m),{say:m});
 const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+// 처음 로그인할 때 받는 동의의 날짜. 약관이나 개인정보 안내가 크게 바뀌어 다시 물어야 하면 그 날짜로 올린다
+const AGREE='2027-01-01';
 export function createAccount({store,cfg,ids}){
   const L=cfg?.login,K=L?.kakao,N=L?.line?.key?L.line:null,SITES={kakao:K&&{...K,to:K.authorize||'https://kauth.kakao.com/oauth/authorize'},line:N&&{...N,to:N.authorize||'https://access.line.me/oauth2/v2.1/authorize'}},on=!!(L&&(K||N||L.google)),root=on&&`projects/${cfg.projectId}/databases/(default)/documents`,base=on&&`${cfg.firestore||'https://firestore.googleapis.com'}/v1/`;
   let first=null;const leaving=[],saving=[],BEST=ids.flatMap(id=>modesOf(id).map(m=>bestKey(id,m))),OLD=Object.fromEntries(SINGLE.map(id=>[bestKey(id,'one'),oldKeys(id)])),KEYS=new Set(['nick','farm',...BEST]),ears=[],tell=(what,x={})=>{for(const f of ears)f(what,x)};
@@ -74,7 +76,8 @@ export function createAccount({store,cfg,ids}){
   function begin(m){me=m;set('me',JSON.stringify(m));set('login-by',m.by);if(state().uid!=m.uid)set('sync',JSON.stringify({uid:m.uid,at:'',dirty:true}))}
   async function enter(user,by){const s=state();if(s.uid&&s.uid!=user.uid)wipe();begin({uid:user.uid,by});entering=true;
     await sync().catch(e=>{console.warn('first sync',e);clearTimeout(timer);timer=setTimeout(flush,30000)}).finally(()=>{entering=false});tell('in')}
-  async function erase(){const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api);for(const f of leaving)await f(palsIn(pals,me.uid));const n=srv??((await pull())[0].found?.fields?.nick?.stringValue||''),mine=n&&(await owners([nameDoc(n)]).catch(()=>new Map())).get(nameDoc(n))==me.uid;await api(root+':commit',{writes:[path(),`${root}/skins/${me.uid}`,...mine?[nameDoc(n)]:[],...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
+  // 탈퇴하면 다음에 가입할 때 동의를 새로 받는다
+  async function erase(){set('agreed','');const{u,auth}=await sdk(),pals=await socialDocs(me.uid,root,api);for(const f of leaving)await f(palsIn(pals,me.uid));const n=srv??((await pull())[0].found?.fields?.nick?.stringValue||''),mine=n&&(await owners([nameDoc(n)]).catch(()=>new Map())).get(nameDoc(n))==me.uid;await api(root+':commit',{writes:[path(),`${root}/skins/${me.uid}`,...mine?[nameDoc(n)]:[],...pals,...allBoards(ids).map(b=>`${root}/boards/${b}/scores/${me.uid}`)].map(n=>({delete:n}))});
     // 카카오의 연결 끊기 소식을 받은 서버가 먼저 지웠을 수도 있다
     // 스토어 심사용 계정은 다음 심사에도 써야 해서 로그인만 남긴다
     if(me.by=='review')await u.signOut(auth);else await u.deleteUser(auth.currentUser).catch(e=>{if(!/user-not-found|user-token-expired/.test(e.code))throw e});wipe();set('login-by','');tell('out')}
@@ -89,7 +92,7 @@ export function createAccount({store,cfg,ids}){
       location.assign(K.to+'?'+new URLSearchParams({client_id:K.key,redirect_uri:location.origin+'/',response_type:'code',scope:'openid',state,nonce}))}
 
   if(on&&typeof document!='undefined'){document.addEventListener('visibilitychange',()=>{if(!me)return;if(document.hidden){if(state().dirty&&cached&&!syncing){clearTimeout(timer);syncing=push({keepalive:true}).catch(()=>{}).finally(()=>{syncing=null})}}else if(state().dirty||slept()||performance.now()-last>30000)flush()});setInterval(()=>{if(me&&!document.hidden&&!syncing&&slept())flush()},5000);addEventListener('online',()=>me&&flush())}
-  return{enabled:on,google:!!L?.google,kakao:!!K,line:!!N,get user(){return me},get lastBy(){return store.get('login-by')||''},token,api,root,listen:f=>ears.push(f),
+  return{enabled:on,google:!!L?.google,kakao:!!K,line:!!N,get user(){return me},get lastBy(){return store.get('login-by')||''},/* 이 휴대폰에서 약관과 개인정보 안내를 확인했는지 */get agreed(){return(store.get('agreed')||'')>=AGREE},agree(){set('agreed',AGREE)},token,api,root,listen:f=>ears.push(f),
     // 탈퇴할 때 함께 지울 것(문의, 접속 상태). 친구들의 번호를 받는다
     leaving:f=>leaving.push(f),
     joining:f=>{first=f},

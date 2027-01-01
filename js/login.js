@@ -14,15 +14,22 @@ export function createLogin({account,nick,face=()=>'art/f_tofu.webp',rename,sett
   // 로그인 단추 묶음. 창에도, 한입타운 화면에도 쓴다
   function buttons(done){const box=h('div','lbtns'),err=h('p','lerr'),app=native?'':inApp(),last=account.lastBy;err.setAttribute('role','alert');
     const wrap=(b,by)=>{if(last==by)box.append(h('p','llast',tr`지난번에 ${WITH[by]} 로그인했어요`));box.append(b)};
-    const away=(cls,icon,text,by,go)=>{const b=btn(cls,null,()=>{b.disabled=true;go()});b.innerHTML=icon;b.append(h('span','',text));addEventListener('pageshow',()=>{b.disabled=false});wrap(b,by)};
+    const away=(cls,icon,text,by,go)=>{const b=btn(cls,null,()=>first(()=>{b.disabled=true;go()}));b.innerHTML=icon;b.append(h('span','',text));addEventListener('pageshow',()=>{b.disabled=false});wrap(b,by)};
     const put={kakao(){if(account.kakao)away('kko',TALK,tr('카카오 로그인'),'kakao',()=>account.withKakao())},
       line(){if(account.line)/* 라인의 규칙: 바탕 #06C755, 흰 글, 정해진 말. 그림은 공식 파일만 쓸 수 있어서 받기 전에는 글만 둔다(LOGIN.md) */away('lin','',tr('LINE으로 로그인'),'line',()=>account.withLine())},
-      google(){if(account.google){const b=btn('ggl',null,async()=>{b.disabled=true;err.textContent='';try{if(await account.withGoogle())done?.()}catch(e){err.textContent=e.say||tr('로그인하지 못했어요. 잠시 뒤 다시 해주세요.')}finally{b.disabled=false}});b.innerHTML=G;b.append(h('span','',tr('Google로 로그인')));
+      google(){if(account.google){const b=btn('ggl',null,()=>first(async()=>{b.disabled=true;err.textContent='';try{if(await account.withGoogle())done?.()}catch(e){err.textContent=e.say||tr('로그인하지 못했어요. 잠시 뒤 다시 해주세요.')}finally{b.disabled=false}}));b.innerHTML=G;b.append(h('span','',tr('Google로 로그인')));
       if(app){b.disabled=true;wrap(b,'google');const p=h('p','lnote',tr('구글은 크롬이나 사파리에서 로그인할 수 있어요. '));if(app=='kakaotalk')p.append(btn('',tr('다른 브라우저로 열기'),()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}));box.append(p)}
       else{b.disabled=true;account.prepare().then(ok=>{b.disabled=false;if(!ok)err.textContent=tr('로그인 준비를 못 했어요. 인터넷 연결을 확인해 주세요.')});wrap(b,'google')}}}};
     // 나라마다 많이 쓰는 것을 위에 둔다
     for(const k of ja?['line','google','kakao']:['kakao','google','line'])put[k]();
-    const p=h('p','lnote',tr('만 14세부터 로그인할 수 있어요. 로그인하면 ')),a=h('a','',tr('개인정보 안내'));a.href=PRIVACY;a.target='_blank';a.rel='noopener';p.append(a,tr('에 동의하는 것으로 볼게요.'));box.append(err,p);return box}
+    const p=h('p','lnote',tr('만 14세부터 로그인할 수 있어요.'));p.append(h('br'),paper(tr('이용약관'),TERMS),paper(tr('개인정보 안내'),PRIVACY));box.append(err,p);
+    // 이 휴대폰에서 처음 로그인할 때는 나이, 약관, 개인정보 안내를 직접 누르게 한다. 마지막 단추를 누른 그 순간에 로그인 창을 연다(늦으면 브라우저가 막는다)
+    function first(go){if(account.agreed)return go();const old=[...box.childNodes],f=h('div','lagree'),all=tick(tr('모두 확인하고 동의해요'),'all'),list=[[tr('만 14세 이상이에요')],[tr('이용약관에 동의해요'),TERMS,tr('이용약관 보기')],[tr('개인정보 안내를 확인했어요'),PRIVACY,tr('개인정보 안내 보기')]].map(([t,u,say])=>{const r=tick(t);r.input.required=true;r.querySelector('span').prepend(h('b','',tr('필수')),' ');if(u){const a=paper(tr('보기'),u);a.setAttribute('aria-label',say);const row=h('div','lag');row.append(r,a);row.input=r.input;return row}return r});
+      const ok=btn('go',tr('동의하고 로그인'),()=>{account.agree();back();go()}),no=btn('lback',tr('뒤로'),()=>{back();box.querySelector('button:not(:disabled)')?.focus()}),back=()=>box.replaceChildren(...old),see=()=>{const n=list.filter(r=>r.input.checked).length;all.input.checked=n==3;all.input.indeterminate=n>0&&n<3;ok.disabled=n<3};
+      all.input.onchange=()=>{for(const r of list)r.input.checked=all.input.checked;see()};for(const r of list)r.input.onchange=see;see();f.append(h('h3','',tr('처음 로그인하기 전에 확인해 주세요')),all,...list,h('p','lnote',tr('만 14세가 안 됐으면 로그인하지 않고 게임과 한입타운을 할 수 있어요.')),ok,no);box.replaceChildren(f);all.input.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})}
+    return box}
+  const paper=(t,u)=>{const a=h('a','',t);a.href=u;a.target='_blank';a.rel='noopener';return a};
+  const tick=(t,cls='')=>{const l=h('label','ltick '+cls),i=h('input');i.type='checkbox';l.append(i,h('span','',t));l.input=i;return l};
   let shut=null;
   function sheet(label,fill,back){shut?.();const from=document.activeElement,off=new AbortController(),el=h('div'),c=h('div','card');el.id='login';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',label);
     const close=shut=()=>{off.abort();el.remove();shut=null;if(from?.isConnected)from.focus({preventScroll:true})};
