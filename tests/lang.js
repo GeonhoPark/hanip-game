@@ -6,7 +6,7 @@ const cp=require('child_process'),fs=require('fs'),path=require('path'),W=path.j
 if(!process.execArgv.includes('--expose-internals')){process.exit(cp.spawnSync(process.execPath,['--expose-internals',__filename,...process.argv.slice(2)],{stdio:'inherit',env:{...process.env,NODE_OPTIONS:''}}).status)}
 const ac=require('internal/deps/acorn/acorn/dist/acorn'),H={test:s=>/[가-힣ㄱ-ㅎ]/.test(s.replace(/가-힣/g,''))}; // 글자 범위를 적은 것은 글이 아니다
 // 관리자 화면, 비속어 사전, 이사 안내는 번역하지 않는다
-const SKIP=/^js\/(admin|watch|badwords|moved|sky|tongue|cover|lang)\.js$|^js\/lang\//;
+const SKIP=/^js\/(admin|admin-open|watch|badwords|moved|sky|tongue|cover|lang)\.js$|^js\/lang\//;
 const walk=d=>fs.readdirSync(path.join(W,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):d+'/'+e.name);
 const found=new Map(),raw=[],/* josa(이름)을 넣는 자리: [글, 몇 번째] */josa=[],add=(k,f)=>{if(H.test(k)&&!found.has(k))found.set(k,f)};
 for(const f of [...walk('js'),...walk('games')].filter(f=>f.endsWith('.js')&&!SKIP.test(f)).sort()){const s=fs.readFileSync(path.join(W,f),'utf8'),a=ac.parse(s,{ecmaVersion:'latest',sourceType:'module',locations:true});

@@ -25,7 +25,9 @@ const table=(heads,rows,nums=[])=>{const t=el('table'),tr=(l,tag)=>{const r=el('
 // ---- 서버에서 읽기
 let auth=null,U=null;const token=()=>auth.currentUser.getIdToken();
 async function boot(){const[a,u]=await Promise.all([import('../vendor/firebase-app.js'),import('../vendor/firebase-auth.js')]);U=u;
-  auth=u.initializeAuth(a.initializeApp({apiKey:cfg.apiKey,projectId:cfg.projectId},'admin'),{persistence:[u.indexedDBLocalPersistence,u.browserLocalPersistence]});if(cfg.authEmulator)u.connectAuthEmulator(auth,cfg.authEmulator,{disableWarnings:true});await auth.authStateReady();return auth.currentUser}
+  auth=u.initializeAuth(a.initializeApp({apiKey:cfg.apiKey,projectId:cfg.projectId},'admin'),{persistence:[u.indexedDBLocalPersistence,u.browserLocalPersistence]});if(cfg.authEmulator)u.connectAuthEmulator(auth,cfg.authEmulator,{disableWarnings:true});
+  // 저장된 로그인을 확인하다가 멈추면 끝없이 기다리지 않는다
+  await Promise.race([auth.authStateReady(),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),20000))]);return auth.currentUser}
 const call=async(url,o)=>{const r=await fetch(url,{...o,signal:AbortSignal.timeout(15000)});if(!r.ok)throw Object.assign(new Error('admin '+r.status),{status:r.status});return r.json()};
 async function live(path,q={},o){const u=new URL(cfg.databaseURL);u.pathname=`/${path}.json`;for(const k in q)u.searchParams.set(k,q[k]);u.searchParams.set('auth',await token());return call(u,o)}
 const send=(method,path,v)=>live(path,{},{method,...v!==undefined&&{body:JSON.stringify(v)}}),NOW={'.sv':'timestamp'};
