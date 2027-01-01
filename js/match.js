@@ -10,7 +10,7 @@ export function createMatch(room,limit,byTime,race){
   const{round,seed,startAt,mode,roster:ros}=room.meta,roster=Object.entries(ros).filter(x=>x[1]).map(([s,nick])=>({slot:+s,nick,color:COLORS[s],suit:c=>wornBy(room.players[s],c),kart:readKart(room.players[s]?.kart)}));
   // 다섯 명부터는 위치를 조금 덜 자주 보내서 데이터 사용량을 줄인다
   const crowd=roster.length>4,EVERY=crowd?150:98,LAG=crowd?.3:.2;
-  let pr=[0,0,0],ran=0,sent=0,mineDone=null,overAt=0,timed=false;const locks={},st={};
+  let pr=[0,0,0],ran=0,sent=0,mineDone=null,overAt=0,timed=false;let soft=0;const locks={},st={};
   for(const p of roster)st[p.slot]={buf:[],pn:0,gone:0,score:0,lives:null,res:null};
   // 사람 수에 따라 길이가 다른 게임은 limit을 함수로 준다
   if(typeof limit=='function')limit=limit(roster.length);
@@ -36,12 +36,16 @@ export function createMatch(room,limit,byTime,race){
     onPrank:null,prank(){const to=m.order().find(s=>s!=room.slot&&!m.isOut(s));if(to==null)return;pr=[pr[0]+1,to,+(time()+1).toFixed(2)];sent=0;m.onPrank?.(room.slot,to,pr[2])},
     // 이번 화면에서 진행할 1/60초의 수
     steps(){const T=Math.min(time(),limit);if(T<0)return 0;const n=Math.floor(T/STEP)-ran;if(ran&&n>GONE*60)m.away=true;if(n>0)ran+=n;return Math.max(0,n)},
+    // 마지막 1/60초에서 다음 1/60초까지 얼마나 왔는지(0~1). 화면을 그 사이로 그리면 덜컹거리지 않는다. 시계가 조금씩 흔들리는 것은 눌러 준다
+    part(dt){const T=Math.min(time(),limit);soft+=dt;soft=Math.abs(T-soft)>.08?T:soft+(T-soft)*.1;return Math.max(0,Math.min(1,soft/STEP-ran))},
+    // 한 번에 이보다 크게 바뀐 값은 사이를 이어 그리지 않는다(레이스의 지름길처럼 자리 번호가 바뀌는 것)
+    leap:1e9,
     timeUp:()=>time()>=limit,
     // 부딪침처럼 급한 소식. push는 다음 장면에 바로 보내고, onMove(자리,값)는 받은 값을 섞지 않고 그대로 알려준다
     onMove:null,push(){sent=0},raw:slot=>st[slot]?.buf.at(-1)?.v,
     send(score,lives,v){st[room.slot].score=score;const n=performance.now();if(mineDone||time()<0||n-sent<EVERY)return;sent=n;room.send([round,(ran*STEP).toFixed(2),Math.floor(score),lives,...pr,...v.map(x=>+(+x).toFixed(2))].join(','))},
     sample(slot,lag=LAG){const s=st[slot],b=s?.buf;if(!b?.length)return null;const T=ran*STEP-lag;let i=b.length-1;while(i>0&&b[i-1].T>=T)i--;const q=b[i],p=b[i-1];
-      if(!p)return q.v;const k=Math.max(0,Math.min(1+.12/(q.T-p.T),(T-p.T)/(q.T-p.T)));return q.v.map((x,j)=>p.v[j]+(x-p.v[j])*k)},
+      if(!p)return q.v;const k=Math.max(0,Math.min(1+.12/(q.T-p.T),(T-p.T)/(q.T-p.T)));return q.v.map((x,j)=>Math.abs(x-p.v[j])>m.leap?(k<.5?p.v[j]:x):p.v[j]+(x-p.v[j])*k)},
     isOut:slot=>slot==room.slot?!!mineDone:!!(st[slot].res||st[slot].gone&&time()-st[slot].gone>GONE/3||st[slot].lives===0),
     alive:()=>roster.filter(p=>!m.isOut(p.slot)).map(p=>p.slot),
     // 버티기 게임에서 나만 남았는지

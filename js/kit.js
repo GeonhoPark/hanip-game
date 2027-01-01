@@ -116,7 +116,7 @@ function finish(){if(MP){show('over');cheer(root,def.id,MP.results(root));$('aga
 function pick(k){if(!MODES[k])k='one';dk=k;G.D={k,...MODES[k]};store.set('mode-'+def.id,k);for(const b of $('diff').children)b.setAttribute('aria-pressed',b.dataset.k==k);const b=+store.get(bk())||0;$('dtext').textContent=G.D.d+(b?tr` 최고 ${b.toLocaleString()}점`:'');g.tuned?.()}
 function menu(){bank();clear();show('menu');pick(dk)}
 // ---- 입력
-const keys=new Set();let jid=null,ox=0,oy=0,px=0,jx=0,jz=0;
+const keys=new Set();let jid=null,ox=0,oy=0,bx=0,by=0,px=0,jx=0,jz=0;
 G.key=(...c)=>c.some(x=>keys.has(x));
 const pause=()=>{if(MP)drop();else if(G.mode=='play'||rest3.on)show('pause')};
 // 멈춤에서 돌아올 때. 세는 동안 미리 누르고 있던 손가락(early)과 키를 이어받는다. 톡 누르는 게임은 저절로 눌리면 안 되니 손가락은 빼고 이어받는다
@@ -129,9 +129,9 @@ on('keydown',e=>{if(G.mode=='play')skip();if(/^(Arrow|Space)/.test(e.code)&&G.mo
 on('keyup',e=>{keys.delete(e.code);if(e.code=='Space')G.hold=false});on('blur',pause);
 document.addEventListener('visibilitychange',()=>document.hidden&&pause(),{signal:off.signal});
 $('cv').addEventListener('pointerdown',e=>{if(rest3?.on){early??={pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY};return}press(e)});
-function press(e){if(G.mode=='end'){if(endT>1)endT=Math.max(endT,def.endLen);return}if(G.mode!='play')return;audio();skip();if(jid!==null){if(def.act&&live())g.act();return}jid=e.pointerId;ox=e.clientX;oy=e.clientY;px=ox;G.hold=true;if(live()){g.tap?.();g.down?.(e)}if(def.fixed){/* 조이스틱을 바로 누르면 가운데에서, 다른 곳을 누르면 그 자리에서부터 민 만큼 */const r=$('stick').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(Math.hypot(ox-x,oy-y)<r.width*.65){ox=x;oy=y}push(e)}else if(def.stick&&!G.out){const s=$('stick');s.hidden=false;s.style.left=ox+'px';s.style.top=oy+'px';$('knob').style.transform=''}}
+function press(e){if(G.mode=='end'){if(endT>1)endT=Math.max(endT,def.endLen);return}if(G.mode!='play')return;audio();skip();if(jid!==null){if(def.act&&live())g.act();return}jid=e.pointerId;ox=e.clientX;oy=e.clientY;px=ox;G.hold=true;if(live()){g.tap?.();g.down?.(e)}if(def.fixed){/* 조이스틱을 바로 누르면 가운데에서, 다른 곳을 누르면 그 자리에서부터 민 만큼 */const r=$('stick').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(Math.hypot(ox-x,oy-y)<r.width*.65){ox=x;oy=y}bx=ox;by=oy;push(e)}else if(def.stick&&!G.out){const s=$('stick');s.hidden=false;s.style.left=ox+'px';s.style.top=oy+'px';$('knob').style.transform=''}}
 on('pointermove',e=>{if(early?.pointerId===e.pointerId){early.clientX=e.clientX;early.clientY=e.clientY}if(e.pointerId!==jid)return;if(live())g.move?.(e);G.mx+=(e.clientX-px)/Math.min(innerWidth,560);px=e.clientX;if(def.stick)push(e)});
-function push(e){let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),k=l>48?48/l:1;if(def.follow&&l>48){ox+=x*(1-k);oy+=y*(1-k);if(!def.fixed){$('stick').style.left=ox+'px';$('stick').style.top=oy+'px'}}x*=k;y*=k;jx=l<7?0:x/48;jz=l<7?0:y/48;$('knob').style.transform=`translate(${x}px,${y}px)`}
+function push(e){let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),k=l>48?48/l:1;if(def.follow&&l>48){ox+=x*(1-k);oy+=y*(1-k);/* 늘 보이는 조이스틱은 가운데가 조금만 따라온다. 많이 따라오면 손가락은 아직 오른쪽인데 왼쪽으로 돌아 버린다 */if(def.fixed){ox=cl(ox,bx-14,bx+14);oy=cl(oy,by-14,by+14)}else{$('stick').style.left=ox+'px';$('stick').style.top=oy+'px'}}x*=k;y*=k;jx=l<7?0:x/48;jz=l<7?0:y/48;$('knob').style.transform=`translate(${x}px,${y}px)`}
 for(const n of['pointerup','pointercancel'])on(n,e=>{if(early?.pointerId===e.pointerId)early=null;if(e.pointerId===jid){g.up?.(e);jid=null;jx=jz=0;G.hold=false;rest()}});if(def.fixed)$('stick').classList.add('fixed');
 if(MP)multiUI(root,back,leave);attachGuide(root,def.id,!!MP);if(!MP){$('play').onclick=$('again').onclick=go;$('lesson').onclick=learn;$('pause').onclick=pause;$('resume').onclick=resume;
 $('diff').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-k="${k}">${m.n}</button>`).join('');if(ONE){$('diff').hidden=true;$('over').querySelector('[data-menu]').textContent=tr('처음으로')}$('diff').onclick=e=>{const k=e.target.dataset.k;if(k)pick(k)};
@@ -149,7 +149,7 @@ let lift=0;const cp=new T.Vector3(),look=new T.Vector3(),v=new T.Vector3();
 // 오래 버티면 시간이 흐른다: def.times의 차례대로 빛과 배경색이 천천히 바뀐다
 let base=null,past=-1;const ca=new T.Color();function dusk(){if(!def.times)return;const t=G.mode=='menu'?0:g.time?.()??G.t;if(Math.abs(t-past)<.05)return;past=t;base??={sun:sun.color.clone(),si:sun.intensity,hi:hemi.intensity,hc:hemi.color.clone(),e:S.environmentIntensity,bg:S.background.clone(),fog:S.fog?.color.clone()};
  sun.color.copy(base.sun);hemi.color.copy(base.hc);S.background.copy(base.bg);S.fog?.color.copy(base.fog);let a=1,b=1,c=1;for(const q of def.times){const k=ease(seg(t,q.at,q.at+(q.for||9)));if(!k)continue;sun.color.lerp(ca.set(q.sun),k);if(q.sky)hemi.color.lerp(ca.set(q.sky),k);S.background.lerp(ca.set(q.bg),k);S.fog?.color.lerp(ca,k);a+=((q.k??1)-a)*k;b+=((q.env??1)-b)*k;c+=((q.hemi??1)-c)*k}sun.intensity=base.si*a;S.environmentIntensity=base.e*b;hemi.intensity=base.hi*c}
-function camera(dt){let c=g.camera(G.mode);if(intro>0&&G.mode=='play'){const[x,y,z,a=0,r=3.6]=g.hero(),u=ease(seg(1-intro/SHOW,.42,1)),ea=Math.atan2(c[0]-x,c[2]-z),er=Math.hypot(c[0]-x,c[2]-z),R0=r*Math.min(1.5,G.wide),A=a+(ea-a)*u,Q=R0+(er-R0)*u,m=(p,q)=>p+(q-p)*u;c=[x+Math.sin(A)*Q,m(y+R0*.22,c[1]),z+Math.cos(A)*Q,m(x,c[3]),m(y,c[4]),m(z,c[5])];G.snap=true}
+function camera(dt){let c=g.camera(G.mode,dt);if(intro>0&&G.mode=='play'){const[x,y,z,a=0,r=3.6]=g.hero(),u=ease(seg(1-intro/SHOW,.42,1)),ea=Math.atan2(c[0]-x,c[2]-z),er=Math.hypot(c[0]-x,c[2]-z),R0=r*Math.min(1.5,G.wide),A=a+(ea-a)*u,Q=R0+(er-R0)*u,m=(p,q)=>p+(q-p)*u;c=[x+Math.sin(A)*Q,m(y+R0*.22,c[1]),z+Math.cos(A)*Q,m(x,c[3]),m(y,c[4]),m(z,c[5])];G.snap=true}
  const f=G.snap?1:1-Math.exp(-dt*(def.camSpeed||6));G.snap=false;cp.lerp(v.set(c[0],c[1],c[2]),f);look.lerp(v.set(c[3],c[4],c[5]),f);cam.position.copy(cp);if(G.shake>0&&!calm){cam.position.x+=rnd(-1,1)*G.shake*.3;cam.position.y+=rnd(-1,1)*G.shake*.3}G.shake=Math.max(0,G.shake-dt*1.6);cam.lookAt(look);
  // 결과 카드가 가리지 않게 요리를 옆이나 위로 옮긴다
  const w=innerWidth,h=innerHeight;
@@ -161,8 +161,8 @@ on('resize',size);size();
 const Q=L&&createQuality(store,q=>{sharp=[most(0),1.6,1.25][q];L.level(q);if(q){film?.dispose();film=null}g.level?.(q);const s=G.snap;size();G.snap=s});
 if(L&&def.film&&!Q.level)film=createFilm(R,def.film);
 // 함께 하기: 모두 같은 시각에 같은 1/60초를 진행한다
-function together(dt){const T=MP.time();
- if(G.mode=='play'){MP.hud(root,def.multi.how||def.how);if(T<0){G.clock=T;G.mx=0;g.pose?.()}else{let n=MP.steps();if(n&&!G.t){G.clock=0;G.say(tr('시작!'))}while(n-->0)step(1/60);
+function together(dt){const T=MP.time();G.part=null;
+ if(G.mode=='play'){MP.hud(root,def.multi.how||def.how);if(T<0){G.clock=T;G.mx=0;g.pose?.()}else{let n=MP.steps();if(n&&!G.t){G.clock=0;G.say(tr('시작!'))}while(n-->0)step(1/60);G.part=MP.part(dt);
    if(!G.out){if(MP.away)bow(tr('자리를 비웠어요'));else if(MP.timeUp())bow(tr('시간 끝!'));else if(MP.won())bow(tr('끝까지 버텼어요!'))}
    if(!G.out)MP.send(G.score,def.lives?G.lives:-1,g.net());else if(MP.over()){G.items.out(true);show('end');endT=0;g.endStart?.()}}hud()}
  else step(dt);
