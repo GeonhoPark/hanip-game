@@ -1,4 +1,4 @@
-// 별사탕으로 사는 카트와 집의 그림(art/g_*.webp)을 만든다: node mock/goods.js
-const fs=require('fs'),path=require('path'),{launch,srv,U}=require('../helper.js');
-(async()=>{const b=await launch(),p=await b.newPage();p.on('pageerror',e=>{console.log('ERR',e.stack);process.exit(1)});await p.goto(U+'tests/mock/goods.html');await p.waitForFunction(()=>window.out,null,{timeout:90000});
-const o=await p.evaluate(()=>window.out);for(const k in o)fs.writeFileSync(path.join(__dirname,'../../art',k+'.webp'),Buffer.from(o[k].split(',')[1],'base64'));console.log(Object.keys(o).length,'장');await b.close();srv.close()})().catch(e=>{console.log(e.message);process.exit(1)});
+// 별사탕으로 사는 카트와 집의 그림(art/g_*.webp)을 만든다: node mock/goods.js (node mock/goods.js deco_처럼 앞 글자를 주면 그것만)
+const fs=require('fs'),path=require('path'),{launch,srv,U,OUT}=require('../helper.js');
+(async()=>{const b=await launch(),p=await b.newPage();p.on('pageerror',e=>{console.log('ERR',e.stack);process.exit(1)});await p.goto(U+'tests/mock/goods.html'+(process.argv[2]?'?only='+process.argv[2]:''));await p.waitForFunction(()=>window.out,null,{timeout:90000});
+const o=await p.evaluate(()=>window.out);{const g=await p.evaluate(()=>window.big);for(const k in g)fs.writeFileSync(path.join(OUT,'good_'+k+'.png'),Buffer.from(g[k].split(',')[1],'base64'))}for(const k in o)fs.writeFileSync(path.join(__dirname,'../../art',k+'.webp'),Buffer.from(o[k].split(',')[1],'base64'));console.log(Object.keys(o).length,'장');await b.close();srv.close()})().catch(e=>{console.log(e.message);process.exit(1)});

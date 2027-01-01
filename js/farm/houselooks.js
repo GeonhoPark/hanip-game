@@ -75,6 +75,7 @@ const HOUSE={
   // 풍선
   for(const[x,z,h,c]of[[-1.12,.62,1.75,'#ff6fa5'],[-1.2,.45,1.35,'#59c8ff'],[-.98,.78,1.42,'#ffcf33']]){add(tube([[-1.1,.12,.62],[x-.03,h*.6,z],[x,h-.2,z]],.008,16),'#ffffff');big(add(ball(.2,18,14),c,x,h,z),1,1.18,1);add(cone(.035,.05,8),c,x,h-.25,z)}
   add(rb(.24,.2,.24,.03),'#8d63d8',1.0,.2,.82);add(rb(.05,.21,.25,.01),GOLD,1.0,.2,.82);for(const s of[-1,1])turn(add(tor(.05,.018),GOLD,1.0+s*.05,.33,.82),0,.4*s,.5*s)}};
+export{lathe,tor,tube,cap,flat,star,heart};
 export const HOMES=Object.keys(HOUSE);const kept={};
 // solid: 집, lit: 밤에 불이 켜지는 창. 한 번 만든 모양은 또 쓴다
 export function homeShape(id){return kept[id]??=(()=>{const[g]=model(HOUSE[id],true),solid=merge(g,true);g.traverse(o=>{if(o.isMesh)o.visible=[GLASS,LIT].includes('#'+o.material.color.getHexString())&&!o.geometry.userData.dye});

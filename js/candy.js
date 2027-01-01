@@ -14,9 +14,18 @@ export const SETS=[
 export const PRICES=Object.fromEntries(SETS.flatMap(s=>s.ids.map((id,i)=>[id,i?20:30])));
 // 스킨이 아닌 것: 카트의 겉모습(games/kart/looks.js)과 우리 집의 겉모습(farm/houselooks.js). 모습만 바뀐다
 // cat: 한입타운 꾸미기에서 나오는 칸(plan.js의 CATS). 새 물건은 여기에 한 줄 더한다
-const kart=(id,name,text,set)=>({id:'kart_'+id,kind:'kart',look:id,name,text,set,n:40}),home=(id,name,text)=>({id:'house_'+id,kind:'house',look:id,name,text,set:id,cat:'build',n:30});
+const kart=(id,name,text,set)=>({id:'kart_'+id,kind:'kart',look:id,name,text,set,n:40}),home=(id,name,text)=>({id:'house_'+id,kind:'house',look:id,name,text,set:id,cat:'build',n:30}),
+  // 꾸미기 물건(모양은 farm/vips.js). 한 번 사면 max개까지 놓을 수 있다. size: 차지하는 칸, wet: 물 위에만, walk: 캐릭터가 지나갈 수 있다
+  deco=(id,cat,n,size,name,text,more)=>({id:'deco_'+id,kind:'deco',look:id,name,text,cat,n,size,max:cat=='path'?200:size>1?5:40,...more});
 export const GOODS=[kart('ship',tr('해적선 카트'),tr('황금 물고기가 앞장서는 배예요. 부스터를 쓰면 물보라가 튀어요.'),'sea'),kart('pumpkin',tr('호박 마차 카트'),tr('무도회에 늦지 않게 달려요. 부스터를 쓰면 금가루가 날려요.'),'royal'),kart('saucer',tr('비행접시 카트'),tr('바퀴가 달린 비행접시예요. 부스터를 쓰면 별빛이 따라와요.'),'space'),kart('cake',tr('케이크 카트'),tr('촛불이 꺼지지 않는 케이크예요. 부스터를 쓰면 색종이가 터져요.'),'party'),
-  home('sea',tr('뒤집힌 배 집'),tr('커다란 배를 뒤집어 지붕으로 얹었어요. 창문은 배의 둥근 창이에요.')),home('royal',tr('작은 성'),tr('뾰족한 보라색 지붕과 깃발이 있는 나만의 성이에요.')),home('space',tr('로켓 집'),tr('언제든 별나라로 떠날 수 있는 집이에요. 아직 떠난 적은 없어요.')),home('party',tr('케이크 집'),tr('크림 지붕에 촛불을 켠 집이에요. 날마다 생일 같아요.'))];
+  home('sea',tr('뒤집힌 배 집'),tr('커다란 배를 뒤집어 지붕으로 얹었어요. 창문은 배의 둥근 창이에요.')),home('royal',tr('작은 성'),tr('뾰족한 보라색 지붕과 깃발이 있는 나만의 성이에요.')),home('space',tr('로켓 집'),tr('언제든 별나라로 떠날 수 있는 집이에요. 아직 떠난 적은 없어요.')),home('party',tr('케이크 집'),tr('크림 지붕에 촛불을 켠 집이에요. 날마다 생일 같아요.')),
+  deco('crystal','tree',15,1,tr('별빛 수정나무'),tr('수정으로 된 잎 사이에 별 열매가 열려요. 밤이 되면 은은하게 빛나요.')),deco('cotton','tree',15,1,tr('솜사탕 나무'),tr('지팡이 사탕 줄기에 폭신한 솜사탕이 피었어요. 비가 와도 녹지 않아요.')),
+  deco('moonflower','flower',10,1,tr('달빛 튤립 정원'),tr('꽃잎 속에 달빛을 담은 튤립이에요. 밤에 꽃이 하나씩 켜져요.')),deco('royalfence','fence',10,1,tr('왕궁 장미 울타리'),tr('대리석 기둥과 금빛 하트에 장미 덩굴이 감겨 있어요.')),
+  deco('starpath','path',10,1,tr('별자리 길'),tr('밤하늘을 깔아 만든 길이에요. 이어서 놓으면 은하수가 돼요.'),{walk:true}),
+  deco('carousel','deco',25,2,tr('회전목마 오르골'),tr('조랑말 다섯 마리가 빙글빙글 도는 커다란 오르골이에요.')),deco('rainbow','deco',20,2,tr('무지개 문'),tr('구름 사이에 걸린 무지개예요. 캐릭터들이 아래로 지나다녀요.'),{walk:true}),
+  deco('balloon','big',25,2,tr('열기구'),tr('두부가 탄 열기구가 둥실둥실 떠 있어요. 멀리 가지 않게 줄로 묶어 두었어요.')),
+  deco('pearl','sea',20,2,tr('인어의 진주 조개'),tr('커다란 조개 속에 달처럼 빛나는 진주가 들어 있어요. 모래사장이 잘 어울려요.')),deco('swan','sea',20,2,tr('백조 배'),tr('왕관을 쓴 백조가 두부 친구들을 태우고 물 위를 떠다녀요.'),{wet:true}),
+  deco('galleon','port',30,2,tr('별빛 범선'),tr('돛마다 별을 수놓은 배예요. 밤에는 전구 줄에 불이 켜져요.'),{wet:true}),deco('ferris','port',30,3,tr('바닷가 관람차'),tr('색색의 객차가 천천히 도는 관람차예요. 모래사장에서 바다가 한눈에 보여요.'))];
 export const good=id=>GOODS.find(g=>g.id==id);
 const priceOf=id=>own(PRICES,id)?PRICES[id]:good(id)?.n||0;
 const sum=l=>l.reduce((a,id)=>a+PRICES[id],0);
