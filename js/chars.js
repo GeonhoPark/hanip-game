@@ -6,12 +6,12 @@ import {DRESS} from './dress.js';
 import {createRides} from '../games/kart/rides.js';
 import {myKart} from '../games/kart/garage.js';
 import {dressed} from './skins.js';
-import {touch,blush} from './touch.js';
+import {touch,blush,shaded} from './touch.js';
 import {shineOf} from './look.js';
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 let S;
 // t: 살결(touch.js). 정하지 않으면 매끈한 것은 윤기, 까슬한 것은 옷감으로 본다. 멀리서 작게 보이는 캐릭터에는 얹지 않는다
-const mat=(k,{t,s=1,b=1,...o}={})=>{const m=new T.MeshStandardMaterial({color:k,roughness:.6,...o});if(low||m.transparent)return m;t??=m.metalness>.2?'metal':m.roughness<=.3?'gloss':m.roughness>=.65?'cloth':'';return t?touch(m,t,{s,b}):m},glow=k=>new T.MeshBasicMaterial({color:k});
+const mat=(k,{t,s=1,b=1,...o}={})=>{const m=new T.MeshStandardMaterial({color:k,roughness:.6,...o});shaded(m);if(low||m.transparent)return m;t??=m.metalness>.2?'metal':m.roughness<=.3?'gloss':m.roughness>=.65?'cloth':'';return t?touch(m,t,{s,b}):m},glow=k=>new T.MeshBasicMaterial({color:k});
 const add=(g,m,x=0,y=0,z=0,p=S)=>{const o=new T.Mesh(g,typeof m=='string'?mat(m):m);o.position.set(x,y,z);p.add(o);return o},grp=(x,y,z,p=S)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
 let low=false;const sph=r=>new T.SphereGeometry(r,low?18:32,low?12:22),cyl=(a,b,h)=>new T.CylinderGeometry(a,b,h,low?28:48),V=a=>a.map(p=>new T.Vector2(...p));
 function rbox(w,h,d,r){const g=new T.BoxGeometry(1,1,1,9,9,9),p=g.attributes.position,n=g.attributes.normal,H=[w/2,h/2,d/2];for(let i=0;i<p.count;i++){const a=[p.getX(i),p.getY(i),p.getZ(i)],v=[],e=[];for(let k=0;k<3;k++){const j=Math.round((a[k]+.5)*9),q=j<5?-H[k]+r*j/4:H[k]-r*(9-j)/4;v[k]=cl(q,-H[k]+r,H[k]-r);e[k]=q-v[k]}const l=Math.hypot(...e)||1;p.setXYZ(i,v[0]+e[0]/l*r,v[1]+e[1]/l*r,v[2]+e[2]/l*r);n.setXYZ(i,e[0]/l,e[1]/l,e[2]/l)}return g}

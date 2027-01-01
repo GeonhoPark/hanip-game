@@ -1,5 +1,5 @@
 // 게임 탭의 창(js/peek.js): 게임마다 그림과 영상이 있고, 영상을 한 번만 받고, 준비 화면을 알맞게 거친다. npm test 안에서 돈다
-const fs=require('fs'),path=require('path'),{launch,open,srv}=require('./helper.js'),A=path.join(__dirname,'../art/');
+const fs=require('fs'),path=require('path'),{launch,open,srv,OUT}=require('./helper.js'),A=path.join(__dirname,'../art/');
 (async()=>{const b=await launch();let bad=0;const o=(n,ok,...a)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,...a)};
 const src=fs.readFileSync(__dirname+'/../js/games.js','utf8'),on=[...src.matchAll(/^  g\('(\w+)'.*$/gm)].filter(m=>!/off:true/.test(m[0])),ids=on.map(m=>m[1]);
 o('그림과 영상이 모두 있음',ids.length==14&&ids.every(i=>['s_#.webp','p_#.webp','f_#.webp','v_#.mp4'].every(f=>fs.existsSync(A+f.replace('#',i)))),ids.length);o('조작 설명이 모두 있음',on.every(m=>/hand:tr\(/.test(m[0])));
@@ -14,6 +14,9 @@ await show('kart');o('맵을 고르는 게임에는 연습 단추가 없음',!aw
 await p.evaluate(()=>{location.hash='games'});await p.waitForSelector('#open-pancake');await show('pancake');await p.click('#peek .play');await p.waitForFunction(()=>window.mini?.def.id=='pancake',null,{timeout:25000});o('처음 하는 게임은 연습부터',await p.evaluate(()=>mini.G.tut));
 // 다른 길로 같은 게임을 다시 열면 준비 화면이 나온다
 await p.evaluate(()=>{localStorage['tut-pancake']='1';history.replaceState(null,'','#games');dispatchEvent(new HashChangeEvent('hashchange'))});await p.waitForTimeout(300);if(await p.isVisible('#pausebox'))await p.click('#pausebox [data-home]');await p.waitForSelector('#open-pancake');await p.evaluate(()=>{location.hash='pancake'});await p.waitForSelector('#play:visible',{timeout:25000});o('주소로 열면 준비 화면',await p.evaluate(()=>mini.G.mode)=='menu');
+// 친구와 함께 할 수 있는 게임에는 멀티플레이 단추가 있고, 고른 방법으로 그 게임의 방을 연다
+{await p.evaluate(()=>{history.replaceState(null,'','#games');dispatchEvent(new HashChangeEvent('hashchange'))});await p.waitForTimeout(300);if(await p.isVisible('#pausebox'))await p.click('#pausebox [data-home]');await p.waitForSelector('#open-pang');const multi=!!await p.$('#list .with');
+if(multi){await show('pang');o('혼자 하는 게임에는 MULTI가 없음',!await p.$('#peek .pkduo'));await p.keyboard.press('Escape');await show('mandu');await p.waitForTimeout(400);await p.screenshot({path:OUT+'peek_multi.png'});await p.click('#peek .pkduo');o('두 가지 방법',await p.locator('#peek .pkways button').count()==3&&!await p.isVisible('#peek .pkin .go'));await p.screenshot({path:OUT+'peek_ways.png'});await p.click('#peek .pkback');o('뒤로 누르면 처음 단추',await p.isVisible('#peek .pkduo')&&!await p.$('#peek .pkways'));await p.keyboard.press('Escape')}else console.log('함께 하기가 없는 곳이라 건너뜀')}
 o('오류 없음',!p.errs.filter(e=>!/online rank|Failed to load/.test(e)).length,p.errs.slice(0,2));
 // 움직임을 줄인 사람에게는 영상을 받지 않는다
 {const c=await b.newContext({reducedMotion:'reduce'}),q=await c.newPage();let n=0;q.on('request',r=>{if(/\.mp4/.test(r.url()))n++});await q.addInitScript(()=>{localStorage.nick='두부';localStorage.tour='no';sessionStorage.opened='1'});await q.goto(p.url().split('#')[0]+'#games');await q.waitForSelector('#open-kart');await q.evaluate(()=>document.getElementById('open-kart').click());await q.waitForTimeout(600);o('움직임 줄이기에서는 그림만',!n&&!await q.$('#peek video')&&await q.isVisible('#peek .play'));await c.close()}

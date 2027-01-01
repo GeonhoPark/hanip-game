@@ -25,7 +25,7 @@ const LP=21.6,litter=group(0,-.57,0),crowd=G.crowd=createCrowd(G,['tofu','egg','
  const rg=new T.CapsuleGeometry(.055,.13,4,8);many(rg,wet('#fffdf4',.35,.5),at(70,.3),litter,!!L);K.sesame(at(60,.7).map(q=>[q[0],q[1]-.02,q[2],1.1]),litter)}
 // 양옆을 지나가는 접시와 잔
 const slice1=(g,x,y,z,c,k=1)=>{const o=group(x,y,z,g);o.scale.setScalar(k);const p=o;add(cyl(.46,.46,.36,20),X.noriM,0,0,0,p);add(cyl(.41,.41,.375,20),X.rice,0,0,0,p);[0,1,2,3,4].forEach(i=>{const a=i*1.257+c;add(i==2?lump(sph(.13,7),.1,9):box(.16,.1,.16),X.fill[i],Math.cos(a)*.19,.15,Math.sin(a)*.19,p,false)});return o};
-X.noriM=food('#1d3a28',{roughness:.5,bumpMap:X.noriB(),bumpScale:1.4});X.rice=food('#fffdf4',{roughness:.6,bumpMap:X.crumb,bumpScale:3});X.fill=[wet('#ff8420',.4,.4),wet('#ffd92e',.25,.8),food('#3b8c36',{roughness:.6}),wet('#ff9aa8',.4,.4),wet('#8f5a2c',.3,.7)];
+X.noriM=food('#1d3a28',{roughness:.5,bumpMap:X.noriB(),bumpScale:1.4});X.rice=food('#fffdf4',{roughness:.6});X.fill=[wet('#ff8420',.4,.4),wet('#ffd92e',.25,.8),food('#3b8c36',{roughness:.6}),wet('#ff9aa8',.4,.4),wet('#8f5a2c',.3,.7)];
 const SIDE=[
  // 된장국
  g=>{K.bowl(1.15,1.05,'#8e1f18',g);add(cyl(.98,.95,.04,40),wet('#c98a34',.12,1,L?{map:K.pic(128,128,(u,v)=>blend(rgb('#ffffff'),rgb('#c9a070'),st(.35,.7,K.n1(u,v,4))))}:{}),0,.84,0,g,false);[[.3,.2],[-.35,.3],[0,-.4]].forEach(([x,z],i)=>add(rbox(.32,.24,.32,.05),food('#fffaf0'),x,.88,z,g).rotation.y=i);g.userData.hot=1;K.rings([[.05,.86,.1,.2,0,.1,.9],[-.1,.86,-.05,0,0,.2,.8],[.55,.86,-.2,.1,0,0,.9],[-.5,.86,-.25,0,0,.1,.8],[.3,.86,.6,0,0,0,.8]],g)},
@@ -44,7 +44,7 @@ V.motes(S,0,3.5,-9,[12,6,22],24);
 let got=[],all=[],rolls=0,n=0;
 const cap=tex(512,512,()=>{});
 // 밥알은 한 번만 그려 두고, 속재료만 그때그때 얹는다
-const riceC=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#132318';g.fillRect(0,0,512,512);g.fillStyle='#f1ebdc';g.beginPath();g.arc(256,256,232,0,7);g.fill();for(let i=0;i<520;i++){const a=i*2.39996,r=Math.sqrt(i/520)*224,x=256+Math.cos(a)*r,y=256+Math.sin(a)*r,t=i*1.7;g.fillStyle='#cfc4ab';g.beginPath();g.ellipse(x+2,y+3,14,6.5,t,0,7);g.fill();g.fillStyle=i%5?'#fffef8':'#f8f2e4';g.beginPath();g.ellipse(x,y,13,6,t,0,7);g.fill();g.fillStyle='#ffffff';g.beginPath();g.ellipse(x-1,y-2,7,2,t,0,7);g.fill()}return c})();
+const riceC=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#132318';g.fillRect(0,0,512,512);g.fillStyle='#f1ebdc';g.beginPath();g.arc(256,256,232,0,7);g.fill();/* 밥알을 하나하나 그리면 구멍이 촘촘한 것처럼 보여 싫어하는 사람이 있다. 매끈한 밥에 은은한 빛만 둔다 */const q=g.createRadialGradient(236,226,30,256,256,232);q.addColorStop(0,'#fffef9');q.addColorStop(.75,'#f8f2e5');q.addColorStop(1,'#e9dfca');g.fillStyle=q;g.beginPath();g.arc(256,256,230,0,7);g.fill();return c})();
 const FILL=[
  g=>{for(const[x,y]of[[-22,-20],[4,-24],[-18,6],[8,3]]){g.fillStyle='#d9600c';g.beginPath();g.roundRect(x-2,y,24,25,5);g.fill();g.fillStyle='#ff8d2c';g.beginPath();g.roundRect(x-2,y-1,21,21,5);g.fill();g.fillStyle='#ffb35c';g.fillRect(x+2,y+2,11,3)}},
  g=>{g.fillStyle='#d9a800';g.beginPath();g.roundRect(-31,-31,64,64,12);g.fill();g.fillStyle='#ffdd36';g.beginPath();g.roundRect(-31,-32,60,60,12);g.fill();g.fillStyle='#fff29a';g.beginPath();g.roundRect(-23,-25,42,11,5);g.fill()},
@@ -52,7 +52,7 @@ const FILL=[
  g=>{g.fillStyle='#d9667a';g.beginPath();g.roundRect(-33,-30,68,64,8);g.fill();g.fillStyle='#ff9fae';g.beginPath();g.roundRect(-33,-32,64,60,8);g.fill();g.fillStyle='#ffd0d6';for(let i=0;i<9;i++){g.beginPath();g.arc(-24+i*17%50,-22+i*23%44,2+i%3*1.4,0,7);g.fill()}},
  g=>{for(let i=0;i<6;i++){const a=i*1.047,r=i?20:0;g.fillStyle='#5c3414';g.beginPath();g.arc(Math.cos(a)*r+1,Math.sin(a)*r+2,13,0,7);g.fill();g.fillStyle='#a56a34';g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r,11,0,7);g.fill();g.fillStyle='#d9a467';g.beginPath();g.arc(Math.cos(a)*r-2,Math.sin(a)*r-3,4,0,7);g.fill()}}];
 function draw(list){cap.redraw(g=>{g.setTransform(1,0,0,1,0,0);g.drawImage(riceC,0,0);const N=list.slice(-9);N.forEach((k,i)=>{const a=i/N.length*6.283,r=N.length<2?0:N.length>5?104:74;g.setTransform(1,0,0,1,256+Math.cos(a)*r,256+Math.sin(a)*r);g.rotate(a);g.fillStyle='#4a3a1e44';g.beginPath();g.ellipse(4,7,40,38,0,0,7);g.fill();FILL[k](g)});g.setTransform(1,0,0,1,0,0)})}
-const gold=new T.Color('#ffc53d'),nori=wet('#1d3527',.42,.35,{map:X.noriMap(),bumpMap:X.noriB(),bumpScale:1.6}),capM=food('#fff',{map:cap,roughness:.55,...(L?{bumpMap:X.crumb,bumpScale:1.5}:{})}),roll=(r,h)=>{const c=cyl(r,r,h,36);c.rotateZ(Math.PI/2);return c};
+const gold=new T.Color('#ffc53d'),nori=wet('#1d3527',.42,.35,{map:X.noriMap(),bumpMap:X.noriB(),bumpScale:1.6}),capM=food('#fff',{map:cap,roughness:.55}),roll=(r,h)=>{const c=cyl(r,r,h,36);c.rotateZ(Math.PI/2);return c};
 const me=group(0,.6,0),spin=group(0,0,0,me),body=add(roll(.6,1.5),[nori,capM,capM],0,0,0,spin);
 add(rbox(1.5,.035,.2,.015),X.noriM,0,.6,0,spin,false).rotation.x=.12;K.sesame([...Array(30)].map((_,i)=>{const a=i*2.4+Math.sin(i*7)*.9;return[-.62+((i*i*.37+i*.21)%1)*1.24,Math.cos(a)*.61,Math.sin(a)*.61,.75]}),spin);
 const white=f=>[-1,1].forEach(s=>{const e=add(sph(.15,18),G.glow('#fffdf5'),s*.26,.005,-.035,f.g,false);e.scale.z=.3}),fc=G.face(me,.62,.85,.05);white(fc);

@@ -4,7 +4,7 @@ import './paper.js';
 import {board,bestKey,modesOf,fold} from './rules.js';
 import {games,all,boards} from './games.js';
 import {createRank,nickOf,guestName} from './rank.js';
-import {fit,cells,CELLS} from './names.js';
+import {building,fit,cells,CELLS} from './names.js';
 import {rude} from './words.js';
 import {tester} from './testers.js';
 import {createFaces} from './faces.js';
@@ -68,15 +68,18 @@ let tour=null,touring=0;const showTour=()=>{clearTimeout(touring);touring=setTim
 // 로그인하지 않고 정해 둔 예전 닉네임은 nick-was에 옮겨 두었다가 로그인할 때 적어 준다. 빈 글이면 닉네임을 물어야 한다
 const settle=()=>{const n=nickOf(store);if(account.user||!account.enabled)return n;const old=store.get('guest'),g=guestName(store);if(n){store.set('nick-was',n);store.set('nick','');rank.renameLocal(ids,n,g)}else if(!old&&!store.get('tour'))store.set('tour','new');return g};
 let entered=settle(),after=null;
-const drawWho=()=>{$('who').querySelector('span').textContent=entered;$('who').setAttribute('aria-label',tr`내 정보, ${entered} 님`);dress();drawCoins()};
+// 위쪽 닉네임은 자르지 않는다. 자리가 좁으면 글자를 줄이고, 그래도 넘치면 두 줄로 쓴다
+const fitWho=()=>{const e=$('who').querySelector('span'),w=e.clientWidth-1,l=[...e.textContent],put=s=>e.style.setProperty('font-size',s.toFixed(1)+'px','important');if(w<9||!l.length)return;e.textContent=l.join('');put(40);const one=w/(e.scrollWidth/40);if(one>=12.5)return put(Math.min(16,one));
+  const m=Math.ceil(l.length/2);e.replaceChildren(l.slice(0,m).join(''),document.createElement('br'),l.slice(m).join(''));put(40);put(Math.min(14,w/(e.scrollWidth/40)))};new ResizeObserver(fitWho).observe($('who').querySelector('span'));document.fonts?.addEventListener('loadingdone',fitWho);
+const drawWho=()=>{$('who').querySelector('span').textContent=entered;fitWho();$('who').setAttribute('aria-label',tr`내 정보, ${entered} 님`);dress();drawCoins()};
 // 위쪽 동전. 한입타운에 저장된 값을 읽는다. 시험하는 계정은 동전이 줄지 않으니 끝없음으로 보여준다
-const drawCoins=()=>{const id=account.user?.uid||'',n=createPlan(store,account.now).coins;$('coins').querySelector('b').textContent=rich&&rich==id?'∞':n>999999?tr`${Math.floor(n/1e4)}만`:n.toLocaleString();drawCandy();$('coins').setAttribute('aria-label',tr`한입타운 동전 ${n.toLocaleString()}개, 한입타운 가기`);if(id&&rich!=id)tester(id).then(y=>{if(y&&rich!=id&&account.user?.uid==id){rich=id;drawCoins()}})};$('coins').onclick=()=>open('farm');
+const drawCoins=()=>{const id=account.user?.uid||'',n=createPlan(store,account.now).coins;$('coins').querySelector('b').textContent=rich&&rich==id?'∞':n>99999?tr`${Math.floor(n/1e4)}만`:n.toLocaleString();drawCandy();$('coins').setAttribute('aria-label',tr`한입타운 동전 ${n.toLocaleString()}개, 한입타운 가기`);if(id&&rich!=id)tester(id).then(y=>{if(y&&rich!=id&&account.user?.uid==id){rich=id;drawCoins()}})};$('coins').onclick=()=>open('farm');
 // 위쪽 별사탕. 아직 문을 열지 않아서 0개다. 시험 계정은 미리보기로 충전한 수가 나오고, 누르면 상점 미리보기로 간다(js/candy.js)
 const candyLeft=()=>rich&&rich==account.user?.uid?createTrial(store).total:0,drawCandy=()=>{const n=candyLeft();$('candy').querySelector('b').textContent=n.toLocaleString();$('candy').setAttribute('aria-label',tr`별사탕 ${n.toLocaleString()}개`)};$('candy').onclick=()=>rich&&rich==account.user?.uid?wardrobe('','candy'):login.note(tr('별사탕은 스킨을 살 때 쓰는 특별한 사탕이에요. 지금 준비하고 있으니 조금만 기다려 주세요!'));
 function ask(next,draft){after=next;$('gate').hidden=false;$('gate').classList.toggle('edit',!!entered);$('nick').value=draft??(entered||fit(store.get('nick-was')).nick);meter();const t=account.taken;$('nerr').textContent=t?tr`'${t}'은(는) 다른 사람이 쓰고 있어요. 새 닉네임을 정해 주세요.`:'';$('ncancel').parentNode.hidden=!entered;$('ntitle').textContent=entered?tr('닉네임 바꾸기'):tr('닉네임을 정해 주세요');$('nok').textContent=entered?tr('바꾸기'):tr('이 이름으로 시작');if(entered)$('nick').focus()}
 // 못 쓰는 글자와 넘치는 글자는 적는 동안 바로 뺀다. 글자를 조합하는 동안에는 건드리지 않고, 남은 길이는 막대로 보여준다
 const nickWhy=f=>f.odd?tr('한글, 일본어, 한자, 영어, 숫자만 쓸 수 있어요. 띄어쓰기와 이모지는 안 돼요.'):f.long?tr('한글은 8글자, 영어는 16글자까지 쓸 수 있어요.'):'',meter=()=>{const n=cells($('nick').value.trim());$('nbar').firstElementChild.style.width=Math.min(100,n/CELLS*100)+'%';$('nbar').classList.toggle('full',n>=CELLS);$('nick').classList.toggle('long',n>11)};
-$('nick').addEventListener('input',e=>{const i=$('nick');$('nerr').textContent='';if(!e.isComposing&&i.value!=entered){const f=fit(i.value);if(i.value!=f.nick){const at=fit(i.value.slice(0,i.selectionStart)).nick.length;i.value=f.nick;i.setSelectionRange(at,at);$('nerr').textContent=nickWhy(f)}}meter()});$('nick').addEventListener('compositionend',()=>setTimeout(()=>$('nick').dispatchEvent(new Event('input'))));
+$('nick').addEventListener('input',e=>{const i=$('nick');$('nerr').textContent='';if(!e.isComposing&&i.value!=entered){const f=fit(i.value);/* 아이폰과 천지인 자판은 만들던 글자를 여러 조각으로 보낸다. 여덟 번째 글자를 만드는 중일 수 있으니 조금 넘친 한글은 그대로 두고, 다 적고 누를 때 다시 본다 */if(building(i.value)){if(f.long&&cells(i.value)>CELLS+4)$('nerr').textContent=nickWhy(f)}else if(i.value!=f.nick){const at=fit(i.value.slice(0,i.selectionStart)).nick.length;i.value=f.nick;i.setSelectionRange(at,at);$('nerr').textContent=nickWhy(f)}}meter()});$('nick').addEventListener('compositionend',()=>setTimeout(()=>$('nick').dispatchEvent(new Event('input'))));
 let naming=false;$('nform').onsubmit=async e=>{e.preventDefault();if(naming)return;const typed=$('nick').value.trim(),mine=!!entered&&typed==entered,f0=fit(typed),n=mine?entered:f0.nick;if(!mine&&(f0.odd||f0.long)){$('nick').value=n;meter();$('nerr').textContent=nickWhy(f0);$('nick').focus();return}if([...n].length<2){$('nerr').textContent=tr('두 글자 이상 적어 주세요.');$('nick').focus();return}if(!mine&&/^guest/i.test(n)){$('nerr').textContent=tr('Guest로 시작하는 이름은 손님이 써요. 다른 이름으로 적어 주세요.');$('nick').focus();return}if(rude(n)){$('nerr').textContent=tr('다른 이름으로 적어 주세요.');$('nick').focus();return}
   // 로그인한 사람끼리는 닉네임이 겹칠 수 없다. 서버가 받아 준 다음에 바꾼다
   if(n!=entered){naming=true;$('nok').disabled=true;let ok=false,why=tr('이미 다른 사람이 쓰는 닉네임이에요.');try{ok=await account.rename(n)}catch(x){why=x.say||tr('닉네임을 바꾸지 못했어요. 다시 해주세요.')}finally{naming=false;$('nok').disabled=false}
@@ -95,7 +98,7 @@ const login=createLogin({account,nick:()=>entered,face:()=>myArt(),rename:()=>as
 $('who').onclick=()=>account.enabled?login.profile():ask();
 
 // ---- 아래쪽 탭. 게임에서 나오면 들어가기 전에 보던 탭으로 돌아간다
-const guest=()=>account.enabled&&!account.user;let tab='home';view=createHome({sky:()=>$('hub').dataset.sky,home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store,account.now),go:(h,how)=>{quick=how?[h,how]:null;location.hash=h},closet:()=>wardrobe(),shop:()=>wardrobe('','shop'),quests:questing,attend:attending,today:()=>skins.stampable,todo:()=>quests().ready()>0||skins.prize});dress();
+const guest=()=>account.enabled&&!account.user;let tab='home';view=createHome({sky:()=>$('hub').dataset.sky,home:$('home'),all:$('games'),store,games,canMulti,rank:ranking,news:()=>news(store,account.now),go:(h,how)=>{quick=how?[h,how]:null;location.hash=h},together:(id,how)=>{pair=[id,how];location.hash='multi'},closet:()=>wardrobe(),shop:()=>wardrobe('','shop'),quests:questing,attend:attending,today:()=>skins.stampable,todo:()=>quests().ready()>0||skins.prize});dress();
 const light=t=>{for(const b of $('tabs').children)b.dataset.tab==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
 const open=h=>{if(location.hash.slice(1)==h)route();else location.hash=h};
 const home=()=>open(tab=='games'?'games':'');
@@ -140,7 +143,7 @@ account.listen((what,x)=>{const n=nickOf(store);if(what=='in')look();
 const fresh=[];addEventListener('record',e=>fresh.push(...createPlan(store,account.now).did('best',...e.detail.mode=='easy'?[]:['n-'+e.detail.id])));
 let bye=0;addEventListener('played',e=>{stats.played(e.detail,!!cur?.multi);skins.tally(e.detail);if(cur?.multi)skins.tally('multi');invites?.played();const plan=createPlan(store,account.now),n=plan.gift(e.detail),won=[...plan.did(e.detail,...cur?.multi?['multi']:[]),...fresh.splice(0)];const hero=e.detail=='bung'&&skins.prize;if(!n&&!won.length&&!hero)return;$('gift')?.remove();clearTimeout(bye);const p=document.createElement('div');p.id='gift';p.setAttribute('role','status');p.innerHTML='<i></i>';p.append([n&&tr`오늘의 첫 판! 한입타운 동전 +${n}`,hero?tr('은하 대장 붕어빵을 얻었어요! 홈의 퀘스트에서 받아요'):won.length&&tr('퀘스트 완료! 홈에서 보상을 받아요')].filter(Boolean).join(' · '));document.body.append(p);bye=setTimeout(()=>p.remove(),4000)});
 setInterval(()=>{if(document.hidden||farm||cur)return;dot();sky();drawCoins();dress();if(!$('hub').hidden&&tab=='home')view.strip()},20000);
-async function route(data){
+let pair=null;/* 게임 소개 창에서 고른 멀티플레이 [게임, 방법] */async function route(data){
   let h=location.hash.slice(1);
   // 게임 중이나 방에서 뒤로 가기를 누르면 바로 나가지 않는다. 주소를 되돌려 놓고 먼저 멈추거나 묻는다
   const stay=rooms.room?h!='r'+rooms.code&&!/^(r\d{4}|add-\w+)$/.test(h)&&rooms.hold()&&'r'+rooms.code:cur&&!cur.multi&&h!=cur.id&&cur.inst?.hold?.()&&cur.id;
@@ -151,7 +154,7 @@ async function route(data){
   // 이미 열었거나 불러오는 중인 게임이면 그대로 둔다. 번호(token)를 올리면 불러오던 것이 버려져 화면이 멈춘다
   if(g&&cur&&!cur.multi&&cur.id==g.id)return;
   const my=++token,how=quick?.[0]==h?quick[1]:'';quick=null;music.play(g?g.id:h=='farm'||/^visit-/.test(h)?'farm':'home');if(h!='farm'||visiting)closeFarm();if(h!='chat')chat?.close();dot();
-  if(canMulti&&/^(multi|r\d{4})$/.test(h)){if(h.slice(1)!=rooms.code||h=='multi')rooms.drop();stop();$('hub').hidden=true;drawCoins();light('friends');h=='multi'?rooms.entry():rooms.open(h.slice(1));return}
+  if(canMulti&&/^(multi|r\d{4})$/.test(h)){if(h.slice(1)!=rooms.code||h=='multi')rooms.drop();stop();$('hub').hidden=true;drawCoins();light('friends');const two=pair;pair=null;if(h!='multi')return rooms.open(h.slice(1));rooms.entry();if(two)two[1]=='fast'?rooms.open('',{games:[two[0]]}):rooms.open('',null,two[0]);return}
   rooms.drop();if(cur?.multi)stop();
   if(chat&&h=='chat'){stop();$('hub').hidden=true;drawCoins();light('chat');chat.open();return}
   if(cur&&cur.id==g?.id)return;

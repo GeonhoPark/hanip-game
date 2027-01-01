@@ -23,7 +23,7 @@ export function createQuality(store,apply,top=TOP,slow=24){const fixed=!!store.g
     before=a;set(q+1,true)}}}
 export{noise,mix,st,rgb,blend};
 // 모든 입체 재질에 한 번 얹는 빛. 둥근 물건의 가장자리에 하늘빛이 감돌고, 그늘진 살은 제 색으로 말랑하게 비치고, 아래쪽은 살짝 그늘진다.
-// 평평한 바닥이나 벽은 그대로다(굽은 정도 cv로 가른다). 재질의 defines에 JELLY를 넣으면 젤리처럼 속까지 빛나고, MIRROR(0~1)를 넣으면 film.js가 둘레를 비춘다
+// 평평한 바닥이나 벽은 그대로다(굽은 정도 cv로 가른다). 재질의 defines에 FACE를 넣으면(touch.js의 shaded) 캐릭터처럼 그늘에서도 덜 어둡고, JELLY를 넣으면 젤리처럼 속까지 빛나고, MIRROR(0~1)를 넣으면 film.js가 둘레를 비춘다
 let lit=false;function soften(){if(lit)return;lit=true;T.ShaderChunk.opaque_fragment=`#ifdef STANDARD
  {vec3 n0=nonPerturbedNormal;float cv=smoothstep(.03,.4,length(fwidth(n0))/(length(fwidth(vViewPosition))+1e-5)),up=dot(n0,(viewMatrix*vec4(0.,1.,0.,0.)).xyz),fr=1.-clamp(abs(dot(n0,normalize(vViewPosition))),0.,1.);
  vec3 a=diffuseColor.rgb,sk=vec3(1.);float am=max(a.r,max(a.g,a.b))+.02,dk=1.-smoothstep(.05,.75,dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(.333))/am);
@@ -31,6 +31,9 @@ let lit=false;function soften(){if(lit)return;lit=true;T.ShaderChunk.opaque_frag
   sk=hemisphereLights[0].skyColor;sk/=max(sk.r,max(sk.g,sk.b))+.001;
  #endif
  outgoingLight*=1.-.2*cv*smoothstep(.15,-.9,up);outgoingLight+=a*a/am*dk*cv*.2;outgoingLight+=mix(a,sk,.32)*sk*fr*fr*fr*cv*(.3+.7*smoothstep(-.4,.8,up))*.4;
+ #ifdef FACE
+  vec3 id=reflectedLight.indirectDiffuse;outgoingLight+=mix(id,a/am*dot(id,vec3(.333)),.6)*dk*1.3;
+ #endif
  #ifdef JELLY
   outgoingLight+=a*(dk*.34+pow(fr,1.6)*.42);
  #endif

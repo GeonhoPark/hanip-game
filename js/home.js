@@ -17,7 +17,7 @@ const ARROW=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></sv
 // 홈에서 넘겨 볼 게임. 마지막에 한 게임, 오늘의 추천, 최근에 한 게임, 새 게임 차례로 몇 개만 고른다. 나머지는 게임 탭에 있다
 export function shown(games,seen,pick,n=SHOW){const fresh=games.filter(g=>g.fresh&&!seen.includes(g.id)).map(g=>g.id),rest=games.filter(g=>!seen.includes(g.id)).map(g=>g.id);return[...new Set([...seen.slice(0,1),pick,...seen.slice(1,3),...fresh,...rest,...seen])].slice(0,n)}
 
-export function createHome({home,all,store,games,canMulti,go,rank,news,sky,closet=()=>{},shop=()=>{},quests=()=>{},todo=()=>false,attend=()=>{},today=()=>false}){
+export function createHome({home,all,store,games,canMulti,go,rank,news,sky,together,closet=()=>{},shop=()=>{},quests=()=>{},todo=()=>false,attend=()=>{},today=()=>false}){
   // ---- 최근에 한 게임
   const seen=()=>(store.get('recent')||'').split(',').filter(id=>games.some(g=>g.id==id));
   // 이 기능이 생기기 전에 하던 사람은 기록이 있는 게임으로 시작한다
@@ -50,8 +50,8 @@ export function createHome({home,all,store,games,canMulti,go,rank,news,sky,close
   for(const k of['',...new Set(games.map(g=>g.kind))]){const b=btn('',k||tr('전체'),()=>{kind=k;drawAll()});b.dataset.k=k;b.prepend(pic('i_'+(k?KIND[k]||'star':'all')));chips.append(b)}
   bar.append(chips,look);all.append(bar,box,grid,none);
   // 위에는 실제 게임 장면(art/s_), 아래에는 색 이름판. 누르면 하는 모습을 보여주는 창이 뜬다. big은 맨 위의 넓은 추천 카드
-  function card(g,s,big){const b=btn('game'+(big?' big':''),null,()=>openPeek(g,{best:n?best(n):'',go,rank:g=>rank(g.id)})),t=h('span','gt'),n=g.top(store),p=h('small','',n?best(n):g.tag),i=pic((g.off?'c_':'s_')+g.id,'ga');b.id='open-'+g.id;b.style.setProperty('--d',g.panel||g.colors[4]);i.loading='lazy';if(n)p.prepend(pic('i_trophy'));t.append(h('b','',g.title),p);b.append(i);
-    if(g.duo&&canMulti){const d=h('i','with','MULTI');d.prepend(pic('i_friends'));b.append(d)}
+  function card(g,s,big){const b=btn('game'+(big?' big':''),null,()=>openPeek(g,{best:n?best(n):'',go,rank:g=>rank(g.id),duo:!g.solo&&canMulti?together:null})),t=h('span','gt'),n=g.top(store),p=h('small','',n?best(n):g.tag),i=pic((g.off?'c_':'s_')+g.id,'ga');b.id='open-'+g.id;b.style.setProperty('--d',g.panel||g.colors[4]);i.loading='lazy';if(n)p.prepend(pic('i_trophy'));t.append(h('b','',g.title),p);b.append(i);
+    if(!g.solo&&canMulti){const d=h('i','with','MULTI');d.prepend(pic('i_friends'));b.append(d)}
     if(big){const e=h('span','chip hot',big);e.prepend(pic('i_star'));b.append(e,t,h('span','pill out','PLAY'));return b}
     if(isNew(g,s))b.append(h('em','','NEW'));const f=pic('f_'+g.id,'st');f.loading='lazy';b.append(f,t);return b}
   // 카트는 고를 것이 많은 큰 게임이라 맨 위에 늘 크게 둔다. 그 아래가 오늘의 추천

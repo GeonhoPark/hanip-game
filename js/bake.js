@@ -2,7 +2,7 @@
 // zone(위치)이 다르면 따로 합친다. 화면 밖에 있는 무리는 통째로 그리지 않게 된다
 // skip에 넣은 물체와 그 아래, 여러 개를 한 번에 그리는 물체(InstancedMesh), 스프라이트는 그대로 둔다
 import * as T from '../vendor/three.module.min.js';
-const look=m=>[m.type,m.color?.getHex(),m.roughness,m.metalness,m.clearcoat,m.clearcoatRoughness,m.emissive?.getHex(),m.emissiveIntensity,m.map?.uuid,m.bumpMap?.uuid,m.bumpScale,m.envMap?.uuid,m.envMapIntensity,m.side,m.transparent,m.opacity,m.depthWrite,m.blending,m.toneMapped,m.vertexColors,m.userData.touch].join();
+const look=m=>[m.type,m.color?.getHex(),m.roughness,m.metalness,m.clearcoat,m.clearcoatRoughness,m.emissive?.getHex(),m.emissiveIntensity,m.map?.uuid,m.bumpMap?.uuid,m.bumpScale,m.envMap?.uuid,m.envMapIntensity,m.side,m.transparent,m.opacity,m.depthWrite,m.blending,m.toneMapped,m.vertexColors,m.userData.touch,Object.keys(m.defines||{})].join();
 export function bake(root,skip=[],zone=()=>0){
   const off=new Set(skip),sets=new Map(),old=[],inv=new T.Matrix4(),M=new T.Matrix4(),N=new T.Matrix3(),v=new T.Vector3();root.updateWorldMatrix(true,true);inv.copy(root.matrixWorld).invert();
   (function walk(o){if(off.has(o))return;if(o.isMesh&&!o.isInstancedMesh&&o.visible&&!o.children.length){const g=o.geometry,many=Array.isArray(o.material),n=g.index?g.index.count:g.attributes.position.count;old.push(o);const z=zone(v.setFromMatrixPosition(o.matrixWorld));

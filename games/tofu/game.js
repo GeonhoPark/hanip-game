@@ -283,7 +283,7 @@ const scars=[...Array(26)].map(()=>flat(KL-.4,.05,'#8a5222',.6));let scarI=0;
 
 // ---------- 두부 ----------
 const FULL=[1.5,1.3,1.5],V0=FULL[0]*FULL[1]*FULL[2];
-const milk=L?skinned(L.gloss('#fffefb',{roughness:.5,clearcoat:.3,clearcoatRoughness:.35,bumpMap:G3.pore,bumpScale:.35}),'tofu'):mat('#fffdf6',{roughness:.45}),suit=outfit(dressed('tofu'));if(suit)milk.color.set(suit.dye('#fffdf6','#fffefb'));const plain=milk.clone(),MILK=milk.color.clone(),MR=milk.roughness,P={x:0,y:0,z:0,vx:0,vy:0,vz:0,w:1.5,h:1.3,d:1.5,sq:0,sv:0,lx:0,lz:0,lvx:0,lvz:0,ground:true,coyote:0,buf:0};
+const milk=L?skinned(L.gloss('#fffefb',{roughness:.5,clearcoat:.3,clearcoatRoughness:.35}),'tofu'):mat('#fffdf6',{roughness:.45}),suit=outfit(dressed('tofu'));if(suit)milk.color.set(suit.dye('#fffdf6','#fffefb'));const plain=milk.clone(),MILK=milk.color.clone(),MR=milk.roughness,P={x:0,y:0,z:0,vx:0,vy:0,vz:0,w:1.5,h:1.3,d:1.5,sq:0,sv:0,lx:0,lz:0,lvx:0,lvz:0,ground:true,coyote:0,buf:0};
 const tofu=new T.Group();tofu.matrixAutoUpdate=false;S.add(tofu);
 const flesh=add(new T.BufferGeometry(),milk,0,0,0,tofu);if(suit)flesh.add(suit.root);
 const face=new T.Group();tofu.add(face);

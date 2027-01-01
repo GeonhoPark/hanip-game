@@ -110,3 +110,4 @@
 #tour .tour-skip{background:var(--bar);color:var(--bartx);box-shadow:var(--barim)}
 #guide{background:var(--veil)}#guide h2{color:var(--ti)}
 #center:not(.kroom) .chead{background:var(--head);box-shadow:0 0 0 100vmax var(--head)}#center:not(.kroom) .chead h2{color:var(--tx)}#center:not(.kroom) .cback{background:var(--tile);color:var(--tx);box-shadow:var(--tilerim)}
+.ksure .kb1.kb1{background:var(--main);color:var(--maintx);box-shadow:var(--mainrim);-webkit-text-stroke:0}.ksure .kb2.kb2{background:var(--tile);color:var(--tx);box-shadow:var(--tilerim)}

@@ -24,6 +24,7 @@ import {skin as suit,artOf,CHARS} from '../skins.js';
 import {homeShape} from './houselooks.js';
 import {GOODS,createTrial} from '../candy.js';
 import {goodArt,showGood} from '../goods.js';
+import {shaded} from '../touch.js';
 import {NORTH,SAND,WATER,WAVE,TRIPS} from './sea.js';
 const H=SIZE/2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),PITCH=.68,FOV=30,TAN=Math.tan(FOV*Math.PI/360);
 const PAL={tofu:tr('두부'),egg:tr('계란'),kimbap:tr('김밥'),pancake:tr('팬케이크'),tteok:tr('떡'),shrimp:tr('새우'),mandu:tr('만두'),fridge:tr('푸딩'),chef:tr('셰프 두부'),pang:tr('도시락'),tok:tr('주먹밥'),bento:tr('문어 소시지'),sushi:tr('연어 초밥'),fruit:tr('완두콩'),bung:tr('붕어빵')};
@@ -257,7 +258,7 @@ ${c.lv}레벨`:tr`${lasts(c.min)}
   // ---- 캐릭터: 빈 칸과 돌길을 콩콩 뛰어다닌다. 최근에 한 게임의 친구들이 놀러 온다
   // 카트를 대표로 정했으면 카트는 두고 운전하는 캐릭터만 돌아다닌다
   // 가방에서 꺼내 놓은 캐릭터(plan.cast)가 있으면 그 친구들이 나온다. 놓은 자리(home) 둘레를 돌아다닌다. 모습은 한 장면에 하나씩 만들어서 많아도 멈칫하지 않는다
-  let made=0;const born=(id,x,y,home)=>{const m=new T.Mesh(new T.BufferGeometry(),mat),i=made++;m.castShadow=m.receiveShadow=true;m.visible=false;S.add(m);const p={id,f:null,m,x,y,fx:x,fy:y,t:1,wait:1+i%6*.7,joy:0,a:.5,ph:i,home:home?[x,y]:null};pals.push(p);return p},shape=p=>{p.f=friend(p.id);p.m.geometry=p.f[0];p.m.visible=true};
+  let made=0;const skinM=shaded(skin.grain(new T.MeshStandardMaterial({vertexColors:true,roughness:.62})));const born=(id,x,y,home)=>{const m=new T.Mesh(new T.BufferGeometry(),skinM),i=made++;m.castShadow=m.receiveShadow=true;m.visible=false;S.add(m);const p={id,f:null,m,x,y,fx:x,fy:y,t:1,wait:1+i%6*.7,joy:0,a:.5,ph:i,home:home?[x,y]:null};pals.push(p);return p},shape=p=>{p.f=friend(p.id);p.m.geometry=p.f[0];p.m.visible=true};
   const troop=()=>{if(plan.cast){for(const[id,x,y]of plan.cast)if(nameOf(id))born(id,x,y,true)}else[...new Set(['tofu',...want.map(k=>k=='kart'?myKart(store).who:k),'mandu','pancake','kimbap','shrimp'])].filter(k=>CHARS[k]).slice(0,5).forEach((id,i)=>born(id,...[[9,9],[12,8],[8,12],[13,13],[11,7]][i]));
   for(const p of pals.slice(0,5))shape(p)};troop();
   const regroup=()=>{for(const p of pals.splice(0)){S.remove(p.m);for(const f of p.f||[])f.dispose()}troop()};
