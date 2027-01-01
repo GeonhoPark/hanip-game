@@ -4,6 +4,7 @@
 <script type="module">
 import {BUILDS} from '../../js/farm/townshapes.js';import * as T from '../../vendor/three.module.min.js';
 import {createLook} from '../../js/look.js';
+import {winter} from './winter.js';
 import {add,grp,model,character} from '../../js/chars.js';
 import {shapes,woods} from '../../js/farm/models.js';
 import {games} from '../../js/games.js';
@@ -247,6 +248,8 @@ if(want('b_')){const{drawStages}=await import('./stages.js');Object.assign(out,d
 if(want('room_')){out.room_day=bedroom(false);out.room_night=bedroom(true)}
 // 앱 아이콘과 스토어 그림에 쓰는 큰 조각들(mock/icon.js가 부른다)
 if(only=='big_'){for(const[id,m,o]of[['tofu','happy',{ry:.3,rx:.13}],['tofu','idle',{ry:.3,rx:.13}],['kimbap','idle',{ry:.18,rx:.1}],['mandu','idle',{ry:.18,rx:.1}],['shrimp','idle',{ry:.18,rx:.1}],['bung','idle',{ry:.18,rx:.1}],['bento','idle',{ry:.18,rx:.1}],['fruit','idle',{ry:.18,rx:.1}],['chef','idle',{ry:.18,rx:.1}],['fridge','idle',{ry:.18,rx:.1}]])out['big_'+id+(id=='tofu'&&m=='happy'?'_joy':'')]=shoot(face(id,0,0,0,2,0,m),800,{pad:1.02,...o});for(const[k,o]of[['game',{ry:0,rx:.5}],['star',{ry:-.22,rx:.08}],['coin',{ry:-.45,rx:.1}],['candy',{}]]){const g=new T.Group(),[q]=model(()=>I[k](g));g.add(q);out['big_'+k]=shoot(g,k=='game'?800:400,o)}}
+// 겨울 옷을 입은 캐릭터(mock/winter.js). 크기는 옷을 입기 전을 기준으로 맞춘다
+if(only=='big_')for(const[k,[id,f]]of Object.entries(winter(box))){const[g,look]=character(id,true);look('idle',false);const b=new T.Box3().setFromObject(g),h=Math.max(b.max.y-b.min.y,(b.max.x-b.min.x)*.8);f(g.children[0]);const o=new T.Group();g.position.y-=b.min.y;o.add(g);o.scale.setScalar(2/h);out['big_w_'+k]=shoot(o,800,{pad:1.02,...(id=='tofu'?{ry:.3,rx:.13}:{ry:.18,rx:.1})})}
 // 빠른 시작 단추: 작은 경기장에서 두부와 셰프 두부가 마주 본다. 가운데는 글자 자리라서 비워 둔다
 if(want('quick'))out.quick=scene(1140,330,['#ff9a3c','#ffc85e','#ffe9ad'],(S,L)=>{for(const[c,x]of[['#ff6a4a',-20],['#3f8bff',20]]){const o=new T.Mesh(new T.PlaneGeometry(40,60).rotateX(-Math.PI/2),m(c,{roughness:.8}));o.position.set(x,0,-20);S.add(o)}
   const ln=new T.Mesh(box(.22,.06,60,.02),m('#fff7e0'));ln.position.set(0,.02,-20);S.add(ln);rays(S,3,'#ffd668','#ff9a35');puffs(S,[[-8.6,3.6,-6,.8],[8.4,3.8,-6,.8]]);

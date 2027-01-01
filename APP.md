@@ -25,7 +25,7 @@ Node 24 이상, 자바 21, Android SDK(`~/Library/Android/sdk`)가 필요하다.
 첫 파일을 올리면 구글이 앱에 다시 서명한다. **Play Console의 앱 서명 화면에 나오는 SHA-1과 SHA-256을 Firebase의 안드로이드 앱에 더해야** 플레이스토어에서 받은 앱에서 구글 로그인이 된다(`firebase apps:android:sha:create`). 2026-12-30에 끝냈다: 구글의 서명 열쇠는 세 벌(기존, 양자 내성, 이전)이라 SHA-1 3개와 SHA-256 3개를 모두 더했다. 열쇠를 바꾸지 않는 한 다시 할 일은 없다. 값은 Play Console의 "Google Play로 보호됨 → 앱 서명"에 있다.
 
 ## 스토어 등록정보
-그림은 `app/store`에 있다(`tests`에서 `node mock/icon.js`와 `node mock/icon.js store`로 다시 만든다. 앱 아이콘도 함께 바뀐다). 아이콘 `icon.png`, 대표 그림 `feature.png`, 휴대전화 스크린샷 `1-home.png`부터 `8-games.png`까지.
+그림은 `app/store`에 있다(`tests`에서 아이콘은 `node mock/icon.js`, 대표 그림은 `node mock/icon.js feature`, 스크린샷은 `node mock/icon.js store`로 다시 만든다. 앱 아이콘은 지금 겨울 그림이고, 봄이 되면 `node mock/icon.js spring`으로 바꾼 뒤 새 앱 파일을 올린다). 아이콘 `icon.png`, 대표 그림 `feature.png`, 휴대전화 스크린샷 `1-home.png`부터 `8-games.png`까지.
 
 **앱 이름**: 한입 게임
 
