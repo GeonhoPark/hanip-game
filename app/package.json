@@ -16,6 +16,7 @@
     "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/push-notifications": "^9.0.3",
     "@capacitor/share": "^9.0.3",
+    "@capawesome/capacitor-app-update": "^9.0.0",
     "@capawesome/capacitor-google-sign-in": "^9.1.0"
   },
   "version": "1.0.8",

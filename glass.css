@@ -6,16 +6,16 @@
  --edge:inset 0 0 0 1.5px #ffffff9e,inset 0 3px 0 #ffffff66,inset 0 -5px 0 #00000014,0 3px 10px #0b173333;--rim:inset 0 0 0 1.5px #ffffff9e,inset 0 2px 0 #ffffff59,0 2px 8px #0b17332e;
  --soft:inset 0 0 0 1.5px #2b1a1429,inset 0 1px 0 #ffffff80;--pick:inset 0 0 0 3px var(--brown)}
 /* 풍경 위 */
-.go,.acts .play,.pill,.go.sec,.acts .duo,#room .two .go,#room .two #rnum,.freap,.fdone,.fsow,.fpok,.fback,#jump,#knob{--ol:var(--line);background:var(--clear);color:#fff;box-shadow:var(--edge)}
+.go,.acts .play,.pill,.go.sec,.acts .duo,.freap,.fdone,.fsow,.fpok,.fback,#jump,#knob{--ol:var(--line);background:var(--clear);color:#fff;box-shadow:var(--edge)}
 .go,.pill,.freap,.fdone,.fsow,.fpok,.fback{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .fbar .fedit,.fpal,.fsafe,.rback,#back,#btns button{background:var(--clear);color:#fff;box-shadow:var(--rim)}
 .fbar .fedit,.fpal,.fsafe,.rback{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 #who,#coins,#candy,.name p,.chips button,.look,.fcoin,.fbar .go,.pill,.freap,.fdone,.fsow,.fpok,.fback,.fpal,.fsafe,.rback,#back,#jump{color:#fff;-webkit-text-stroke:4px var(--line);paint-order:stroke fill;stroke-linejoin:round}
 #btns svg{stroke:#fff}#btns svg,.arr svg{filter:drop-shadow(0 0 1px var(--line)) drop-shadow(0 0 1px var(--line)) drop-shadow(0 1px 1px var(--line))}
 .chips [aria-pressed=true],.look[aria-expanded=true]{background:#ffffff8c;box-shadow:inset 0 0 0 3px #fff,0 2px 8px #0b17332e}
-#room .two .go,.fbar .go,.freap,.fsow,.fpok,.fback,#jump{-webkit-text-stroke-width:3.5px}#room .two .go{font-family:var(--body);font-weight:900;font-size:19px;-webkit-text-stroke-width:4px}.chips [aria-pressed=true]{color:var(--dark);-webkit-text-stroke:0}
+.fbar .go,.freap,.fsow,.fpok,.fback,#jump{-webkit-text-stroke-width:3.5px}.chips [aria-pressed=true]{color:var(--dark);-webkit-text-stroke:0}
 /* 홈과 친구 탭의 큰 단추: 밝은 풍경 위에서도 경계가 보이게 더 뽀얗고, 짙은 테두리를 두른다 */
-.acts .play,.acts .duo,#room .two .go,#room .two #rnum{background:linear-gradient(#ffffffa6,#ffffff61);box-shadow:inset 0 0 0 2px #ffffffd9,inset 0 -5px 0 #5b2a1021,0 0 0 2.5px #5b2a10bf,0 6px 14px #0b173347}
+.acts .play,.acts .duo{background:linear-gradient(#ffffffa6,#ffffff61);box-shadow:inset 0 0 0 2px #ffffffd9,inset 0 -5px 0 #5b2a1021,0 0 0 2.5px #5b2a10bf,0 6px 14px #0b173347}
 .acts .play{background:linear-gradient(#ffffffc7,#ffffff80)}
 /* 흰 카드 안 */
 /* 빨간 큰 단추(시작하기, 출발, 계속하기...)는 사탕처럼 말랑하게: 위가 밝은 살구빛, 윗면의 반짝임, 얇은 크림색 테, 도톰한 밑면 */
@@ -52,7 +52,7 @@ html.calm button,html.calm button.press{transition:none}html.calm button.press{t
 #jump{background:#2b15126b;font-size:27px;-webkit-text-stroke-width:5px}
 
 /* 풍경 위의 단추는 모두 테마(themes.css)의 --bar를 쓴다. 고른 것은 --on */
-#purse,.chips button,.chips button[aria-pressed=true],.look,.look[aria-expanded=true],.arr,.acts .play,.acts .duo,#room .two .go,#room .two #rnum,#farm :is(.fcoin,.fmenu,.fpal,.fsafe),#farm .fbar :is(.go,.fedit,.fplant,.freap,.fback){background:var(--bar);color:var(--bartx);box-shadow:var(--barim);-webkit-text-stroke:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#purse,.chips button,.chips button[aria-pressed=true],.look,.look[aria-expanded=true],.arr,.acts .play,.acts .duo,#farm :is(.fcoin,.fmenu,.fpal,.fsafe),#farm .fbar :is(.go,.fedit,.fplant,.freap,.fback){background:var(--bar);color:var(--bartx);box-shadow:var(--barim);-webkit-text-stroke:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 :is(#who,#coins,#candy,.fcoin b){-webkit-text-stroke:0}
 .chips button[aria-pressed=true],.look[aria-expanded=true]{background:var(--onpan);box-shadow:var(--onrim)}
 #farm .fbar .go:disabled{color:var(--bartx);opacity:.75}
@@ -62,5 +62,5 @@ html.calm button,html.calm button.press{transition:none}html.calm button.press{t
 .acts .go,#room .two .go{position:relative}.lit{position:absolute;inset:0;z-index:0;border-radius:inherit;padding:3px;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .lit.glow{padding:5px;filter:blur(6px)}
 .lit i{position:absolute;left:0;top:50%;width:100%;aspect-ratio:1;transform:translateY(-50%) scaleY(var(--k,.3))}.lit i::before{content:"";position:absolute;inset:-25%;background:conic-gradient(#0000 0 12%,var(--c) 38%,var(--d) 48%,#0000 50% 62%,var(--c) 88%,var(--d) 98%,#0000);animation:lit 6s linear infinite}@keyframes lit{to{transform:rotate(1turn)}}
-.play{--c:#ff8a2a;--d:#ffe0a0}.acts .duo{--k:.38;--c:#2fb4ff;--d:#d5f3ff}#rmake{--k:.6;--c:#ff5f9a;--d:#ffd9e8}#rnum{--k:.6;--c:#8dff3a;--d:#fff}
+.play{--c:#ff8a2a;--d:#ffe0a0}.acts .duo{--k:.38;--c:#2fb4ff;--d:#d5f3ff}#room .two .go{--k:.6;--c:#ffb52e;--d:#fff}
 html.calm .lit i::before{animation:none}

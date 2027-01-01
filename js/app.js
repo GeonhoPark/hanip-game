@@ -35,6 +35,7 @@ import {music} from './music.js';
 import {createTrial} from './candy.js';
 import {createNotify,CROP,ASKED,CALL,PAL,HELP,FAR,BLOCKED} from './notify.js';
 import {createPush} from './push.js';
+import {createForce} from './force.js';
 const $=i=>document.getElementById(i);
 export const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 // 첫 버전의 최고 기록은 Easy 기록으로 이어받는다
@@ -199,3 +200,5 @@ if(bell)addEventListener('planted',e=>{if(e.detail<30||bell.on(CROP)||store.get(
   login.sheet(tr('작물 알림'),(c,close)=>{const p=document.createElement('p'),t=document.createElement('h2');t.textContent=tr('다 자라면 알려드릴까요?');p.textContent=tr('작물이 다 자라면 휴대폰 알림으로 한 번 알려드려요. 밤에는 울리지 않고, 설정에서 언제든 끌 수 있어요.');const b=button(tr('알림 받기'),async()=>{b.disabled=true;if(await bell.enable(CROP))close();else p.textContent=tr('알림을 켜지 않았어요. 나중에 설정에서 켤 수 있어요.')});c.append(t,p,b)})},1500)});
 // 게임, 방, 한입타운, 창이 열려 있거나 닉네임을 적는 중에는 새 버전으로 바꾸지 않는다
 Promise.resolve(begun).catch(()=>{}).then(()=>keep(()=>!!(cur||farm||rooms.code||!$('gate').hidden||document.querySelector('[role=dialog]')||!$('room').hidden&&$('rcode')?.value)));
+// 앱: 새 버전이 나왔으면 업데이트해야 들어갈 수 있다. 시험 계정인지는 로그인이 끝난 다음에 본다
+Promise.resolve(begun).catch(()=>{}).then(()=>createForce({busy:()=>!!(cur||farm||rooms.code),mine:async()=>{for(let i=0;i<20&&!account.user;i++)await new Promise(r=>setTimeout(r,500));return tester(account.user?.uid)}}));
