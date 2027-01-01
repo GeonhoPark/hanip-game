@@ -45,8 +45,8 @@ export function createWar(rand,D,from=0){
   function bossDead(){const b=w.boss;w.boss=null;w.shots.forEach(s=>say('pop',{x:s.x,y:s.y}));w.shots=[];w.warns=[];later.length=0;bead(b.x,b.y,24);w.won=w.stage>=LAST-1;if(!w.won){drop(b.x-1.2,b.y,'pow');drop(b.x+1.2,b.y,'wing');w.stage++}say('bossdown',{f:b,won:w.won});w.ph=w.won?'done':'rest';w.tm=4.2;w.n=0}
   function hurt(f,d){f.hp-=d;f.hit=.08;w.busy=.3}
   // ---- 대장. 맷집이 40% 아래로 내려가면 화가 나서 더 빨리 쏜다
-  function boss(dt){const b=w.boss;b.t+=dt;b.hit-=dt;const y=w.top-5.2;if(b.in<1){b.in=Math.min(1,b.in+dt/2);b.y=w.top+3-(w.top+3-y)*(1-(1-b.in)**2);return}
-    b.rage=b.hp<b.max*.4;b.x=Math.sin((b.t-2)*(b.rage?.85:.6))*2.1;b.y=y+Math.sin(b.t*1.3)*.35;const v=D().shot*fast(),q=D().rate*(b.rage?.75:1);if((b.cool-=dt)>0)return;b.n++;
+  function boss(dt){const b=w.boss;b.t+=dt;b.hit-=dt;b.spin+=dt*(b.rage?2:1);const y=w.top-5.2;if(b.in<1){b.in=Math.min(1,b.in+dt/2);b.y=w.top+3-(w.top+3-y)*(1-(1-b.in)**2);return}
+    b.rage=b.hp<b.max*.4;/* 빠르기가 바뀌어도 자리가 튀지 않게, 지난 시간에 곱하지 않고 조금씩 더해 간다 */b.v+=((b.rage?.85:.6)-b.v)*Math.min(1,dt*3);b.sway+=b.v*dt;b.bob+=1.3*dt;b.x=Math.sin(b.sway)*2.1;b.y=y+Math.sin(b.bob)*.35;const v=D().shot*fast(),q=D().rate*(b.rage?.75:1);if((b.cool-=dt)>0)return;b.n++;
     if((b.cool=ACT[b.k](b,v,b.rage)*q)<=0)b.cool=.1}
   // 대장마다 두세 가지 공격을 번갈아 한다. 돌려주는 값은 다음 공격까지의 시간(초)
   const curtain=(b,v)=>{const g=w.gapx=cl((w.gapx??0)+rnd(-1.6,1.6),-3.2,3.2);for(let x=-4.4;x<4.5;x+=.8)if(Math.abs(x-g)>1.15)shoot(x,b.y-1,0,v*.85,1)};
@@ -98,7 +98,7 @@ export function createWar(rand,D,from=0){
     for(let i=w.warns.length;i--;){const q=w.warns[i];if((q.t-=dt)<=0){w.warns.splice(i,1);if(q.k=='fire'){const v=d.shot*2.4;for(let j=0;j<9;j++)at(j*.055,()=>shoot(q.x,w.top+.6,0,v,2))}else if(q.k=='skewer')foe('skewer',q.s*(W+1.6),q.y,{go:'dash',s:q.s,v:9+d.shot*.5});else foe('fork',q.x,w.top+1.2,{go:'dive',v:11+d.shot*.7})}}
     // 차례: 무리가 모두 지나가면 대장
     if(!w.calm){w.tm-=dt;if(w.ph=='rest'&&w.tm<=0){w.ph='wave';w.tm=0;w.n=0;say('stage')}
-      if(w.ph=='wave'&&(w.tm<=0||w.n&&w.tm<d.gap*.6&&!w.foes.length&&!later.length&&!w.warns.length)){if(w.n>=STAGES[w.stage].waves){if(!w.foes.length){w.ph='boss';const k=STAGES[w.stage].boss,hp=230*d.hp*(1+w.stage*.22);w.boss={k,x:0,y:w.top+3,r:1.7,t:0,in:0,hp,max:hp,n:0,cool:.4,hit:0,pts:1000+w.stage*300};say('boss',{k})}}else{w.n++;wave();w.tm=d.gap}}
+      if(w.ph=='wave'&&(w.tm<=0||w.n&&w.tm<d.gap*.6&&!w.foes.length&&!later.length&&!w.warns.length)){if(w.n>=STAGES[w.stage].waves){if(!w.foes.length){w.ph='boss';const k=STAGES[w.stage].boss,hp=230*d.hp*(1+w.stage*.22);w.boss={k,x:0,y:w.top+3,r:1.7,t:0,in:0,v:.6,sway:0,bob:0,spin:0,hp,max:hp,n:0,cool:.4,hit:0,pts:1000+w.stage*300};say('boss',{k})}}else{w.n++;wave();w.tm=d.gap}}
       if(w.boss)boss(dt)}
     // 필살기: 황금 붕어빵 떼가 아래에서 위로 쓸고 지나간다. 떠 있는 동안 새로 나온 것도 모두 부순다
     if(w.sup>0){w.sup-=dt;m.inv=Math.max(m.inv,.5);w.front=Math.min(w.top+4,w.front+dt*24);w.shots=w.shots.filter(s=>s.y>w.front||(say('pop',{x:s.x,y:s.y}),rand()<.4&&bead(s.x,s.y,1),false));w.warns=[];for(let i=w.foes.length;i--;)if(w.foes[i].y<w.front)dead(w.foes[i],i);if(w.boss&&w.boss.y<w.front){hurt(w.boss,w.boss.max*.3*dt/SUPER);if(w.boss.hp<=0){say('score',{n:w.boss.pts});bossDead()}}}
