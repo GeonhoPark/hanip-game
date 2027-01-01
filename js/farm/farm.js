@@ -187,7 +187,7 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
   $('.fwhole').onclick=()=>{shutAll();port=false;wide=!wide;Object.assign(W,wide?far():near())};$('.fturn').onclick=()=>{W.a+=Math.PI/2};$('.fnight').onclick=()=>{flip=!flip;light(myHour)};
   $('.fpal').onclick=()=>lead(null);$('.fback').onclick=()=>visit?.();$('.fsafe').onclick=()=>guest?.();
   // ---- 항구. 배 단추를 누르면 바다로 가고, 창을 닫은 뒤 다시 누르면 한입타운으로 돌아온다
-  let port=false;const coastal=z=>{const out=plan.sea.on&&plan.sea.boats.some(b=>b.st=='out')&&z==null;return{x:out?1.4:3.2,z:z??(out?-22.2:-16.6),d:out?cl(36/Math.min(1,W0/H0*1.75),36,46):cl(25/Math.min(1,W0/H0*1.45),25,42),a:Math.round((W.a-.4)/6.2832)*6.2832+.4}};
+  let port=false;const coastal=z=>{const out=plan.sea.on&&plan.sea.boats.some(b=>b.st=='out')&&z==null;return{x:out?1.4:3.2,z:z??(out?-25.2:-19.2),d:out?cl(36/Math.min(1,W0/H0*1.75),36,46):cl(25/Math.min(1,W0/H0*1.45),25,42),a:Math.round((W.a-.4)/6.2832)*6.2832+.4}};
   function toSea(k){if(!plan.sea.on||k=='grow')k='';wide=false;port=true;if(who)lead(null);Object.assign(W,coastal(k=='fish'?coast.tip()+1.2:undefined));if(!$('.fsea').hidden){const s=W0>H0?.02:.13;if(H0<=480){W.x+=Math.cos(W.a)*5.5;W.z-=Math.sin(W.a)*5.5}W.x+=Math.sin(W.a)*W.d*s;W.z+=Math.cos(W.a)*W.d*s}}
   const dock=createDock({el,plan,coast,say,changed:()=>changed(),view:k=>{say('');shops.close();village.close();seeds(false);$('.fbar').hidden=true;toSea(k)},shut:()=>{$('.fbar').hidden=editing;if(port)toSea()},pic:k=>{shoot([k]);return pics[k]}});
   // 건물 창. 고른 건물이 창 위로 보이게 화면을 옮긴다
@@ -293,7 +293,7 @@ ${c.lv}레벨`:tr`${lasts(c.min)}
 
   // ---- 카메라
   let W0=1,H0=1,wide=false,sharp=3;const V={x:0,z:0,d:34,a:.7},W={...V};
-  const near=()=>({x:-.4,z:.8,d:cl((plan.land*.5+13)/Math.min(1,W0/H0*1.35),22,46),a:W.a}),far=()=>({x:0,z:plan.cz,d:cl((plan.land*.39+plan.deep*.33+2)/TAN/1.12/Math.min(1,W0/H0),40,190),a:W.a}),bound=()=>{const b=plan.ly-H-1,s=W.z<b?plan.shore[1]-H:plan.land/2+1;W.z=cl(W.z,-28,plan.cz+plan.deep/2+1);W.x=cl(W.x,-s,s);W.d=cl(W.d,12,far().d*1.05)};
+  const near=()=>({x:-.4,z:.8,d:cl((plan.land*.5+13)/Math.min(1,W0/H0*1.35),22,46),a:W.a}),far=()=>({x:0,z:plan.cz,d:cl((plan.land*.39+plan.deep*.33+2)/TAN/1.12/Math.min(1,W0/H0),40,190),a:W.a}),bound=()=>{const b=plan.ly-H-1,s=W.z<b?plan.shore[1]-H:plan.land/2+1;W.z=cl(W.z,-31,plan.cz+plan.deep/2+1);W.x=cl(W.x,-s,s);W.d=cl(W.d,12,far().d*1.05)};
   function size(){W0=innerWidth;H0=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,sharp));R.setSize(W0,H0,false);cam.aspect=W0/H0;cam.setViewOffset(W0,H0,0,H0*.08,W0,H0);cam.updateProjectionMatrix()}
   function camera(dt){const k=1-Math.exp(-dt*12);for(const i in V)V[i]+=(W[i]-V[i])*k;const h=Math.cos(PITCH)*V.d;cam.position.set(V.x+Math.sin(V.a)*h,Math.sin(PITCH)*V.d,V.z+Math.cos(V.a)*h);cam.near=V.d*.3;cam.far=V.d*2+30;S.fog.near=V.d*1.2;S.fog.far=V.d*1.95;cam.updateProjectionMatrix();cam.lookAt(V.x,0,V.z);cam.updateMatrixWorld()}
 

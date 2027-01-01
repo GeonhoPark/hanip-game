@@ -1,10 +1,10 @@
 // 한입타운 북쪽의 바다: 모래사장, 물결, 안개, 부두, 배, 무역선, 등대, 낚시찌. 규칙은 sea.js, 모양은 seashapes.js, 눌렀을 때의 창은 dock.js
-// 칸(x,y)과 화면 자리는 x-11, y-11만큼 다르다. 모래는 z -15~-12, 물은 그 너머다
+// 칸(x,y)과 화면 자리는 x-11, y-11(H)만큼 다르다. 모래는 z -18~-12, 물은 그 너머다
 import * as T from '../../vendor/three.module.min.js';
 import {seaShapes} from './seashapes.js';
-import {zone,NORTH,SAND,WATER} from './sea.js';
-const PIER=3,BERTH=[[1.2,-17.4],[4.8,-17.4],[1.2,-20.5]],SHIP=[7.35,-19.5],LEN=[5,6,8],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t);
-const shore=x=>-15.1+.32*Math.sin(x*.45+1)+.2*Math.sin(x*1.1);
+import {zone,SAND,WATER} from './sea.js';
+const PIER=3,H=11,BERTH=[[1.2,-20.4],[4.8,-20.4],[1.2,-23.5]],SHIP=[7.35,-22.5],LEN=[5,6,8],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t);
+const shore=x=>-18.1+.32*Math.sin(x*.45+1)+.2*Math.sin(x*1.1);
 // 숲을 심지 않을 곳(바다, 모래, 바다로 가는 길)과 바닷가 나무의 키
 export const noWood=(x,z,far)=>z<(far?-8:-11.75)||z<0&&Math.abs(x-PIER)<1.5;
 export const woodTall=(x,z)=>z<0?Math.max(.35,.4+(z+12)*.5):9;
@@ -18,22 +18,22 @@ export function createCoast({S,L,mat,skin,coin,calm,plan,palm}){
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));if(color)g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return g};
   const flat=(g,m,y,o=0)=>{const q=new T.Mesh(g,m);q.position.y=y;q.receiveShadow=true;q.renderOrder=o;A.add(q);return q};
   // 모래는 물 밑까지 이어진다. 물이 얕은 곳에서는 비쳐 보인다
-  flat(strip([[x=>shore(x)-6,'#c9ac74'],[x=>shore(x)-.8,'#e2c68b'],[x=>shore(x)+.7,'#efd59b'],[x=>-11.95+.16*Math.sin(x*1.7)+.1*Math.sin(x*3.1),'#f3dda8']],1),skin.sand(new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide})),-.02);
+  flat(strip([[x=>shore(x)-6,'#c9ac74'],[x=>shore(x)-.8,'#e2c68b'],[x=>shore(x)+.7,'#efd59b'],[x=>-14.6+.3*Math.sin(x*.5),'#f2da9f'],[x=>-11.95+.16*Math.sin(x*1.7)+.1*Math.sin(x*3.1),'#f3dda8']],1),skin.sand(new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide})),-.02);
   // 물결은 skin.js의 셰이더가 만든다. 가까운 바다일수록 촘촘한 그물을 깐다
   const OUT=[-.9];for(let d=-.9;d<60;)OUT.push(d+=d<4?.3:d<12?.55:d<34?1.3:6);const sea0=flat(strip(OUT.map(d=>[x=>shore(x)-d]).concat([[()=>-190]])),skin.water(),-.004,1);sea0.frustumCulled=false;
   // 한입타운에서 바다로 가는 모랫길. 땅이 넓어지면 짧아진다
   const road=new T.Mesh(new T.PlaneGeometry(1.7,1).rotateX(-Math.PI/2),skin.ground(new T.MeshStandardMaterial({roughness:.95}),'dirt'));road.receiveShadow=true;A.add(road);
   const trees=new T.InstancedMesh(palm,mat,8),Q=new T.Object3D();trees.castShadow=true;A.add(trees);
   // 야자나무는 꾸밀 수 있는 바닷가의 바깥에 선다
-  const palms=()=>{const w=plan.shore[1]-22;[[-13,-13.3,1.5],[-15.4,-12.7,1.2],[-20,-13.4,1.6],[13.1,-12.9,1.4],[15.2,-13.6,1.1],[21,-13.1,1.6],[-28,-13.2,1.6],[29,-13.2,1.5]].forEach(([x,z,s],i)=>{Q.position.set(x+Math.sign(x)*w,-.02,z);Q.rotation.y=i*1.9;Q.scale.setScalar(s);Q.updateMatrix();trees.setMatrixAt(i,Q.matrix)});trees.instanceMatrix.needsUpdate=true;trees.computeBoundingSphere()};
+  const palms=()=>{const w=plan.shore[1]-22;[[-13,-15.8,1.5],[-15.4,-13.2,1.2],[-20,-15.4,1.6],[13.1,-13.4,1.4],[15.2,-16,1.1],[21,-15.1,1.6],[-28,-15.2,1.6],[29,-15.2,1.5]].forEach(([x,z,s],i)=>{Q.position.set(x+Math.sign(x)*w,-.02,z);Q.rotation.y=i*1.9;Q.scale.setScalar(s);Q.updateMatrix();trees.setMatrixAt(i,Q.matrix)});trees.instanceMatrix.needsUpdate=true;trees.computeBoundingSphere()};
   // ---- 부두와 가게, 등대
-  const pier=[];for(let i=0;i<LEN[2];i++)pier.push(put('pier',PIER,0,-14.6-i,1,'pier'));put('hut',.35,0,-13.45,.92,'hut');const tower=put('tower',9.5,-.05,-15,.84,'tower');
-  const lamp=new T.Mesh(new T.SphereGeometry(.24,14,10),new T.MeshBasicMaterial({color:'#8d8674'}));lamp.position.set(9.5,4.02,-15);A.add(lamp);
+  const pier=[];for(let i=0;i<LEN[2];i++)pier.push(put('pier',PIER,0,-17.6-i,1,'pier'));put('hut',.35,0,-16.45,.92,'hut');const tower=put('tower',9.5,-.05,-18,.84,'tower');
+  const lamp=new T.Mesh(new T.SphereGeometry(.24,14,10),new T.MeshBasicMaterial({color:'#8d8674'}));lamp.position.set(9.5,4.02,-18);A.add(lamp);
   const beamM=new T.MeshBasicMaterial({color:'#ffe9a0',vertexColors:true,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),beam=new T.Group();for(const s of[-1,1]){const g=new T.ConeGeometry(1,11,20,6,true);g.translate(0,-5.5,0);{const p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const v=Math.pow(cl(1+p.getY(i)/11,0,1),1.5);c.push(v,v,v)}g.setAttribute('color',new T.Float32BufferAttribute(c,3))}g.rotateZ(s*Math.PI/2);beam.add(new T.Mesh(g,beamM))}beam.position.copy(lamp.position);beam.traverse(o=>{o.renderOrder=4});A.add(beam);
   // ---- 배. p: 0이면 부두, 1이면 고깃배는 고기 잡는 자리, 무역선은 먼바다(안 보임)
   const fleet=BERTH.map(([x,z],i)=>({m:put('boat'+i,x,0,z,1,'boat'+i),x,z,p:0,yaw:0,go:0})),trader={m:put('ship',...[SHIP[0],0,SHIP[1]],1,'ship'),x:SHIP[0],z:SHIP[1],p:1,yaw:0,go:0},marks=BERTH.map(([x,z])=>{const m=new T.Mesh(coin[0],coin[1]);m.position.set(x,2.9,z);m.visible=false;A.add(m);return m});
   // 떠난 배가 고기를 잡는 자리. 멀리 간 배일수록 멀리 있고, 배마다 왼쪽, 오른쪽, 가운데로 나뉘어 겹치지 않는다. LANE: 다른 배를 비켜 나가는 길
-  const /* sea.js의 TRIPS와 같은 차례 */SPOT=[-25.4,-27.8,-30,-24.6,-26.4,-29,-30.9],SIDE=[-3.1,2.6,-.2],LANE=[[[-.35,-18.6],[-.3,-22.2]],[[4.8,-19.5],[4.6,-22.6]],[[1.2,-22.2]]],REST=[.9,-.7,.45],spot=(i,w)=>[(SPOT[w]+22)*.42+.9+SIDE[i],SPOT[w]-(i==1?.7:0)];
+  const /* sea.js의 TRIPS와 같은 차례 */SPOT=[-28.4,-30.8,-33,-27.6,-29.4,-32,-33.9],SIDE=[-3.1,2.6,-.2],LANE=[[[-.35,-21.6],[-.3,-25.2]],[[4.8,-22.5],[4.6,-25.6]],[[1.2,-25.2]]],REST=[.9,-.7,.45],spot=(i,w)=>[(SPOT[w]+25)*.42+.9+SIDE[i],SPOT[w]-(i==1?.7:0)];
   const nets=BERTH.map(()=>{const m=put('net',0,0,0);m.castShadow=false;m.visible=false;return m}),TP=new T.Vector3(),TT=new T.Vector3(),spin=a=>Math.atan2(Math.sin(a),Math.cos(a));
   function cruise(b,dt,now,i){if(b.st=='out'&&b.way!=b.want){if(b.p>0)b.go=0;else{b.way=b.want;b.line=new T.CatmullRomCurve3([[b.x,b.z],...LANE[i],spot(i,b.way)].map(([x,z])=>new T.Vector3(x,0,z)))}}
     const s=calm?0:1,back=b.go<b.p,go=b.p!=b.go;if(go)b.p=back?Math.max(b.go,b.p-dt/7):Math.min(b.go,b.p+dt/8);if(b.line&&b.p>0){const u=ease(b.p);b.line.getPointAt(u,TP);b.line.getTangentAt(u,TT);if(back)TT.negate()}else{TP.set(b.x,0,b.z);TT.set(0,0,-1)}
@@ -46,17 +46,17 @@ export function createCoast({S,L,mat,skin,coin,calm,plan,palm}){
   // ---- 안개. 항구를 열면 걷힌다
   const soft=L.paint(64,64,(u,v)=>{const d=cl(1-Math.hypot(u-.5,v-.5)*2,0,1);return[255,255,255,255*ease(d)]}),mistM=new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,opacity:.9}),N=90,mist=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),mistM,N);mist.renderOrder=5;mist.frustumCulled=false;A.add(mist);
   const rnd=i=>{const x=Math.sin(i*91.7+3.1)*43758.5453;return x-Math.floor(x)};let fog=sea().on?0:1,gone=0;
-  function drift(now){for(let i=0;i<N;i++){const f=i/N,x=(rnd(i)-.5)*(i<50?30:92)+(calm?0:Math.sin(now/5200+i)*1.3)+(1-fog)*(rnd(i+5)-.5)*30,z=i<50?-15.4-rnd(i+20)*13:-22-rnd(i+20)*34,s=(i<50?8:18)*(.8+rnd(i+40)*.6);Q.position.set(x,.5+rnd(i+60)*2.2+(1-fog)*2,z);Q.rotation.set(0,i,0);Q.scale.set(s,1,s*.7);Q.updateMatrix();mist.setMatrixAt(i,Q.matrix)}mist.instanceMatrix.needsUpdate=true}
+  function drift(now){for(let i=0;i<N;i++){const f=i/N,x=(rnd(i)-.5)*(i<50?30:92)+(calm?0:Math.sin(now/5200+i)*1.3)+(1-fog)*(rnd(i+5)-.5)*30,z=i<50?-16-rnd(i+20)*15:-25-rnd(i+20)*34,s=(i<50?8:18)*(.8+rnd(i+40)*.6);Q.position.set(x,.5+rnd(i+60)*2.2+(1-fog)*2,z);Q.rotation.set(0,i,0);Q.scale.set(s,1,s*.7);Q.updateMatrix();mist.setMatrixAt(i,Q.matrix)}mist.instanceMatrix.needsUpdate=true}
   // ---- 낚시찌와 물 밖으로 뛰어오르는 물고기
   const bob=new T.Mesh(X.bob,mat),ringM=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,depthWrite:false}),rings=[0,1].map(()=>{const m=new T.Mesh(new T.RingGeometry(.9,1,30).rotateX(-Math.PI/2),ringM.clone());m.renderOrder=2;A.add(m);return m});bob.scale.setScalar(2);A.add(bob);let line='off';const jumps=[];
-  const tip=()=>-14.1-LEN[(sea().on?sea().dock:1)-1]-1.5;
+  const tip=()=>-17.1-LEN[(sea().on?sea().dock:1)-1]-1.5;
   function leap(k,x,z,wait=0){const m=new T.Mesh(X[k],mat);m.castShadow=true;m.visible=false;A.add(m);jumps.push({m,x,z,t:-wait})}
   // ---- 꾸미기에서 놓을 수 있는 칸
   const grid=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:'#fffef8',transparent:true,opacity:.6}));grid.position.y=.03;grid.renderOrder=2;grid.visible=false;grid.frustumCulled=false;A.add(grid);
-  function squares(){const cells=[],[lo,hi]=plan.shore;for(let y=WATER[0];y<=SAND[1];y++)for(let x=lo;x<hi;x++)if(zone(x,y,lo,hi)){const a=x-NORTH,b=y-NORTH;for(const e of[[a,b,a+1,b],[a,b,a,b+1],[a+1,b,a+1,b+1],[a,b+1,a+1,b+1]])cells.push(e[0],0,e[1],e[2],0,e[3])}grid.geometry.dispose();grid.geometry=new T.BufferGeometry();grid.geometry.setAttribute('position',new T.Float32BufferAttribute(cells,3))}
+  function squares(){const cells=[],[lo,hi]=plan.shore;for(let y=WATER[0];y<=SAND[1];y++)for(let x=lo;x<hi;x++)if(zone(x,y,lo,hi)){const a=x-H,b=y-H;for(const e of[[a,b,a+1,b],[a,b,a,b+1],[a+1,b,a+1,b+1],[a,b+1,a+1,b+1]])cells.push(e[0],0,e[1],e[2],0,e[3])}grid.geometry.dispose();grid.geometry=new T.BufferGeometry();grid.geometry.setAttribute('position',new T.Float32BufferAttribute(cells,3))}
   // 규칙 쪽의 지금 모습을 화면에 옮긴다. now가 true면 움직임 없이 바로
   function sync(quick){const s=sea(),n=LEN[s.dock-1];pier.forEach((m,i)=>{m.visible=i<n});fleet.forEach((b,i)=>{const at=s.on&&i<s.dock;b.m.visible=at;const q=at?s.boat(i):null;b.st=q?.st||'';b.want=q?.way??b.want;b.go=b.st=='out'?1:0;if(quick||!at){b.p=b.go;b.way=null;if(b.go){b.p=0;cruise(b,0,0,i);b.p=1;b.yaw=REST[i]}}});trader.go=!s.on||s.order.done?1:0;if(quick)trader.p=trader.go}
-  function lay(){palms();squares();const a=plan.ly-11,b=-12.3;road.scale.z=a-b;road.position.set(PIER,-.024,(a+b)/2)}
+  function lay(){palms();squares();const a=plan.ly-11,b=-17.4;road.scale.z=a-b;road.position.set(PIER,-.024,(a+b)/2)}
   function step(dt,now,night){const s=sea(),day=1-night*.62;fog=cl(fog+(s.on?-dt/2.6:0),0,1);mist.visible=fog>0;if(fog>0){mistM.opacity=.9*ease(fog);mistM.color.setScalar(1-night*.55);drift(now)}
     fleet.forEach((b,i)=>{if(s.on&&i<s.dock){cruise(b,dt,now,i);b.m.visible=true}else nets[i].visible=false;const c=marks[i];c.visible=b.st=='back'&&b.p<.05&&b.m.visible;if(c.visible){c.position.y=2.75+(calm?0:Math.sin(now/300+i)*.12);c.rotation.y=calm?.6:.6+Math.sin(now/500)*.6}});sail(trader,dt,now,5);trader.m.visible=trader.p<.99;
     const on=s.on&&fog<.6?night:0;lamp.material.color.set(on>.1?'#fff3c0':'#a39b86');beamM.opacity=on*.3;beam.visible=on>.05;if(!calm)beam.rotation.y=now/2600;

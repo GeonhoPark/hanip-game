@@ -62,7 +62,7 @@ if(uSnow>0.){float n1=texture2D(uTile,vW.xz*.082+.31).a,n2=texture2D(uTile,vW.xz
      :`vec4 a=texture2D(uTile,vW.xz*.037),b=texture2D(uTile,vW.xz*.13+.4);vec3 g1=texture2D(map,vW.xz*.235).rgb,g2=texture2D(map,vW.zx*vec2(.17,-.17)+.3).rgb;vec3 g=mix(g1,g2,smoothstep(.42,.58,b.a));float gh=dot(g,vec3(1.));diffuseColor.rgb*=g*mix(vec3(.82,.9,.8),vec3(1.16,1.1,.98),smoothstep(.3,.7,a.a))*(.88+.24*b.a);`)
      .replace('#include <color_fragment>','#include <color_fragment>\n'+SM+CLOUD).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>'+BUMP('gh',kind=='dirt'?'.05':'.02'))})};
   // ---- 바다. 물가에서 떨어진 거리(d)로 깊이, 부서지는 파도, 물거품을 모두 정한다
-  const SHORE='float shore(float x){return -15.1+.32*sin(x*.45+1.)+.2*sin(x*1.1);}\n';
+  const SHORE='float shore(float x){return -18.1+.32*sin(x*.45+1.)+.2*sin(x*1.1);}\n';
   const sand=m=>patch(m,'sand',q=>{q.vertexShader='varying vec3 vW;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>'+WORLD);
     q.fragmentShader=HEAD+SHORE+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 float d=shore(vW.x)-vW.z;vec4 a=texture2D(uTile,vW.xz*.12),b=texture2D(uTile,vW.xz*1.3);float wet=smoothstep(-1.25,-.45,d+(a.a-.5)*.5),rip=.5+.5*sin(vW.z*9.+a.a*14.+sin(vW.x*.8));float gh=b.a*.7+rip*.3*(1.-wet)+a.a;

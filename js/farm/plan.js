@@ -1,7 +1,7 @@
 // 한입타운의 규칙과 저장. 화면과 상관없이 돌아가서 tests/farm.mjs가 그대로 시험한다.
 // 숫자(값, 시간)는 모두 여기 있다. save는 기기에 적고, 로그인했으면 account.js가 그 글을 그대로 서버에 올린다. 시계(clock)도 서버 것을 받는다.
 import {tr} from '../lang.js';
-import {createSea,readSea,zone,NORTH} from './sea.js';
+import {createSea,readSea,zone,NORTH,SHIFT} from './sea.js';
 import {createTown,readTown,BUILD} from './town.js';
 import {createQuests,readQuests} from '../quests.js';
 import {good} from '../candy.js';
@@ -64,6 +64,7 @@ export function createPlan(store,clock=Date.now,endless=false){
   const readCast=l=>{if(!Array.isArray(l))return null;const had=new Set();return l.filter(c=>Array.isArray(c)&&typeof c[0]=='string'&&/^[a-z]{2,10}(_[a-z]{2,10})?$/.test(c[0])&&!had.has(c[0])&&had.add(c[0])&&Number.isInteger(c[1])&&Number.isInteger(c[2])&&c[1]>=-LEFT&&c[1]<WIDE-LEFT&&c[2]>=0&&c[2]<DEEP).slice(0,CAST).map(c=>c.slice(0,3))};
   // 저장된 것이 망가졌어도 읽을 수 있는 만큼 살린다. 모르는 물건, 겹친 물건, 이상한 숫자는 버린다
   function read(){let d=null;try{d=JSON.parse(store.get(KEY))}catch{}
+    if(Array.isArray(d?.items))for(const o of d.items)if(o&&has(THINGS,o.k)&&THINGS[o.k].wet&&Number.isInteger(o.y))o.y-=SHIFT;
     const raw=d&&typeof d=='object'&&Array.isArray(d.items)?d:first(now()),bag={};lo=-LEFT;hi=WIDE-LEFT;ly=0;hy=DEEP;S={coins:int(raw.coins,0,1e9),land:int(raw.land,0,LANDS.length-1),items:[],bag,sea:readSea(raw.sea,now(),CROPS),town:readTown(raw.town,now()),q:readQuests(raw.q,now()),cast:readCast(raw.cast),day:String(raw.day||''),done:Array.isArray(raw.done)?raw.done.filter(x=>typeof x=='string').slice(0,99):[]};map.fill(0);let homes=0,fields=0;const built=new Set();
     for(const o of raw.items){if(!o||!has(THINGS,o.k)||!Number.isInteger(o.x)||!Number.isInteger(o.y)||S.items.length>=MAX||!free(o.k,o.x,o.y)||o.k=='house'&&homes++||THINGS[o.k].build&&(!S.town[o.k]||built.has(o.k))||o.k=='field'&&fields++>=FIELDS)continue;
       built.add(o.k);const q={id:id++,k:o.k,x:o.x,y:o.y,r:int(o.r,0,3)};/* s: 별사탕으로 산 우리 집의 겉모습 */if(o.k=='house'&&typeof o.s=='string'&&good('house_'+o.s))q.s=o.s;if(o.k=='field'&&has(CROPS,o.c)&&Number.isFinite(o.t)){q.c=o.c;q.t=Math.min(o.t,now())}S.items.push(q);cells(q.k,q.x,q.y,c=>{map[c]=q.id})}
@@ -79,9 +80,9 @@ export function createPlan(store,clock=Date.now,endless=false){
   const worth=k=>S.old[k]&&count(k)<=S.old[k]?WAS[k]:THINGS[k].cost||0,sold=k=>{const n=worth(k);if(S.old[k]&&count(k)<=S.old[k]&&!--S.old[k])delete S.old[k];spend(-n);return n};
   // 보안 규칙이 글의 앞머리({"v":2,"sea":)를 보고 예전 화면이 항구를 지우지 못하게 한다. 순서를 바꾸지 않는다
   // 긴 땅, 항구 물건처럼 예전 화면이 모르는 것을 한 번이라도 쓰면 sea 맨 앞에 w를 적는다. 그 뒤로 규칙은 w가 없는 글을 받지 않는다
-  const fresh=()=>S.land>5||S.items.length>400||S.items.filter(o=>o.k=='field').length>12||S.items.some(o=>THINGS[o.k].c=='port')||Object.keys(S.bag).some(k=>THINGS[k].c=='port');
+  const fresh=()=>S.land>5||S.items.length>400||S.items.filter(o=>o.k=='field').length>12||S.items.some(o=>THINGS[o.k].c=='port'||o.y<-4&&!THINGS[o.k].wet)||Object.keys(S.bag).some(k=>THINGS[k].c=='port');
   // 건물을 한 번이라도 지으면 그 뒤에 t를 적는다. t가 있으면 w도 늘 있다
-  const save=(auto=false)=>{S.t||=town.any;S.w||=S.t||fresh();store.set(KEY,JSON.stringify({v:2,sea:S.w?{w:1,...S.t?{t:1}:{},...S.sea}:S.sea,coins:S.coins,land:S.land,items:S.items.map(({id,...o})=>o),bag:S.bag,old:S.old,...S.cast?{cast:S.cast}:{},day:S.day,done:S.done,q:S.q,...S.t?{town:S.town}:{},vil:S.vil,book:S.book}),auto)};
+  const save=(auto=false)=>{S.t||=town.any;S.w||=S.t||fresh();store.set(KEY,JSON.stringify({v:2,sea:S.w?{w:1,...S.t?{t:1}:{},...S.sea}:S.sea,coins:S.coins,land:S.land,items:S.items.map(({id,...o})=>THINGS[o.k].wet?{...o,y:o.y+SHIFT}:o),bag:S.bag,old:S.old,...S.cast?{cast:S.cast}:{},day:S.day,done:S.done,q:S.q,...S.t?{town:S.town}:{},vil:S.vil,book:S.book}),auto)};
   read();
   const get=id=>S.items.find(o=>o.id==id),left=o=>o.c?Math.max(0,o.t+CROPS[o.c].min*MIN-now()):0;
   const done=(why='')=>{if(!why)save();return why};
