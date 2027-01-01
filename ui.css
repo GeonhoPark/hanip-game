@@ -2,7 +2,7 @@
    결과 영수증(#over .card), 게임 고르기(#rgame), 카드 창(#peek)은 게임마다 색이 달라서 저마다의 모양을 그대로 쓴다 */
 :root{--dk:calc(76px + var(--foot))}
 @media(max-height:480px) and (orientation:landscape){:root{--dk:calc(58px + var(--foot))}}
-/* 위쪽 줄: 닉네임, 동전, 별사탕, 설정이 한 바에 있고 가는 선(--rule)으로 나눈다 */#bar{gap:0;height:50px;border-radius:99px;background:var(--bar);box-shadow:var(--barim)}#purse{height:50px;padding:0;gap:0;background:none!important;box-shadow:none!important}
+/* 위쪽 줄: 닉네임, 동전, 별사탕, 설정이 한 바에 있고 가는 선(--rule)으로 나눈다 */#bar{gap:0;height:50px}/* 바의 바탕은 친구 탭의 띠(#bar::before) 위에 놓이도록 따로 그린다 */#bar::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:99px;background:var(--bar);box-shadow:var(--barim)}#purse{height:50px;padding:0;gap:0;background:none!important;box-shadow:none!important}
 #who,#coins,#candy,#gear{height:50px!important;border-radius:99px!important;background:none!important;box-shadow:none!important;color:var(--bartx)!important}
 #who{padding:0 12px 0 5px!important;font-size:16px!important;font-weight:900}#who img{width:40px;height:40px;box-shadow:none}
 #coins,#candy{min-width:0!important;padding:0 12px 0 11px!important;gap:5px!important}#coins img,#candy img{width:27px;height:27px}
