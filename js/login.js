@@ -38,7 +38,7 @@ export function createLogin({account,nick,face=()=>'art/f_tofu.webp',rename,sett
       // 한 줄에 하나씩: 그림, 이름, 설명. 이름이 길어도(일본어) 줄이 꺾이지 않는다
       const line=(pic,name,text,f)=>{const b=btn('',null,f),i=h('img'),t=h('span');i.src=`art/${pic}.webp`;i.alt='';t.append(h('b','',name),h('small','',text));b.append(i,t);return b},menu=h('div','pmenu'),head=h('div','phead'),who=h('i'),pic=h('img'),names=h('div'),title=c.querySelector('h2'),more=h('p','lnote');
       title.textContent=nick();pic.src=face();pic.alt='';who.append(pic);names.append(title,h('small','',tr`${WITH[me.by]} 로그인했어요`));head.append(who,names);
-      menu.append(line('i_star',tr('닉네임 바꾸기'),tr('순위와 친구에게 보이는 이름이에요'),()=>{close();rename()}),line('i_gear',tr('설정'),tr('테마, 화질, 소리, 고객센터'),()=>settings()),...account.spare?[line('i_farm',tr('밀려난 한입타운 보기'),tr('다른 휴대폰에서 가꾸던 것이에요'),swap)]:[],line('i_shield',tr('개인정보 안내'),tr('무엇을 저장하는지 볼 수 있어요'),()=>openPaper(PRIVACY)),line('i_key',tr('로그아웃'),tr('기록은 그대로 저장돼 있어요'),()=>leave()));
+      menu.append(line('i_star',tr('닉네임 바꾸기'),tr('순위와 친구에게 보이는 이름이에요'),()=>{close();rename()}),line('i_gear',tr('설정'),tr('테마, 화질, 소리, 고객센터'),()=>settings()),...account.spare?[line('i_farm',tr('밀려난 한입타운 보기'),tr('최신 것으로 맞추면서 남겨 둔 것이에요'),swap)]:[],line('i_shield',tr('개인정보 안내'),tr('무엇을 저장하는지 볼 수 있어요'),()=>openPaper(PRIVACY)),line('i_key',tr('로그아웃'),tr('기록은 그대로 저장돼 있어요'),()=>leave()));
       more.append(btn('',tr('탈퇴하기'),()=>bye(me)));c.append(head,menu,err,...(me.by=='kakao'?[h('p','lnote',tr('카카오 설정에서 한입게임 연결을 끊어도 탈퇴돼요. 기록, 한입타운, 친구가 모두 지워지고 복구할 수 없어요.'))]:[]),more)})}
   // 스토어를 심사하는 사람의 로그인. 영어로도 알아볼 수 있게 적는다
   function review(){sheet(tr('심사용 로그인 (App review)'),(c,close)=>{const f=h('form','rform'),err=h('p','lerr'),go=h('button','go',tr('로그인 (Sign in)')),put=(label,type,auto)=>{const l=h('label','',label),i=h('input');i.type=type;i.autocomplete=auto;i.autocapitalize='off';i.spellcheck=false;i.required=true;l.append(i);f.append(l);return i};err.setAttribute('role','alert');
@@ -54,5 +54,5 @@ export function createLogin({account,nick,face=()=>'art/f_tofu.webp',rename,sett
   // 한 번 더 묻는 창
   const ask=(title,text,label,f)=>sheet(title,(c,close)=>{const err=h('p','lerr'),go=btn('go',label,async()=>{go.disabled=true;err.textContent='';try{await f();close()}catch(e){console.warn(e);go.disabled=false;err.textContent=e.say||tr('연결하지 못했어요. 인터넷을 확인하고 다시 해주세요.')}});err.setAttribute('role','alert');c.append(h('h2','',title),h('p','',text),err,go)});
   // 두 휴대폰에서 한입타운을 따로 고쳤을 때. 지금 것과 밀려난 것을 맞바꿀 수 있다
-  const swap=()=>ask(tr('한입타운이 두 가지예요'),tr('다른 휴대폰에서 바꾼 한입타운을 불러왔어요. 이 휴대폰에서 가꾸던 한입타운도 남아 있어요. 바꿔도 지금 한입타운은 남겨 둘게요.'),tr('남겨 둔 한입타운으로 바꾸기'),async()=>{account.swap();swapped()});
+  const swap=()=>ask(tr('한입타운이 두 가지예요'),tr('다른 휴대폰의 최신 한입타운을 쓰고 있어요. 이 휴대폰에서 가꾸던 한입타운으로 바꿀 수 있고, 지금 한입타운도 남겨 둘게요.'),tr('바꾸기'),async()=>{account.swap();swapped()});
   return{swap,open,profile,buttons,note,ask,sheet,close:()=>shut?.()}}

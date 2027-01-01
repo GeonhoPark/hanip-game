@@ -16,7 +16,7 @@ export function createAccount({store,cfg,ids}){
   const state=()=>json(store.get('sync')),keep=o=>set('sync',JSON.stringify({...state(),...o})),set=store.set;
   // 게임과 한입타운은 지금처럼 store에 적기만 하면 된다. 계정에 속한 것이 바뀌면 여기서 알아채고 올린다
   // auto: 날이 바뀌어 저절로 고친 것. 그전까지 서버와 같았으면 이 기기에서 따로 가꾼 것이 아니므로, 다른 기기의 것과 달라도 묻지 않는다
-  if(on)store.set=(k,v,auto)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v)){if(auto&&k=='farm'&&was&&state().f==mark2(was))keep({f:mark2(String(v))});mark()}};
+  if(on)store.set=(k,v,auto)=>{const was=KEYS.has(k)&&store.get(k);set(k,v);if(KEYS.has(k)&&!quiet&&me&&was!==String(v)){if(auto&&k=='farm'&&was){const s=state();if(s.f==mark2(was))keep({f:mark2(String(v)),p:from(s)})}mark()}};
   function mark(){rev++;keep({dirty:true});clearTimeout(timer);timer=setTimeout(flush,2500)}
   const flush=()=>sync().catch(e=>{console.warn('save',e);clearTimeout(timer);timer=setTimeout(flush,30000)});
   function wipe(){quiet=true;for(const k of KEYS)if(store.get(k))set(k,'');for(const k of['recent','farm-old','farm-seen','asks','favs','sync','me','rank-token','skins','face-sent','invited'])set(k,'');quiet=false;clearTimeout(timer);me=null;cached=null;clock=null;last=0;srv=null}
@@ -34,6 +34,8 @@ export function createAccount({store,cfg,ids}){
   const saw=t=>{clock={t:Date.parse(t),p:performance.now(),w:Date.now()}},slept=()=>!!clock&&Math.abs((Date.now()-clock.w)-(performance.now()-clock.p))>3000;
   // 마지막으로 서버와 맞춘 한입타운의 표시. 이 휴대폰에서 그 뒤에 한입타운을 바꿨는지 안다
   const mark2=s=>{let h=5381;for(let i=0;i<s.length;i++)h=Math.imul(h,33)^s.charCodeAt(i);return(h>>>0).toString(36)};
+  // 이 휴대폰의 한입타운이 이어져 나온 서버 글들의 표시. 마지막으로 맞춘 것(f)과, 올렸지만 답을 받지 못한 것(p). 서버에 이 가운데 하나가 있으면 다른 휴대폰이 바꾼 것이 아니다
+  const from=s=>[...new Set([...(s.p||[]),s.f].filter(Boolean))].slice(-6);
   // 서버에는 긴 땅이나 항구 물건(WIDE), 건물(TOWN)이 있는데 이 기기의 한입타운은 그것을 모르는 예전 화면이 줄여 놓은 것이면 서버 것을 받는다
   const SEA='{"v":2,"sea":{',WIDE=SEA+'"w":1,',TOWN=WIDE+'"t":1,',rank=f=>f?.startsWith(TOWN)?2:f?.startsWith(WIDE)?1:0,older=f=>!!store.get('farm')&&rank(f)>rank(store.get('farm'));
   const path=()=>`${root}/users/${me.uid}`;
@@ -42,15 +44,15 @@ export function createAccount({store,cfg,ids}){
   async function naming(nick){if(nick===srv)return[];const a=nick&&nameDoc(nick),b=srv&&nameDoc(srv),l=[...new Set([a,b].filter(Boolean))];let own;try{own=l.length?await owners(l):new Map()}catch(e){if(e.status==403)return[];throw e}
     return[...a&&own.get(a)!=me.uid?[{update:{name:a,fields:{uid:{stringValue:me.uid}}}}]:[],...b&&b!=a&&own.get(b)==me.uid?[{delete:b}]:[]]}
   async function push(o){const s=state(),at=rev,name=store.get('nick')||'',farm=store.get('farm')||'',best={};for(const k of BEST){const n=Math.floor(+store.get(k)||0);if(n>0)best[k]={integerValue:String(n)}}
-    if(o?.keepalive&&name!==srv)throw new Error('nick');const names=await naming(name);let r;
+    if(o?.keepalive&&name!==srv)throw new Error('nick');const names=await naming(name);let r;/* 화면이 꺼져서 답을 못 받아도 내가 올린 것인 줄 안다 */if(me)keep({p:[...from(s),mark2(farm)].slice(-6)});
     try{r=await api(root+':commit',{writes:[...names,{update:{name:path(),fields:{nick:{stringValue:name},farm:{stringValue:farm},best:{mapValue:{fields:best}}}},currentDocument:s.at?{updateTime:s.at}:{exists:false}}]},'POST',o)}
     catch(e){if(e.status==403&&me&&names.some(w=>w.update)){const w=(await owners([nameDoc(name)])).get(nameDoc(name));if(w!=me?.uid)e.taken=name}throw e}
-    srv=name;if(me)keep({at:r.writeResults.at(-1).updateTime,dirty:rev!=at,f:mark2(farm)})}
-  function take(d){const f=d.fields||{},s=state(),had=store.get('farm')||'',farm=f.farm?.stringValue||'',nick=f.nick?.stringValue||'',best=f.best?.mapValue?.fields||{};let more=!!had&&!farm||!nick&&!!store.get('nick');const x={farm:!!farm&&farm!=had,nick:!!nick&&nick!=store.get('nick')};x.lost=x.farm&&!!had&&!!s.at&&!!s.f&&mark2(had)!=s.f;quiet=true;
+    srv=name;if(me)keep({at:r.writeResults.at(-1).updateTime,dirty:rev!=at,f:mark2(farm),p:[]})}
+  function take(d){const f=d.fields||{},s=state(),had=store.get('farm')||'',farm=f.farm?.stringValue||'',nick=f.nick?.stringValue||'',best=f.best?.mapValue?.fields||{};let more=!!had&&!farm||!nick&&!!store.get('nick');const ours=!!had&&!!farm&&farm!=had&&!!s.at&&from(s).includes(mark2(farm))&&!older(farm);if(ours)more=true;const x={farm:!!farm&&farm!=had&&!ours,nick:!!nick&&nick!=store.get('nick')};x.lost=x.farm&&!!had&&!!s.at&&!!s.f&&mark2(had)!=s.f;quiet=true;
     // 한입타운은 서버 것이 이긴다. 올리지 못한 이 기기의 한입타운은 버리지 않고 옆에 남겨 둔다
     if(x.farm){if(had&&(!s.at||s.dirty&&s.f!=mark2(had)))set('farm-old',had);set('farm',farm)}if(x.nick)set('nick',nick);
     for(const k of BEST){const a=+store.get(k)||0,n=+(best[k]?.integerValue||0),b=Math.max(n,.../* 난이도가 셋이던 때의 기록 */(OLD[k]||[]).map(x=>+(best[x]?.integerValue||0)));if(b>a)set(k,String(b));if(Math.max(a,b)>n)more=true}
-    quiet=false;keep({at:d.updateTime,dirty:more,f:mark2(farm)});return x}
+    quiet=false;keep({at:d.updateTime,dirty:more,f:mark2(farm),p:[]});return x}
   // 신호가 잠깐 끊긴 것이면 한 번 더 읽어 본다
   const pull=async()=>{const go=()=>api(root+':batchGet',{documents:[path()]});try{return await go()}catch(e){if(!me||e.say||e.status<500)throw e;await new Promise(r=>setTimeout(r,700));if(!me)throw e;return await go()}};
   const sync=()=>syncing??=(async()=>{if(!me)return;let x={};

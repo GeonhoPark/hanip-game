@@ -117,5 +117,5 @@ body:has(#farm:not([hidden]):not(.deco)) #tabs{display:flex}
 .fask>div{background:var(--pan);box-shadow:var(--barim);color:var(--tx)}.fask button{background:var(--tile);color:var(--tx);box-shadow:var(--tilerim)}.fask .fyes{background:var(--on);box-shadow:var(--onrim)}
 /* 한입타운의 안내 글, 고른 것의 단추, 선물 알림도 같은 어두운 유리 */
 #farm :is(.fhint,.fnet){background:var(--bar);box-shadow:var(--barim);color:var(--tx)}body:has(#farm:not([hidden])) #gift{background:var(--pan);box-shadow:var(--barim);color:var(--tx)}
-#farm .fkit button,#farm .fdrop.fdrop button{background:var(--bar);box-shadow:var(--barim);color:var(--tx)}
+#farm .fkit button,#farm .fdrop.fdrop button{-webkit-text-stroke:0;background:var(--bar);box-shadow:var(--barim);color:var(--tx)}
 #farm .fsea.fsea :is(.fland,.fcast.bite){background:var(--on);color:var(--ontx);box-shadow:var(--onrim);-webkit-text-stroke:0}

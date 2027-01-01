@@ -343,11 +343,11 @@ ${c.lv}레벨`:tr`${lasts(c.min)}
     if(film){film.focus(V.d*1.25,V.d*2.6);film.render(S,cam)}else R.render(S,cam);shown=true}
   // 초가 건너뛰어 보이지 않게 남은 시간은 1초보다 자주 고친다
   let myHour,beat=0;seedTray();light();if(store.get('look')=='basic')setQ(3);else if(!Qy.level)setQ(0);size();Object.assign(W,near());Object.assign(V,W);changed();choose(0);
-  if(visit){el.classList.add('visit');$('.fcoin').hidden=$('.fedit').hidden=$('.flv').hidden=true;$('.fback').hidden=false;if(wave){const b=$('.fwave');b.hidden=false;if(wave.done){b.disabled=true;b.textContent=tr('내일 또 줄 수 있어요')}}}const fresh=!visit&&!store.get('farm-seen');if(!visit){store.set('farm-seen','1');plan.save()}$('.fsafe').hidden=!guest;
+  if(visit){el.classList.add('visit');$('.fcoin').hidden=$('.fedit').hidden=$('.flv').hidden=true;$('.fback').hidden=false;if(wave){const b=$('.fwave');b.hidden=false;if(wave.done){b.disabled=true;b.textContent=tr('내일 또 줄 수 있어요')}}}const fresh=!visit&&!store.get('farm-seen');if(!visit){store.set('farm-seen','1');plan.save(true)}$('.fsafe').hidden=!guest;
   say(visit?plan.title?tr`${plan.title} ${nick}네 한입타운에 놀러 왔어요!`:tr`${nick}네 한입타운에 놀러 왔어요!`:ripe?(fresh?tr('나만의 한입타운이에요! 동전이 떠 있는 콩밭을 눌러 거둬 보세요'):tr('다 자란 밭이 있어요. 눌러서 거둬 보세요')):tr('어서 와요! 빈 밭을 누르면 씨앗을 심을 수 있어요'),fresh?9000:4500);
   raf=requestAnimationFrame(frame);
   window.myFarm={plan,village,coast,dock,shops,town,near:()=>near(),get who(){return who},get night(){return night},set hour(h){myHour=h;light(h)},fog:S.fog,wild:wildM,pals,W,V,info:R.info,get editing(){return editing},get picked(){return[...picked]},get trial(){return trial},get quick(){return quick},get doll(){return doll},get carrying(){return carrying()},project(x,y){const v=new T.Vector3(x-H,.1,y-H).project(cam);return[(v.x+1)/2*W0,(1-v.y)/2*H0]}};
-  return{gift:()=>changed(),
+  return{gift:()=>changed(),note:t=>say(t,7000),
     // 친구들이 흔들어 준 손. l: [{id, nick, wave}]
     greeted(l){const{got,n}=plan.watered(l.map(x=>[x.id,x.wave]));if(!got.length)return;if(n)shower();changed();const who=l.find(x=>x.id==got[0]).nick;say(tr`${who} 님${got.length>1?tr` 외 ${got.length-1}명`:''}이 물을 주고 갔어요!${n?tr(' 작물이 더 빨리 자라요.'):''} 동전 +${WAVE*got.length}`,8000)},
     // 상점에서 산 집을 입힐 때 쓴다(app.js)
