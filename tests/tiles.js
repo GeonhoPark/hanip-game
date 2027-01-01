@@ -1,0 +1,12 @@
+// 한입타운 꾸미기 목록의 이름과 값이 칸을 넘지 않는지 모든 물건으로 잰다. 시험 계정처럼 별사탕 물건도 보이게 하고, 작은 화면과 일본어도 본다
+const{launch,open,srv,U,OUT}=require('./helper.js'),fs=require('fs');let bad=0;const o=(n,k,...a)=>{console.log(k?'ok  ':'FAIL',n,...a);if(!k)bad=1};
+(async()=>{const b=await launch();await Promise.all([[390,844,'ko'],[320,568,'ko'],[390,844,'ja'],[844,390,'ko']].map(async([w,h,l])=>{const N=`${w} ${l} `,c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,hasTouch:true,isMobile:true}),p=await c.newPage();
+  const src=fs.readFileSync(__dirname+'/../js/app.js','utf8'),app=src.replace(/fancy:\(\)=>/,'fancy:()=>1?store:');if(app==src)throw new Error('js/app.js의 fancy 줄이 바뀌었어요');
+  await p.route('**/js/app.js*',r=>r.fulfill({contentType:'text/javascript; charset=utf-8',body:app}));
+  await p.addInitScript(l=>{localStorage.nick='두부왕';localStorage.tour=1;localStorage['farm-seen']='1';localStorage.look='basic';if(l=='ja')localStorage['set-lang']='ja';localStorage.farm=JSON.stringify({v:2,coins:100000,land:3,sea:{on:1,crops:{bean:9,wheat:9,carrot:9}},bag:{maple:12},items:[{k:'house',x:6,y:5}]})},l);
+  await p.goto(U+'#farm');await p.waitForFunction(()=>window.myFarm&&!document.querySelector('#farm .wait'),null,{timeout:40000});await p.waitForSelector('#splash',{state:'detached'});await p.tap('.fedit');
+  let n=0,vip=0;const over=[];for(const k of await p.$$eval('.fdeco [data-cat]',l=>l.map(e=>e.dataset.cat))){await p.evaluate(k=>document.querySelector(`.fdeco [data-cat=${k}]`).click(),k);await p.waitForTimeout(120);
+    const r=await p.$$eval('.fdeco .ftray button:not(.fwiden)',l=>l.map(e=>{const a=e.getBoundingClientRect(),out=[...e.querySelectorAll('span,small')].some(t=>{const g=document.createRange();g.selectNodeContents(t);const q=g.getBoundingClientRect();return q.left<a.left+2||q.right>a.right-2||q.bottom>a.bottom-1});return[e.textContent,out,e.classList.contains('vip'),a.width]}));
+    n+=r.length;vip+=r.filter(x=>x[2]).length;over.push(...r.filter(x=>x[1]).map(x=>x[0]));if(r.some(x=>x[2])&&k=='fence'){await p.evaluate(()=>{const t=document.querySelector('.fdeco .ftray');t.scrollLeft=9999});await p.waitForTimeout(300);await p.screenshot({path:OUT+`tiles_${w}_${l}.png`})}}
+  o(N+'이름이 칸 안에 들어감',n>50&&vip>10&&!over.length,n,vip,over.join(' / '));await c.close()}));
+await b.close();srv.close();process.exit(bad)})().catch(e=>{console.log('FAIL',e);process.exit(1)});

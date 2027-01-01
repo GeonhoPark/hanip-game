@@ -236,7 +236,9 @@ export function mount(el,{store,nick,pals:want=[],clock=Date.now,guest=null,visi
     // 이름 앞에 ?를 붙이면 그림자처럼 한 가지 색으로 찍는다(도감에서 아직 못 찾은 물고기)
     for(const k of keys){const at=k=='field'?'soil':k.replace('?',''),g=RAW[at]||G[at],m=new T.Group();m.add(new T.Mesh(g,k[0]=='?'?dim:m2));if(k in BULB){const b=new T.Mesh(G.bulb,bulb);b.position.y=BULB[k];m.add(b)}if(k=='windmill'){const b=new T.Mesh(G.blades,m2);b.position.set(0,1.7,.64);m.add(b)}s.add(m);g.computeBoundingSphere();const o=g.boundingSphere,d=o.radius*4.9;c.position.set(d*.45,o.center.y+d*.5,d*.74);c.lookAt(0,o.center.y,0);R.render(s,c);s.remove(m);pics[k]=C.toDataURL()}
     m2.dispose();dim.dispose();size();if(shown)R.render(S,cam)}
-  const tile=(box,k,name,go,draw)=>{const b=document.createElement('button'),i=new Image(),n=document.createElement('span'),q=document.createElement('small');b.type='button';b.dataset.k=k;i.alt='';i.src=pics[k];i.draggable=false;n.textContent=name;if(name.length>5)n.className='long';b.append(i,n,q);b.onclick=go;b.draw=()=>draw(b,q);box.append(b);return b};
+  const tile=(box,k,name,go,draw)=>{const b=document.createElement('button'),i=new Image(),n=document.createElement('span'),q=document.createElement('small');b.type='button';b.dataset.k=k;i.alt='';i.src=pics[k];i.draggable=false;n.textContent=name;if(name.length>5)n.className='long';b.append(i,n,q);b.onclick=go;b.draw=()=>{draw(b,q);snug(b,n,q)};box.append(b);return b};
+  // 칸 크기는 모두 같다. 이름이 두 줄이 되면 그림을 줄이고, 그래도 넘치면 글씨를 줄인다
+  const snug=(b,n,q)=>{n.classList.remove('tiny');q.classList.remove('tiny');b.classList.toggle('twoline',n.offsetHeight>20);if(n.offsetHeight>28)n.classList.add('tiny');if(q.scrollWidth>b.clientWidth-6)q.classList.add('tiny')};
   function seedTray(){shoot(Object.keys(CROPS));
     for(const k in CROPS){const c=CROPS[k],b=tile($('.fseeds .ftray'),k,c.name,()=>{hand=k;chosen()},(b,q)=>{const lock=plan.level.l<c.lv;b.disabled=lock;q.textContent=lock?tr`마을
 ${c.lv}레벨`:tr`${lasts(c.min)}
