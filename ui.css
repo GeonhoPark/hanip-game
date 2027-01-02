@@ -7,7 +7,10 @@
 #who{padding:0 12px 0 5px!important;font-size:16px!important;font-weight:900}#who img{width:40px;height:40px;box-shadow:none}
 #coins,#candy{min-width:0!important;padding:0 12px 0 11px!important;gap:5px!important}#coins img,#candy img{width:27px;height:27px}
 #gear{position:relative;width:52px!important;margin:0!important;flex:none}#gear img{width:29px;height:29px}:is(#coins,#candy,#gear)::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;border-radius:2px;background:var(--rule)}
-@media(max-width:345px){#bar#bar{gap:0}#who{padding-right:7px!important}#coins,#candy{padding:0 7px 0 8px!important;gap:3px!important}#coins img,#candy img{width:24px;height:24px}#gear{width:46px!important}}
+@media(max-width:345px){#bar#bar{gap:0}#gear{width:46px!important}}
+/* 좁은 화면: 수가 길어도 닉네임 자리가 남게 여백과 그림을 줄인다 */
+@media(max-width:379px){#bar #who{padding:0 6px 0 5px!important;gap:5px}#bar #who img{width:36px;height:36px}#bar :is(#coins,#candy){min-width:0!important;padding:0 7px 0 8px!important;gap:3px!important}#bar :is(#coins,#candy) img{width:23px;height:23px}}
+@media(max-width:345px){#bar #who{padding-right:4px!important;gap:4px}#bar #who img{width:32px;height:32px}#bar :is(#coins,#candy){padding:0 5px 0 7px!important;gap:2px!important}#bar :is(#coins,#candy) img{width:21px;height:21px}#bar :is(#coins,#candy) b{font-size:14px}}
 #tabs{left:max(10px,calc(50% - 235px));right:max(10px,calc(50% - 235px));bottom:calc(8px + var(--foot));height:66px;padding:0 6px;gap:0;border-radius:26px;background:var(--dock);box-shadow:var(--dockrim);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
 #tabs button{color:var(--docktx);font-size:12.5px;font-weight:800;justify-content:flex-end;padding-bottom:8px!important;overflow:visible}#tabs img{width:32px;height:32px;margin-bottom:1px}
 #tabs [aria-current]{color:var(--dockon)}#tabs [aria-current]::before{inset:auto;left:calc(50% - 27px);top:-15px;width:54px;height:54px;border-radius:50%;background:var(--bub);box-shadow:var(--bubrim)}#tabs [aria-current] img{transform:translateY(-9px) scale(1.24)}#tabs [aria-current] span{font-weight:900}

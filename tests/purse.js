@@ -1,0 +1,12 @@
+// 동전과 별사탕이 많아도 위쪽 바가 넘치지 않고 닉네임이 잘리지 않는지 화면 크기와 말마다 잰다
+const{launch,srv,U,OUT}=require('./helper.js'),fs=require('fs');let bad=0;const o=(n,k,...a)=>{console.log(k?'ok  ':'FAIL',n,...a);if(!k)bad=1};
+(async()=>{const b=await launch(),src=fs.readFileSync(__dirname+'/../js/app.js','utf8'),app=src.replace(/candyLeft=\(\)=>[^,]*,/,'candyLeft=()=>+localStorage.testcandy,');if(app==src)throw new Error('js/app.js의 candyLeft가 바뀌었어요');
+const want=(n,w,l)=>n<(w<420?1e4:1e5)?n.toLocaleString('en'):({12900:'1.2',10000:'1',99999:'9.9',129000:'12',1290000:'129'})[n]+(l=='ja'?'万':'만');
+await Promise.all([[430,'ko'],[402,'ko'],[390,'ko'],[375,'ja'],[360,'ko'],[320,'ko'],[320,'ja']].map(async([w,l])=>{for(const nick of['뚱찌아빠','두부왕만두왕김밥왕'])for(const n of[9999,12900,129000,1290000]){
+ const c=await b.newContext({viewport:{width:w,height:740},deviceScaleFactor:2,hasTouch:true,isMobile:true}),p=await c.newPage();await p.route('**/js/app.js*',r=>r.fulfill({contentType:'text/javascript; charset=utf-8',body:app}));
+ await p.addInitScript(([l,nick,n])=>{localStorage.nick=nick;localStorage.tour=1;localStorage.look='basic';localStorage.testcandy=n;if(l=='ja')localStorage['set-lang']='ja';localStorage.farm=JSON.stringify({v:2,coins:n,land:3,items:[{k:'house',x:6,y:5}]})},[l,nick,n]);
+ await p.goto(U);await p.waitForFunction(()=>document.querySelector('#candy b')?.textContent,null,{timeout:40000});await p.evaluate(()=>{document.querySelector('#candy').hidden=false;return document.fonts.ready});await p.waitForTimeout(400);
+ const r=await p.evaluate(()=>{const q=s=>document.querySelector(s),B=q('#bar').getBoundingClientRect(),s=q('#who span'),g=document.createRange();g.selectNodeContents(s);const t=g.getBoundingClientRect(),R=['#who','#coins','#candy','#gear'].map(k=>q(k).getBoundingClientRect());return{coins:q('#coins b').textContent,candy:q('#candy b').textContent,over:R.some((a,i)=>a.right>B.right+1||(i&&a.left<R[i-1].right-1)),cut:t.width>s.clientWidth+1.5,size:parseFloat(getComputedStyle(s).fontSize),room:s.clientWidth}});
+ const N=`${w} ${l} ${nick.length}글자 ${n}`,W=want(n,w,l);o(N,r.coins==W&&r.candy==W&&!r.over&&!r.cut&&r.size>=(nick.length>4?7:10),JSON.stringify(r));
+ if(n==12900){await p.waitForSelector('#splash',{state:'detached'});await p.screenshot({path:`${OUT}purse_${w}_${l}_${nick.length}.png`,clip:{x:0,y:0,width:w,height:76}})}await c.close()}}));
+await b.close();srv.close();process.exit(bad)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
