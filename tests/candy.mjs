@@ -15,5 +15,6 @@ o('세트는 하나씩보다 20~25% 쌈',SETS.length==4&&SETS.every(s=>{const d=
  o('클수록 적게 들고 많이 늘어도 600개까지',GOODS.every(g=>!g.max||g.most<=600&&(g.size>2?g.max==1:g.size>1?g.max==2:g.max>=10)));
  const old=o=>createTrial(box({'candy-trial':JSON.stringify({own:[k,'deco_cotton','deco_starpath'],...o})}));o('예전에 산 것은 그때 수 그대로',old().room(k)==5&&old({more:{[k]:1}}).room(k)==10&&old().room('deco_cotton')==40&&old().room('deco_starpath')==200);
  o('망가진 수',[{[k]:-3},{[k]:'9'},{[k]:1e9},[],'x'].map(n=>old({n}).room(k)).join()=='5,5,50,5,5')}
+{const w=createTrial(box(),()=>5);w.charge('candy4');for(const k of['kart_ship','house_sea','deco_ferris','tofu_king'])w.buy(k);const t=w.total;w.drop();o('비우면 한입타운 물건만 없어짐',w.data.own.join()=='kart_ship,tofu_king'&&w.room('deco_ferris')==0&&w.total==t)}
 o('모든 캐릭터가 게임에 나옴',Object.keys(CHARS).every(c=>PLAYS[c]?.length));
 process.exit(bad?1:0);

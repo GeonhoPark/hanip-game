@@ -72,7 +72,7 @@ export function createPlan(store,clock=Date.now){
     if(!homes){S.items=S.items.filter(o=>!(o.x<9&&o.x+THINGS[o.k].n>6&&o.y<8&&o.y+THINGS[o.k].n>5));S.items.unshift({id:id++,k:'house',x:6,y:5,r:0});paint()}
     // 땅 넓히기가 생기기 전의 한입타운은 이미 놓은 물건이 다 들어가는 땅을 가진 것으로 본다
     while(edge(),S.items.some(o=>{const n=THINGS[o.k].n,[a,b]=shore();return o.y<0?o.x<a||o.x+n>b:o.x<lo||o.y<ly||o.x+n>hi||o.y+n>hy}))S.land++;
-    S.vil=readLevel(raw.vil,S.land);S.book=readBook(raw.book,CROPS);S.w=raw.sea?.w==1;S.t=raw.sea?.t==1;S.g=raw.g==1;S.gem={};for(const g of GOODS){const n=int(raw.gem?.[g.id],0,g.most||1);if(n)S.gem[g.id]=n}
+    S.vil=readLevel(raw.vil,S.land);S.book=readBook(raw.book,CROPS);S.w=raw.sea?.w==1;S.t=raw.sea?.t==1;S.g=raw.g==1;S.gr=int(raw.gr,0,1e6);S.gem={};for(const g of GOODS){const n=int(raw.gem?.[g.id],0,g.most||1);if(n)S.gem[g.id]=n}
     for(const k in THINGS)if(THINGS[k].cost&&!THINGS[k].vip){const n=int(raw.bag?.[k],0,MAX);if(n)bag[k]=n}
     // 값을 올리기 전에 산 것이 물건마다 몇 개인지. 적힌 적이 없으면 지금 가진 것이 모두 그렇다
     S.old={};for(const k in WAS){const n=count(k),o=raw.old&&typeof raw.old=='object'?int(raw.old[k],0,n,Math.min(n,+raw.old[k]>n?n:0)):n;if(o)S.old[k]=o}}
@@ -83,7 +83,7 @@ export function createPlan(store,clock=Date.now){
   // 긴 땅, 항구 물건처럼 예전 화면이 모르는 것을 한 번이라도 쓰면 sea 맨 앞에 w를 적는다. 그 뒤로 규칙은 w가 없는 글을 받지 않는다
   const fresh=()=>S.land>5||S.items.length>400||S.items.filter(o=>o.k=='field').length>12||S.items.some(o=>THINGS[o.k].vip||THINGS[o.k].c=='port'||o.y<-4&&!THINGS[o.k].wet)||Object.keys(S.bag).some(k=>THINGS[k].c=='port');
   // 건물을 한 번이라도 지으면 그 뒤에 t를 적는다. t가 있으면 w도 늘 있다
-  const save=(auto=false)=>{S.t||=town.any;S.w||=S.t||fresh();store.set(KEY,JSON.stringify({v:2,sea:S.w?{w:1,...S.t?{t:1}:{},...S.sea}:S.sea,coins:S.coins,land:S.land,items:S.items.map(({id,...o})=>THINGS[o.k].wet?{...o,y:o.y+SHIFT}:o),bag:S.bag,old:S.old,...S.cast?{cast:S.cast}:{},day:S.day,done:S.done,q:S.q,...S.t?{town:S.town}:{},vil:S.vil,book:S.book,...S.g?{g:1}:{},...Object.keys(S.gem).length?{gem:S.gem}:{}}),auto)};
+  const save=(auto=false)=>{S.t||=town.any;S.w||=S.t||fresh();store.set(KEY,JSON.stringify({v:2,sea:S.w?{w:1,...S.t?{t:1}:{},...S.sea}:S.sea,coins:S.coins,land:S.land,items:S.items.map(({id,...o})=>THINGS[o.k].wet?{...o,y:o.y+SHIFT}:o),bag:S.bag,old:S.old,...S.cast?{cast:S.cast}:{},day:S.day,done:S.done,q:S.q,...S.t?{town:S.town}:{},vil:S.vil,book:S.book,...S.g?{g:1}:{},...S.gr?{gr:S.gr}:{},...Object.keys(S.gem).length?{gem:S.gem}:{}}),auto)};
   read();
   const get=id=>S.items.find(o=>o.id==id),left=o=>o.c?Math.max(0,o.t+CROPS[o.c].min*MIN-now()):0;
   const done=(why='')=>{if(!why)save();return why};
@@ -139,6 +139,8 @@ export function createPlan(store,clock=Date.now){
     // 한입타운 밖(스킨)에서 동전을 쓰고 받는다
     pay(n){if(poor(n))return tr('동전이 모자라요. 작물을 거두거나 게임을 하면 모여요.');spend(n);return done()},earn(n){S.coins+=n;done()},
     // 시험 계정의 동전을 n개로 맞춘다. 한 번만 하고, 했다고 g를 적는다
+    // 별사탕 물건을 모두 비운다(testers.js의 ROUND). 이미 이번 회차에 비웠으면 아무것도 하지 않는다
+    clear(round){if(S.gr>=round)return false;S.items=S.items.filter(o=>!THINGS[o.k].vip);delete S.items.find(o=>o.k=='house').s;for(const k in S.gem)if(good(k)?.kind!='kart')delete S.gem[k];S.gr=round;paint();done();return true},
     fund(n){if(S.g)return false;S.coins=n;S.g=true;done();return true},
     // 게임마다 하루 첫 판을 끝내면 동전을 준다. 받은 만큼 돌려준다
     gift(game){const d=new Date(now()+SEOUL),day=[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()].join('-');if(S.day!=day){S.day=day;S.done=[]}if(S.done.includes(game))return 0;S.done.push(game);S.coins+=GIFT;done();return GIFT},

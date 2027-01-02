@@ -44,6 +44,8 @@ export function createTrial(store,clock=Date.now){
     // 모두 몇 개 가졌는지, 더 못 사는지. hold: 계정에 적힌 수나 이미 놓은 수가 더 많으면 그만큼 가진 것으로 친다
     room(id){const d=get();return d.own.includes(id)?d.n[id]||1:0},full(id){const g=good(id),n=this.room(id);return g?.max?n+g.max>g.most:n>0},
     hold(id,c){const d=get();if(!good(id)||!int(c)||c<=this.room(id))return;if(!d.own.includes(id))d.own.push(id);d.n[id]=c;put(d)},
+    // 한입타운 물건(꾸미기와 집)만 비운다. 별사탕은 그대로다
+    drop(){const d=get();d.own=d.own.filter(id=>!['deco','house'].includes(good(id)?.kind));d.n={};put(d)},
     charge(id){const p=PACKS.find(x=>x.id==id),d=get();if(!p)return false;d.paid+=p.n;d.free+=p.more;d.log.unshift({id,n:p.n+p.more,at:clock()});put(d);return true},
     // 안 되면 까닭을 돌려준다
     buy(id){const d=get(),n=priceOf(id);if(!n)return tr('팔지 않는 스킨이에요.');const g=good(id),had=d.own.includes(id);if(g?.max?this.full(id):had)return g?.max?tr`이 물건은 ${g.most}개까지 가질 수 있어요.`:tr('이미 갖고 있어요.');const r=spend(d,n);if(!r)return tr`별사탕이 ${n-d.paid-d.free}개 모자라요.`;if(!had)r.own=[...d.own,id];if(g?.max)r.n={...d.n,[id]:(had?d.n[id]:0)+g.max};r.log=[{id,n:-n,at:clock()},...d.log];put(r);return''},

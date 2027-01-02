@@ -6,7 +6,7 @@ import {games,all,boards} from './games.js';
 import {createRank,nickOf,guestName} from './rank.js';
 import {building,fit,cells,CELLS} from './names.js';
 import {rude} from './words.js';
-import {tester,FUND} from './testers.js';
+import {tester,FUND,ROUND} from './testers.js';
 import {createFaces} from './faces.js';
 import {createWho} from './who.js';
 import {createRanking,rankButton} from './ranking.js';
@@ -55,7 +55,7 @@ let rich='',view=null,closet=null,shown='';const skins=createSkins({store,accoun
 const myArt=()=>artOf(skins.face||skins.worn('tofu')),dress=()=>{$('who').querySelector('img').src=myArt();view?.dress(myArt(),skins.news);view?.quest(quests().ready()>0||skins.prize)};
 // 별사탕 상점에서 산 뒤 한입타운이 열리면 놓을 물건
 let putting='';
-async function wardrobe(id='',page){try{shown=skins.face;closet??=(await load(()=>import('./closet.js'))).createCloset({home:{look:()=>estate().look,wear:k=>{estate().style(k);if(farm&&!visiting)again()},settle:y=>estate().settle(y),had:k=>estate().items.filter(o=>o.k==k).length,place:k=>{if(farm&&!visiting)farm.place?.(k);else putting=k}},quests:questing,attend:attending,skins,store,karted:dress,trial:()=>!!rich&&rich==account.user?.uid?store:null,go:to=>open(to),guest:()=>account.enabled&&!account.user?()=>login.open(tr('로그인하면 스킨이 계정에 저장돼서 휴대폰을 바꿔도 남아요.')):null,closed(){drawCoins();faces?.push();if(friends&&account.user&&skins.face!=shown)friends.list().catch(e=>console.warn('face',e.message))}});id?closet.show(id):closet.open(page)}catch(e){console.warn(e);report('closet',e);login.note(tr('내 캐릭터를 열지 못했어요. 인터넷을 확인하고 다시 해주세요.'))}}
+async function wardrobe(id='',page){try{shown=skins.face;closet??=(await load(()=>import('./closet.js'))).createCloset({home:{look:()=>estate().look,wear:k=>{estate().style(k);if(farm&&!visiting)again()},settle:y=>{if(store.get('cleared')==rich+ROUND)estate().settle(y)},had:k=>estate().items.filter(o=>o.k==k).length,place:k=>{if(farm&&!visiting)farm.place?.(k);else putting=k}},quests:questing,attend:attending,skins,store,karted:dress,trial:()=>!!rich&&rich==account.user?.uid?store:null,go:to=>open(to),guest:()=>account.enabled&&!account.user?()=>login.open(tr('로그인하면 스킨이 계정에 저장돼서 휴대폰을 바꿔도 남아요.')):null,closed(){drawCoins();faces?.push();if(friends&&account.user&&skins.face!=shown)friends.list().catch(e=>console.warn('face',e.message))}});id?closet.show(id):closet.open(page)}catch(e){console.warn(e);report('closet',e);login.note(tr('내 캐릭터를 열지 못했어요. 인터넷을 확인하고 다시 해주세요.'))}}
 addEventListener('reaped',e=>skins.tally('reap',e.detail));addEventListener('flight',e=>skins.reach('flight',e.detail));
 // ---- 퀘스트. 화면은 처음 열 때 불러온다
 let book=null;const quests=()=>createPlan(store,account.now).quest;const invites=account.enabled?createInvites({account,store,know:x=>{quests().know(x);view?.quest(quests().ready()>0||skins.prize)}}):null;account.joining((...a)=>invites?.first(...a));
@@ -79,7 +79,9 @@ const drawWho=()=>{$('who').querySelector('span').textContent=entered;fitWho();$
 const slim=matchMedia('(max-width:419px)'),few=n=>n<(slim.matches?1e4:1e5)?n.toLocaleString():tr`${n<1e5?Math.floor(n/1e3)/10:Math.floor(n/1e4)}만`;slim.addEventListener('change',()=>drawCoins());
 // 위쪽 동전. 한입타운에 저장된 값을 읽는다.
 // 시험 계정의 동전을 한 번만 5만 개로. 서버의 것을 받은 뒤에 해야 하고, 예전 앱이 g를 지워도 되풀이하지 않게 이 휴대폰에도 적는다
-const fund=async id=>{if(!id||store.get('funded')==id||!await tester(id)||account.user?.uid!=id)return;createPlan(store,account.now).fund(FUND);store.set('funded',id);drawCoins()};
+const fund=async id=>{const mark=id+ROUND;if(!id||store.get('funded')==id&&store.get('cleared')==mark||!await tester(id)||account.user?.uid!=id)return;if(store.get('funded')!=id){createPlan(store,account.now).fund(FUND);store.set('funded',id)}
+  // 별사탕 물건 비우기: 이 기기의 지갑과 계정의 한입타운을 함께. 다른 기기에서 이미 비웠으면 지갑만 비운다
+  if(store.get('cleared')!=mark){store.set('gem-before',JSON.stringify({farm:store.get('farm'),wallet:store.get('candy-trial')}));createTrial(store).drop();createPlan(store,account.now).clear(ROUND);store.set('cleared',mark)}drawCoins()};
 const drawCoins=()=>{const id=account.user?.uid||'',n=createPlan(store,account.now).coins;$('coins').querySelector('b').textContent=few(n);drawCandy();$('coins').setAttribute('aria-label',tr`한입타운 동전 ${n.toLocaleString()}개, 한입타운 가기`);if(id&&rich!=id)tester(id).then(y=>{if(y&&rich!=id&&account.user?.uid==id){rich=id;drawCoins();account.fresh().then(()=>!farm&&fund(id)).catch(()=>{/* 다음에 한입타운을 열 때 맞춘다 */})}})};$('coins').onclick=()=>open('farm');
 // 위쪽 별사탕. 아직 문을 열지 않아서 0개다. 시험 계정은 미리보기로 충전한 수가 나오고, 누르면 상점 미리보기로 간다(js/candy.js)
 const candyLeft=()=>rich&&rich==account.user?.uid?createTrial(store).total:0,drawCandy=()=>{const n=candyLeft();$('candy').querySelector('b').textContent=few(n);$('candy').setAttribute('aria-label',tr`별사탕 ${n.toLocaleString()}개`)};$('candy').onclick=()=>rich&&rich==account.user?.uid?wardrobe('','candy'):login.note(tr('별사탕은 스킨을 살 때 쓰는 특별한 사탕이에요. 지금 준비하고 있으니 조금만 기다려 주세요!'));
