@@ -1,6 +1,6 @@
 // 별사탕으로 사는 물건의 진열장과 설명 창. 카트의 겉모습, 우리 집의 겉모습, 별사탕 묶음을 상점, 내 캐릭터, 방, 한입타운이 함께 쓴다. 물건의 목록은 candy.js, 배경은 stage.js
 import {tr} from './lang.js';
-import {createTrial,good,timesOf} from './candy.js';
+import {createTrial,good} from './candy.js';
 const h=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null&&k!==false&&k!==''));return e},btn=(cls,f,...kids)=>{const b=h('button',cls,...kids);b.type='button';b.onclick=f;return b},img=(src,cls='')=>{const i=new Image();i.src=src;i.alt='';i.className=cls;i.decoding='async';return i};
 export const goodArt=id=>`art/g_${id}.webp`;
 const CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>',num=n=>n.toLocaleString(),num0=()=>img('art/i_candy.webp','kcoin');
@@ -21,7 +21,7 @@ export function sure(box,{face,name,price},yes){const from=document.activeElemen
 export function showGood(id,{store,on=()=>false,use,charge,changed=()=>{},had=()=>0}){document.getElementById('kware')?.remove();
   const g=good(id),w=createTrial(store),from=document.activeElement,off=new AbortController(),el=h('div','ksheet kware'),kart=g.kind=='kart',deco=g.kind=='deco',close=()=>{off.abort();el.remove();if(from?.isConnected)from.focus({preventScroll:true})};
   el.id='kware';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',g.name);
-  function draw(fresh){const c=h('div','kcard'),x=btn('kx',close),err=h('p','cerr'),got=w.has(id),left=w.total-g.n,room=w.room(id),more=deco&&got&&w.times(id)<timesOf(id),set=deco?tr`${g.name} ${g.max}개`:g.name;x.innerHTML=CROSS;x.setAttribute('aria-label',tr('닫기'));err.setAttribute('role','alert');
+  function draw(fresh){const c=h('div','kcard'),x=btn('kx',close),err=h('p','cerr'),got=w.has(id),left=w.total-g.n,room=w.room(id),more=deco&&got&&!w.full(id),set=deco?tr`${g.name} ${g.max}개`:g.name;x.innerHTML=CROSS;x.setAttribute('aria-label',tr('닫기'));err.setAttribute('role','alert');
     c.append(x,shown(id),h('span','ktag'+(got?' y':''),fresh?tr('새로 샀어요!'):got?tr('갖고 있어요'):kart?tr('카트 스킨'):deco?tr('한입타운 꾸미기'):tr('우리 집 스킨')),h('h2','',g.name),h('p','ktext',g.text),h('p','cnote',kart?tr('모습만 바뀌어요. 빠르기는 고른 카트 그대로예요.'):deco?tr`살 때마다 ${g.max}개씩 더 놓을 수 있어요. 점수나 동전에는 영향이 없어요.`:tr('모습만 바뀌어요. 자리와 크기는 그대로예요.')));
     const bill=()=>h('div','kbill',...deco?got?[h('span','',tr('지금 놓을 수 있는 수')),h('b','',tr`${num(room)}개`),h('span','',tr('한 번 더 사면')),h('b','',tr`${num(room+g.max)}개`)]:[h('span','',tr('들어 있는 수')),h('b','',tr`${g.max}개`)]:[],h('span','',tr('내 별사탕')),h('b','',tr`${num(w.total)}개`),h('span','',tr('값')),h('b','',tr`${g.n}개`),h('span','',left<0?tr('모자란 별사탕'):tr('사고 나면')),h('b',left<0?'bad':'',tr`${num(Math.abs(left))}개`)),
       buy=cls=>left<0?btn(cls,()=>{close();charge()},cls=='kb2 kmore'?tr('충전하러 가기'):tr('별사탕 충전하러 가기')):btn(cls,()=>sure(el,{face:img(goodArt(id)),name:set,price:[num0(),tr`별사탕 ${g.n}개`]},()=>{const why=w.buy(id);if(why){err.textContent=why;return}changed();draw(true)}),num0(),got?tr`${g.max}개 더 사기`:tr`별사탕 ${g.n}개로 사기`),note=()=>h('p','cnote',tr('미리보기예요. 돈이 나가지 않아요.'));
