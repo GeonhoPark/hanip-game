@@ -81,8 +81,8 @@ const I=n=>({integerValue:String(n)}),S=v=>({stringValue:v}),mapOf=(o,f)=>({mapV
 export const pack=d=>({own:mapOf(d.own,I),wear:mapOf(d.wear,S),rep:S(d.rep),at:I(d.at),n:mapOf(d.n,I),stamp:mapOf({n:d.stamp[0],d:d.stamp[1]},I)});
 export const unpack=f=>{const t=back(f?.stamp);return clean({own:back(f?.own),wear:back(f?.wear),rep:f?.rep?.stringValue,at:+f?.at?.integerValue,n:back(f?.n),stamp:[t.n,t.d]})};
 
-// changed: 스킨이 바뀌면 부른다. endless: 동전이 줄지 않는 시험 계정인지
-export function createSkins({store,account=null,wore=()=>{},clock=()=>account?.now()??Date.now(),endless=()=>false,changed=()=>{},paid=PAID}){
+// changed: 스킨이 바뀌면 부른다.
+export function createSkins({store,account=null,wore=()=>{},clock=()=>account?.now()??Date.now(),changed=()=>{},paid=PAID}){
   const get=()=>load(store),today=()=>dayOf(clock());let timer=0,busy=null,dirty=true,last=0,who='';
   const put=d=>{store.set(KEY,text(d));dirty=true;clearTimeout(timer);if(account?.user)timer=setTimeout(soon,2000);changed()},soon=()=>sync().catch(e=>{console.warn('skins',e.message);clearTimeout(timer);timer=setTimeout(soon,30000)});
   const has=(id,d=get())=>!!skin(id)&&(!id.includes('_')||!!d.own[id]);
@@ -102,7 +102,7 @@ export function createSkins({store,account=null,wore=()=>{},clock=()=>account?.n
   account?.listen(what=>{if((what=='sync'||what=='in')&&account.user&&(dirty||who!=account.user.uid||Date.now()-last>3e5))soon();if(what=='out'){clearTimeout(timer);dirty=true;who='';changed()}});
   // 로그아웃하기 전에 올리지 못한 스킨을 올린다
   account?.saving?.(async()=>{if(dirty||busy){await busy?.catch(()=>{});await sync()}});
-  return{has,progress,ready,sync,get data(){return get()},get coins(){return createPlan(store,clock,endless()).coins},
+  return{has,progress,ready,sync,get data(){return get()},get coins(){return createPlan(store,clock).coins},
     get count(){const d=get();return ALL.filter(x=>has(x.id,d)).length},
     // 도감에 나오는 스킨. 아직 살 수 없는 유료 스킨도 값이 정해지면 나온다
     worn:c=>known(get().wear[c])||c,get rep(){return get().rep},
@@ -121,10 +121,10 @@ export function createSkins({store,account=null,wore=()=>{},clock=()=>account?.n
     // 출석한다. 스킨은 스킨 얻기의 도전에서 따로 받는다
     stamp(){const d=get();if(!stampable(d))return null;d.stamp=[d.stamp[0]+1,today()];const coin=payOf(d.stamp[0]);createPlan(store,clock).earn(coin);put(d);return{coin}},
     // 얻는다. 안 되면 까닭을 돌려준다
-    take(id){const x=skin(id),d=get(),w=x&&wayOf(x,paid);if(!x||has(id,d))return tr('이미 갖고 있어요.');if(w=='paid'||w=='soon')return tr('별사탕 결제는 아직 준비하고 있어요.');if(w=='coin'){const why=createPlan(store,clock,endless()).pay(x.get.coin);if(why)return why}else if(w!='free'&&!ready(x,d))return tr('아직 조건을 채우지 못했어요.');grant(d,id);put(d);return''},
+    take(id){const x=skin(id),d=get(),w=x&&wayOf(x,paid);if(!x||has(id,d))return tr('이미 갖고 있어요.');if(w=='paid'||w=='soon')return tr('별사탕 결제는 아직 준비하고 있어요.');if(w=='coin'){const why=createPlan(store,clock).pay(x.get.coin);if(why)return why}else if(w!='free'&&!ready(x,d))return tr('아직 조건을 채우지 못했어요.');grant(d,id);put(d);return''},
     nameOf:id=>skin(id)?.name||'',
     // 달 선물. 그달의 스킨이 없거나 이미 있으면 동전을 준다
-    award(month){const id=monthly(month%12+1),d=get();if(!id||has(id,d)){createPlan(store,clock,endless()).earn(PRIZE);return{coin:PRIZE}}grant(d,id);put(d);return{skin:id}},
+    award(month){const id=monthly(month%12+1),d=get();if(!id||has(id,d)){createPlan(store,clock).earn(PRIZE);return{coin:PRIZE}}grant(d,id);put(d);return{skin:id}},
     // 퀘스트를 마치고 받는 스킨
     give(id){const d=get();if(!skin(id)||has(id,d))return;grant(d,id);put(d)},
     wear(id){const x=skin(id),d=get();if(!x||!has(id,d))return;if(id==x.char)delete d.wear[x.char];else d.wear[x.char]=id;d.at=Math.max(d.at+1,Math.round(clock()));put(d);if(id!=x.char)wore()},

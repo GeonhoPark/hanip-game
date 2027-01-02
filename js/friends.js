@@ -59,15 +59,15 @@ export function createFriendsUI({bell=null,account,net,login,ask,visit,waiting,o
   async function crew(){const[l,s]=await Promise.all([net.list(),status()]),pal=l.filter(x=>x.ok),st=s||{};return order(pal,st,favs(),now()).map(x=>({...x,on:isOn(st[x.id],now()),text:doing(st[x.id],now(),names),room:roomOf(st[x.id],now())}))}
   function panel(){look=true;box=h('div','pals2');draw();return box}
   function draw(msg=''){if(!box)return;const my=++run;paint=null;box.replaceChildren();
-    if(!account.user){const c=card('','i_friends',tr('내 친구'));c.append(h('p','',draft?tr`친구가 초대했어요! 처음 가입하고 게임 ${PLAYS}판을 하면 동전 ${WELCOME.toLocaleString()}개를 받아요.`:tr('로그인하면 친구를 추가하고 서로의 한입타운에 놀러 갈 수 있어요.')),btn('go sec',tr('로그인하고 친구 추가'),()=>login.open(tr('로그인하면 친구를 추가하고 서로의 한입타운에 놀러 갈 수 있어요.'))));box.append(c);return}
-    const note=h('p','pnote',msg);note.setAttribute('role','status');const mine=h('div','pcode'),num=h('b','','· · · ·'),share=btn('mini2',null,send),lists=h('div','plist'),c=card('paddbox','i_search',tr('친구 추가'));share.append(art('i_mail'),tr('보내기'));mine.append(h('small','',tr('내 친구 코드')),num,share);share.disabled=true;
-    const wait=card('pwait','i_friends',tr('내 친구'));wait.append(h('p','',tr('불러오는 중')));lists.append(wait);
+    if(!account.user){const c=card('','i_pals',tr('내 친구'));c.append(h('p','',draft?tr`친구가 초대했어요! 처음 가입하고 게임 ${PLAYS}판을 하면 동전 ${WELCOME.toLocaleString()}개를 받아요.`:tr('로그인하면 친구를 추가하고 서로의 한입타운에 놀러 갈 수 있어요.')),btn('go sec',tr('로그인하고 친구 추가'),()=>login.open(tr('로그인하면 친구를 추가하고 서로의 한입타운에 놀러 갈 수 있어요.'))));box.append(c);return}
+    const note=h('p','pnote',msg);note.setAttribute('role','status');const mine=h('div','pcode'),num=h('b','','· · · ·'),share=btn('mini2',null,send),lists=h('div','plist'),c=card('paddbox','i_add',tr('친구 추가'));share.append(art('i_mail'),tr('보내기'));mine.append(h('small','',tr('내 친구 코드')),num,share);share.disabled=true;
+    const wait=card('pwait','i_pals',tr('내 친구'));wait.append(h('p','',tr('불러오는 중')));lists.append(wait);
     const f=h('form','padd'),i=h('input'),go=h('button','mini2',tr('신청'));i.id='pcode';i.placeholder=tr('친구 코드 8자리');i.setAttribute('aria-label',tr('친구 코드 8자리'));i.autocomplete='off';i.autocapitalize='characters';i.spellcheck=false;i.maxLength=12;i.value=draft;i.oninput=()=>{draft=i.value};
     f.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;go.disabled=true;try{const t=await net.add(draft);draft='';draw(t)}catch(e){note.textContent=fail(e);go.disabled=false}};f.append(i,go);
     c.append(mine,f,btn('plink',tr('내 코드 새로 만들기'),()=>ask(tr('코드를 새로 만들까요?'),tr('예전 코드로는 더 이상 신청할 수 없어요. 지금 친구는 그대로예요.'),tr('새로 만들기'),async()=>{await net.makeCode(code);draw(tr('새 코드를 만들었어요.'))})));
     box.append(note,...draft?[c,lists]:[lists,c]);
     async function send(){note.textContent=await share2(code)||note.textContent}
-    (async()=>{try{const[c,l,s]=await Promise.all([net.myCode(),net.list(),status()]);if(my!=run)return;code=c;num.textContent=showCode(c);share.disabled=false;friends=l.filter(x=>x.ok);state=s||{};if(s)online?.tidy(friends,s);fill(lists,l,note)}catch(e){if(my==run){note.textContent=fail(e);const b=card('pwait','i_friends',tr('내 친구'));b.append(btn('mini2',tr('다시 불러오기'),()=>draw()));lists.replaceChildren(b)}}})()}
+    (async()=>{try{const[c,l,s]=await Promise.all([net.myCode(),net.list(),status()]);if(my!=run)return;code=c;num.textContent=showCode(c);share.disabled=false;friends=l.filter(x=>x.ok);state=s||{};if(s)online?.tidy(friends,s);fill(lists,l,note)}catch(e){if(my==run){note.textContent=fail(e);const b=card('pwait','i_pals',tr('내 친구'));b.append(btn('mini2',tr('다시 불러오기'),()=>draw()));lists.replaceChildren(b)}}})()}
   // 초대 글과 링크를 보낸다. 보내기 창이 없으면 복사하고, 화면에 보일 말을 돌려준다
   async function share2(code){const d={title:tr('한입 게임'),text:tr`한입 게임 같이 하자! 처음 가입하고 게임 ${PLAYS}판을 하면 동전 ${WELCOME.toLocaleString()}개를 받아. 내 친구 코드 ${showCode(code)}`,url:friendLink(code)};try{if(navigator.share){await navigator.share(d);return''}}catch(e){if(e.name=='AbortError')return''}
     try{await navigator.clipboard.writeText(d.text+' '+d.url);return tr('친구에게 보낼 글을 복사했어요. 카톡에 붙여넣어 주세요!')}catch{return tr`친구에게 코드 ${showCode(code)} 를 알려주세요`}}
@@ -82,13 +82,13 @@ export function createFriendsUI({bell=null,account,net,login,ask,visit,waiting,o
   function fill(el,l,note){const act=(b,f,t)=>{b.onclick=async()=>{b.disabled=true;try{await f();draw(t)}catch(e){note.textContent=fail(e);b.disabled=false}};return b};
     const asks=l.filter(x=>!x.ok&&!x.mine),sent=l.filter(x=>!x.ok&&x.mine);waiting(asks.length);el.replaceChildren();
     if(asks.length){const c=card('pasks','i_mail',tr('친구 신청이 왔어요'));c.append(...asks.map(x=>row(x,tr('친구가 되고 싶어 해요'),act(btn('mini2 pyes',tr('수락')),()=>net.accept(x),tr`${x.nick} 님과 친구가 됐어요!`),act(btn('mini2',tr('거절')),()=>net.drop(x),tr('신청을 거절했어요.')))));el.append(c)}
-    const c=card('pmain','i_friends',tr('내 친구'));el.append(c);
+    const c=card('pmain','i_pals',tr('내 친구'));el.append(c);
     // 친구가 많으면 접속 중인 친구를 먼저 다섯까지 보여주고, 나머지는 모두 보기에 둔다
-    paint=()=>{const fav=favs(),s=order(friends,state,fav,now()),on=s.filter(live).length,t=head('i_friends',tr('내 친구'));t.append(h('small','',tr`${friends.length}명`));if(on)t.append(h('em','pon',tr`접속 중 ${on}`));
+    paint=()=>{const fav=favs(),s=order(friends,state,fav,now()),on=s.filter(live).length,t=head('i_pals',tr('내 친구'));t.append(h('small','',tr`${friends.length}명`));if(on)t.append(h('em','pon',tr`접속 중 ${on}`));
       const some=s.length<=SHOW?s:s.slice(0,Math.min(SHOW,Math.max(3,on)));c.replaceChildren(t,...some.map(x=>pal(x,fav)));if(!s.length)c.append(h('p','',tr('아직 친구가 없어요. 내 코드를 보내거나 친구의 코드를 적어 보세요.')));if(some.length<s.length)c.append(btn('pall',tr('친구 모두 보기'),all))};show();
     // 앱에서 아직 알림을 켜지 않았으면 한 번에 켤 수 있게 한다
     if(bell?.off()){const c=card('pbell','i_mail',tr('친구 소식 알림')),p=h('p','',tr('친구가 방으로 부르거나 친구 신청이 오면 휴대폰 알림으로 알려드려요.')),b=btn('mini2 pyes',tr('알림 받기'),async()=>{b.disabled=true;if(await bell.on())c.remove();else{p.textContent=bell.why();b.disabled=false}});c.append(p,b);el.append(c)}
-    if(sent.length){const c=card('psent','i_moon',tr('대답을 기다리는 중'));c.append(...sent.map(x=>row(x,tr('아직 답하지 않았어요'),act(btn('mini2',tr('취소')),()=>net.drop(x),tr('신청을 취소했어요.')))));el.append(c)}
+    if(sent.length){const c=card('psent','i_wait',tr('대답을 기다리는 중'));c.append(...sent.map(x=>row(x,tr('아직 답하지 않았어요'),act(btn('mini2',tr('취소')),()=>net.drop(x),tr('신청을 취소했어요.')))));el.append(c)}
     // 새 신청이 왔거나 링크로 열었으면 친구 칸이 바로 보이게 한다
     if(look&&(asks.length||draft))box.scrollIntoView({block:'start'});look=false}
   // ---- 친구 모두 보기: 닉네임으로 찾기, 접속 중과 즐겨찾기만 보기. 모양은 고객센터(support.css)와 같다

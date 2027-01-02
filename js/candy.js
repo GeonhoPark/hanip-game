@@ -15,7 +15,7 @@ export const PRICES=Object.fromEntries(SETS.flatMap(s=>s.ids.map((id,i)=>[id,i?2
 // 스킨이 아닌 것: 카트의 겉모습(games/kart/looks.js)과 우리 집의 겉모습(farm/houselooks.js). 모습만 바뀐다
 // cat: 한입타운 꾸미기에서 나오는 칸(plan.js의 CATS). 새 물건은 여기에 한 줄 더한다
 const kart=(id,name,text,set)=>({id:'kart_'+id,kind:'kart',look:id,name,text,set,n:40}),home=(id,name,text)=>({id:'house_'+id,kind:'house',look:id,name,text,set:id,cat:'build',n:30}),
-  // 꾸미기 물건(모양은 farm/vips.js). 한 번 사면 max개까지 놓을 수 있다. size: 차지하는 칸, wet: 물 위에만, walk: 캐릭터가 지나갈 수 있다
+  // 꾸미기 물건(모양은 farm/vips.js). 한 번 살 때마다 max개씩 더 놓을 수 있다(timesOf번까지). size: 차지하는 칸, wet: 물 위에만, walk: 캐릭터가 지나갈 수 있다
   deco=(id,cat,n,size,name,text,more)=>({id:'deco_'+id,kind:'deco',look:id,name,text,cat,n,size,max:cat=='path'?200:size>1?5:40,...more});
 export const GOODS=[kart('ship',tr('해적선 카트'),tr('황금 물고기가 앞장서는 배예요. 부스터를 쓰면 물보라가 튀어요.'),'sea'),kart('pumpkin',tr('호박 마차 카트'),tr('무도회에 늦지 않게 달려요. 부스터를 쓰면 금가루가 날려요.'),'royal'),kart('saucer',tr('비행접시 카트'),tr('바퀴가 달린 비행접시예요. 부스터를 쓰면 별빛이 따라와요.'),'space'),kart('cake',tr('케이크 카트'),tr('촛불이 꺼지지 않는 케이크예요. 부스터를 쓰면 색종이가 터져요.'),'party'),
   home('sea',tr('뒤집힌 배 집'),tr('커다란 배를 뒤집어 지붕으로 얹었어요. 창문은 배의 둥근 창이에요.')),home('royal',tr('작은 성'),tr('뾰족한 보라색 지붕과 깃발이 있는 나만의 성이에요.')),home('space',tr('로켓 집'),tr('언제든 별나라로 떠날 수 있는 집이에요. 아직 떠난 적은 없어요.')),home('party',tr('케이크 집'),tr('크림 지붕에 촛불을 켠 집이에요. 날마다 생일 같아요.')),
@@ -27,20 +27,25 @@ export const GOODS=[kart('ship',tr('해적선 카트'),tr('황금 물고기가 �
   deco('pearl','sea',20,2,tr('인어의 진주 조개'),tr('커다란 조개 속에 달처럼 빛나는 진주가 들어 있어요. 모래사장이 잘 어울려요.')),deco('swan','sea',20,2,tr('백조 배'),tr('왕관을 쓴 백조가 두부 친구들을 태우고 물 위를 떠다녀요.'),{wet:true}),
   deco('galleon','port',30,2,tr('별빛 범선'),tr('돛마다 별을 수놓은 배예요. 밤에는 전구 줄에 불이 켜져요.'),{wet:true}),deco('ferris','port',30,3,tr('바닷가 관람차'),tr('색색의 객차가 천천히 도는 관람차예요. 모래사장에서 바다가 한눈에 보여요.'))];
 export const good=id=>GOODS.find(g=>g.id==id);
+// 꾸미기 물건은 여러 번 살 수 있다. 한입타운에 놓을 수 있는 600개(plan.js의 MAX)를 넘겨 헛돈을 쓰지 않게 막는다
+export const timesOf=id=>{const g=good(id);return g?.kind=='deco'?Math.min(10,Math.floor(600/g.max)):1};
 const priceOf=id=>own(PRICES,id)?PRICES[id]:good(id)?.n||0;
 const sum=l=>l.reduce((a,id)=>a+PRICES[id],0);
 // 세트에서 아직 없는 것만 산다. 이미 산 것이 있으면 남은 만큼만 같은 비율로 깎아 준다. was: 하나씩 살 때의 값
 export function deal(s,has){const ids=s.ids.filter(id=>!has(id)),was=sum(ids);return{ids,was,n:Math.ceil(was*s.won/sum(s.ids))}}
 const KEY='candy-trial',int=v=>Number.isInteger(v)&&v>0?Math.min(v,1e6):0;
 // 망가진 저장은 버린다
-export function clean(d){d=d&&typeof d=='object'&&!Array.isArray(d)?d:{};return{paid:int(d.paid),free:int(d.free),own:[...new Set(Array.isArray(d.own)?d.own:[])].filter(k=>typeof k=='string'&&priceOf(k)),log:(Array.isArray(d.log)?d.log:[]).filter(x=>x&&typeof x=='object'&&(PACKS.some(p=>p.id==x.id)||SETS.some(s=>s.id==x.id)||priceOf(x.id))&&Number.isInteger(x.n)).map(x=>({id:x.id,n:x.n,at:Number.isFinite(x.at)?x.at:0})).slice(0,50)}}
+// own: 가진 것, more: 꾸미기 물건을 처음 말고 몇 번 더 샀는지
+export function clean(d){d=d&&typeof d=='object'&&!Array.isArray(d)?d:{};const mine=[...new Set(Array.isArray(d.own)?d.own:[])].filter(k=>typeof k=='string'&&priceOf(k)),more={};for(const k of mine){const n=Math.min(int(d.more&&own(d.more,k)?d.more[k]:0),timesOf(k)-1);if(n)more[k]=n}return{paid:int(d.paid),free:int(d.free),own:mine,more,log:(Array.isArray(d.log)?d.log:[]).filter(x=>x&&typeof x=='object'&&(PACKS.some(p=>p.id==x.id)||SETS.some(s=>s.id==x.id)||priceOf(x.id))&&Number.isInteger(x.n)).map(x=>({id:x.id,n:x.n,at:Number.isFinite(x.at)?x.at:0})).slice(0,50)}}
 // 덤으로 받은 것부터 쓴다. 산 것이 끝까지 남아야 환불받기 좋다. 모자라면 null
 export function spend(d,n){if(!int(n)||d.paid+d.free<n)return null;const f=Math.min(d.free,n);return{...d,free:d.free-f,paid:d.paid-(n-f)}}
 export function createTrial(store,clock=Date.now){
   const get=()=>{try{return clean(JSON.parse(store.get(KEY)))}catch{return clean(null)}},put=d=>store.set(KEY,JSON.stringify(clean(d)));
   return{get data(){return get()},get total(){const d=get();return d.paid+d.free},has:id=>get().own.includes(id),
+    // 몇 번 샀는지, 모두 몇 개 놓을 수 있는지
+    times(id){const d=get();return d.own.includes(id)?1+(d.more[id]||0):0},room(id){return this.times(id)*(good(id)?.max||1)},
     charge(id){const p=PACKS.find(x=>x.id==id),d=get();if(!p)return false;d.paid+=p.n;d.free+=p.more;d.log.unshift({id,n:p.n+p.more,at:clock()});put(d);return true},
     // 안 되면 까닭을 돌려준다
-    buy(id){const d=get(),n=priceOf(id);if(!n)return tr('팔지 않는 스킨이에요.');if(d.own.includes(id))return tr('이미 갖고 있어요.');const r=spend(d,n);if(!r)return tr`별사탕이 ${n-d.paid-d.free}개 모자라요.`;r.own=[...d.own,id];r.log=[{id,n:-n,at:clock()},...d.log];put(r);return''},
+    buy(id){const d=get(),n=priceOf(id);if(!n)return tr('팔지 않는 스킨이에요.');const had=d.own.includes(id),t=timesOf(id);if(had&&1+(d.more[id]||0)>=t)return t>1?tr`한 물건은 ${t}번까지 살 수 있어요.`:tr('이미 갖고 있어요.');const r=spend(d,n);if(!r)return tr`별사탕이 ${n-d.paid-d.free}개 모자라요.`;if(had)r.more={...d.more,[id]:(d.more[id]||0)+1};else r.own=[...d.own,id];r.log=[{id,n:-n,at:clock()},...d.log];put(r);return''},
     buySet(id){const s=SETS.find(x=>x.id==id),d=get();if(!s)return tr('팔지 않는 스킨이에요.');const{ids,n}=deal(s,k=>d.own.includes(k));if(!ids.length)return tr('이미 갖고 있어요.');const r=spend(d,n);if(!r)return tr`별사탕이 ${n-d.paid-d.free}개 모자라요.`;r.own=[...d.own,...ids];r.log=[{id,n:-n,at:clock()},...d.log];put(r);return''},
     reset(){store.set(KEY,'')}}}
